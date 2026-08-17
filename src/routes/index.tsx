@@ -65,6 +65,14 @@ function parseISODate(value: string): Date | null {
   return isValid(date) ? date : null;
 }
 
+function parseLocalDate(value: string): Date | null {
+  // Parse yyyy-MM-dd as local date to avoid timezone shifts
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const date = new Date(year, month - 1, day);
+  return isValid(date) ? date : null;
+}
+
 function Dashboard() {
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({ from: "/" });
