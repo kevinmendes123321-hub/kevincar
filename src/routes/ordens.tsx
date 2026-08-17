@@ -514,17 +514,20 @@ function ServicosPage() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Data</TableHead>
-                  <TableHead>Descrição</TableHead>
-                  <TableHead>Tipo</TableHead>
-                  <TableHead className="text-right">Valor</TableHead>
-                  <TableHead className="text-right">Status</TableHead>
+                  <TableHead>Veículo</TableHead>
+                  <TableHead>Serviço</TableHead>
+                  <TableHead className="text-right">Valor serviço</TableHead>
+                  <TableHead>Scanner</TableHead>
+                  <TableHead className="text-right">Valor scanner</TableHead>
+                  <TableHead className="text-right">Total</TableHead>
+                  <TableHead className="text-right">Pago</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {grupos.map(([data, itens]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={3} className="font-semibold">
+                      <TableCell colSpan={6} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
@@ -532,12 +535,22 @@ function ServicosPage() {
                       </TableCell>
                       <TableCell />
                     </TableRow>
-                    {itens.map((item) => (
+                    {itens.map((item) => {
+                      const scanner = item.valorScanner ?? 0;
+                      const servicoValor = item.valor - scanner;
+                      return (
                       <TableRow key={item.id}>
                         <TableCell className="text-muted-foreground">{item.data}</TableCell>
-                        <TableCell className="font-medium">{item.descricao}</TableCell>
-                        <TableCell className="text-muted-foreground">{item.tipo}</TableCell>
-                        <TableCell className="text-right tabular-nums">{brl(item.valor)}</TableCell>
+                        <TableCell className="font-medium">{item.veiculo || item.descricao}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {item.servico || item.tipo}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{brl(servicoValor)}</TableCell>
+                        <TableCell className="text-muted-foreground">
+                          {item.usouScanner ? "Sim" : "Não"}
+                        </TableCell>
+                        <TableCell className="text-right tabular-nums">{brl(scanner)}</TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">{brl(item.valor)}</TableCell>
                         <TableCell className="text-right">
                           <div className="inline-flex items-center gap-2">
                             <span
@@ -563,16 +576,17 @@ function ServicosPage() {
                             )}
                           </div>
                         </TableCell>
-
                       </TableRow>
-                    ))}
+                      );
+                    })}
                   </Fragment>
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={5} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
                       Nenhum lançamento encontrado.
                     </TableCell>
+
                   </TableRow>
                 )}
               </TableBody>
