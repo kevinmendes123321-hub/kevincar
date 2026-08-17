@@ -69,7 +69,13 @@ const meses: { value: Mes; label: string; mesNum: number; ano: number; dados: Se
   { value: "agosto/2026", label: "Agosto/2026", mesNum: 8, ano: 2026, dados: servicosAgosto },
 ];
 
-type Item = ServicoAgosto & { dbId?: string };
+type Item = ServicoAgosto & {
+  dbId?: string;
+  veiculo?: string;
+  servico?: string;
+  usouScanner?: boolean;
+  valorScanner?: number;
+};
 
 type LancamentoRow = {
   id: string;
@@ -77,7 +83,45 @@ type LancamentoRow = {
   descricao: string;
   valor: number;
   pago: boolean;
+  veiculo: string | null;
+  placa: string | null;
+  servico: string | null;
+  usou_scanner: boolean;
+  valor_scanner: number;
+  observacoes: string | null;
 };
+
+const SERVICOS = [
+  "Alternador",
+  "Motor de Partida",
+  "Scanner",
+  "Bateria",
+  "Farol",
+  "Farol de Milha",
+  "Injeção Eletrônica",
+  "Chicote",
+  "Módulo",
+  "Reboque",
+  "Boia",
+  "Bomba de Combustível",
+  "Ar Condicionado",
+  "Ventoinha",
+  "Outro",
+];
+
+const formVazio = {
+  data: new Date().toISOString().slice(0, 10),
+  veiculo: "",
+  placa: "",
+  servico: "",
+  valor: "",
+  usouScanner: false,
+  valorScanner: "",
+  observacoes: "",
+  pago: true,
+};
+
+const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
 
 function ServicosPage() {
   const [mes, setMes] = useState<Mes>("junho/2026");
@@ -87,12 +131,11 @@ function ServicosPage() {
   const [lendoPlaca, setLendoPlaca] = useState(false);
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
-  const [form, setForm] = useState({
-    data: new Date().toISOString().slice(0, 10),
-    descricao: "",
-    valor: "",
-    pago: true,
-  });
+  const [form, setForm] = useState(formVazio);
+
+  const valorServico = num(form.valor);
+  const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
+  const totalLancamento = valorServico + valorScanner;
 
   async function aoEscolherFoto(file: File) {
     setLendoPlaca(true);
@@ -111,17 +154,18 @@ function ServicosPage() {
       }
       const placa = resultado.dados.placa.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
 
-      const { data: veiculo } = await supabase
+      const { data: veiculoDb } = await supabase
         .from("veiculos")
         .select("modelo, marca")
         .eq("placa", placa)
         .maybeSingle();
 
-      const modelo = veiculo?.modelo || resultado.dados.modelo || resultado.dados.marca || "";
-      const descricao = modelo ? `${modelo} (${placa}) - ` : `${placa} - `;
-      setForm((f) => ({ ...f, descricao }));
+      const veiculo =
+        veiculoDb?.modelo || resultado.dados.modelo || veiculoDb?.marca || resultado.dados.marca || "";
+
+      setForm((f) => ({ ...f, placa, veiculo }));
       toast.success(`Placa lida: ${placa}`, {
-        description: veiculo ? "Veículo encontrado no cadastro." : "Complete a descrição do serviço.",
+        description: veiculoDb ? "Veículo encontrado no cadastro." : "Escolha o serviço e informe os valores.",
       });
     } catch (e) {
       console.error(e);
@@ -131,6 +175,7 @@ function ServicosPage() {
       if (inputFoto.current) inputFoto.current.value = "";
     }
   }
+
 
 
   const queryClient = useQueryClient();
