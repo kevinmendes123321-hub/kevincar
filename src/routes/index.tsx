@@ -1,15 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   servicosAgosto,
   servicosJulho,
   servicosJunho,
-  veiculos,
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
