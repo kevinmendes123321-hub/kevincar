@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
@@ -125,8 +125,8 @@ function ServicosPage() {
               </TableHeader>
               <TableBody>
                 {grupos.map(([data, itens]) => (
-                  <>
-                    <TableRow key={`h-${data}`} className="bg-muted/50 hover:bg-muted/50">
+                  <Fragment key={data}>
+                    <TableRow className="bg-muted/50 hover:bg-muted/50">
                       <TableCell colSpan={3} className="font-semibold">
                         {data}
                       </TableCell>
@@ -156,7 +156,7 @@ function ServicosPage() {
                         </TableCell>
                       </TableRow>
                     ))}
-                  </>
+                  </Fragment>
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
