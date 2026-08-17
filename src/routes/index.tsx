@@ -1,17 +1,15 @@
 import { useMemo, useState } from "react";
-import type { DateRange } from "react-day-picker";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop, CalendarIcon, X } from "lucide-react";
 import { format, parse, isWithinInterval, startOfDay, endOfDay, isValid } from "date-fns";
-import { ptBR } from "date-fns/locale";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import {
   servicosAgosto,
@@ -67,6 +65,14 @@ function parseISODate(value: string): Date | null {
   return isValid(date) ? date : null;
 }
 
+function parseLocalDate(value: string): Date | null {
+  // Parse yyyy-MM-dd as local date to avoid timezone shifts
+  const [year, month, day] = value.split("-").map(Number);
+  if (!year || !month || !day) return null;
+  const date = new Date(year, month - 1, day);
+  return isValid(date) ? date : null;
+}
+
 function Dashboard() {
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({ from: "/" });
@@ -80,10 +86,11 @@ function Dashboard() {
     },
   });
 
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const inicio = search["inicio"] ? parseLocalDate(search["inicio"]) : null;
+  const fim = search["fim"] ? parseLocalDate(search["fim"]) : null;
 
-  const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
-  const fim = search["fim"] ? new Date(search["fim"]) : null;
+  const [dataInicio, setDataInicio] = useState(search["inicio"] ?? "");
+  const [dataFim, setDataFim] = useState(search["fim"] ?? "");
 
   const range = useMemo(() => {
     if (inicio && fim) {
@@ -177,21 +184,20 @@ function Dashboard() {
     { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
-  function aplicarFiltro(novoRange: DateRange | undefined) {
-    if (novoRange?.from && novoRange?.to) {
+  function aplicarFiltro() {
+    if (dataInicio && dataFim) {
       navigate({
         search: {
-          inicio: format(novoRange.from, "yyyy-MM-dd"),
-          fim: format(novoRange.to, "yyyy-MM-dd"),
+          inicio: dataInicio,
+          fim: dataFim,
         },
       });
-    } else {
-      navigate({ search: {} });
     }
-    setCalendarOpen(false);
   }
 
   function limparFiltro() {
+    setDataInicio("");
+    setDataFim("");
     navigate({ search: {} });
   }
 
@@ -199,40 +205,54 @@ function Dashboard() {
     ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Filtrar por período";
 
-  const selectedRange = range ? { from: range.start, to: range.end } : undefined;
-
   return (
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle={range ? "Visão geral filtrada por período" : "Visão geral da oficina — junho a agosto/2026"}
+        subtitle={range ? `Visão geral filtrada: ${labelFiltro}` : "Visão geral da oficina — junho a agosto/2026"}
         actions={
           <>
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <CalendarIcon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{labelFiltro}</span>
-                  <span className="sm:hidden">Período</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  initialFocus
-                  mode="range"
-                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
-                  selected={selectedRange}
-                  onSelect={(selected) => aplicarFiltro(selected)}
-                  numberOfMonths={1}
-                  locale={ptBR}
+            <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-2 shadow-sm">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="data-inicio" className="text-xs text-muted-foreground">
+                  De
+                </Label>
+                <Input
+                  id="data-inicio"
+                  type="date"
+                  value={dataInicio}
+                  onChange={(e) => setDataInicio(e.target.value)}
+                  className="h-9 w-auto min-w-[140px]"
                 />
-              </PopoverContent>
-            </Popover>
-            {range && (
-              <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
-                <X className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="data-fim" className="text-xs text-muted-foreground">
+                  Até
+                </Label>
+                <Input
+                  id="data-fim"
+                  type="date"
+                  value={dataFim}
+                  onChange={(e) => setDataFim(e.target.value)}
+                  className="h-9 w-auto min-w-[140px]"
+                />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={aplicarFiltro}
+                disabled={!dataInicio || !dataFim}
+                className="gap-1"
+              >
+                <CalendarIcon className="h-4 w-4" />
+                Filtrar
               </Button>
-            )}
+              {range && (
+                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
             <Button
               variant="warning"
               onClick={() => toast.info("Notificações por WhatsApp em breve")}
