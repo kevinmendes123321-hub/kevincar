@@ -13,13 +13,13 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/veiculos")({
   head: () => ({
     meta: [
-      { title: "Veículos | Barrão Auto Elétrica" },
+      { title: "Veículos | Kevin Car" },
       {
         name: "description",
         content:
           "Cadastro de veículos da oficina com leitura automática de placa por foto, dados do veículo e histórico de serviços.",
       },
-      { property: "og:title", content: "Veículos | Barrão Auto Elétrica" },
+      { property: "og:title", content: "Veículos | Kevin Car" },
       {
         property: "og:description",
         content: "Leia a placa pela câmera e cadastre o veículo automaticamente.",

@@ -5,9 +5,9 @@ import { EmBreve } from "@/components/em-breve";
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda | Barrão Auto Elétrica" },
-      { name: "description", content: "Agendamento de serviços e distribuição por mecânico na Barrão Auto Elétrica." },
-      { property: "og:title", content: "Agenda | Barrão Auto Elétrica" },
+      { title: "Agenda | Kevin Car" },
+      { name: "description", content: "Agendamento de serviços e distribuição por mecânico na Kevin Car." },
+      { property: "og:title", content: "Agenda | Kevin Car" },
       { property: "og:description", content: "Agendamento de serviços e distribuição por mecânico." },
     ],
   }),

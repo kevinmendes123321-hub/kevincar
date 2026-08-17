@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import logoAsset from "@/assets/kevincar.png.asset.json";
 import {
   LayoutDashboard,
   Users,
