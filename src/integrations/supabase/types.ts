@@ -53,27 +53,45 @@ export type Database = {
           data: string
           descricao: string
           id: string
+          observacoes: string | null
           pago: boolean
+          placa: string | null
+          servico: string | null
           updated_at: string
+          usou_scanner: boolean
           valor: number
+          valor_scanner: number
+          veiculo: string | null
         }
         Insert: {
           created_at?: string
           data?: string
           descricao: string
           id?: string
+          observacoes?: string | null
           pago?: boolean
+          placa?: string | null
+          servico?: string | null
           updated_at?: string
+          usou_scanner?: boolean
           valor?: number
+          valor_scanner?: number
+          veiculo?: string | null
         }
         Update: {
           created_at?: string
           data?: string
           descricao?: string
           id?: string
+          observacoes?: string | null
           pago?: boolean
+          placa?: string | null
+          servico?: string | null
           updated_at?: string
+          usou_scanner?: boolean
           valor?: number
+          valor_scanner?: number
+          veiculo?: string | null
         }
         Relationships: []
       }
