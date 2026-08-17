@@ -1,15 +1,13 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
-import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   servicosAgosto,
   servicosJulho,
   servicosJunho,
-  veiculos,
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
@@ -51,13 +49,12 @@ function Dashboard() {
   const recebido = totalGeral - pendente;
 
   const ultimos = [...servicosAgosto].reverse().slice(0, 5);
-  const emAndamento = veiculos.filter((v) => v.status === "Em serviço").length;
 
   const kpis = [
     { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
     { label: "Recebido", valor: brl(recebido), sub: `${todos.length} lançamentos`, icon: Wrench, tone: "warning" },
     { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
-    { label: "Veículos em andamento", valor: String(emAndamento), sub: "Na oficina hoje", icon: Car, tone: "primary" },
+    { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
   return (
@@ -157,25 +154,12 @@ function Dashboard() {
       </div>
 
       <Card>
-        <CardHeader className="flex-row items-center justify-between pb-2">
+        <CardHeader className="pb-2">
           <CardTitle className="text-base">Veículos na oficina</CardTitle>
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/veiculos">Ver todos</Link>
-          </Button>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {veiculos.slice(0, 6).map((v) => (
-            <div key={v.id} className="rounded-xl border border-border p-4">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold text-foreground">{v.placa}</p>
-                <StatusBadge status={v.status} />
-              </div>
-              <p className="mt-1 text-sm text-muted-foreground">
-                {v.marca} {v.modelo} · {v.ano}
-              </p>
-              <p className="text-xs text-muted-foreground">{v.cliente}</p>
-            </div>
-          ))}
+        <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
+          <Car className="h-8 w-8 text-muted-foreground/60" />
+          <p className="text-sm font-medium text-muted-foreground">Nenhum veículo na oficina no momento</p>
         </CardContent>
       </Card>
     </div>
