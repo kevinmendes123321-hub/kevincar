@@ -195,10 +195,17 @@ function ServicosPage() {
 
   const criar = useMutation({
     mutationFn: async () => {
+      const descricao = [form.veiculo.trim(), form.servico].filter(Boolean).join(" - ") || "Lançamento";
       const { error } = await supabase.from("lancamentos").insert({
         data: form.data,
-        descricao: form.descricao.trim(),
-        valor: Number(form.valor.replace(",", ".")) || 0,
+        descricao,
+        veiculo: form.veiculo.trim() || null,
+        placa: form.placa.trim().toUpperCase() || null,
+        servico: form.servico || null,
+        valor: valorServico,
+        usou_scanner: form.usouScanner,
+        valor_scanner: valorScanner,
+        observacoes: form.observacoes.trim() || null,
         pago: form.pago,
       });
       if (error) throw error;
@@ -206,7 +213,7 @@ function ServicosPage() {
     onSuccess: () => {
       toast.success("Lançamento salvo");
       setAberto(false);
-      setForm({ data: new Date().toISOString().slice(0, 10), descricao: "", valor: "", pago: true });
+      setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
     },
     onError: (e: Error) => toast.error(e.message),
@@ -232,18 +239,24 @@ function ServicosPage() {
       })
       .map((l) => {
         const [, m, d] = l.data.split("-");
+        const scanner = Number(l.valor_scanner ?? 0);
         return {
           id: `db-${l.id}`,
           dbId: l.id,
           data: `${d}/${m}`,
           descricao: l.descricao,
+          veiculo: l.veiculo ?? "",
+          servico: l.servico ?? "",
+          usouScanner: Boolean(l.usou_scanner),
+          valorScanner: scanner,
           tipo: "Serviço" as ServicoAgosto["tipo"],
-          valor: Number(l.valor),
+          valor: Number(l.valor) + scanner,
           pago: l.pago,
         };
       });
     return [...mesAtual.dados, ...doBanco];
   }, [lancamentos, mesAtual]);
+
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
   const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
