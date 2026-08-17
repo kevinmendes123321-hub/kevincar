@@ -1,16 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
+import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop } from "lucide-react";
 
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
 import {
   servicosAgosto,
   servicosJulho,
   servicosJunho,
 } from "@/lib/mock-data";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -42,22 +45,44 @@ const meses = [
 const total = (dados: { valor: number }[]) => dados.reduce((a, s) => a + s.valor, 0);
 
 function Dashboard() {
+  const { data: lancamentos = [] } = useQuery({
+    queryKey: ["lancamentos"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("lancamentos").select("*");
+      if (error) throw error;
+      return data ?? [];
+    },
+  });
+
   const faturamentoMensal = meses.map((m) => ({ dia: m.label, valor: total(m.dados) }));
   const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor));
 
   const todos = meses.flatMap((m) => m.dados);
-  const totalGeral = total(todos);
-  const pendente = total(todos.filter((s) => !s.pago));
+  const totalBanco = lancamentos.reduce((a, l) => a + Number(l.valor ?? 0), 0);
+  const totalGeral = total(todos) + totalBanco;
+  const pendente =
+    total(todos.filter((s) => !s.pago)) +
+    lancamentos.filter((l) => !l.pago).reduce((a, l) => a + Number(l.valor ?? 0), 0);
   const recebido = totalGeral - pendente;
+
+  const totalServicos = todos.length + lancamentos.length;
+  const scannerMock = todos
+    .filter((s) => `${s.tipo} ${s.descricao}`.toLowerCase().includes("scanner"))
+    .reduce((a, s) => a + s.valor, 0);
+  const scannerBanco = lancamentos.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
+  const totalScanner = scannerMock + scannerBanco;
 
   const ultimos = [...servicosAgosto].reverse().slice(0, 5);
 
   const kpis = [
     { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
-    { label: "Recebido", valor: brl(recebido), sub: `${todos.length} lançamentos`, icon: Wrench, tone: "warning" },
+    { label: "Recebido", valor: brl(recebido), sub: `${totalServicos} lançamentos`, icon: Wrench, tone: "warning" },
     { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
+    { label: "Total de serviços", valor: String(totalServicos), sub: "Serviços realizados", icon: Wrench, tone: "primary" },
+    { label: "Arrecadado com scanner", valor: brl(totalScanner), sub: "Total em scanner", icon: Laptop, tone: "accent" },
     { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
+
 
   return (
     <div className="space-y-6">
