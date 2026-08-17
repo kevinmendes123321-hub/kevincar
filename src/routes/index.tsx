@@ -1,11 +1,16 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Car, DollarSign, Wrench, CheckCircle2, Plus, Bell } from "lucide-react";
+import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { faturamentoSemana, servicosDoDia, veiculos } from "@/lib/mock-data";
+import {
+  servicosAgosto,
+  servicosJulho,
+  servicosJunho,
+  veiculos,
+} from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -28,23 +33,38 @@ export const Route = createFileRoute("/")({
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+const meses = [
+  { label: "Junho", dados: servicosJunho },
+  { label: "Julho", dados: servicosJulho },
+  { label: "Agosto", dados: servicosAgosto },
+];
+
+const total = (dados: { valor: number }[]) => dados.reduce((a, s) => a + s.valor, 0);
+
 function Dashboard() {
-  const maxValor = Math.max(...faturamentoSemana.map((d) => d.valor));
+  const faturamentoMensal = meses.map((m) => ({ dia: m.label, valor: total(m.dados) }));
+  const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor));
+
+  const todos = meses.flatMap((m) => m.dados);
+  const totalGeral = total(todos);
+  const pendente = total(todos.filter((s) => !s.pago));
+  const recebido = totalGeral - pendente;
+
+  const ultimos = [...servicosAgosto].reverse().slice(0, 5);
   const emAndamento = veiculos.filter((v) => v.status === "Em serviço").length;
-  const prontos = veiculos.filter((v) => v.status === "Pronto").length;
 
   const kpis = [
-    { label: "Faturamento do dia", valor: brl(4120), sub: "+18% vs. ontem", icon: DollarSign, tone: "primary" },
-    { label: "Serviços do dia", valor: String(servicosDoDia.length), sub: "2 finalizados", icon: Wrench, tone: "warning" },
-    { label: "Veículos em andamento", valor: String(emAndamento), sub: "1 aguardando peça", icon: Car, tone: "accent" },
-    { label: "Prontos para entrega", valor: String(prontos), sub: "Avisar por WhatsApp", icon: CheckCircle2, tone: "primary" },
+    { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
+    { label: "Recebido", valor: brl(recebido), sub: `${todos.length} lançamentos`, icon: Wrench, tone: "warning" },
+    { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
+    { label: "Veículos em andamento", valor: String(emAndamento), sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle="Visão geral da oficina — segunda-feira, 17 de agosto"
+        subtitle="Visão geral da oficina — junho a agosto/2026"
         actions={
           <>
             <Button variant="warning">
@@ -87,11 +107,11 @@ function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Faturamento da semana</CardTitle>
+            <CardTitle className="text-base">Faturamento por mês</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex h-52 items-end gap-3">
-              {faturamentoSemana.map((d) => (
+              {faturamentoMensal.map((d) => (
                 <div key={d.dia} className="flex flex-1 flex-col items-center gap-2">
                   <span className="text-xs font-semibold text-muted-foreground">
                     {(d.valor / 1000).toFixed(1)}k
@@ -109,18 +129,26 @@ function Dashboard() {
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-base">Serviços do dia</CardTitle>
+            <CardTitle className="text-base">Últimos serviços</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            {servicosDoDia.map((s) => (
+            {ultimos.map((s) => (
               <div key={s.id} className="rounded-xl border border-border bg-background/60 p-3">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-foreground">{s.id}</span>
-                  <StatusBadge status={s.status} />
+                  <span className="text-sm font-semibold text-foreground">{s.data}</span>
+                  <span
+                    className={
+                      s.pago
+                        ? "rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-success"
+                        : "rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-semibold text-destructive"
+                    }
+                  >
+                    {s.pago ? "Pago" : "Pendente"}
+                  </span>
                 </div>
-                <p className="mt-1 text-sm text-foreground">{s.servico}</p>
+                <p className="mt-1 text-sm text-foreground">{s.descricao}</p>
                 <p className="text-xs text-muted-foreground">
-                  {s.veiculo} · {s.mecanico}
+                  {s.tipo} · {brl(s.valor)}
                 </p>
               </div>
             ))}
