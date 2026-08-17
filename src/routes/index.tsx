@@ -1,12 +1,17 @@
+import { useMemo, useState } from "react";
+import type { DateRange } from "react-day-picker";
 import { useQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop } from "lucide-react";
-
+import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop, CalendarIcon, X } from "lucide-react";
+import { format, parse, isWithinInterval, startOfDay, endOfDay, isValid } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import {
   servicosAgosto,
@@ -14,8 +19,13 @@ import {
   servicosJunho,
 } from "@/lib/mock-data";
 
-
 export const Route = createFileRoute("/")({
+  validateSearch: (search) => {
+    const result: { inicio?: string; fim?: string } = {};
+    if (typeof search["inicio"] === "string") result.inicio = search["inicio"];
+    if (typeof search["fim"] === "string") result.fim = search["fim"];
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "Dashboard | Kevin Car" },
@@ -44,7 +54,23 @@ const meses = [
 
 const total = (dados: { valor: number }[]) => dados.reduce((a, s) => a + s.valor, 0);
 
+function parseMockDate(value: string): Date | null {
+  // Mock dates are in DD/MM format, assume year 2026
+  const [dia, mes] = value.split("/");
+  if (!dia || !mes || dia === "00") return null;
+  const date = parse(`${dia}/${mes}/2026`, "dd/MM/yyyy", new Date());
+  return isValid(date) ? date : null;
+}
+
+function parseISODate(value: string): Date | null {
+  const date = new Date(value);
+  return isValid(date) ? date : null;
+}
+
 function Dashboard() {
+  const navigate = useNavigate({ from: "/" });
+  const search = useSearch({ from: "/" });
+
   const { data: lancamentos = [] } = useQuery({
     queryKey: ["lancamentos"],
     queryFn: async () => {
@@ -54,28 +80,96 @@ function Dashboard() {
     },
   });
 
-  const faturamentoMensal = meses.map((m) => ({ dia: m.label, valor: total(m.dados) }));
-  const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor));
+  const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const todos = meses.flatMap((m) => m.dados);
-  const totalBanco = lancamentos.reduce((a, l) => a + Number(l.valor ?? 0), 0);
-  const totalGeral = total(todos) + totalBanco;
+  const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
+  const fim = search["fim"] ? new Date(search["fim"]) : null;
+
+  const range = useMemo(() => {
+    if (inicio && fim) {
+      return { start: startOfDay(inicio), end: endOfDay(fim) };
+    }
+    return undefined;
+  }, [inicio, fim]);
+
+  const todosMock = useMemo(() => meses.flatMap((m) => m.dados), []);
+
+  const mockFiltrados = useMemo(() => {
+    if (!range) return todosMock;
+    return todosMock.filter((s) => {
+      const date = parseMockDate(s.data);
+      if (!date) return false;
+      return isWithinInterval(date, range);
+    });
+  }, [todosMock, range]);
+
+  const dbFiltrados = useMemo(() => {
+    if (!range) return lancamentos;
+    return lancamentos.filter((l) => {
+      const date = parseISODate(l.data);
+      if (!date) return false;
+      return isWithinInterval(date, range);
+    });
+  }, [lancamentos, range]);
+
+  const faturamentoMensal = useMemo(() => {
+    const labels = ["Junho", "Julho", "Agosto"];
+    return labels.map((label, idx) => {
+      const month = idx + 6; // June = 6
+      const mockTotal = mockFiltrados
+        .filter((s) => parseMockDate(s.data)?.getMonth() === month)
+        .reduce((a, s) => a + s.valor, 0);
+      const dbTotal = dbFiltrados
+        .filter((l) => parseISODate(l.data)?.getMonth() === month)
+        .reduce((a, l) => a + Number(l.valor ?? 0), 0);
+      return { dia: label, valor: mockTotal + dbTotal };
+    });
+  }, [mockFiltrados, dbFiltrados]);
+
+  const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor), 1);
+
+  const totalBanco = dbFiltrados.reduce((a, l) => a + Number(l.valor ?? 0), 0);
+  const totalMock = total(mockFiltrados);
+  const totalGeral = totalMock + totalBanco;
   const pendente =
-    total(todos.filter((s) => !s.pago)) +
-    lancamentos.filter((l) => !l.pago).reduce((a, l) => a + Number(l.valor ?? 0), 0);
+    total(mockFiltrados.filter((s) => !s.pago)) +
+    dbFiltrados.filter((l) => !l.pago).reduce((a, l) => a + Number(l.valor ?? 0), 0);
   const recebido = totalGeral - pendente;
 
-  const totalServicos = todos.length + lancamentos.length;
-  const scannerMock = todos
+  const totalServicos = mockFiltrados.length + dbFiltrados.length;
+  const scannerMock = mockFiltrados
     .filter((s) => `${s.tipo} ${s.descricao}`.toLowerCase().includes("scanner"))
     .reduce((a, s) => a + s.valor, 0);
-  const scannerBanco = lancamentos.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
+  const scannerBanco = dbFiltrados.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
   const totalScanner = scannerMock + scannerBanco;
 
-  const ultimos = [...servicosAgosto].reverse().slice(0, 5);
+  const ultimos = useMemo(() => {
+    const mockRows = mockFiltrados.map((s) => ({
+      id: s.id,
+      data: s.data,
+      descricao: s.descricao,
+      tipo: s.tipo,
+      valor: s.valor,
+      pago: s.pago,
+      date: parseMockDate(s.data),
+    }));
+    const dbRows = dbFiltrados.map((l) => ({
+      id: l.id,
+      data: format(parseISODate(l.data) ?? new Date(), "dd/MM"),
+      descricao: l.descricao,
+      tipo: "Serviço" as const,
+      valor: Number(l.valor ?? 0),
+      pago: l.pago,
+      date: parseISODate(l.data),
+    }));
+    return [...mockRows, ...dbRows]
+      .filter((r) => r.date)
+      .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
+      .slice(0, 5);
+  }, [mockFiltrados, dbFiltrados]);
 
   const kpis = [
-    { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
+    { label: "Faturamento total", valor: brl(totalGeral), sub: range ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}` : "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
     { label: "Recebido", valor: brl(recebido), sub: `${totalServicos} lançamentos`, icon: Wrench, tone: "warning" },
     { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
     { label: "Total de serviços", valor: String(totalServicos), sub: "Serviços realizados", icon: Wrench, tone: "primary" },
@@ -83,14 +177,62 @@ function Dashboard() {
     { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
+  function aplicarFiltro(novoRange: DateRange | undefined) {
+    if (novoRange?.from && novoRange?.to) {
+      navigate({
+        search: {
+          inicio: format(novoRange.from, "yyyy-MM-dd"),
+          fim: format(novoRange.to, "yyyy-MM-dd"),
+        },
+      });
+    } else {
+      navigate({ search: {} });
+    }
+    setCalendarOpen(false);
+  }
+
+  function limparFiltro() {
+    navigate({ search: {} });
+  }
+
+  const labelFiltro = range
+    ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
+    : "Filtrar por período";
+
+  const selectedRange = range ? { from: range.start, to: range.end } : undefined;
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle="Visão geral da oficina — junho a agosto/2026"
+        subtitle={range ? "Visão geral filtrada por período" : "Visão geral da oficina — junho a agosto/2026"}
         actions={
           <>
+            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <CalendarIcon className="h-4 w-4" />
+                  <span className="hidden sm:inline">{labelFiltro}</span>
+                  <span className="sm:hidden">Período</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="end">
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
+                  selected={selectedRange}
+                  onSelect={(selected) => aplicarFiltro(selected)}
+                  numberOfMonths={1}
+                  locale={ptBR}
+                />
+              </PopoverContent>
+            </Popover>
+            {range && (
+              <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                <X className="h-4 w-4" />
+              </Button>
+            )}
             <Button
               variant="warning"
               onClick={() => toast.info("Notificações por WhatsApp em breve")}
@@ -104,7 +246,6 @@ function Dashboard() {
             </Button>
           </>
         }
-
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -162,6 +303,9 @@ function Dashboard() {
             <CardTitle className="text-base">Últimos serviços</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
+            {ultimos.length === 0 && (
+              <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
+            )}
             {ultimos.map((s) => (
               <div key={s.id} className="rounded-xl border border-border bg-background/60 p-3">
                 <div className="flex items-center justify-between gap-2">
