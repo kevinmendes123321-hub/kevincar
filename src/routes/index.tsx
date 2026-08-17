@@ -20,8 +20,8 @@ import {
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => ({
-    inicio: typeof search.inicio === "string" ? search.inicio : "",
-    fim: typeof search.fim === "string" ? search.fim : "",
+    inicio: typeof search["inicio"] === "string" ? search["inicio"] : undefined,
+    fim: typeof search["fim"] === "string" ? search["fim"] : undefined,
   }),
   head: () => ({
     meta: [
@@ -79,12 +79,12 @@ function Dashboard() {
 
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const inicio = search.inicio ? new Date(search.inicio) : null;
-  const fim = search.fim ? new Date(search.fim) : null;
+  const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
+  const fim = search["fim"] ? new Date(search["fim"]) : null;
 
   const range = useMemo(() => {
     if (inicio && fim) {
-      return { from: startOfDay(inicio), to: endOfDay(fim) };
+      return { start: startOfDay(inicio), end: endOfDay(fim) };
     }
     return undefined;
   }, [inicio, fim]);
@@ -166,7 +166,7 @@ function Dashboard() {
   }, [mockFiltrados, dbFiltrados]);
 
   const kpis = [
-    { label: "Faturamento total", valor: brl(totalGeral), sub: range ? `${format(range.from, "dd/MM/yyyy")} a ${format(range.to, "dd/MM/yyyy")}` : "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
+    { label: "Faturamento total", valor: brl(totalGeral), sub: range ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}` : "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
     { label: "Recebido", valor: brl(recebido), sub: `${totalServicos} lançamentos`, icon: Wrench, tone: "warning" },
     { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
     { label: "Total de serviços", valor: String(totalServicos), sub: "Serviços realizados", icon: Wrench, tone: "primary" },
@@ -183,18 +183,20 @@ function Dashboard() {
         },
       });
     } else {
-      navigate({ search: { inicio: "", fim: "" } });
+      navigate({ search: { inicio: undefined, fim: undefined } });
     }
     setCalendarOpen(false);
   }
 
   function limparFiltro() {
-    navigate({ search: { inicio: "", fim: "" } });
+    navigate({ search: { inicio: undefined, fim: undefined } });
   }
 
   const labelFiltro = range
-    ? `${format(range.from, "dd/MM/yyyy")} - ${format(range.to, "dd/MM/yyyy")}`
+    ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Filtrar por período";
+
+  const selectedRange = range ? { from: range.start, to: range.end } : undefined;
 
   return (
     <div className="space-y-6">
@@ -215,8 +217,8 @@ function Dashboard() {
                 <Calendar
                   initialFocus
                   mode="range"
-                  defaultMonth={inicio ?? undefined}
-                  selected={range ? { from: range.from, to: range.to } : undefined}
+                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
+                  selected={selectedRange}
                   onSelect={(selected) => aplicarFiltro(selected)}
                   numberOfMonths={1}
                   locale={ptBR}
