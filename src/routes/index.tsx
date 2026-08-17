@@ -184,29 +184,26 @@ function Dashboard() {
     { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
-  function aplicarFiltro(novoRange: DateRange | undefined) {
-    if (novoRange?.from && novoRange?.to) {
+  function aplicarFiltro() {
+    if (dataInicio && dataFim) {
       navigate({
         search: {
-          inicio: format(novoRange.from, "yyyy-MM-dd"),
-          fim: format(novoRange.to, "yyyy-MM-dd"),
+          inicio: dataInicio,
+          fim: dataFim,
         },
       });
-    } else {
-      navigate({ search: {} });
     }
-    setCalendarOpen(false);
   }
 
   function limparFiltro() {
+    setDataInicio("");
+    setDataFim("");
     navigate({ search: {} });
   }
 
   const labelFiltro = range
     ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Filtrar por período";
-
-  const selectedRange = range ? { from: range.start, to: range.end } : undefined;
 
   return (
     <div className="space-y-6">
