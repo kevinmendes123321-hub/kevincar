@@ -54,7 +54,7 @@ function Dashboard() {
     { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
     { label: "Recebido", valor: brl(recebido), sub: `${todos.length} lançamentos`, icon: Wrench, tone: "warning" },
     { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
-    { label: "Veículos em andamento", valor: String(emAndamento), sub: "Na oficina hoje", icon: Car, tone: "primary" },
+    { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
   return (
