@@ -21,7 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { brl, servicosAgosto, servicosJunho, type ServicoAgosto } from "@/lib/mock-data";
+import { brl, servicosAgosto, servicosJunho, servicosJulho, type ServicoAgosto } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/ordens")({
@@ -44,10 +44,11 @@ export const Route = createFileRoute("/ordens")({
 });
 
 type Filtro = "todos" | "pagos" | "pendentes";
-type Mes = "junho/2026" | "agosto/2026";
+type Mes = "junho/2026" | "julho/2026" | "agosto/2026";
 
 const meses: { value: Mes; label: string; dados: ServicoAgosto[] }[] = [
   { value: "junho/2026", label: "Junho/2026", dados: servicosJunho },
+  { value: "julho/2026", label: "Julho/2026", dados: servicosJulho },
   { value: "agosto/2026", label: "Agosto/2026", dados: servicosAgosto },
 ];
 

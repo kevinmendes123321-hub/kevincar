@@ -57,7 +57,7 @@ export type ServicoAgosto = {
   id: string;
   data: string;
   descricao: string;
-  tipo: "Serviço" | "Scanner" | "Peça";
+  tipo: "Serviço" | "Scanner" | "Peça" | "Custo";
   valor: number;
   pago: boolean;
 };
@@ -154,6 +154,64 @@ export const servicosJunho: ServicoAgosto[] = [
   { id: "j57", data: "30/06", descricao: "Onix - Serviço (desconto aplicado)", tipo: "Serviço", valor: 50, pago: true },
   { id: "j58", data: "30/06", descricao: "Onix - Scanner", tipo: "Scanner", valor: 60, pago: true },
   { id: "j59", data: "30/06", descricao: "Siena - Serviço", tipo: "Serviço", valor: 50, pago: true },
+];
+
+export const servicosJulho: ServicoAgosto[] = [
+  { id: "ju1", data: "01/07", descricao: "HB20 - Serviço", tipo: "Serviço", valor: 300, pago: true },
+  { id: "ju2", data: "01/07", descricao: "Cerato - Serviço", tipo: "Serviço", valor: 60, pago: true },
+  { id: "ju3", data: "02/07", descricao: "Jeep - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "ju4", data: "02/07", descricao: "S10 - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "ju5", data: "02/07", descricao: "Mobi - Serviço", tipo: "Serviço", valor: 20, pago: true },
+  { id: "ju6", data: "02/07", descricao: "Palio - Serviço", tipo: "Serviço", valor: 20, pago: true },
+  { id: "ju7", data: "06/07", descricao: "Focus - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "ju8", data: "06/07", descricao: "Focus - Scanner", tipo: "Scanner", valor: 70, pago: true },
+  { id: "ju9", data: "06/07", descricao: "Courier - Serviço", tipo: "Serviço", valor: 100, pago: true },
+  { id: "ju10", data: "06/07", descricao: "Courier - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju11", data: "06/07", descricao: "Renault Captur - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "ju12", data: "06/07", descricao: "Gol - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "ju13", data: "07/07", descricao: "Onix - Alternador", tipo: "Peça", valor: 200, pago: true },
+  { id: "ju14", data: "07/07", descricao: "Corsa - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "ju15", data: "08/07", descricao: "Mobi - Serviço", tipo: "Serviço", valor: 150, pago: true },
+  { id: "ju16", data: "08/07", descricao: "Mobi - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju17", data: "09/07", descricao: "Argo - Scanner", tipo: "Scanner", valor: 70, pago: true },
+  { id: "ju18", data: "09/07", descricao: "Fiesta - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju19", data: "10/07", descricao: "Strada - Serviço", tipo: "Serviço", valor: 300, pago: true },
+  { id: "ju20", data: "10/07", descricao: "Strada - Módulo", tipo: "Peça", valor: 600, pago: true },
+  { id: "ju21", data: "10/07", descricao: "Strada - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju22", data: "10/07", descricao: "Strada - Conector (custo)", tipo: "Custo", valor: -30, pago: true },
+  { id: "ju23", data: "10/07", descricao: "Carrier - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "ju24", data: "10/07", descricao: "HB20 - Serviço", tipo: "Serviço", valor: 180, pago: true },
+  { id: "ju25", data: "13/07", descricao: "Strada - Reboque", tipo: "Serviço", valor: 50, pago: true },
+  { id: "ju26", data: "13/07", descricao: "Cerato - Boia", tipo: "Peça", valor: 80, pago: true },
+  { id: "ju27", data: "13/07", descricao: "S10 - Reboque", tipo: "Serviço", valor: 150, pago: true },
+  { id: "ju28", data: "14/07", descricao: "Argo - Serviço", tipo: "Serviço", valor: 200, pago: true },
+  { id: "ju29", data: "15/07", descricao: "Spin - Reboque", tipo: "Serviço", valor: 280, pago: true },
+  { id: "ju30", data: "16/07", descricao: "Strada - Serviço", tipo: "Serviço", valor: 55, pago: true },
+  { id: "ju31", data: "17/07", descricao: "VW - Alternador", tipo: "Peça", valor: 130, pago: true },
+  { id: "ju32", data: "17/07", descricao: "Tempra - Serviço", tipo: "Serviço", valor: 30, pago: true },
+  { id: "ju33", data: "20/07", descricao: "Palio - Farol", tipo: "Peça", valor: 50, pago: true },
+  { id: "ju34", data: "20/07", descricao: "Palio - Farol (Outro)", tipo: "Peça", valor: 50, pago: true },
+  { id: "ju35", data: "20/07", descricao: "Prisma - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju36", data: "20/07", descricao: "Siena - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "ju37", data: "20/07", descricao: "Siena - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju38", data: "21/07", descricao: "Strada - Painel", tipo: "Peça", valor: 200, pago: true },
+  { id: "ju39", data: "22/07", descricao: "Corsa - Serviço", tipo: "Serviço", valor: 100, pago: true },
+  { id: "ju40", data: "22/07", descricao: "Corsa - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "ju41", data: "23/07", descricao: "Cronos - Serviço", tipo: "Serviço", valor: 200, pago: true },
+  { id: "ju42", data: "23/07", descricao: "S10 - Serviço", tipo: "Serviço", valor: 150, pago: true },
+  { id: "ju43", data: "23/07", descricao: "Uno - Serviço", tipo: "Serviço", valor: 120, pago: true },
+  { id: "ju44", data: "23/07", descricao: "Fiorino - Serviço", tipo: "Serviço", valor: 60, pago: true },
+  { id: "ju45", data: "24/07", descricao: "Reboque - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "ju46", data: "27/07", descricao: "Copo da Bomba - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "ju47", data: "27/07", descricao: "Montana - Serviço", tipo: "Serviço", valor: 150, pago: true },
+  { id: "ju48", data: "27/07", descricao: "Boia - Serviço", tipo: "Serviço", valor: 30, pago: true },
+  { id: "ju49", data: "28/07", descricao: "Saveiro - Serviço", tipo: "Serviço", valor: 60, pago: true },
+  { id: "ju50", data: "28/07", descricao: "Kicks - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "ju51", data: "28/07", descricao: "Kicks - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "ju52", data: "28/07", descricao: "Kicks - Serviço", tipo: "Serviço", valor: 70, pago: true },
+  { id: "ju53", data: "29/07", descricao: "Palio - Serviço", tipo: "Serviço", valor: 70, pago: true },
+  { id: "ju54", data: "29/07", descricao: "Tracker - Serviço", tipo: "Serviço", valor: 70, pago: true },
+  { id: "ju55", data: "30/07", descricao: "Siena - Água do Para-brisa", tipo: "Serviço", valor: 20, pago: true },
 ];
 
 export const brl = (v: number) =>
