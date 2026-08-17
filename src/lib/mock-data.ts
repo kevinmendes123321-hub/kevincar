@@ -57,7 +57,7 @@ export type ServicoAgosto = {
   id: string;
   data: string;
   descricao: string;
-  tipo: "Serviço" | "Scanner" | "Peça";
+  tipo: "Serviço" | "Scanner" | "Peça" | "Custo";
   valor: number;
   pago: boolean;
 };
