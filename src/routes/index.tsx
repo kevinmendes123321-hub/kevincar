@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { toast } from "sonner";
 import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
+
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -64,14 +66,20 @@ function Dashboard() {
         subtitle="Visão geral da oficina — junho a agosto/2026"
         actions={
           <>
-            <Button variant="warning">
+            <Button
+              variant="warning"
+              onClick={() => toast.info("Notificações por WhatsApp em breve")}
+            >
               <Bell /> Avisar prontos
             </Button>
-            <Button>
-              <Plus /> Nova ordem
+            <Button asChild>
+              <Link to="/ordens">
+                <Plus /> Nova ordem
+              </Link>
             </Button>
           </>
         }
+
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
