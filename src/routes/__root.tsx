@@ -147,7 +147,15 @@ function RootComponent() {
             <div className="flex min-w-0 flex-1 flex-col">
               <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4">
                 <SidebarTrigger />
-                <span className="text-sm font-semibold text-foreground">Kevin Car</span>
+                <Link to="/" className="text-sm font-semibold text-foreground hover:opacity-80">
+                  Kevin Car
+                </Link>
+                <Link
+                  to="/"
+                  className="rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted"
+                >
+                  Dashboard
+                </Link>
                 <div className="ml-auto flex items-center gap-2">
                   <PwaInstallButton />
                   <SairButton />
