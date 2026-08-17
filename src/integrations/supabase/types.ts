@@ -14,7 +14,101 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      servicos_veiculo: {
+        Row: {
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          pago: boolean
+          valor: number
+          veiculo_id: string
+        }
+        Insert: {
+          created_at?: string
+          data?: string
+          descricao: string
+          id?: string
+          pago?: boolean
+          valor?: number
+          veiculo_id: string
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          pago?: boolean
+          valor?: number
+          veiculo_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicos_veiculo_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      veiculos: {
+        Row: {
+          ano: number | null
+          categoria: string | null
+          chassi: string | null
+          cliente: string | null
+          combustivel: string | null
+          cor: string | null
+          created_at: string
+          id: string
+          marca: string | null
+          modelo: string | null
+          municipio: string | null
+          observacoes: string | null
+          placa: string
+          renavam: string | null
+          uf: string | null
+          updated_at: string
+        }
+        Insert: {
+          ano?: number | null
+          categoria?: string | null
+          chassi?: string | null
+          cliente?: string | null
+          combustivel?: string | null
+          cor?: string | null
+          created_at?: string
+          id?: string
+          marca?: string | null
+          modelo?: string | null
+          municipio?: string | null
+          observacoes?: string | null
+          placa: string
+          renavam?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ano?: number | null
+          categoria?: string | null
+          chassi?: string | null
+          cliente?: string | null
+          combustivel?: string | null
+          cor?: string | null
+          created_at?: string
+          id?: string
+          marca?: string | null
+          modelo?: string | null
+          municipio?: string | null
+          observacoes?: string | null
+          placa?: string
+          renavam?: string | null
+          uf?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
