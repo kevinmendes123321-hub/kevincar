@@ -243,6 +243,27 @@ function ServicosPage() {
             <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <input
+              ref={inputFoto}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void aoEscolherFoto(file);
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={lendoPlaca}
+              onClick={() => inputFoto.current?.click()}
+            >
+              {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+              Ler placa e preencher
+            </Button>
             <div className="space-y-2">
               <Label htmlFor="data">Data</Label>
               <Input
@@ -261,6 +282,7 @@ function ServicosPage() {
                 onChange={(e) => setForm({ ...form, descricao: e.target.value })}
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="valor">Valor (R$)</Label>
               <Input
