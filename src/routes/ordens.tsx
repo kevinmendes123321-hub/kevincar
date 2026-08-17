@@ -327,18 +327,31 @@ function ServicosPage() {
                         <TableCell className="text-muted-foreground">{item.tipo}</TableCell>
                         <TableCell className="text-right tabular-nums">{brl(item.valor)}</TableCell>
                         <TableCell className="text-right">
-                          <span
-                            className={cn(
-                              "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
-                              item.pago
-                                ? "bg-primary/15 text-success"
-                                : "bg-destructive/10 text-destructive",
+                          <div className="inline-flex items-center gap-2">
+                            <span
+                              className={cn(
+                                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+                                item.pago
+                                  ? "bg-primary/15 text-success"
+                                  : "bg-destructive/10 text-destructive",
+                              )}
+                            >
+                              {item.pago ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
+                              {item.pago ? "Pago" : "Pendente"}
+                            </span>
+                            {item.dbId && (
+                              <Button
+                                size="icon"
+                                variant="ghost"
+                                aria-label="Excluir lançamento"
+                                onClick={() => remover.mutate(item.dbId!)}
+                              >
+                                <Trash2 className="h-4 w-4 text-destructive" />
+                              </Button>
                             )}
-                          >
-                            {item.pago ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
-                            {item.pago ? "Pago" : "Pendente"}
-                          </span>
+                          </div>
                         </TableCell>
+
                       </TableRow>
                     ))}
                   </Fragment>
