@@ -20,10 +20,12 @@ import {
 } from "@/lib/mock-data";
 
 export const Route = createFileRoute("/")({
-  validateSearch: (search) => ({
-    inicio: typeof search["inicio"] === "string" ? search["inicio"] : undefined,
-    fim: typeof search["fim"] === "string" ? search["fim"] : undefined,
-  }),
+  validateSearch: (search) => {
+    const result: { inicio?: string; fim?: string } = {};
+    if (typeof search["inicio"] === "string") result.inicio = search["inicio"];
+    if (typeof search["fim"] === "string") result.fim = search["fim"];
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "Dashboard | Kevin Car" },
