@@ -60,18 +60,100 @@ export const Route = createFileRoute("/ordens")({
 type Filtro = "todos" | "pagos" | "pendentes";
 type Mes = "junho/2026" | "julho/2026" | "agosto/2026";
 
-const meses: { value: Mes; label: string; dados: ServicoAgosto[] }[] = [
-  { value: "junho/2026", label: "Junho/2026", dados: servicosJunho },
-  { value: "julho/2026", label: "Julho/2026", dados: servicosJulho },
-  { value: "agosto/2026", label: "Agosto/2026", dados: servicosAgosto },
+const meses: { value: Mes; label: string; mesNum: number; ano: number; dados: ServicoAgosto[] }[] = [
+  { value: "junho/2026", label: "Junho/2026", mesNum: 6, ano: 2026, dados: servicosJunho },
+  { value: "julho/2026", label: "Julho/2026", mesNum: 7, ano: 2026, dados: servicosJulho },
+  { value: "agosto/2026", label: "Agosto/2026", mesNum: 8, ano: 2026, dados: servicosAgosto },
 ];
+
+type Item = ServicoAgosto & { dbId?: string };
+
+type LancamentoRow = {
+  id: string;
+  data: string;
+  descricao: string;
+  valor: number;
+  pago: boolean;
+};
 
 function ServicosPage() {
   const [mes, setMes] = useState<Mes>("junho/2026");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [aberto, setAberto] = useState(false);
+  const [form, setForm] = useState({
+    data: new Date().toISOString().slice(0, 10),
+    descricao: "",
+    valor: "",
+    pago: true,
+  });
 
-  const dados = meses.find((m) => m.value === mes)!.dados;
+  const queryClient = useQueryClient();
+  const mesAtual = meses.find((m) => m.value === mes)!;
+
+  const { data: lancamentos = [] } = useQuery({
+    queryKey: ["lancamentos"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamentos")
+        .select("*")
+        .order("data", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as LancamentoRow[];
+    },
+  });
+
+  const criar = useMutation({
+    mutationFn: async () => {
+      const { error } = await supabase.from("lancamentos").insert({
+        data: form.data,
+        descricao: form.descricao.trim(),
+        valor: Number(form.valor.replace(",", ".")) || 0,
+        pago: form.pago,
+      });
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Lançamento salvo");
+      setAberto(false);
+      setForm({ data: new Date().toISOString().slice(0, 10), descricao: "", valor: "", pago: true });
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const remover = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("lancamentos").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Lançamento excluído");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const dados = useMemo<Item[]>(() => {
+    const doBanco: Item[] = lancamentos
+      .filter((l) => {
+        const [ano, m] = l.data.split("-").map(Number);
+        return ano === mesAtual.ano && m === mesAtual.mesNum;
+      })
+      .map((l) => {
+        const [, m, d] = l.data.split("-");
+        return {
+          id: `db-${l.id}`,
+          dbId: l.id,
+          data: `${d}/${m}`,
+          descricao: l.descricao,
+          tipo: "Serviço" as ServicoAgosto["tipo"],
+          valor: Number(l.valor),
+          pago: l.pago,
+        };
+      });
+    return [...mesAtual.dados, ...doBanco];
+  }, [lancamentos, mesAtual]);
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
   const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
@@ -88,7 +170,7 @@ function ServicosPage() {
   }, [busca, filtro, dados]);
 
   const grupos = useMemo(() => {
-    const mapa = new Map<string, typeof dados>();
+    const mapa = new Map<string, Item[]>();
     for (const item of lista) {
       const atual = mapa.get(item.data) ?? [];
       atual.push(item);
@@ -101,13 +183,72 @@ function ServicosPage() {
     <div className="space-y-6">
       <PageHeader
         title="Serviços realizados"
-        subtitle={`${dados.length} lançamentos em ${meses.find((m) => m.value === mes)?.label}`}
+        subtitle={`${dados.length} lançamentos em ${mesAtual.label}`}
         actions={
-          <Button>
+          <Button onClick={() => setAberto(true)}>
             <Plus /> Novo lançamento
           </Button>
         }
       />
+
+      <Dialog open={aberto} onOpenChange={setAberto}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Novo lançamento</DialogTitle>
+            <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="data">Data</Label>
+              <Input
+                id="data"
+                type="date"
+                value={form.data}
+                onChange={(e) => setForm({ ...form, data: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="descricao">Descrição</Label>
+              <Input
+                id="descricao"
+                placeholder="Ex.: Onix - Scanner"
+                value={form.descricao}
+                onChange={(e) => setForm({ ...form, descricao: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="valor">Valor (R$)</Label>
+              <Input
+                id="valor"
+                inputMode="decimal"
+                placeholder="0,00"
+                value={form.valor}
+                onChange={(e) => setForm({ ...form, valor: e.target.value })}
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <Checkbox
+                id="pago"
+                checked={form.pago}
+                onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
+              />
+              <Label htmlFor="pago">Pago</Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAberto(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => criar.mutate()}
+              disabled={!form.descricao.trim() || criar.isPending}
+            >
+              Salvar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi icon={Wallet} label="Total faturado" valor={brl(total)} tone="default" />
