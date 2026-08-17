@@ -10,7 +10,6 @@ import {
   CalendarDays,
   BarChart3,
   HardHat,
-  Zap,
 } from "lucide-react";
 
 import {
