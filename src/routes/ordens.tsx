@@ -48,6 +48,7 @@ type Mes = "junho/2026" | "agosto/2026";
 
 const meses: { value: Mes; label: string; dados: ServicoAgosto[] }[] = [
   { value: "junho/2026", label: "Junho/2026", dados: servicosJunho },
+  { value: "julho/2026", label: "Julho/2026", dados: servicosJulho },
   { value: "agosto/2026", label: "Agosto/2026", dados: servicosAgosto },
 ];
 
