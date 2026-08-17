@@ -209,34 +209,50 @@ function Dashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle={range ? "Visão geral filtrada por período" : "Visão geral da oficina — junho a agosto/2026"}
+        subtitle={range ? `Visão geral filtrada: ${labelFiltro}` : "Visão geral da oficina — junho a agosto/2026"}
         actions={
           <>
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <CalendarIcon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{labelFiltro}</span>
-                  <span className="sm:hidden">Período</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <Calendar
-                  initialFocus
-                  mode="range"
-                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
-                  selected={selectedRange}
-                  onSelect={(selected) => aplicarFiltro(selected)}
-                  numberOfMonths={1}
-                  locale={ptBR}
+            <div className="flex flex-wrap items-end gap-2 rounded-xl border border-border bg-card p-2 shadow-sm">
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="data-inicio" className="text-xs text-muted-foreground">
+                  De
+                </Label>
+                <Input
+                  id="data-inicio"
+                  type="date"
+                  value={dataInicio}
+                  onChange={(e) => setDataInicio(e.target.value)}
+                  className="h-9 w-auto min-w-[140px]"
                 />
-              </PopoverContent>
-            </Popover>
-            {range && (
-              <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
-                <X className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label htmlFor="data-fim" className="text-xs text-muted-foreground">
+                  Até
+                </Label>
+                <Input
+                  id="data-fim"
+                  type="date"
+                  value={dataFim}
+                  onChange={(e) => setDataFim(e.target.value)}
+                  className="h-9 w-auto min-w-[140px]"
+                />
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={aplicarFiltro}
+                disabled={!dataInicio || !dataFim}
+                className="gap-1"
+              >
+                <CalendarIcon className="h-4 w-4" />
+                Filtrar
               </Button>
-            )}
+              {range && (
+                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+            </div>
             <Button
               variant="warning"
               onClick={() => toast.info("Notificações por WhatsApp em breve")}
