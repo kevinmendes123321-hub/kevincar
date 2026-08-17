@@ -47,6 +47,36 @@ export type Database = {
         }
         Relationships: []
       }
+      lancamentos: {
+        Row: {
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          pago: boolean
+          updated_at: string
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          data?: string
+          descricao: string
+          id?: string
+          pago?: boolean
+          updated_at?: string
+          valor?: number
+        }
+        Update: {
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          pago?: boolean
+          updated_at?: string
+          valor?: number
+        }
+        Relationships: []
+      }
       servicos_veiculo: {
         Row: {
           created_at: string
