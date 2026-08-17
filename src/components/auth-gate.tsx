@@ -97,6 +97,9 @@ function LoginScreen() {
               </>
             )}
           </Button>
+          <div className="pt-2">
+            <PwaInstallButton />
+          </div>
         </div>
       </form>
     </div>
