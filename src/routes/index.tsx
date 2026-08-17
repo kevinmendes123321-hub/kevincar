@@ -177,7 +177,7 @@ function Dashboard() {
     { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
   ] as const;
 
-  function aplicarFiltro(novoRange: { from?: Date; to?: Date } | undefined) {
+  function aplicarFiltro(novoRange: DateRange | undefined) {
     if (novoRange?.from && novoRange?.to) {
       navigate({
         search: {
@@ -186,13 +186,13 @@ function Dashboard() {
         },
       });
     } else {
-      navigate({ search: { inicio: undefined, fim: undefined } });
+      navigate({ search: {} });
     }
     setCalendarOpen(false);
   }
 
   function limparFiltro() {
-    navigate({ search: { inicio: undefined, fim: undefined } });
+    navigate({ search: {} });
   }
 
   const labelFiltro = range
