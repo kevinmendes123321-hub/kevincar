@@ -295,7 +295,7 @@ function ServicosPage() {
       />
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Novo lançamento</DialogTitle>
             <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
@@ -312,6 +312,39 @@ function ServicosPage() {
                 if (file) void aoEscolherFoto(file);
               }}
             />
+
+            <div className="space-y-2">
+              <Label htmlFor="data">📅 Data</Label>
+              <Input
+                id="data"
+                type="date"
+                value={form.data}
+                onChange={(e) => setForm({ ...form, data: e.target.value })}
+              />
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="veiculo">🚗 Veículo</Label>
+                <Input
+                  id="veiculo"
+                  placeholder="Ex.: Onix"
+                  value={form.veiculo}
+                  onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="placa">🔢 Placa</Label>
+                <Input
+                  id="placa"
+                  placeholder="ABC1D23"
+                  className="uppercase"
+                  value={form.placa}
+                  onChange={(e) => setForm({ ...form, placa: e.target.value.toUpperCase() })}
+                />
+              </div>
+            </div>
+
             <Button
               type="button"
               variant="outline"
@@ -322,27 +355,25 @@ function ServicosPage() {
               {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
               Ler placa e preencher
             </Button>
+
             <div className="space-y-2">
-              <Label htmlFor="data">Data</Label>
-              <Input
-                id="data"
-                type="date"
-                value={form.data}
-                onChange={(e) => setForm({ ...form, data: e.target.value })}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="descricao">Descrição</Label>
-              <Input
-                id="descricao"
-                placeholder="Ex.: Onix - Scanner"
-                value={form.descricao}
-                onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              />
+              <Label>🔧 Serviço realizado</Label>
+              <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="Selecione o serviço" />
+                </SelectTrigger>
+                <SelectContent>
+                  {SERVICOS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {s}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="valor">Valor (R$)</Label>
+              <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
               <Input
                 id="valor"
                 inputMode="decimal"
@@ -351,6 +382,46 @@ function ServicosPage() {
                 onChange={(e) => setForm({ ...form, valor: e.target.value })}
               />
             </div>
+
+            <div className="space-y-2 rounded-xl border p-3">
+              <Label>☑ Utilizou scanner?</Label>
+              <div className="flex gap-2">
+                {[true, false].map((op) => (
+                  <Button
+                    key={String(op)}
+                    type="button"
+                    size="sm"
+                    variant={form.usouScanner === op ? "default" : "outline"}
+                    onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
+                  >
+                    {op ? "Sim" : "Não"}
+                  </Button>
+                ))}
+              </div>
+              {form.usouScanner && (
+                <div className="space-y-2 pt-2">
+                  <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
+                  <Input
+                    id="valorScanner"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={form.valorScanner}
+                    onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
+                  />
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
+              <Input
+                id="observacoes"
+                placeholder="Detalhes do atendimento"
+                value={form.observacoes}
+                onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+              />
+            </div>
+
             <div className="flex items-center gap-2">
               <Checkbox
                 id="pago"
@@ -359,6 +430,21 @@ function ServicosPage() {
               />
               <Label htmlFor="pago">Pago</Label>
             </div>
+
+            <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Valor do serviço</span>
+                <span className="tabular-nums">{brl(valorServico)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-muted-foreground">Valor do scanner</span>
+                <span className="tabular-nums">{brl(valorScanner)}</span>
+              </div>
+              <div className="flex justify-between border-t pt-1 font-bold">
+                <span>Total do lançamento</span>
+                <span className="tabular-nums">{brl(totalLancamento)}</span>
+              </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setAberto(false)}>
@@ -366,13 +452,14 @@ function ServicosPage() {
             </Button>
             <Button
               onClick={() => criar.mutate()}
-              disabled={!form.descricao.trim() || criar.isPending}
+              disabled={!form.veiculo.trim() || !form.servico || criar.isPending}
             >
               Salvar
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
