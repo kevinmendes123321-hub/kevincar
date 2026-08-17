@@ -52,3 +52,47 @@ export const servicosDoDia = [
   { id: "OS-1044", veiculo: "HB20 Comfort · PLM-7C90", servico: "Motor de partida", mecanico: "Cleber", status: "Aguardando peça" as const },
   { id: "OS-1045", veiculo: "Strada Freedom · OZK-5T31", servico: "Instalação de som", mecanico: "Diego", status: "Pronto" as const },
 ];
+
+export type ServicoAgosto = {
+  id: string;
+  data: string;
+  descricao: string;
+  tipo: "Serviço" | "Scanner" | "Peça";
+  valor: number;
+  pago: boolean;
+};
+
+export const servicosAgosto: ServicoAgosto[] = [
+  { id: "1", data: "31/07", descricao: "Onix - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "2", data: "31/07", descricao: "Scanner", tipo: "Scanner", valor: 70, pago: true },
+  { id: "3", data: "03/08", descricao: "Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "4", data: "03/08", descricao: "Cobalt - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "5", data: "03/08", descricao: "Cobalt - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "6", data: "04/08", descricao: "Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "7", data: "04/08", descricao: "Strada - Serviço", tipo: "Serviço", valor: 100, pago: true },
+  { id: "8", data: "06/08", descricao: "Courier - Serviço", tipo: "Serviço", valor: 120, pago: true },
+  { id: "9", data: "06/08", descricao: "Courier - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "10", data: "07/08", descricao: "HB20 - Serviço", tipo: "Serviço", valor: 400, pago: true },
+  { id: "11", data: "07/08", descricao: "HB20 - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "12", data: "07/08", descricao: "Gol - Serviço", tipo: "Serviço", valor: 70, pago: true },
+  { id: "13", data: "10/08", descricao: "Palio", tipo: "Serviço", valor: 80, pago: true },
+  { id: "14", data: "10/08", descricao: "Doblo - Serviço", tipo: "Serviço", valor: 80, pago: true },
+  { id: "15", data: "10/08", descricao: "Doblo - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "16", data: "10/08", descricao: "Corsa - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "17", data: "10/08", descricao: "Fox - Arranque", tipo: "Peça", valor: 130, pago: true },
+  { id: "18", data: "11/08", descricao: "I30 - Serviço", tipo: "Serviço", valor: 200, pago: true },
+  { id: "19", data: "12/08", descricao: "Honda - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "20", data: "13/08", descricao: "Onix - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "21", data: "14/08", descricao: "Palio - Serviço", tipo: "Serviço", valor: 50, pago: true },
+  { id: "22", data: "14/08", descricao: "Palio - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "23", data: "14/08", descricao: "HB20 - Serviço", tipo: "Serviço", valor: 40, pago: true },
+  { id: "24", data: "14/08", descricao: "HB20 - Scanner", tipo: "Scanner", valor: 60, pago: true },
+  { id: "25", data: "15/08", descricao: "Serviço (Sábado)", tipo: "Serviço", valor: 40, pago: false },
+  { id: "26", data: "17/08", descricao: "Cerato - Serviço", tipo: "Serviço", valor: 180, pago: false },
+  { id: "27", data: "17/08", descricao: "Cerato - Scanner", tipo: "Scanner", valor: 60, pago: false },
+  { id: "28", data: "17/08", descricao: "Etios - Serviço", tipo: "Serviço", valor: 120, pago: true },
+  { id: "29", data: "17/08", descricao: "Farol de Milha", tipo: "Peça", valor: 30, pago: false },
+];
+
+export const brl = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
