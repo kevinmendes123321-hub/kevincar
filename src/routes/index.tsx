@@ -49,7 +49,6 @@ function Dashboard() {
   const recebido = totalGeral - pendente;
 
   const ultimos = [...servicosAgosto].reverse().slice(0, 5);
-  const emAndamento = veiculos.filter((v) => v.status === "Em serviço").length;
 
   const kpis = [
     { label: "Faturamento total", valor: brl(totalGeral), sub: "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
