@@ -1,8 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { lerPlaca } from "@/lib/placa.functions";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -81,12 +84,54 @@ function ServicosPage() {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
+  const [lendoPlaca, setLendoPlaca] = useState(false);
+  const inputFoto = useRef<HTMLInputElement>(null);
+  const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState({
     data: new Date().toISOString().slice(0, 10),
     descricao: "",
     valor: "",
     pago: true,
   });
+
+  async function aoEscolherFoto(file: File) {
+    setLendoPlaca(true);
+    try {
+      const imagem = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Falha ao ler a imagem"));
+        reader.readAsDataURL(file);
+      });
+
+      const resultado = await lerPlacaFn({ data: { imagem } });
+      if (!resultado.ok || !resultado.dados) {
+        toast.error(resultado.erro ?? "Não foi possível ler a placa");
+        return;
+      }
+      const placa = resultado.dados.placa.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+
+      const { data: veiculo } = await supabase
+        .from("veiculos")
+        .select("modelo, marca")
+        .eq("placa", placa)
+        .maybeSingle();
+
+      const modelo = veiculo?.modelo || resultado.dados.modelo || resultado.dados.marca || "";
+      const descricao = modelo ? `${modelo} (${placa}) - ` : `${placa} - `;
+      setForm((f) => ({ ...f, descricao }));
+      toast.success(`Placa lida: ${placa}`, {
+        description: veiculo ? "Veículo encontrado no cadastro." : "Complete a descrição do serviço.",
+      });
+    } catch (e) {
+      console.error(e);
+      toast.error("Não foi possível ler a placa");
+    } finally {
+      setLendoPlaca(false);
+      if (inputFoto.current) inputFoto.current.value = "";
+    }
+  }
+
 
   const queryClient = useQueryClient();
   const mesAtual = meses.find((m) => m.value === mes)!;
@@ -198,6 +243,27 @@ function ServicosPage() {
             <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
+            <input
+              ref={inputFoto}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void aoEscolherFoto(file);
+              }}
+            />
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={lendoPlaca}
+              onClick={() => inputFoto.current?.click()}
+            >
+              {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+              Ler placa e preencher
+            </Button>
             <div className="space-y-2">
               <Label htmlFor="data">Data</Label>
               <Input
@@ -216,6 +282,7 @@ function ServicosPage() {
                 onChange={(e) => setForm({ ...form, descricao: e.target.value })}
               />
             </div>
+
             <div className="space-y-2">
               <Label htmlFor="valor">Valor (R$)</Label>
               <Input
