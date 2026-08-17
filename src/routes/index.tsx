@@ -1,16 +1,19 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell } from "lucide-react";
+import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop } from "lucide-react";
 
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
 import {
   servicosAgosto,
   servicosJulho,
   servicosJunho,
 } from "@/lib/mock-data";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
