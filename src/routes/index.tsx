@@ -1,17 +1,15 @@
 import { useMemo, useState } from "react";
-import type { DateRange } from "react-day-picker";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop, CalendarIcon, X } from "lucide-react";
 import { format, parse, isWithinInterval, startOfDay, endOfDay, isValid } from "date-fns";
-import { ptBR } from "date-fns/locale";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import {
   servicosAgosto,
