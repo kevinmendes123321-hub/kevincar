@@ -1,0 +1,91 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  LayoutDashboard,
+  Users,
+  Car,
+  Wrench,
+  Package,
+  Receipt,
+  CalendarDays,
+  BarChart3,
+  HardHat,
+  Zap,
+} from "lucide-react";
+
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarGroupContent,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from "@/components/ui/sidebar";
+
+const operacao = [
+  { title: "Dashboard", url: "/", icon: LayoutDashboard },
+  { title: "Clientes", url: "/clientes", icon: Users },
+  { title: "Veículos", url: "/veiculos", icon: Car },
+  { title: "Ordens de serviço", url: "/ordens", icon: Wrench },
+  { title: "Agenda", url: "/agenda", icon: CalendarDays },
+];
+
+const gestao = [
+  { title: "Orçamentos", url: "/orcamentos", icon: Receipt },
+  { title: "Estoque", url: "/estoque", icon: Package },
+  { title: "Mecânicos", url: "/mecanicos", icon: HardHat },
+  { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
+];
+
+export function AppSidebar() {
+  const { state } = useSidebar();
+  const collapsed = state === "collapsed";
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+
+  const renderItems = (items: typeof operacao) => (
+    <SidebarMenu>
+      {items.map((item) => (
+        <SidebarMenuItem key={item.url}>
+          <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
+            <Link to={item.url} className="flex items-center gap-3">
+              <item.icon className="h-4 w-4" />
+              {!collapsed && <span>{item.title}</span>}
+            </Link>
+          </SidebarMenuButton>
+        </SidebarMenuItem>
+      ))}
+    </SidebarMenu>
+  );
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
+        <div className="flex items-center gap-3">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary">
+            <Zap className="h-5 w-5 text-primary-foreground" />
+          </span>
+          {!collapsed && (
+            <div className="leading-tight">
+              <p className="text-sm font-bold tracking-tight">Barrão</p>
+              <p className="text-xs text-sidebar-foreground/60">Auto Elétrica</p>
+            </div>
+          )}
+        </div>
+      </SidebarHeader>
+
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarGroupLabel>Operação</SidebarGroupLabel>
+          <SidebarGroupContent>{renderItems(operacao)}</SidebarGroupContent>
+        </SidebarGroup>
+        <SidebarGroup>
+          <SidebarGroupLabel>Gestão</SidebarGroupLabel>
+          <SidebarGroupContent>{renderItems(gestao)}</SidebarGroupContent>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  );
+}
