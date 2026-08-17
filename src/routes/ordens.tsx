@@ -44,7 +44,7 @@ export const Route = createFileRoute("/ordens")({
 });
 
 type Filtro = "todos" | "pagos" | "pendentes";
-type Mes = "junho/2026" | "agosto/2026";
+type Mes = "junho/2026" | "julho/2026" | "agosto/2026";
 
 const meses: { value: Mes; label: string; dados: ServicoAgosto[] }[] = [
   { value: "junho/2026", label: "Junho/2026", dados: servicosJunho },
