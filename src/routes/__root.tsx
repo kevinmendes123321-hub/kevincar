@@ -80,14 +80,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Barrão Auto Elétrica | Gestão de Oficina" },
+      { title: "Kevin Car | Gestão de Oficina" },
       {
         name: "description",
         content:
-          "Sistema de gestão da Barrão Auto Elétrica: clientes, veículos, ordens de serviço e faturamento.",
+          "Sistema de gestão da Kevin Car: clientes, veículos, ordens de serviço e faturamento.",
       },
-      { name: "author", content: "Barrão Auto Elétrica" },
-      { property: "og:title", content: "Barrão Auto Elétrica | Gestão de Oficina" },
+      { name: "author", content: "Kevin Car" },
+      { property: "og:title", content: "Kevin Car | Gestão de Oficina" },
       {
         property: "og:description",
         content: "Controle completo da oficina em um painel moderno e simples de usar.",
@@ -106,7 +106,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
   }),
   shellComponent: RootShell,
@@ -140,7 +140,7 @@ function RootComponent() {
           <div className="flex min-w-0 flex-1 flex-col">
             <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4">
               <SidebarTrigger />
-              <span className="text-sm font-semibold text-foreground">Barrão Auto Elétrica</span>
+              <span className="text-sm font-semibold text-foreground">Kevin Car</span>
               <span className="ml-auto flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
                 KM
               </span>

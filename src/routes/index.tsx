@@ -15,13 +15,13 @@ import {
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Dashboard | Barrão Auto Elétrica" },
+      { title: "Dashboard | Kevin Car" },
       {
         name: "description",
         content:
-          "Painel de gestão da Barrão Auto Elétrica: faturamento do dia, serviços em andamento e veículos na oficina.",
+          "Painel de gestão da Kevin Car: faturamento do dia, serviços em andamento e veículos na oficina.",
       },
-      { property: "og:title", content: "Dashboard | Barrão Auto Elétrica" },
+      { property: "og:title", content: "Dashboard | Kevin Car" },
       {
         property: "og:description",
         content: "Faturamento, ordens de serviço e veículos em andamento em um só painel.",

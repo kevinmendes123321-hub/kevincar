@@ -5,9 +5,9 @@ import { EmBreve } from "@/components/em-breve";
 export const Route = createFileRoute("/estoque")({
   head: () => ({
     meta: [
-      { title: "Estoque | Barrão Auto Elétrica" },
-      { name: "description", content: "Controle de peças, entradas e níveis mínimos na Barrão Auto Elétrica." },
-      { property: "og:title", content: "Estoque | Barrão Auto Elétrica" },
+      { title: "Estoque | Kevin Car" },
+      { name: "description", content: "Controle de peças, entradas e níveis mínimos na Kevin Car." },
+      { property: "og:title", content: "Estoque | Kevin Car" },
       { property: "og:description", content: "Controle de peças, entradas e níveis mínimos." },
     ],
   }),

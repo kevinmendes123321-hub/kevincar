@@ -41,12 +41,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/clientes")({
   head: () => ({
     meta: [
-      { title: "Clientes | Barrão Auto Elétrica" },
+      { title: "Clientes | Kevin Car" },
       {
         name: "description",
-        content: "Cadastro de clientes da Barrão Auto Elétrica com contatos, cidade e veículos vinculados.",
+        content: "Cadastro de clientes da Kevin Car com contatos, cidade e veículos vinculados.",
       },
-      { property: "og:title", content: "Clientes | Barrão Auto Elétrica" },
+      { property: "og:title", content: "Clientes | Kevin Car" },
       {
         property: "og:description",
         content: "Gerencie o cadastro de clientes e os veículos vinculados a cada um.",

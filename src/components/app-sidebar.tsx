@@ -1,4 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
+import logoAsset from "@/assets/kevincar.png.asset.json";
 import {
   LayoutDashboard,
   Users,
@@ -9,7 +10,6 @@ import {
   CalendarDays,
   BarChart3,
   HardHat,
-  Zap,
 } from "lucide-react";
 
 import {
@@ -64,17 +64,18 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary">
-            <Zap className="h-5 w-5 text-primary-foreground" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
+            <img src={logoAsset.url} alt="Kevin Car" className="h-9 w-9 object-cover" />
           </span>
           {!collapsed && (
             <div className="leading-tight">
-              <p className="text-sm font-bold tracking-tight">Barrão</p>
-              <p className="text-xs text-sidebar-foreground/60">Auto Elétrica</p>
+              <p className="text-sm font-bold tracking-tight">Kevin Car</p>
+              <p className="text-xs text-sidebar-foreground/60">Oficina & Auto Elétrica</p>
             </div>
           )}
         </div>
       </SidebarHeader>
+
 
       <SidebarContent>
         <SidebarGroup>

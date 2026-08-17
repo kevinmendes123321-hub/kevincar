@@ -41,13 +41,13 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/ordens")({
   head: () => ({
     meta: [
-      { title: "Serviços realizados | Barrão Auto Elétrica" },
+      { title: "Serviços realizados | Kevin Car" },
       {
         name: "description",
         content:
-          "Controle dos serviços realizados na Barrão Auto Elétrica, com valores recebidos e pendentes.",
+          "Controle dos serviços realizados na Kevin Car, com valores recebidos e pendentes.",
       },
-      { property: "og:title", content: "Serviços realizados | Barrão Auto Elétrica" },
+      { property: "og:title", content: "Serviços realizados | Kevin Car" },
       {
         property: "og:description",
         content: "Lançamentos por data, valores de serviço, scanner e status de pagamento.",
