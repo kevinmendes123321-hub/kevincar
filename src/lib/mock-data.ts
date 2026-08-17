@@ -178,7 +178,7 @@ export const servicosJulho: ServicoAgosto[] = [
   { id: "ju19", data: "10/07", descricao: "Strada - Serviço", tipo: "Serviço", valor: 300, pago: true },
   { id: "ju20", data: "10/07", descricao: "Strada - Módulo", tipo: "Peça", valor: 600, pago: true },
   { id: "ju21", data: "10/07", descricao: "Strada - Scanner", tipo: "Scanner", valor: 60, pago: true },
-  { id: "ju22", data: "10/07", descricao: "Strada - Conector (custo)", tipo: "Custo", valor: -30, pago: false },
+  { id: "ju22", data: "10/07", descricao: "Strada - Conector (custo)", tipo: "Custo", valor: -30, pago: true },
   { id: "ju23", data: "10/07", descricao: "Carrier - Serviço", tipo: "Serviço", valor: 80, pago: true },
   { id: "ju24", data: "10/07", descricao: "HB20 - Serviço", tipo: "Serviço", valor: 180, pago: true },
   { id: "ju25", data: "13/07", descricao: "Strada - Reboque", tipo: "Serviço", valor: 50, pago: true },
