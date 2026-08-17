@@ -81,12 +81,54 @@ function ServicosPage() {
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
+  const [lendoPlaca, setLendoPlaca] = useState(false);
+  const inputFoto = useRef<HTMLInputElement>(null);
+  const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState({
     data: new Date().toISOString().slice(0, 10),
     descricao: "",
     valor: "",
     pago: true,
   });
+
+  async function aoEscolherFoto(file: File) {
+    setLendoPlaca(true);
+    try {
+      const imagem = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("Falha ao ler a imagem"));
+        reader.readAsDataURL(file);
+      });
+
+      const resultado = await lerPlacaFn({ data: { imagem } });
+      if (!resultado.ok || !resultado.dados) {
+        toast.error(resultado.erro ?? "Não foi possível ler a placa");
+        return;
+      }
+      const placa = resultado.dados.placa.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+
+      const { data: veiculo } = await supabase
+        .from("veiculos")
+        .select("modelo, marca")
+        .eq("placa", placa)
+        .maybeSingle();
+
+      const modelo = veiculo?.modelo || resultado.dados.modelo || resultado.dados.marca || "";
+      const descricao = modelo ? `${modelo} (${placa}) - ` : `${placa} - `;
+      setForm((f) => ({ ...f, descricao }));
+      toast.success(`Placa lida: ${placa}`, {
+        description: veiculo ? "Veículo encontrado no cadastro." : "Complete a descrição do serviço.",
+      });
+    } catch (e) {
+      console.error(e);
+      toast.error("Não foi possível ler a placa");
+    } finally {
+      setLendoPlaca(false);
+      if (inputFoto.current) inputFoto.current.value = "";
+    }
+  }
+
 
   const queryClient = useQueryClient();
   const mesAtual = meses.find((m) => m.value === mes)!;
