@@ -248,7 +248,7 @@ export function LeituraPlacaDialog({
             const file = e.target.files?.[0];
             if (file) void aoEscolherFoto(file);
           }}
-ađ        />
+/>
 
         <div className="space-y-2">
           <Label htmlFor="placa">Placa</Label>
