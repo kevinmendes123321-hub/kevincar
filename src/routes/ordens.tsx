@@ -1,5 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Fragment, useMemo, useState } from "react";
+import { Fragment, useMemo, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { lerPlaca } from "@/lib/placa.functions";
+
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2 } from "lucide-react";
