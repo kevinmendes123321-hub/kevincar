@@ -78,10 +78,11 @@ function Dashboard() {
     },
   });
 
-  const [calendarOpen, setCalendarOpen] = useState(false);
+  const inicio = search["inicio"] ? parseLocalDate(search["inicio"]) : null;
+  const fim = search["fim"] ? parseLocalDate(search["fim"]) : null;
 
-  const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
-  const fim = search["fim"] ? new Date(search["fim"]) : null;
+  const [dataInicio, setDataInicio] = useState(search["inicio"] ?? "");
+  const [dataFim, setDataFim] = useState(search["fim"] ?? "");
 
   const range = useMemo(() => {
     if (inicio && fim) {
