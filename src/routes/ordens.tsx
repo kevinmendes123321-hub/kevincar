@@ -5,7 +5,7 @@ import { lerPlaca } from "@/lib/placa.functions";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil } from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -113,6 +113,14 @@ const formVazio = {
   data: new Date().toISOString().slice(0, 10),
   veiculo: "",
   placa: "",
+  marca: "",
+  modelo: "",
+  ano: "",
+  cor: "",
+  combustivel: "",
+  categoria: "",
+  uf: "",
+  cliente: "",
   servico: "",
   valor: "",
   usouScanner: false,
@@ -123,15 +131,78 @@ const formVazio = {
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
 
+const normalizarPlaca = (v: string) =>
+  v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+
 function ServicosPage() {
   const [mes, setMes] = useState<Mes>("junho/2026");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
+  const [etapa, setEtapa] = useState<1 | 2>(1);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
+
+  function abrirNovo() {
+    setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+    setEditandoId(null);
+    setEtapa(1);
+    setAberto(true);
+  }
+
+  function abrirEdicao(l: LancamentoRow) {
+    setForm({
+      ...formVazio,
+      data: l.data,
+      veiculo: l.veiculo ?? "",
+      placa: l.placa ?? "",
+      servico: l.servico ?? "",
+      valor: String(l.valor ?? ""),
+      usouScanner: Boolean(l.usou_scanner),
+      valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
+      observacoes: l.observacoes ?? "",
+      pago: l.pago,
+    });
+    setEditandoId(l.id);
+    setEtapa(1);
+    setAberto(true);
+    void preencherPorPlaca(l.placa ?? "", false);
+  }
+
+  async function preencherPorPlaca(placaBruta: string, avisar = true) {
+    const placa = normalizarPlaca(placaBruta);
+    if (placa.length < 7) return;
+    setBuscandoPlaca(true);
+    const { data: v } = await supabase
+      .from("veiculos")
+      .select("*")
+      .eq("placa", placa)
+      .maybeSingle();
+    setBuscandoPlaca(false);
+    if (!v) {
+      if (avisar) toast.info("Veículo não cadastrado. Preencha os dados abaixo.");
+      return;
+    }
+    setForm((f) => ({
+      ...f,
+      placa,
+      marca: v.marca ?? "",
+      modelo: v.modelo ?? "",
+      ano: v.ano ? String(v.ano) : "",
+      cor: v.cor ?? "",
+      combustivel: v.combustivel ?? "",
+      categoria: v.categoria ?? "",
+      uf: v.uf ?? "",
+      cliente: v.cliente ?? "",
+      veiculo: f.veiculo || v.modelo || v.marca || "",
+    }));
+    if (avisar) toast.success("Dados do veículo preenchidos");
+  }
+
 
   const valorServico = num(form.valor);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
@@ -152,21 +223,24 @@ function ServicosPage() {
         toast.error(resultado.erro ?? "Não foi possível ler a placa");
         return;
       }
-      const placa = resultado.dados.placa.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+      const d = resultado.dados;
+      const placa = normalizarPlaca(d.placa);
 
-      const { data: veiculoDb } = await supabase
-        .from("veiculos")
-        .select("modelo, marca")
-        .eq("placa", placa)
-        .maybeSingle();
+      setForm((f) => ({
+        ...f,
+        placa,
+        marca: f.marca || d.marca,
+        modelo: f.modelo || d.modelo,
+        ano: f.ano || d.ano,
+        cor: f.cor || d.cor,
+        combustivel: f.combustivel || d.combustivel,
+        categoria: f.categoria || d.categoria,
+        uf: f.uf || d.uf,
+        veiculo: f.veiculo || d.modelo || d.marca || "",
+      }));
+      toast.success(`Placa lida: ${placa}`);
+      await preencherPorPlaca(placa, false);
 
-      const veiculo =
-        veiculoDb?.modelo || resultado.dados.modelo || veiculoDb?.marca || resultado.dados.marca || "";
-
-      setForm((f) => ({ ...f, placa, veiculo }));
-      toast.success(`Placa lida: ${placa}`, {
-        description: veiculoDb ? "Veículo encontrado no cadastro." : "Escolha o serviço e informe os valores.",
-      });
     } catch (e) {
       console.error(e);
       toast.error("Não foi possível ler a placa");
@@ -195,29 +269,56 @@ function ServicosPage() {
 
   const criar = useMutation({
     mutationFn: async () => {
+      const placa = normalizarPlaca(form.placa);
       const descricao = [form.veiculo.trim(), form.servico].filter(Boolean).join(" - ") || "Lançamento";
-      const { error } = await supabase.from("lancamentos").insert({
+
+      if (placa.length === 7) {
+        await supabase.from("veiculos").upsert(
+          {
+            placa,
+            marca: form.marca.trim() || null,
+            modelo: form.modelo.trim() || form.veiculo.trim() || null,
+            ano: form.ano ? Number(form.ano) || null : null,
+            cor: form.cor.trim() || null,
+            combustivel: form.combustivel.trim() || null,
+            categoria: form.categoria.trim() || null,
+            uf: form.uf.trim().toUpperCase() || null,
+            cliente: form.cliente.trim() || null,
+          },
+          { onConflict: "placa" },
+        );
+      }
+
+      const payload = {
         data: form.data,
         descricao,
-        veiculo: form.veiculo.trim() || null,
-        placa: form.placa.trim().toUpperCase() || null,
+        veiculo: form.veiculo.trim() || form.modelo.trim() || null,
+        placa: placa || null,
         servico: form.servico || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
-      });
+      };
+
+      const { error } = editandoId
+        ? await supabase.from("lancamentos").update(payload).eq("id", editandoId)
+        : await supabase.from("lancamentos").insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Lançamento salvo");
+      toast.success(editandoId ? "Lançamento atualizado" : "Lançamento salvo");
       setAberto(false);
+      setEditandoId(null);
+      setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+      queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
@@ -288,7 +389,7 @@ function ServicosPage() {
         title="Serviços realizados"
         subtitle={`${dados.length} lançamentos em ${mesAtual.label}`}
         actions={
-          <Button onClick={() => setAberto(true)}>
+          <Button onClick={abrirNovo}>
             <Plus /> Novo lançamento
           </Button>
         }
@@ -297,35 +398,83 @@ function ServicosPage() {
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Novo lançamento</DialogTitle>
-            <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
+            <DialogTitle>
+              {editandoId ? "Editar lançamento" : "Novo lançamento"} — {etapa === 1 ? "1. Veículo" : "2. Serviço"}
+            </DialogTitle>
+            <DialogDescription>
+              {etapa === 1
+                ? "Informe a placa digitando ou por foto. Os dados do veículo são preenchidos automaticamente."
+                : "Registre o serviço realizado, o scanner e o valor."}
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <input
-              ref={inputFoto}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void aoEscolherFoto(file);
-              }}
-            />
 
-            <div className="space-y-2">
-              <Label htmlFor="data">📅 Data</Label>
-              <Input
-                id="data"
-                type="date"
-                value={form.data}
-                onChange={(e) => setForm({ ...form, data: e.target.value })}
-              />
-            </div>
+          <input
+            ref={inputFoto}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void aoEscolherFoto(file);
+            }}
+          />
 
-            <div className="grid gap-4 sm:grid-cols-2">
+          {etapa === 1 ? (
+            <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="veiculo">🚗 Veículo</Label>
+                <Label htmlFor="placa">🔢 Placa</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="placa"
+                    placeholder="ABC1D23"
+                    className="font-bold uppercase tracking-widest"
+                    value={form.placa}
+                    onChange={(e) => {
+                      const placa = normalizarPlaca(e.target.value);
+                      setForm((f) => ({ ...f, placa }));
+                      if (placa.length === 7) void preencherPorPlaca(placa);
+                    }}
+                    onBlur={() => void preencherPorPlaca(form.placa)}
+                  />
+                  <Button type="button" disabled={lendoPlaca} onClick={() => inputFoto.current?.click()}>
+                    {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+                    Foto
+                  </Button>
+                </div>
+                {buscandoPlaca && (
+                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Loader2 className="h-3 w-3 animate-spin" /> Buscando veículo...
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(
+                  [
+                    ["marca", "Marca"],
+                    ["modelo", "Modelo"],
+                    ["ano", "Ano"],
+                    ["cor", "Cor"],
+                    ["combustivel", "Combustível"],
+                    ["categoria", "Categoria"],
+                    ["uf", "UF"],
+                    ["cliente", "Cliente"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key} className="space-y-1.5">
+                    <Label htmlFor={key}>{label}</Label>
+                    <Input
+                      id={key}
+                      value={form[key]}
+                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="veiculo">🚗 Nome do veículo no lançamento</Label>
                 <Input
                   id="veiculo"
                   placeholder="Ex.: Onix"
@@ -333,132 +482,151 @@ function ServicosPage() {
                   onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                 />
               </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="rounded-xl bg-muted p-3 text-sm">
+                <p className="font-semibold">
+                  {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
+                </p>
+                <p className="text-muted-foreground">
+                  {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
+                </p>
+              </div>
+
               <div className="space-y-2">
-                <Label htmlFor="placa">🔢 Placa</Label>
+                <Label htmlFor="data">📅 Data</Label>
                 <Input
-                  id="placa"
-                  placeholder="ABC1D23"
-                  className="uppercase"
-                  value={form.placa}
-                  onChange={(e) => setForm({ ...form, placa: e.target.value.toUpperCase() })}
+                  id="data"
+                  type="date"
+                  value={form.data}
+                  onChange={(e) => setForm({ ...form, data: e.target.value })}
                 />
               </div>
-            </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={lendoPlaca}
-              onClick={() => inputFoto.current?.click()}
-            >
-              {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-              Ler placa e preencher
-            </Button>
+              <div className="space-y-2">
+                <Label>🔧 Serviço realizado</Label>
+                <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o serviço" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SERVICOS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="space-y-2">
-              <Label>🔧 Serviço realizado</Label>
-              <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o serviço" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SERVICOS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
+              <div className="space-y-2">
+                <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
+                <Input
+                  id="valor"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={form.valor}
+                  onChange={(e) => setForm({ ...form, valor: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2 rounded-xl border p-3">
+                <Label>☑ Utilizou scanner?</Label>
+                <div className="flex gap-2">
+                  {[true, false].map((op) => (
+                    <Button
+                      key={String(op)}
+                      type="button"
+                      size="sm"
+                      variant={form.usouScanner === op ? "default" : "outline"}
+                      onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
+                    >
+                      {op ? "Sim" : "Não"}
+                    </Button>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
-              <Input
-                id="valor"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={form.valor}
-                onChange={(e) => setForm({ ...form, valor: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-2 rounded-xl border p-3">
-              <Label>☑ Utilizou scanner?</Label>
-              <div className="flex gap-2">
-                {[true, false].map((op) => (
-                  <Button
-                    key={String(op)}
-                    type="button"
-                    size="sm"
-                    variant={form.usouScanner === op ? "default" : "outline"}
-                    onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
-                  >
-                    {op ? "Sim" : "Não"}
-                  </Button>
-                ))}
-              </div>
-              {form.usouScanner && (
-                <div className="space-y-2 pt-2">
-                  <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
-                  <Input
-                    id="valorScanner"
-                    inputMode="decimal"
-                    placeholder="0,00"
-                    value={form.valorScanner}
-                    onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
-                  />
                 </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
-              <Input
-                id="observacoes"
-                placeholder="Detalhes do atendimento"
-                value={form.observacoes}
-                onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="pago"
-                checked={form.pago}
-                onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
-              />
-              <Label htmlFor="pago">Pago</Label>
-            </div>
-
-            <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Valor do serviço</span>
-                <span className="tabular-nums">{brl(valorServico)}</span>
+                {form.usouScanner && (
+                  <div className="space-y-2 pt-2">
+                    <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
+                    <Input
+                      id="valorScanner"
+                      inputMode="decimal"
+                      placeholder="0,00"
+                      value={form.valorScanner}
+                      onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
+                    />
+                  </div>
+                )}
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Valor do scanner</span>
-                <span className="tabular-nums">{brl(valorScanner)}</span>
+
+              <div className="space-y-2">
+                <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
+                <Input
+                  id="observacoes"
+                  placeholder="Detalhes do atendimento"
+                  value={form.observacoes}
+                  onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                />
               </div>
-              <div className="flex justify-between border-t pt-1 font-bold">
-                <span>Total do lançamento</span>
-                <span className="tabular-nums">{brl(totalLancamento)}</span>
+
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="pago"
+                  checked={form.pago}
+                  onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
+                />
+                <Label htmlFor="pago">Pago</Label>
+              </div>
+
+              <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor do serviço</span>
+                  <span className="tabular-nums">{brl(valorServico)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor do scanner</span>
+                  <span className="tabular-nums">{brl(valorScanner)}</span>
+                </div>
+                <div className="flex justify-between border-t pt-1 font-bold">
+                  <span>Total do lançamento</span>
+                  <span className="tabular-nums">{brl(totalLancamento)}</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAberto(false)}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={() => criar.mutate()}
-              disabled={!form.veiculo.trim() || !form.servico || criar.isPending}
-            >
-              Salvar
-            </Button>
+            {etapa === 1 ? (
+              <>
+                <Button variant="outline" onClick={() => setAberto(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={() => setEtapa(2)}
+                  disabled={!form.placa.trim() && !form.veiculo.trim()}
+                >
+                  Continuar para o serviço
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => setEtapa(1)}>
+                  Voltar
+                </Button>
+                <Button
+                  onClick={() => criar.mutate()}
+                  disabled={!form.servico || criar.isPending}
+                >
+                  {criar.isPending ? <Loader2 className="animate-spin" /> : null}
+                  {editandoId ? "Salvar alterações" : "Salvar"}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
 
 
@@ -565,15 +733,29 @@ function ServicosPage() {
                               {item.pago ? "Pago" : "Pendente"}
                             </span>
                             {item.dbId && (
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                aria-label="Excluir lançamento"
-                                onClick={() => remover.mutate(item.dbId!)}
-                              >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
+                              <>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  aria-label="Editar lançamento"
+                                  onClick={() => {
+                                    const row = lancamentos.find((l) => l.id === item.dbId);
+                                    if (row) abrirEdicao(row);
+                                  }}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  aria-label="Excluir lançamento"
+                                  onClick={() => remover.mutate(item.dbId!)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </>
                             )}
+
                           </div>
                         </TableCell>
                       </TableRow>
