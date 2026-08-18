@@ -207,7 +207,7 @@ function EmergenciasPage() {
             c.lat && c.lng
               ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
               : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(c.endereco ?? ""))}`;
-          const novo = c.status === "novo" && c.status_pagamento === "pago";
+          const novo = ["aguardando_pagamento", "novo"].includes(c.status);
 
           return (
             <Card key={c.id} className={novo ? "border-2 border-destructive" : undefined}>
