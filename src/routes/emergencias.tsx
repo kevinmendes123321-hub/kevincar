@@ -115,13 +115,14 @@ function EmergenciasPage() {
   const { data: chamados = [], isLoading } = useQuery({
     queryKey: ["chamados-emergencia"],
     queryFn: () => listar(),
-    refetchInterval: 15000,
+    refetchInterval: 5000,
   });
 
   const pendentes = useMemo(
-    () => chamados.filter((c) => c.status === "novo" && c.status_pagamento === "pago"),
+    () => chamados.filter((c) => ["aguardando_pagamento", "novo"].includes(c.status)),
     [chamados],
   );
+
 
   useAlarme(alarmeLigado && pendentes.length > 0);
 
