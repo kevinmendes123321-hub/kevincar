@@ -151,7 +151,12 @@ const normalizarPlaca = (v: string) =>
   v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
 
 function ServicosPage() {
-  const [mes, setMes] = useState<Mes>("junho/2026");
+  const [periodo, setPeriodo] = useState<DateRange | undefined>({
+    from: new Date(2026, 7, 1),
+    to: new Date(2026, 7, 31),
+  });
+  const [calendarioAberto, setCalendarioAberto] = useState(false);
+
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
