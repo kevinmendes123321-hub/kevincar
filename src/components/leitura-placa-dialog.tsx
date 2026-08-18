@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { Camera, Loader2, ScanLine, Save } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
