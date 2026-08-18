@@ -1,11 +1,38 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop, CalendarIcon, X } from "lucide-react";
-import { format, parse, isWithinInterval, startOfDay, endOfDay, isValid } from "date-fns";
+import {
+  Car,
+  DollarSign,
+  Wrench,
+  AlertTriangle,
+  Plus,
+  Bell,
+  Laptop,
+  CalendarIcon,
+  X,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
+  LayoutGrid,
+  Check,
+  RotateCcw,
+  Sun,
+} from "lucide-react";
+import {
+  format,
+  parse,
+  isWithinInterval,
+  startOfDay,
+  endOfDay,
+  startOfMonth,
+  isSameDay,
+  isValid,
+} from "date-fns";
 import { ptBR } from "date-fns/locale";
+
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
