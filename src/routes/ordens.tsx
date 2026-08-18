@@ -752,7 +752,14 @@ function ServicosPage() {
                 className="pl-9"
               />
             </div>
-            <Popover open={calendarioAberto} onOpenChange={setCalendarioAberto}>
+            <Popover
+              open={calendarioAberto}
+              onOpenChange={(aberto) => {
+                setCalendarioAberto(aberto);
+                if (aberto) setCampoData("inicio");
+                else setRascunho(undefined);
+              }}
+            >
               <PopoverTrigger asChild>
                 <Button variant="outline" className="gap-2">
                   <CalendarDays className="h-4 w-4 text-muted-foreground" />
