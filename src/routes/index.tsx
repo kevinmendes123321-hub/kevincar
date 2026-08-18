@@ -1,11 +1,38 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate, useSearch } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { Car, DollarSign, Wrench, AlertTriangle, Plus, Bell, Laptop, CalendarIcon, X } from "lucide-react";
-import { format, parse, isWithinInterval, startOfDay, endOfDay, isValid } from "date-fns";
+import {
+  Car,
+  DollarSign,
+  Wrench,
+  AlertTriangle,
+  Plus,
+  Bell,
+  Laptop,
+  CalendarIcon,
+  X,
+  GripVertical,
+  ArrowUp,
+  ArrowDown,
+  LayoutGrid,
+  Check,
+  RotateCcw,
+  Sun,
+} from "lucide-react";
+import {
+  format,
+  parse,
+  isWithinInterval,
+  startOfDay,
+  endOfDay,
+  startOfMonth,
+  isSameDay,
+  isValid,
+} from "date-fns";
 import { ptBR } from "date-fns/locale";
+
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -21,11 +48,13 @@ import {
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
-    const result: { inicio?: string; fim?: string } = {};
+    const result: { inicio?: string; fim?: string; tudo?: string } = {};
     if (typeof search["inicio"] === "string") result.inicio = search["inicio"];
     if (typeof search["fim"] === "string") result.fim = search["fim"];
+    if (typeof search["tudo"] === "string") result.tudo = search["tudo"];
     return result;
   },
+
   head: () => ({
     meta: [
       { title: "Dashboard | Kevin Car" },
@@ -45,6 +74,9 @@ export const Route = createFileRoute("/")({
 });
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+const ORDEM_KEY = "kevincar:dashboard-kpi-order";
+
 
 const meses = [
   { label: "Junho", dados: servicosJunho },
@@ -85,12 +117,17 @@ function Dashboard() {
   const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
   const fim = search["fim"] ? new Date(search["fim"]) : null;
 
+  const hoje = useMemo(() => new Date(), []);
+  const mostrarTudo = search["tudo"] === "1";
+
   const range = useMemo(() => {
     if (inicio && fim) {
       return { start: startOfDay(inicio), end: endOfDay(fim) };
     }
-    return undefined;
-  }, [inicio, fim]);
+    if (mostrarTudo) return undefined;
+    return { start: startOfMonth(hoje), end: endOfDay(hoje) };
+  }, [inicio, fim, mostrarTudo, hoje]);
+
 
   const todosMock = useMemo(() => meses.flatMap((m) => m.dados), []);
 
@@ -168,14 +205,133 @@ function Dashboard() {
       .slice(0, 5);
   }, [mockFiltrados, dbFiltrados]);
 
-  const kpis = [
-    { label: "Faturamento total", valor: brl(totalGeral), sub: range ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}` : "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
-    { label: "Recebido", valor: brl(recebido), sub: `${totalServicos} lançamentos`, icon: Wrench, tone: "warning" },
-    { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
-    { label: "Total de serviços", valor: String(totalServicos), sub: "Serviços realizados", icon: Wrench, tone: "primary" },
-    { label: "Arrecadado com scanner", valor: brl(totalScanner), sub: "Total em scanner", icon: Laptop, tone: "accent" },
-    { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
-  ] as const;
+  const faturadoHoje = useMemo(() => {
+    const mockHoje = todosMock
+      .filter((s) => {
+        const d = parseMockDate(s.data);
+        return d ? isSameDay(d, hoje) : false;
+      })
+      .reduce((a, s) => a + s.valor, 0);
+    const dbHoje = lancamentos
+      .filter((l) => {
+        const d = parseISODate(l.data);
+        return d ? isSameDay(d, hoje) : false;
+      })
+      .reduce((a, l) => a + Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0), 0);
+    return mockHoje + dbHoje;
+  }, [todosMock, lancamentos, hoje]);
+
+
+  const kpis = useMemo(
+    () =>
+      [
+        {
+          id: "hoje",
+          label: "Faturado hoje",
+          valor: brl(faturadoHoje),
+          sub: format(hoje, "dd/MM/yyyy"),
+          icon: Sun,
+          tone: "warning",
+        },
+        {
+          id: "faturamento",
+          label: "Faturamento total",
+          valor: brl(totalGeral),
+          sub: range
+            ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Todo o período",
+          icon: DollarSign,
+          tone: "primary",
+        },
+        {
+          id: "recebido",
+          label: "Recebido",
+          valor: brl(recebido),
+          sub: `${totalServicos} lançamentos`,
+          icon: Wrench,
+          tone: "warning",
+        },
+        { id: "pendente", label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
+        {
+          id: "servicos",
+          label: "Total de serviços",
+          valor: String(totalServicos),
+          sub: "Serviços realizados",
+          icon: Wrench,
+          tone: "primary",
+        },
+        {
+          id: "scanner",
+          label: "Arrecadado com scanner",
+          valor: brl(totalScanner),
+          sub: "Total em scanner",
+          icon: Laptop,
+          tone: "accent",
+        },
+        { id: "veiculos", label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
+      ] as const,
+    [faturadoHoje, hoje, totalGeral, range, recebido, totalServicos, pendente, totalScanner],
+  );
+
+  const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
+  const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
+  const [editando, setEditando] = useState(false);
+  const [arrastando, setArrastando] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const salvo = localStorage.getItem(ORDEM_KEY);
+      if (salvo) {
+        const ids = JSON.parse(salvo) as string[];
+        if (Array.isArray(ids)) setOrdem(ids.filter((id) => typeof id === "string"));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function salvarOrdem(nova: string[]) {
+    setOrdem(nova);
+    try {
+      localStorage.setItem(ORDEM_KEY, JSON.stringify(nova));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const idsOrdenados = useMemo(() => {
+    const validos = ordem.filter((id) => ordemPadrao.includes(id as (typeof ordemPadrao)[number]));
+    const faltando = ordemPadrao.filter((id) => !validos.includes(id));
+    return [...validos, ...faltando];
+  }, [ordem, ordemPadrao]);
+
+  const kpisOrdenados = useMemo(
+    () => idsOrdenados.map((id) => kpis.find((k) => k.id === id)!).filter(Boolean),
+    [idsOrdenados, kpis],
+  );
+
+  function mover(index: number, delta: number) {
+    const nova = [...idsOrdenados];
+    const alvo = index + delta;
+    if (alvo < 0 || alvo >= nova.length) return;
+    const atual = nova[index]!;
+    nova[index] = nova[alvo]!;
+    nova[alvo] = atual;
+    salvarOrdem(nova);
+  }
+
+  function soltarEm(id: string) {
+    if (!arrastando || arrastando === id) return;
+    const nova = idsOrdenados.filter((i) => i !== arrastando);
+    const destino = nova.indexOf(id);
+    nova.splice(destino, 0, arrastando);
+    salvarOrdem(nova);
+    setArrastando(null);
+  }
+
+  function restaurarPadrao() {
+    salvarOrdem([...ordemPadrao]);
+  }
 
   function aplicarFiltro(novoRange: DateRange | undefined) {
     if (novoRange?.from && novoRange?.to) {
@@ -185,19 +341,36 @@ function Dashboard() {
           fim: format(novoRange.to, "yyyy-MM-dd"),
         },
       });
-    } else {
-      navigate({ search: {} });
+      setCalendarOpen(false);
+    } else if (novoRange?.from) {
+      navigate({
+        search: {
+          inicio: format(novoRange.from, "yyyy-MM-dd"),
+          fim: format(novoRange.from, "yyyy-MM-dd"),
+        },
+      });
     }
+  }
+
+  function mesAtual() {
+    navigate({
+      search: {
+        inicio: format(startOfMonth(hoje), "yyyy-MM-dd"),
+        fim: format(hoje, "yyyy-MM-dd"),
+      },
+    });
     setCalendarOpen(false);
   }
 
   function limparFiltro() {
-    navigate({ search: {} });
+    navigate({ search: { tudo: "1" } });
+    setCalendarOpen(false);
   }
+
 
   const labelFiltro = range
     ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
-    : "Filtrar por período";
+    : "Todo o período";
 
   const selectedRange = range ? { from: range.start, to: range.end } : undefined;
 
@@ -205,7 +378,11 @@ function Dashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle={range ? "Visão geral filtrada por período" : "Visão geral da oficina — junho a agosto/2026"}
+        subtitle={
+          range
+            ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Visão geral da oficina — todo o período"
+        }
         actions={
           <>
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
@@ -217,14 +394,23 @@ function Dashboard() {
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
+                <div className="flex flex-wrap gap-2 border-b p-3">
+                  <Button size="sm" variant="outline" onClick={mesAtual}>
+                    Mês atual
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={limparFiltro}>
+                    Limpar
+                  </Button>
+                </div>
                 <Calendar
                   initialFocus
                   mode="range"
-                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
+                  defaultMonth={range?.start ?? hoje}
                   selected={selectedRange}
                   onSelect={(selected) => aplicarFiltro(selected)}
                   numberOfMonths={1}
                   locale={ptBR}
+                  className="pointer-events-auto"
                 />
               </PopoverContent>
             </Popover>
@@ -233,6 +419,19 @@ function Dashboard() {
                 <X className="h-4 w-4" />
               </Button>
             )}
+            <Button
+              variant={editando ? "default" : "outline"}
+              onClick={() => setEditando((v) => !v)}
+            >
+              {editando ? <Check /> : <LayoutGrid />}
+              {editando ? "Salvar layout" : "Editar layout"}
+            </Button>
+            {editando && (
+              <Button variant="outline" onClick={restaurarPadrao}>
+                <RotateCcw /> Padrão
+              </Button>
+            )}
+
             <Button
               variant="warning"
               onClick={() => toast.info("Notificações por WhatsApp em breve")}
@@ -248,9 +447,25 @@ function Dashboard() {
         }
       />
 
+      {editando && (
+        <p className="text-xs text-muted-foreground">
+          Arraste os cards pela alça ou use as setas para reordenar. A ordem fica salva neste
+          dispositivo.
+        </p>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((kpi) => (
-          <Card key={kpi.label} className="border-border/70 shadow-sm">
+        {kpisOrdenados.map((kpi, index) => (
+          <Card
+            key={kpi.id}
+            className={`border-border/70 shadow-sm ${editando ? "cursor-move ring-1 ring-dashed ring-primary/40" : ""}`}
+            draggable={editando}
+            onDragStart={() => setArrastando(kpi.id)}
+            onDragOver={(e) => {
+              if (editando) e.preventDefault();
+            }}
+            onDrop={() => soltarEm(kpi.id)}
+          >
             <CardContent className="flex items-start justify-between gap-3 p-5">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -258,22 +473,49 @@ function Dashboard() {
                 </p>
                 <p className="mt-2 text-2xl font-bold text-foreground">{kpi.valor}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{kpi.sub}</p>
+                {editando && (
+                  <div className="mt-3 flex gap-1">
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-7 w-7"
+                      onClick={() => mover(index, -1)}
+                      aria-label="Mover para trás"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-7 w-7"
+                      onClick={() => mover(index, 1)}
+                      aria-label="Mover para frente"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
               </div>
-              <span
-                className={
-                  kpi.tone === "primary"
-                    ? "flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success"
-                    : kpi.tone === "warning"
-                      ? "flex h-10 w-10 items-center justify-center rounded-xl bg-warning/25 text-warning-foreground"
-                      : "flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-foreground"
-                }
-              >
-                <kpi.icon className="h-5 w-5" />
-              </span>
+              {editando ? (
+                <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
+              ) : (
+                <span
+                  className={
+                    kpi.tone === "primary"
+                      ? "flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success"
+                      : kpi.tone === "warning"
+                        ? "flex h-10 w-10 items-center justify-center rounded-xl bg-warning/25 text-warning-foreground"
+                        : "flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-foreground"
+                  }
+                >
+                  <kpi.icon className="h-5 w-5" />
+                </span>
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
+
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
