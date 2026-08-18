@@ -14,6 +14,7 @@ import {
   BellRing,
   BellOff,
   Loader2,
+  Trash2,
 } from "lucide-react";
 import { format } from "date-fns";
 import { toast } from "sonner";
@@ -22,10 +23,23 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import {
   listarChamados,
   atualizarStatusChamado,
   confirmarPagamento,
+  excluirChamado,
 } from "@/lib/emergencia.functions";
+
 
 export const Route = createFileRoute("/emergencias")({
   head: () => ({
@@ -108,6 +122,8 @@ function EmergenciasPage() {
   const listar = useServerFn(listarChamados);
   const mudarStatus = useServerFn(atualizarStatusChamado);
   const marcarPago = useServerFn(confirmarPagamento);
+  const apagar = useServerFn(excluirChamado);
+
   const queryClient = useQueryClient();
   const [alarmeLigado, setAlarmeLigado] = useState(true);
   const notificados = useRef<Set<string>>(new Set());
@@ -173,6 +189,18 @@ function EmergenciasPage() {
     }
   }
 
+  async function excluir(id: string) {
+    try {
+      await apagar({ data: { id } });
+      notificados.current.delete(id);
+      await queryClient.invalidateQueries({ queryKey: ["chamados-emergencia"] });
+      toast.success("Chamado excluído.");
+    } catch {
+      toast.error("Não foi possível excluir o chamado.");
+    }
+  }
+
+
   return (
     <div className="space-y-4">
       <PageHeader
@@ -223,10 +251,41 @@ function EmergenciasPage() {
                       {c.placa ? `• ${c.placa}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
-                    {statusLabel[c.status] ?? c.status}
-                  </span>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
+                      {statusLabel[c.status] ?? c.status}
+                    </span>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          aria-label="Excluir chamado"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Excluir este chamado?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Essa ação não pode ser desfeita. O chamado de {c.nome} some da lista.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => excluir(c.id)}>
+                            Excluir
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
                 </div>
+
+
+
 
                 <p className="text-sm text-foreground">{c.descricao}</p>
 

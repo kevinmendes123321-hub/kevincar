@@ -337,6 +337,34 @@ export const confirmarPagamento = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+export const excluirChamado = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: chamado } = await context.supabase
+      .from("chamados_emergencia")
+      .select("foto_url, comprovante_url")
+      .eq("id", data.id)
+      .maybeSingle();
+
+    const { error } = await context.supabase
+      .from("chamados_emergencia")
+      .delete()
+      .eq("id", data.id);
+    if (error) throw error;
+
+    const arquivos = [chamado?.foto_url, chamado?.comprovante_url].filter(
+      (p): p is string => Boolean(p),
+    );
+    if (arquivos.length > 0) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      await supabaseAdmin.storage.from("emergencia").remove(arquivos);
+    }
+
+    return { ok: true };
+  });
+
+
 export const getConfigAdmin = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
