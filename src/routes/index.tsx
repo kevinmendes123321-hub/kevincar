@@ -127,6 +127,7 @@ function Dashboard() {
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
+  const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
 
   const inicio = search["inicio"] ? parseISODate(search["inicio"]) : null;
   const fim = search["fim"] ? parseISODate(search["fim"]) : null;
@@ -373,6 +374,29 @@ function Dashboard() {
   const selecionado: DateRange | undefined =
     rascunho ?? (range ? { from: range.start, to: range.end } : undefined);
 
+  function selecionarData(data: Date | undefined) {
+    if (!data) return;
+
+    if (campoData === "inicio") {
+      const fimAtual = selecionado?.to;
+      setRascunho({
+        from: data,
+        to: fimAtual && fimAtual.getTime() >= data.getTime() ? fimAtual : undefined,
+      });
+      setCampoData("fim");
+      return;
+    }
+
+    const inicioAtual = selecionado?.from;
+    if (!inicioAtual) {
+      setRascunho({ from: data, to: data });
+    } else if (data.getTime() < inicioAtual.getTime()) {
+      setRascunho({ from: data, to: inicioAtual });
+    } else {
+      setRascunho({ from: inicioAtual, to: data });
+    }
+  }
+
   const atalhos: { label: string; de: Date; ate: Date }[] = [
     { label: "Hoje", de: hoje, ate: hoje },
     { label: "Ontem", de: subDays(hoje, 1), ate: subDays(hoje, 1) },
@@ -401,7 +425,8 @@ function Dashboard() {
               open={calendarOpen}
               onOpenChange={(aberto) => {
                 setCalendarOpen(aberto);
-                if (!aberto) setRascunho(undefined);
+                if (aberto) setCampoData("inicio");
+                else setRascunho(undefined);
               }}
             >
               <PopoverTrigger asChild>
@@ -424,11 +449,31 @@ function Dashboard() {
                     </Button>
                   ))}
                 </div>
+                <div className="grid grid-cols-2 gap-2 px-3 pt-3">
+                  <Button
+                    type="button"
+                    variant={campoData === "inicio" ? "default" : "outline"}
+                    className="h-auto flex-col items-start gap-0.5 py-2"
+                    onClick={() => setCampoData("inicio")}
+                  >
+                    <span className="text-xs opacity-75">Data inicial</span>
+                    <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={campoData === "fim" ? "default" : "outline"}
+                    className="h-auto flex-col items-start gap-0.5 py-2"
+                    onClick={() => setCampoData("fim")}
+                  >
+                    <span className="text-xs opacity-75">Data final</span>
+                    <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
+                  </Button>
+                </div>
                 <Calendar
-                  mode="range"
-                  defaultMonth={selecionado?.from ?? hoje}
-                  selected={selecionado}
-                  onSelect={(sel) => setRascunho(sel)}
+                  mode="single"
+                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
+                  selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
+                  onSelect={selecionarData}
                   numberOfMonths={1}
                   locale={ptBR}
                   className="pointer-events-auto"
