@@ -113,6 +113,14 @@ const formVazio = {
   data: new Date().toISOString().slice(0, 10),
   veiculo: "",
   placa: "",
+  marca: "",
+  modelo: "",
+  ano: "",
+  cor: "",
+  combustivel: "",
+  categoria: "",
+  uf: "",
+  cliente: "",
   servico: "",
   valor: "",
   usouScanner: false,
@@ -123,15 +131,78 @@ const formVazio = {
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
 
+const normalizarPlaca = (v: string) =>
+  v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+
 function ServicosPage() {
   const [mes, setMes] = useState<Mes>("junho/2026");
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
+  const [etapa, setEtapa] = useState<1 | 2>(1);
+  const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
+
+  function abrirNovo() {
+    setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+    setEditandoId(null);
+    setEtapa(1);
+    setAberto(true);
+  }
+
+  function abrirEdicao(l: LancamentoRow) {
+    setForm({
+      ...formVazio,
+      data: l.data,
+      veiculo: l.veiculo ?? "",
+      placa: l.placa ?? "",
+      servico: l.servico ?? "",
+      valor: String(l.valor ?? ""),
+      usouScanner: Boolean(l.usou_scanner),
+      valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
+      observacoes: l.observacoes ?? "",
+      pago: l.pago,
+    });
+    setEditandoId(l.id);
+    setEtapa(1);
+    setAberto(true);
+    void preencherPorPlaca(l.placa ?? "", false);
+  }
+
+  async function preencherPorPlaca(placaBruta: string, avisar = true) {
+    const placa = normalizarPlaca(placaBruta);
+    if (placa.length < 7) return;
+    setBuscandoPlaca(true);
+    const { data: v } = await supabase
+      .from("veiculos")
+      .select("*")
+      .eq("placa", placa)
+      .maybeSingle();
+    setBuscandoPlaca(false);
+    if (!v) {
+      if (avisar) toast.info("Veículo não cadastrado. Preencha os dados abaixo.");
+      return;
+    }
+    setForm((f) => ({
+      ...f,
+      placa,
+      marca: v.marca ?? "",
+      modelo: v.modelo ?? "",
+      ano: v.ano ? String(v.ano) : "",
+      cor: v.cor ?? "",
+      combustivel: v.combustivel ?? "",
+      categoria: v.categoria ?? "",
+      uf: v.uf ?? "",
+      cliente: v.cliente ?? "",
+      veiculo: f.veiculo || v.modelo || v.marca || "",
+    }));
+    if (avisar) toast.success("Dados do veículo preenchidos");
+  }
+
 
   const valorServico = num(form.valor);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
