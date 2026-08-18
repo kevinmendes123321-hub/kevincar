@@ -1,6 +1,6 @@
 import { useServerFn } from "@tanstack/react-start";
 import { Camera, Loader2, ScanLine, Save } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -47,14 +47,31 @@ const dataBr = (iso: string) => {
   return `${d}/${m}/${a}`;
 };
 
+export type VeiculoInicial = {
+  placa: string;
+  marca?: string | null;
+  modelo?: string | null;
+  ano?: number | null;
+  cor?: string | null;
+  combustivel?: string | null;
+  categoria?: string | null;
+  chassi?: string | null;
+  renavam?: string | null;
+  municipio?: string | null;
+  uf?: string | null;
+  cliente?: string | null;
+};
+
 export function LeituraPlacaDialog({
   open,
   onOpenChange,
   onSalvo,
+  veiculoInicial,
 }: {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   onSalvo?: () => void;
+  veiculoInicial?: VeiculoInicial | null;
 }) {
   const ler = useServerFn(lerPlaca);
   const inputFoto = useRef<HTMLInputElement>(null);
@@ -70,6 +87,25 @@ export function LeituraPlacaDialog({
     setForm({ ...vazio });
     setHistorico(null);
   };
+
+  useEffect(() => {
+    if (!open) return;
+    if (!veiculoInicial) return;
+    setForm({
+      placa: veiculoInicial.placa,
+      marca: veiculoInicial.marca ?? "",
+      modelo: veiculoInicial.modelo ?? "",
+      ano: veiculoInicial.ano ? String(veiculoInicial.ano) : "",
+      cor: veiculoInicial.cor ?? "",
+      combustivel: veiculoInicial.combustivel ?? "",
+      categoria: veiculoInicial.categoria ?? "",
+      chassi: veiculoInicial.chassi ?? "",
+      renavam: veiculoInicial.renavam ?? "",
+      municipio: veiculoInicial.municipio ?? "",
+      uf: veiculoInicial.uf ?? "",
+      cliente: veiculoInicial.cliente ?? "",
+    });
+  }, [open, veiculoInicial]);
 
   async function buscarNoBanco(placa: string, dadosOcr?: DadosPlaca) {
     const { data: veiculo } = await supabase
@@ -232,9 +268,11 @@ export function LeituraPlacaDialog({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Leitura de placa</DialogTitle>
+          <DialogTitle>{veiculoInicial ? "Alterar veículo" : "Leitura de placa"}</DialogTitle>
           <DialogDescription>
-            Fotografe ou envie a imagem da placa (Mercosul ou modelo antigo) e confira os dados antes de salvar.
+            {veiculoInicial
+              ? "Altere os dados do veículo e salve as mudanças."
+              : "Fotografe ou envie a imagem da placa (Mercosul ou modelo antigo) e confira os dados antes de salvar."}
           </DialogDescription>
         </DialogHeader>
 
