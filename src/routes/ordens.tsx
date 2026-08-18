@@ -2,10 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
+import type { DateRange } from "react-day-picker";
+import { format, isWithinInterval, startOfDay, endOfDay, isValid, parse } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
+
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
