@@ -123,9 +123,10 @@ function Dashboard() {
   });
 
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
 
-  const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
-  const fim = search["fim"] ? new Date(search["fim"]) : null;
+  const inicio = search["inicio"] ? parseISODate(search["inicio"]) : null;
+  const fim = search["fim"] ? parseISODate(search["fim"]) : null;
 
   const hoje = useMemo(() => new Date(), []);
   const mostrarTudo = search["tudo"] === "1";
