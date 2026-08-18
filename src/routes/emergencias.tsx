@@ -122,6 +122,8 @@ function EmergenciasPage() {
   const listar = useServerFn(listarChamados);
   const mudarStatus = useServerFn(atualizarStatusChamado);
   const marcarPago = useServerFn(confirmarPagamento);
+  const apagar = useServerFn(excluirChamado);
+
   const queryClient = useQueryClient();
   const [alarmeLigado, setAlarmeLigado] = useState(true);
   const notificados = useRef<Set<string>>(new Set());
