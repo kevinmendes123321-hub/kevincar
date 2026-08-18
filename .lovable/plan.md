@@ -1,30 +1,27 @@
-# Corrigir valores do Dashboard (pendente R$ 600)
+# Ordens de serviço: ordem por data e filtro por período
 
-## O que está acontecendo
+## Situação atual
 
-Os lançamentos salvos no banco hoje são:
+A lista é montada na ordem em que os registros chegam (histórico primeiro, depois o que foi salvo no banco), então os dias aparecem do mais antigo para o mais novo. O filtro existente é apenas um seletor de mês (Junho, Julho, Agosto).
 
-- Fiorino branca – Farol: R$ 50 (não pago)
-- Ecosport – Injeção Eletrônica: R$ 100 + R$ 60 de scanner (não pago)
-- Injeção Eletrônica: R$ 80 (não pago)
+## O que muda
 
-Somando com os R$ 310 pendentes do histórico, o valor correto a receber é **R$ 600**.
+1. **Ordenação decrescente**: os grupos de data passam a começar pela data mais recente e descer até a mais antiga. Dentro de cada dia, os lançamentos mantêm a ordem de cadastro.
 
-O Dashboard mostra menos porque, ao calcular faturamento, recebido e pendente, ele soma apenas o campo "valor do serviço" e **ignora o valor do scanner**. Os R$ 60 do scanner ficam de fora do total e do pendente (aparecem só no cartão "Arrecadado com scanner").
+2. **Filtro de período com dois calendários lado a lado**: substituir o seletor de mês por um botão de período que abre dois calendários (data inicial e data final), no estilo do filtro do Dashboard.
+   - Selecionar um dia só (clicar no mesmo dia nos dois lados) filtra por dia.
+   - Atalhos rápidos acima dos calendários: "Este mês", "Junho", "Julho", "Agosto" e "Limpar" (mostra tudo).
+   - Em telas pequenas os dois calendários ficam empilhados.
 
-## Correção
+3. **KPIs e cabeçalho acompanham o filtro**: Total faturado, Recebido, Pendente e Serviços passam a refletir o intervalo escolhido (histórico + lançamentos do banco), e o subtítulo mostra o período selecionado.
 
-Na página do Dashboard:
-
-1. Passar a considerar `valor + valor do scanner` como o total de cada lançamento do banco, nos cálculos de:
-   - Faturamento total
-   - Recebido
-   - Pendente
-   - Gráfico de faturamento mensal
-   - Lista de últimos lançamentos
-2. Manter o cartão "Arrecadado com scanner" como está (apenas a parcela de scanner).
-3. Garantir atualização imediata: a consulta de lançamentos do Dashboard passa a revalidar ao voltar para a página, para que um lançamento novo apareça sem precisar recarregar.
+4. Busca por texto e os botões Todos / Pagos / Pendentes continuam funcionando junto com o período.
 
 ## Detalhe técnico
 
-Arquivo: `src/routes/index.tsx`. Criar um helper `valorTotalLancamento(l) = Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0)` e usá-lo em `totalBanco`, `pendente`, `faturamentoMensal` e `ultimos`. No `useQuery` dos lançamentos, ativar `refetchOnWindowFocus`/`refetchOnMount`.
+Arquivo: `src/routes/ordens.tsx`.
+
+- Converter a data de cada item para `Date` real (histórico em `dd/MM` + ano do mês; banco em ISO) e guardar no `Item` para ordenar e filtrar.
+- Trocar o `Select` de mês por `Popover` + `Calendar` com `mode="range"` e `numberOfMonths={2}`, usando `date-fns` (`startOfDay`, `endOfDay`, `isWithinInterval`) como já é feito no Dashboard.
+- `dados` deixa de filtrar por `mesAtual` e passa a unir todo o histórico (junho a agosto) com os lançamentos do banco, aplicando o intervalo escolhido; padrão inicial: mês corrente do histórico (Agosto).
+- `grupos` ordenado por data decrescente.
