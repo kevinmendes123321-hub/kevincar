@@ -1,0 +1,206 @@
+import { useEffect, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { Loader2, MapPin, Save } from "lucide-react";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
+
+export const Route = createFileRoute("/configuracoes")({
+  head: () => ({
+    meta: [
+      { title: "Configurações | Kevin Car" },
+      {
+        name: "description",
+        content: "Defina a taxa de deslocamento por horário, km incluído e dados do Pix.",
+      },
+      { property: "og:title", content: "Configurações | Kevin Car" },
+      { property: "og:description", content: "Preços do atendimento emergencial da oficina." },
+    ],
+  }),
+  component: ConfiguracoesPage,
+});
+
+type Config = {
+  id: string;
+  taxa_ate_18: number;
+  taxa_18_22: number;
+  taxa_22_00: number;
+  taxa_00_03: number;
+  km_incluido: number;
+  valor_km_adicional: number;
+  oficina_lat: number | null;
+  oficina_lng: number | null;
+  pix_chave: string | null;
+  pix_nome: string | null;
+  whatsapp_oficina: string | null;
+};
+
+function ConfiguracoesPage() {
+  const buscar = useServerFn(getConfigAdmin);
+  const salvar = useServerFn(salvarConfig);
+  const [form, setForm] = useState<Config | null>(null);
+  const [salvando, setSalvando] = useState(false);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["emergencia-config"],
+    queryFn: () => buscar(),
+  });
+
+  useEffect(() => {
+    if (data) setForm(data as unknown as Config);
+  }, [data]);
+
+  if (isLoading || !form) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  const num = (k: keyof Config) => ({
+    type: "number",
+    step: "0.01",
+    value: String(form[k] ?? ""),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [k]: e.target.value === "" ? 0 : Number(e.target.value) }),
+  });
+
+  const txt = (k: keyof Config) => ({
+    value: String(form[k] ?? ""),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [k]: e.target.value }),
+  });
+
+  async function enviar() {
+    if (!form) return;
+    setSalvando(true);
+    try {
+      await salvar({
+        data: {
+          id: form.id,
+          taxa_ate_18: Number(form.taxa_ate_18),
+          taxa_18_22: Number(form.taxa_18_22),
+          taxa_22_00: Number(form.taxa_22_00),
+          taxa_00_03: Number(form.taxa_00_03),
+          km_incluido: Number(form.km_incluido),
+          valor_km_adicional: Number(form.valor_km_adicional),
+          oficina_lat: form.oficina_lat != null ? Number(form.oficina_lat) : null,
+          oficina_lng: form.oficina_lng != null ? Number(form.oficina_lng) : null,
+          pix_chave: form.pix_chave || null,
+          pix_nome: form.pix_nome || null,
+          whatsapp_oficina: form.whatsapp_oficina || null,
+        },
+      });
+      toast.success("Configurações salvas.");
+    } catch {
+      toast.error("Não foi possível salvar.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  function usarLocalizacaoAtual() {
+    navigator.geolocation?.getCurrentPosition(
+      (pos) =>
+        setForm((f) =>
+          f ? { ...f, oficina_lat: pos.coords.latitude, oficina_lng: pos.coords.longitude } : f,
+        ),
+      () => toast.error("Não foi possível pegar a localização."),
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      <PageHeader
+        title="Configurações"
+        subtitle="Taxa de deslocamento do atendimento emergencial"
+      />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Taxa por faixa de horário (R$)</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Até 18:00</Label>
+            <Input {...num("taxa_ate_18")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>18:00 às 22:00</Label>
+            <Input {...num("taxa_18_22")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>22:00 às 00:00</Label>
+            <Input {...num("taxa_22_00")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>00:00 às 03:00</Label>
+            <Input {...num("taxa_00_03")} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Distância</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Distância incluída (km)</Label>
+            <Input {...num("km_incluido")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Valor por km adicional (R$)</Label>
+            <Input {...num("valor_km_adicional")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Latitude da oficina</Label>
+            <Input {...num("oficina_lat")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Longitude da oficina</Label>
+            <Input {...num("oficina_lng")} />
+          </div>
+          <div className="sm:col-span-2">
+            <Button type="button" variant="secondary" onClick={usarLocalizacaoAtual}>
+              <MapPin className="h-4 w-4" /> Usar minha localização como oficina
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Pagamento (Pix)</CardTitle>
+        </CardHeader>
+        <CardContent className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1.5">
+            <Label>Chave Pix</Label>
+            <Input {...txt("pix_chave")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>Nome do recebedor</Label>
+            <Input {...txt("pix_nome")} />
+          </div>
+          <div className="space-y-1.5">
+            <Label>WhatsApp da oficina</Label>
+            <Input {...txt("whatsapp_oficina")} />
+          </div>
+        </CardContent>
+      </Card>
+
+      <Button onClick={enviar} disabled={salvando}>
+        {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+        Salvar configurações
+      </Button>
+    </div>
+  );
+}
