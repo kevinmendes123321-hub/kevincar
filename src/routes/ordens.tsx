@@ -223,21 +223,24 @@ function ServicosPage() {
         toast.error(resultado.erro ?? "Não foi possível ler a placa");
         return;
       }
-      const placa = resultado.dados.placa.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
+      const d = resultado.dados;
+      const placa = normalizarPlaca(d.placa);
 
-      const { data: veiculoDb } = await supabase
-        .from("veiculos")
-        .select("modelo, marca")
-        .eq("placa", placa)
-        .maybeSingle();
+      setForm((f) => ({
+        ...f,
+        placa,
+        marca: f.marca || d.marca,
+        modelo: f.modelo || d.modelo,
+        ano: f.ano || d.ano,
+        cor: f.cor || d.cor,
+        combustivel: f.combustivel || d.combustivel,
+        categoria: f.categoria || d.categoria,
+        uf: f.uf || d.uf,
+        veiculo: f.veiculo || d.modelo || d.marca || "",
+      }));
+      toast.success(`Placa lida: ${placa}`);
+      await preencherPorPlaca(placa, false);
 
-      const veiculo =
-        veiculoDb?.modelo || resultado.dados.modelo || veiculoDb?.marca || resultado.dados.marca || "";
-
-      setForm((f) => ({ ...f, placa, veiculo }));
-      toast.success(`Placa lida: ${placa}`, {
-        description: veiculoDb ? "Veículo encontrado no cadastro." : "Escolha o serviço e informe os valores.",
-      });
     } catch (e) {
       console.error(e);
       toast.error("Não foi possível ler a placa");
