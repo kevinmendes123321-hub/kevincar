@@ -268,6 +268,9 @@ function EmergenciasPage() {
                       </AlertDialogContent>
                     </AlertDialog>
                   </div>
+                </div>
+
+
 
 
                 <p className="text-sm text-foreground">{c.descricao}</p>
