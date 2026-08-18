@@ -10,6 +10,8 @@ import {
   CalendarDays,
   BarChart3,
   HardHat,
+  Siren,
+  Settings,
 } from "lucide-react";
 
 import {
@@ -31,6 +33,7 @@ const operacao = [
   { title: "Veículos", url: "/veiculos", icon: Car },
   { title: "Ordens de serviço", url: "/ordens", icon: Wrench },
   { title: "Agenda", url: "/agenda", icon: CalendarDays },
+  { title: "Emergências", url: "/emergencias", icon: Siren },
 ];
 
 const gestao = [
@@ -38,6 +41,7 @@ const gestao = [
   { title: "Estoque", url: "/estoque", icon: Package },
   { title: "Mecânicos", url: "/mecanicos", icon: HardHat },
   { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
+  { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 
 export function AppSidebar() {
