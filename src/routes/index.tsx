@@ -275,9 +275,25 @@ function Dashboard() {
         }
       />
 
+      {editando && (
+        <p className="text-xs text-muted-foreground">
+          Arraste os cards pela alça ou use as setas para reordenar. A ordem fica salva neste
+          dispositivo.
+        </p>
+      )}
+
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {kpis.map((kpi) => (
-          <Card key={kpi.label} className="border-border/70 shadow-sm">
+        {kpisOrdenados.map((kpi, index) => (
+          <Card
+            key={kpi.id}
+            className={`border-border/70 shadow-sm ${editando ? "cursor-move ring-1 ring-dashed ring-primary/40" : ""}`}
+            draggable={editando}
+            onDragStart={() => setArrastando(kpi.id)}
+            onDragOver={(e) => {
+              if (editando) e.preventDefault();
+            }}
+            onDrop={() => soltarEm(kpi.id)}
+          >
             <CardContent className="flex items-start justify-between gap-3 p-5">
               <div>
                 <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -285,22 +301,49 @@ function Dashboard() {
                 </p>
                 <p className="mt-2 text-2xl font-bold text-foreground">{kpi.valor}</p>
                 <p className="mt-1 text-xs text-muted-foreground">{kpi.sub}</p>
+                {editando && (
+                  <div className="mt-3 flex gap-1">
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-7 w-7"
+                      onClick={() => mover(index, -1)}
+                      aria-label="Mover para trás"
+                    >
+                      <ArrowUp className="h-3.5 w-3.5" />
+                    </Button>
+                    <Button
+                      size="icon"
+                      variant="outline"
+                      className="h-7 w-7"
+                      onClick={() => mover(index, 1)}
+                      aria-label="Mover para frente"
+                    >
+                      <ArrowDown className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                )}
               </div>
-              <span
-                className={
-                  kpi.tone === "primary"
-                    ? "flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success"
-                    : kpi.tone === "warning"
-                      ? "flex h-10 w-10 items-center justify-center rounded-xl bg-warning/25 text-warning-foreground"
-                      : "flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-foreground"
-                }
-              >
-                <kpi.icon className="h-5 w-5" />
-              </span>
+              {editando ? (
+                <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
+              ) : (
+                <span
+                  className={
+                    kpi.tone === "primary"
+                      ? "flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success"
+                      : kpi.tone === "warning"
+                        ? "flex h-10 w-10 items-center justify-center rounded-xl bg-warning/25 text-warning-foreground"
+                        : "flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-foreground"
+                  }
+                >
+                  <kpi.icon className="h-5 w-5" />
+                </span>
+              )}
             </CardContent>
           </Card>
         ))}
       </div>
+
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
