@@ -177,7 +177,7 @@ function EmergenciasPage() {
       <PageHeader
         title="Emergências"
         subtitle={`${pendentes.length} chamado(s) aguardando resposta`}
-        action={
+        actions={
           <Button variant="outline" onClick={() => setAlarmeLigado((v) => !v)}>
             {alarmeLigado ? <BellRing className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
             {alarmeLigado ? "Alarme ligado" : "Alarme desligado"}

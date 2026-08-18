@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as EmergenciaRouteImport } from './routes/emergencia'
+import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
 import { Route as OrcamentosRouteImport } from './routes/orcamentos'
@@ -39,6 +40,11 @@ const ClientesRoute = ClientesRouteImport.update({
 const EmergenciaRoute = EmergenciaRouteImport.update({
   id: '/emergencia',
   path: '/emergencia',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergenciasRoute = EmergenciasRouteImport.update({
+  id: '/emergencias',
+  path: '/emergencias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstoqueRoute = EstoqueRouteImport.update({
@@ -82,6 +88,7 @@ export interface FileRoutesByFullPath {
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
   '/emergencia': typeof EmergenciaRouteWithChildren
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -95,6 +102,7 @@ export interface FileRoutesByTo {
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
   '/emergencia': typeof EmergenciaRouteWithChildren
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -109,6 +117,7 @@ export interface FileRoutesById {
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
   '/emergencia': typeof EmergenciaRouteWithChildren
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/clientes'
     | '/emergencia'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
@@ -137,6 +147,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/clientes'
     | '/emergencia'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
@@ -150,6 +161,7 @@ export interface FileRouteTypes {
     | '/agenda'
     | '/clientes'
     | '/emergencia'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
@@ -164,6 +176,7 @@ export interface RootRouteChildren {
   AgendaRoute: typeof AgendaRoute
   ClientesRoute: typeof ClientesRoute
   EmergenciaRoute: typeof EmergenciaRouteWithChildren
+  EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
   MecanicosRoute: typeof MecanicosRoute
   OrcamentosRoute: typeof OrcamentosRoute
@@ -200,6 +213,13 @@ declare module '@tanstack/react-router' {
       path: '/emergencia'
       fullPath: '/emergencia'
       preLoaderRoute: typeof EmergenciaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergencias': {
+      id: '/emergencias'
+      path: '/emergencias'
+      fullPath: '/emergencias'
+      preLoaderRoute: typeof EmergenciasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estoque': {
@@ -271,6 +291,7 @@ const rootRouteChildren: RootRouteChildren = {
   AgendaRoute: AgendaRoute,
   ClientesRoute: ClientesRoute,
   EmergenciaRoute: EmergenciaRouteWithChildren,
+  EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
   MecanicosRoute: MecanicosRoute,
   OrcamentosRoute: OrcamentosRoute,
