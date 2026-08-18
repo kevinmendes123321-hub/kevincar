@@ -343,46 +343,44 @@ function Dashboard() {
     salvarOrdem([...ordemPadrao]);
   }
 
-  function aplicarFiltro(novoRange: DateRange | undefined) {
-    if (novoRange?.from && novoRange?.to) {
-      navigate({
-        search: {
-          inicio: format(novoRange.from, "yyyy-MM-dd"),
-          fim: format(novoRange.to, "yyyy-MM-dd"),
-        },
-      });
-      setCalendarOpen(false);
-    } else if (novoRange?.from) {
-      navigate({
-        search: {
-          inicio: format(novoRange.from, "yyyy-MM-dd"),
-          fim: format(novoRange.from, "yyyy-MM-dd"),
-        },
-      });
-    }
-  }
-
-  function mesAtual() {
+  function aplicarPeriodo(de: Date, ate: Date) {
     navigate({
       search: {
-        inicio: format(startOfMonth(hoje), "yyyy-MM-dd"),
-        fim: format(hoje, "yyyy-MM-dd"),
+        inicio: format(de, "yyyy-MM-dd"),
+        fim: format(ate, "yyyy-MM-dd"),
       },
     });
+    setRascunho(undefined);
     setCalendarOpen(false);
   }
 
   function limparFiltro() {
     navigate({ search: { tudo: "1" } });
+    setRascunho(undefined);
     setCalendarOpen(false);
   }
 
-
   const labelFiltro = range
-    ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
+    ? isSameDay(range.start, range.end)
+      ? format(range.start, "dd/MM/yyyy")
+      : `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Todo o período";
 
-  const selectedRange = range ? { from: range.start, to: range.end } : undefined;
+  const selecionado: DateRange | undefined =
+    rascunho ?? (range ? { from: range.start, to: range.end } : undefined);
+
+  const atalhos: { label: string; de: Date; ate: Date }[] = [
+    { label: "Hoje", de: hoje, ate: hoje },
+    { label: "Ontem", de: subDays(hoje, 1), ate: subDays(hoje, 1) },
+    { label: "Últimos 7 dias", de: subDays(hoje, 6), ate: hoje },
+    { label: "Últimos 30 dias", de: subDays(hoje, 29), ate: hoje },
+    { label: "Mês atual", de: startOfMonth(hoje), ate: hoje },
+    {
+      label: "Mês passado",
+      de: startOfMonth(subMonths(hoje, 1)),
+      ate: endOfMonth(subMonths(hoje, 1)),
+    },
+  ];
 
   return (
     <div className="space-y-6">
@@ -395,7 +393,13 @@ function Dashboard() {
         }
         actions={
           <>
-            <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
+            <Popover
+              open={calendarOpen}
+              onOpenChange={(aberto) => {
+                setCalendarOpen(aberto);
+                if (!aberto) setRascunho(undefined);
+              }}
+            >
               <PopoverTrigger asChild>
                 <Button variant="outline" className="gap-2">
                   <CalendarIcon className="h-4 w-4" />
@@ -403,27 +407,46 @@ function Dashboard() {
                   <span className="sm:hidden">Período</span>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="end">
-                <div className="flex flex-wrap gap-2 border-b p-3">
-                  <Button size="sm" variant="outline" onClick={mesAtual}>
-                    Mês atual
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={limparFiltro}>
-                    Limpar
-                  </Button>
+              <PopoverContent className="w-auto max-w-[92vw] p-0" align="end">
+                <div className="grid grid-cols-2 gap-2 border-b p-3">
+                  {atalhos.map((a) => (
+                    <Button
+                      key={a.label}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => aplicarPeriodo(a.de, a.ate)}
+                    >
+                      {a.label}
+                    </Button>
+                  ))}
                 </div>
                 <Calendar
-                  initialFocus
                   mode="range"
-                  defaultMonth={range?.start ?? hoje}
-                  selected={selectedRange}
-                  onSelect={(selected) => aplicarFiltro(selected)}
+                  defaultMonth={selecionado?.from ?? hoje}
+                  selected={selecionado}
+                  onSelect={(sel) => setRascunho(sel)}
                   numberOfMonths={1}
                   locale={ptBR}
                   className="pointer-events-auto"
                 />
+                <div className="flex items-center justify-between gap-2 border-t p-3">
+                  <Button size="sm" variant="ghost" onClick={limparFiltro}>
+                    Todo o período
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={!selecionado?.from}
+                    onClick={() => {
+                      if (!selecionado?.from) return;
+                      aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
+                    }}
+                  >
+                    Aplicar
+                  </Button>
+                </div>
               </PopoverContent>
             </Popover>
+
             {range && (
               <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
                 <X className="h-4 w-4" />
