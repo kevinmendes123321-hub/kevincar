@@ -205,6 +205,23 @@ function Dashboard() {
       .slice(0, 5);
   }, [mockFiltrados, dbFiltrados]);
 
+  const faturadoHoje = useMemo(() => {
+    const mockHoje = todosMock
+      .filter((s) => {
+        const d = parseMockDate(s.data);
+        return d ? isSameDay(d, hoje) : false;
+      })
+      .reduce((a, s) => a + s.valor, 0);
+    const dbHoje = lancamentos
+      .filter((l) => {
+        const d = parseISODate(l.data);
+        return d ? isSameDay(d, hoje) : false;
+      })
+      .reduce((a, l) => a + Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0), 0);
+    return mockHoje + dbHoje;
+  }, [todosMock, lancamentos, hoje]);
+
+
   const kpis = useMemo(
     () =>
       [
