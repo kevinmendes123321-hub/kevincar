@@ -1,77 +1,20 @@
 import { createServerFn } from "@tanstack/react-start";
-import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-
-const respostaSchema = z.enum(["sim", "nao", "nao_sei"]).optional();
-
-const chamadoSchema = z.object({
-  nome: z.string().trim().min(3).max(120),
-  whatsapp: z.string().trim().min(8).max(25),
-  veiculo: z.string().trim().min(1).max(60),
-  modelo: z.string().trim().max(60).optional(),
-  ano: z.string().trim().max(10).optional(),
-  placa: z.string().trim().max(10).optional(),
-  endereco: z.string().trim().min(5).max(300),
-  lat: z.number().min(-90).max(90).nullable().optional(),
-  lng: z.number().min(-180).max(180).nullable().optional(),
-  descricao: z.string().trim().min(5).max(1000),
-  painel_acende: respostaSchema,
-  motor_gira: respostaSchema,
-  pegou_e_morreu: respostaSchema,
-  luz_injecao: respostaSchema,
-  suspeita_bateria: respostaSchema,
-  aceite_termos: z.literal(true),
-  foto_base64: z.string().max(8_000_000).optional(),
-});
-
-export type ConfigPublica = {
-  taxa_ate_18: number;
-  taxa_18_22: number;
-  taxa_22_00: number;
-  taxa_00_03: number;
-  km_incluido: number;
-  valor_km_adicional: number;
-  oficina_lat: number | null;
-  oficina_lng: number | null;
-  pix_chave: string | null;
-  pix_nome: string | null;
-  whatsapp_oficina: string | null;
-};
-
-function faixaTaxa(cfg: ConfigPublica, agora: Date): number {
-  // Horário de Brasília (UTC-3)
-  const hora = (agora.getUTCHours() + 24 - 3) % 24;
-  if (hora >= 22) return Number(cfg.taxa_22_00);
-  if (hora >= 18) return Number(cfg.taxa_18_22);
-  if (hora < 3) return Number(cfg.taxa_00_03);
-  return Number(cfg.taxa_ate_18);
-}
-
-function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number) {
-  const R = 6371;
-  const rad = (v: number) => (v * Math.PI) / 180;
-  const dLat = rad(bLat - aLat);
-  const dLng = rad(bLng - aLng);
-  const h =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(rad(aLat)) * Math.cos(rad(bLat)) * Math.sin(dLng / 2) ** 2;
-  return 2 * R * Math.asin(Math.sqrt(h));
-}
-
-export function calcularTaxa(
-  cfg: ConfigPublica,
-  distanciaKm: number | null,
-  agora: Date,
-): number {
-  const base = faixaTaxa(cfg, agora);
-  const km = distanciaKm ?? 0;
-  const extra = Math.max(0, km - Number(cfg.km_incluido)) * Number(cfg.valor_km_adicional);
-  return Math.round((base + extra) * 100) / 100;
-}
-
-const camposPublicos =
-  "id, token_publico, nome, veiculo, modelo, ano, placa, endereco, distancia_km, descricao, taxa, status, status_pagamento, created_at";
+import {
+  calcularTaxa,
+  camposPublicos,
+  haversineKm,
+  parseChamado,
+  parseComprovante,
+  parseConfig,
+  parseCoordenadas,
+  parseId,
+  parsePagamento,
+  parseStatus,
+  parseToken,
+  type ConfigPublica,
+} from "@/lib/emergencia.server";
 
 export const getConfigPublica = createServerFn({ method: "GET" }).handler(async () => {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -87,14 +30,7 @@ export const getConfigPublica = createServerFn({ method: "GET" }).handler(async 
 });
 
 export const estimarTaxa = createServerFn({ method: "POST" })
-  .inputValidator((input: { lat?: number | null; lng?: number | null }) =>
-    z
-      .object({
-        lat: z.number().min(-90).max(90).nullable().optional(),
-        lng: z.number().min(-180).max(180).nullable().optional(),
-      })
-      .parse(input),
-  )
+  .inputValidator(parseCoordenadas)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cfg } = await supabaseAdmin
@@ -125,7 +61,7 @@ export const estimarTaxa = createServerFn({ method: "POST" })
   });
 
 export const criarChamado = createServerFn({ method: "POST" })
-  .inputValidator((input: unknown) => chamadoSchema.parse(input))
+  .inputValidator(parseChamado)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: cfg } = await supabaseAdmin
@@ -205,9 +141,7 @@ export const criarChamado = createServerFn({ method: "POST" })
   });
 
 export const consultarChamado = createServerFn({ method: "POST" })
-  .inputValidator((input: { token: string }) =>
-    z.object({ token: z.string().uuid() }).parse(input),
-  )
+  .inputValidator(parseToken)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: chamado } = await supabaseAdmin
@@ -225,14 +159,7 @@ export const consultarChamado = createServerFn({ method: "POST" })
   });
 
 export const enviarComprovante = createServerFn({ method: "POST" })
-  .inputValidator((input: { token: string; arquivo_base64: string }) =>
-    z
-      .object({
-        token: z.string().uuid(),
-        arquivo_base64: z.string().max(8_000_000),
-      })
-      .parse(input),
-  )
+  .inputValidator(parseComprovante)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: chamado } = await supabaseAdmin
@@ -294,23 +221,7 @@ export const listarChamados = createServerFn({ method: "GET" })
 
 export const atualizarStatusChamado = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string; status: string }) =>
-    z
-      .object({
-        id: z.string().uuid(),
-        status: z.enum([
-          "aguardando_pagamento",
-          "novo",
-          "aceito",
-          "a_caminho",
-          "cheguei",
-          "finalizado",
-          "recusado",
-          "cancelado",
-        ]),
-      })
-      .parse(input),
-  )
+  .inputValidator(parseStatus)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("chamados_emergencia")
@@ -322,9 +233,7 @@ export const atualizarStatusChamado = createServerFn({ method: "POST" })
 
 export const confirmarPagamento = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string; pago: boolean }) =>
-    z.object({ id: z.string().uuid(), pago: z.boolean() }).parse(input),
-  )
+  .inputValidator(parsePagamento)
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase
       .from("chamados_emergencia")
@@ -339,7 +248,7 @@ export const confirmarPagamento = createServerFn({ method: "POST" })
 
 export const excluirChamado = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { id: string }) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator(parseId)
   .handler(async ({ data, context }) => {
     const { data: chamado } = await context.supabase
       .from("chamados_emergencia")
@@ -379,24 +288,7 @@ export const getConfigAdmin = createServerFn({ method: "GET" })
 
 export const salvarConfig = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) =>
-    z
-      .object({
-        id: z.string().uuid(),
-        taxa_ate_18: z.number().min(0).max(10000),
-        taxa_18_22: z.number().min(0).max(10000),
-        taxa_22_00: z.number().min(0).max(10000),
-        taxa_00_03: z.number().min(0).max(10000),
-        km_incluido: z.number().min(0).max(1000),
-        valor_km_adicional: z.number().min(0).max(1000),
-        oficina_lat: z.number().min(-90).max(90).nullable(),
-        oficina_lng: z.number().min(-180).max(180).nullable(),
-        pix_chave: z.string().max(200).nullable(),
-        pix_nome: z.string().max(120).nullable(),
-        whatsapp_oficina: z.string().max(25).nullable(),
-      })
-      .parse(input),
-  )
+  .inputValidator(parseConfig)
   .handler(async ({ data, context }) => {
     const { id, ...campos } = data;
     const { error } = await context.supabase

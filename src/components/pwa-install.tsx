@@ -3,6 +3,7 @@ import { Download, LogOut } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { clearLegacyAppWorker, recoverAndReload } from "@/lib/pwa-recovery";
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -19,29 +20,16 @@ export function PwaInstallButton() {
     };
     window.addEventListener("beforeinstallprompt", handler);
 
-    if ("serviceWorker" in navigator) {
-      const desligar = new URLSearchParams(window.location.search).get("sw") === "off";
-      if (desligar) {
-        void (async () => {
-          const regs = await navigator.serviceWorker.getRegistrations();
-          await Promise.all(regs.map((r) => r.unregister()));
-          if ("caches" in window) {
-            const keys = await caches.keys();
-            await Promise.all(keys.map((k) => caches.delete(k)));
-          }
-          window.location.replace(window.location.pathname);
-        })();
-      } else {
-        navigator.serviceWorker.register("/sw.js").catch(() => undefined);
-      }
-    }
+    const desligar = new URLSearchParams(window.location.search).get("sw") === "off";
+    if (desligar) void recoverAndReload();
+    else void clearLegacyAppWorker();
 
     // Recarrega uma única vez quando o navegador não consegue baixar um arquivo do app
     // (versão antiga em cache tentando carregar arquivos que não existem mais).
     const recarregar = () => {
       if (sessionStorage.getItem("recarga-chunk")) return;
       sessionStorage.setItem("recarga-chunk", "1");
-      window.location.reload();
+      void recoverAndReload();
     };
     const onPreloadError = () => recarregar();
     const onRejection = (e: PromiseRejectionEvent) => {
