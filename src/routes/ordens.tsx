@@ -693,19 +693,55 @@ function ServicosPage() {
                 className="pl-9"
               />
             </div>
-            <Select value={mes} onValueChange={(v) => setMes(v as Mes)}>
-              <SelectTrigger className="w-[160px]">
-                <CalendarDays className="mr-2 h-4 w-4 text-muted-foreground" />
-                <SelectValue placeholder="Mês" />
-              </SelectTrigger>
-              <SelectContent>
-                {meses.map((m) => (
-                  <SelectItem key={m.value} value={m.value}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Popover open={calendarioAberto} onOpenChange={setCalendarioAberto}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                  <span className="hidden sm:inline">{labelPeriodo}</span>
+                  <span className="sm:hidden">Período</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <div className="flex flex-wrap gap-2 border-b p-3">
+                  {meses.map((m) => (
+                    <Button key={m.value} size="sm" variant="outline" onClick={() => aplicarMes(m.mesNum)}>
+                      {m.label.replace("/2026", "")}
+                    </Button>
+                  ))}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPeriodo(undefined);
+                      setCalendarioAberto(false);
+                    }}
+                  >
+                    Limpar
+                  </Button>
+                </div>
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={periodo?.from ?? new Date(2026, 7, 1)}
+                  selected={periodo}
+                  onSelect={setPeriodo}
+                  numberOfMonths={2}
+                  locale={ptBR}
+                  className="[&_.rdp-months]:flex-col sm:[&_.rdp-months]:flex-row"
+                />
+              </PopoverContent>
+            </Popover>
+            {periodo?.from && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPeriodo(undefined)}
+                aria-label="Limpar filtro de data"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+
             <div className="flex gap-2">
               {(["todos", "pagos", "pendentes"] as const).map((f) => (
                 <Button
