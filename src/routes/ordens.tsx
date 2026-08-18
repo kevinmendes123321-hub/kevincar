@@ -3,7 +3,18 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
 import type { DateRange } from "react-day-picker";
-import { format, isWithinInterval, startOfDay, endOfDay, isValid, parse } from "date-fns";
+import {
+  format,
+  isWithinInterval,
+  startOfDay,
+  endOfDay,
+  isValid,
+  parse,
+  subDays,
+  startOfMonth,
+  endOfMonth,
+  subMonths,
+} from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -156,6 +167,9 @@ function ServicosPage() {
     to: new Date(2026, 7, 31),
   });
   const [calendarioAberto, setCalendarioAberto] = useState(false);
+  const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
+  const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
+  const hoje = useMemo(() => new Date(), []);
 
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
@@ -421,10 +435,55 @@ function ServicosPage() {
       : `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Todo o período";
 
-  function aplicarMes(mesNum: number) {
-    setPeriodo({ from: new Date(2026, mesNum - 1, 1), to: new Date(2026, mesNum, 0) });
+  const selecionado: DateRange | undefined = rascunho ?? periodo;
+
+  function selecionarData(data: Date | undefined) {
+    if (!data) return;
+
+    if (campoData === "inicio") {
+      const fimAtual = selecionado?.to;
+      setRascunho({
+        from: data,
+        to: fimAtual && fimAtual.getTime() >= data.getTime() ? fimAtual : undefined,
+      });
+      setCampoData("fim");
+      return;
+    }
+
+    const inicioAtual = selecionado?.from;
+    if (!inicioAtual) {
+      setRascunho({ from: data, to: data });
+    } else if (data.getTime() < inicioAtual.getTime()) {
+      setRascunho({ from: data, to: inicioAtual });
+    } else {
+      setRascunho({ from: inicioAtual, to: data });
+    }
+  }
+
+  function aplicarPeriodo(de: Date, ate: Date) {
+    setPeriodo({ from: de, to: ate });
+    setRascunho(undefined);
     setCalendarioAberto(false);
   }
+
+  function limparPeriodo() {
+    setPeriodo(undefined);
+    setRascunho(undefined);
+    setCalendarioAberto(false);
+  }
+
+  const atalhos: { label: string; de: Date; ate: Date }[] = [
+    { label: "Hoje", de: hoje, ate: hoje },
+    { label: "Ontem", de: subDays(hoje, 1), ate: subDays(hoje, 1) },
+    { label: "Últimos 7 dias", de: subDays(hoje, 6), ate: hoje },
+    { label: "Últimos 30 dias", de: subDays(hoje, 29), ate: hoje },
+    { label: "Mês atual", de: startOfMonth(hoje), ate: hoje },
+    {
+      label: "Mês passado",
+      de: startOfMonth(subMonths(hoje, 1)),
+      ate: endOfMonth(subMonths(hoje, 1)),
+    },
+  ];
 
 
   return (
@@ -693,7 +752,14 @@ function ServicosPage() {
                 className="pl-9"
               />
             </div>
-            <Popover open={calendarioAberto} onOpenChange={setCalendarioAberto}>
+            <Popover
+              open={calendarioAberto}
+              onOpenChange={(aberto) => {
+                setCalendarioAberto(aberto);
+                if (aberto) setCampoData("inicio");
+                else setRascunho(undefined);
+              }}
+            >
               <PopoverTrigger asChild>
                 <Button variant="outline" className="gap-2">
                   <CalendarDays className="h-4 w-4 text-muted-foreground" />
@@ -701,34 +767,63 @@ function ServicosPage() {
                   <span className="sm:hidden">Período</span>
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
-                <div className="flex flex-wrap gap-2 border-b p-3">
-                  {meses.map((m) => (
-                    <Button key={m.value} size="sm" variant="outline" onClick={() => aplicarMes(m.mesNum)}>
-                      {m.label.replace("/2026", "")}
+              <PopoverContent className="w-auto max-w-[92vw] p-0" align="start">
+                <div className="grid grid-cols-2 gap-2 border-b p-3">
+                  {atalhos.map((a) => (
+                    <Button
+                      key={a.label}
+                      size="sm"
+                      variant="outline"
+                      onClick={() => aplicarPeriodo(a.de, a.ate)}
+                    >
+                      {a.label}
                     </Button>
                   ))}
+                </div>
+                <div className="grid grid-cols-2 gap-2 px-3 pt-3">
                   <Button
-                    size="sm"
-                    variant="ghost"
-                    onClick={() => {
-                      setPeriodo(undefined);
-                      setCalendarioAberto(false);
-                    }}
+                    type="button"
+                    variant={campoData === "inicio" ? "default" : "outline"}
+                    className="h-auto flex-col items-start gap-0.5 py-2"
+                    onClick={() => setCampoData("inicio")}
                   >
-                    Limpar
+                    <span className="text-xs opacity-75">Data inicial</span>
+                    <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={campoData === "fim" ? "default" : "outline"}
+                    className="h-auto flex-col items-start gap-0.5 py-2"
+                    onClick={() => setCampoData("fim")}
+                  >
+                    <span className="text-xs opacity-75">Data final</span>
+                    <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
                   </Button>
                 </div>
                 <Calendar
-                  initialFocus
-                  mode="range"
-                  defaultMonth={periodo?.from ?? new Date(2026, 7, 1)}
-                  selected={periodo}
-                  onSelect={setPeriodo}
-                  numberOfMonths={2}
+                  mode="single"
+                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
+                  selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
+                  onSelect={selecionarData}
+                  numberOfMonths={1}
                   locale={ptBR}
-                  className="[&_.rdp-months]:flex-col sm:[&_.rdp-months]:flex-row"
+                  className="pointer-events-auto"
                 />
+                <div className="flex items-center justify-between gap-2 border-t p-3">
+                  <Button size="sm" variant="ghost" onClick={limparPeriodo}>
+                    Todo o período
+                  </Button>
+                  <Button
+                    size="sm"
+                    disabled={!selecionado?.from}
+                    onClick={() => {
+                      if (!selecionado?.from) return;
+                      aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
+                    }}
+                  >
+                    Aplicar
+                  </Button>
+                </div>
               </PopoverContent>
             </Popover>
             {periodo?.from && (
