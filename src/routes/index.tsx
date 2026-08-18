@@ -195,14 +195,116 @@ function Dashboard() {
       .slice(0, 5);
   }, [mockFiltrados, dbFiltrados]);
 
-  const kpis = [
-    { label: "Faturamento total", valor: brl(totalGeral), sub: range ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}` : "Junho a agosto/2026", icon: DollarSign, tone: "primary" },
-    { label: "Recebido", valor: brl(recebido), sub: `${totalServicos} lançamentos`, icon: Wrench, tone: "warning" },
-    { label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
-    { label: "Total de serviços", valor: String(totalServicos), sub: "Serviços realizados", icon: Wrench, tone: "primary" },
-    { label: "Arrecadado com scanner", valor: brl(totalScanner), sub: "Total em scanner", icon: Laptop, tone: "accent" },
-    { label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
-  ] as const;
+  const kpis = useMemo(
+    () =>
+      [
+        {
+          id: "hoje",
+          label: "Faturado hoje",
+          valor: brl(faturadoHoje),
+          sub: format(hoje, "dd/MM/yyyy"),
+          icon: Sun,
+          tone: "warning",
+        },
+        {
+          id: "faturamento",
+          label: "Faturamento total",
+          valor: brl(totalGeral),
+          sub: range
+            ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Todo o período",
+          icon: DollarSign,
+          tone: "primary",
+        },
+        {
+          id: "recebido",
+          label: "Recebido",
+          valor: brl(recebido),
+          sub: `${totalServicos} lançamentos`,
+          icon: Wrench,
+          tone: "warning",
+        },
+        { id: "pendente", label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
+        {
+          id: "servicos",
+          label: "Total de serviços",
+          valor: String(totalServicos),
+          sub: "Serviços realizados",
+          icon: Wrench,
+          tone: "primary",
+        },
+        {
+          id: "scanner",
+          label: "Arrecadado com scanner",
+          valor: brl(totalScanner),
+          sub: "Total em scanner",
+          icon: Laptop,
+          tone: "accent",
+        },
+        { id: "veiculos", label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
+      ] as const,
+    [faturadoHoje, hoje, totalGeral, range, recebido, totalServicos, pendente, totalScanner],
+  );
+
+  const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
+  const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
+  const [editando, setEditando] = useState(false);
+  const [arrastando, setArrastando] = useState<string | null>(null);
+
+  useEffect(() => {
+    try {
+      const salvo = localStorage.getItem(ORDEM_KEY);
+      if (salvo) {
+        const ids = JSON.parse(salvo) as string[];
+        if (Array.isArray(ids)) setOrdem(ids.filter((id) => typeof id === "string"));
+      }
+    } catch {
+      /* ignore */
+    }
+  }, []);
+
+  function salvarOrdem(nova: string[]) {
+    setOrdem(nova);
+    try {
+      localStorage.setItem(ORDEM_KEY, JSON.stringify(nova));
+    } catch {
+      /* ignore */
+    }
+  }
+
+  const idsOrdenados = useMemo(() => {
+    const validos = ordem.filter((id) => ordemPadrao.includes(id as (typeof ordemPadrao)[number]));
+    const faltando = ordemPadrao.filter((id) => !validos.includes(id));
+    return [...validos, ...faltando];
+  }, [ordem, ordemPadrao]);
+
+  const kpisOrdenados = useMemo(
+    () => idsOrdenados.map((id) => kpis.find((k) => k.id === id)!).filter(Boolean),
+    [idsOrdenados, kpis],
+  );
+
+  function mover(index: number, delta: number) {
+    const nova = [...idsOrdenados];
+    const alvo = index + delta;
+    if (alvo < 0 || alvo >= nova.length) return;
+    const atual = nova[index]!;
+    nova[index] = nova[alvo]!;
+    nova[alvo] = atual;
+    salvarOrdem(nova);
+  }
+
+  function soltarEm(id: string) {
+    if (!arrastando || arrastando === id) return;
+    const nova = idsOrdenados.filter((i) => i !== arrastando);
+    const destino = nova.indexOf(id);
+    nova.splice(destino, 0, arrastando);
+    salvarOrdem(nova);
+    setArrastando(null);
+  }
+
+  function restaurarPadrao() {
+    salvarOrdem([...ordemPadrao]);
+  }
 
   function aplicarFiltro(novoRange: DateRange | undefined) {
     if (novoRange?.from && novoRange?.to) {
@@ -212,15 +314,32 @@ function Dashboard() {
           fim: format(novoRange.to, "yyyy-MM-dd"),
         },
       });
-    } else {
-      navigate({ search: {} });
+      setCalendarOpen(false);
+    } else if (novoRange?.from) {
+      navigate({
+        search: {
+          inicio: format(novoRange.from, "yyyy-MM-dd"),
+          fim: format(novoRange.from, "yyyy-MM-dd"),
+        },
+      });
     }
+  }
+
+  function mesAtual() {
+    navigate({
+      search: {
+        inicio: format(startOfMonth(hoje), "yyyy-MM-dd"),
+        fim: format(hoje, "yyyy-MM-dd"),
+      },
+    });
     setCalendarOpen(false);
   }
 
   function limparFiltro() {
-    navigate({ search: {} });
+    navigate({ search: { tudo: "1" } });
+    setCalendarOpen(false);
   }
+
 
   const labelFiltro = range
     ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
