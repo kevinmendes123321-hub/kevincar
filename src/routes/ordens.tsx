@@ -3,7 +3,18 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
 import type { DateRange } from "react-day-picker";
-import { format, isWithinInterval, startOfDay, endOfDay, isValid, parse } from "date-fns";
+import {
+  format,
+  isWithinInterval,
+  startOfDay,
+  endOfDay,
+  isValid,
+  parse,
+  subDays,
+  startOfMonth,
+  endOfMonth,
+  subMonths,
+} from "date-fns";
 import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -156,6 +167,9 @@ function ServicosPage() {
     to: new Date(2026, 7, 31),
   });
   const [calendarioAberto, setCalendarioAberto] = useState(false);
+  const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
+  const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
+  const hoje = useMemo(() => new Date(), []);
 
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
