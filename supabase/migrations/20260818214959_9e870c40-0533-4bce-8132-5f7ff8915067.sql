@@ -1,0 +1,2 @@
+CREATE POLICY "Admin le arquivos emergencia" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'emergencia');
+CREATE POLICY "Admin gerencia arquivos emergencia" ON storage.objects FOR ALL TO authenticated USING (bucket_id = 'emergencia') WITH CHECK (bucket_id = 'emergencia');

@@ -4,6 +4,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -14,6 +15,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthGate } from "@/components/auth-gate";
+import { EmergenciasButton } from "@/components/emergencias-button";
 import { PwaInstallButton, SairButton } from "@/components/pwa-install";
 
 import { reportLovableError } from "../lib/lovable-error-reporting";
@@ -137,6 +139,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const publico = pathname.startsWith("/emergencia");
+
+  if (publico) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+        <Toaster />
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -156,6 +169,7 @@ function RootComponent() {
                 >
                   Dashboard
                 </Link>
+                <EmergenciasButton />
                 <div className="ml-auto flex items-center gap-2">
                   <PwaInstallButton />
                   <SairButton />

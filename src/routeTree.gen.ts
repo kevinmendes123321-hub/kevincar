@@ -12,12 +12,16 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as ClientesRouteImport } from './routes/clientes'
+import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
 import { Route as OrcamentosRouteImport } from './routes/orcamentos'
 import { Route as OrdensRouteImport } from './routes/ordens'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as VeiculosRouteImport } from './routes/veiculos'
+import { Route as EmergenciaIndexRouteImport } from './routes/emergencia.index'
+import { Route as EmergenciaTokenRouteImport } from './routes/emergencia.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -32,6 +36,16 @@ const AgendaRoute = AgendaRouteImport.update({
 const ClientesRoute = ClientesRouteImport.update({
   id: '/clientes',
   path: '/clientes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
+  id: '/configuracoes',
+  path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergenciasRoute = EmergenciasRouteImport.update({
+  id: '/emergencias',
+  path: '/emergencias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstoqueRoute = EstoqueRouteImport.update({
@@ -64,40 +78,62 @@ const VeiculosRoute = VeiculosRouteImport.update({
   path: '/veiculos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmergenciaIndexRoute = EmergenciaIndexRouteImport.update({
+  id: '/emergencia/',
+  path: '/emergencia/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EmergenciaTokenRoute = EmergenciaTokenRouteImport.update({
+  id: '/emergencia/$token',
+  path: '/emergencia/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
+  '/emergencia/': typeof EmergenciaIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
+  '/emergencia': typeof EmergenciaIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
+  '/configuracoes': typeof ConfiguracoesRoute
+  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
+  '/emergencia/': typeof EmergenciaIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -105,46 +141,62 @@ export interface FileRouteTypes {
     | '/'
     | '/agenda'
     | '/clientes'
+    | '/configuracoes'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
+    | '/emergencia/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/agenda'
     | '/clientes'
+    | '/configuracoes'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
+    | '/emergencia'
   id:
     | '__root__'
     | '/'
     | '/agenda'
     | '/clientes'
+    | '/configuracoes'
+    | '/emergencias'
     | '/estoque'
     | '/mecanicos'
     | '/orcamentos'
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
+    | '/emergencia/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendaRoute: typeof AgendaRoute
   ClientesRoute: typeof ClientesRoute
+  ConfiguracoesRoute: typeof ConfiguracoesRoute
+  EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
   MecanicosRoute: typeof MecanicosRoute
   OrcamentosRoute: typeof OrcamentosRoute
   OrdensRoute: typeof OrdensRoute
   RelatoriosRoute: typeof RelatoriosRoute
   VeiculosRoute: typeof VeiculosRoute
+  EmergenciaTokenRoute: typeof EmergenciaTokenRoute
+  EmergenciaIndexRoute: typeof EmergenciaIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -168,6 +220,20 @@ declare module '@tanstack/react-router' {
       path: '/clientes'
       fullPath: '/clientes'
       preLoaderRoute: typeof ClientesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/configuracoes': {
+      id: '/configuracoes'
+      path: '/configuracoes'
+      fullPath: '/configuracoes'
+      preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergencias': {
+      id: '/emergencias'
+      path: '/emergencias'
+      fullPath: '/emergencias'
+      preLoaderRoute: typeof EmergenciasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estoque': {
@@ -212,6 +278,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VeiculosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emergencia/': {
+      id: '/emergencia/'
+      path: '/emergencia'
+      fullPath: '/emergencia/'
+      preLoaderRoute: typeof EmergenciaIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/emergencia/$token': {
+      id: '/emergencia/$token'
+      path: '/emergencia/$token'
+      fullPath: '/emergencia/$token'
+      preLoaderRoute: typeof EmergenciaTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -219,12 +299,16 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendaRoute: AgendaRoute,
   ClientesRoute: ClientesRoute,
+  ConfiguracoesRoute: ConfiguracoesRoute,
+  EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
   MecanicosRoute: MecanicosRoute,
   OrcamentosRoute: OrcamentosRoute,
   OrdensRoute: OrdensRoute,
   RelatoriosRoute: RelatoriosRoute,
   VeiculosRoute: VeiculosRoute,
+  EmergenciaTokenRoute: EmergenciaTokenRoute,
+  EmergenciaIndexRoute: EmergenciaIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
