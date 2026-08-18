@@ -268,9 +268,11 @@ export function LeituraPlacaDialog({
     >
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle>Leitura de placa</DialogTitle>
+          <DialogTitle>{veiculoInicial ? "Alterar veículo" : "Leitura de placa"}</DialogTitle>
           <DialogDescription>
-            Fotografe ou envie a imagem da placa (Mercosul ou modelo antigo) e confira os dados antes de salvar.
+            {veiculoInicial
+              ? "Altere os dados do veículo e salve as mudanças."
+              : "Fotografe ou envie a imagem da placa (Mercosul ou modelo antigo) e confira os dados antes de salvar."}
           </DialogDescription>
         </DialogHeader>
 
