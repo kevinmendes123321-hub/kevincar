@@ -431,7 +431,7 @@ function ServicosPage() {
     <div className="space-y-6">
       <PageHeader
         title="Serviços realizados"
-        subtitle={`${dados.length} lançamentos em ${mesAtual.label}`}
+        subtitle={`${dados.length} lançamentos — ${labelPeriodo}`}
         actions={
           <Button onClick={abrirNovo}>
             <Plus /> Novo lançamento
