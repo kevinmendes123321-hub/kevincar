@@ -95,6 +95,13 @@ function parseMockDate(value: string): Date | null {
 }
 
 function parseISODate(value: string): Date | null {
+  if (!value) return null;
+  // Date-only strings must be read as local days, not UTC midnight.
+  const somenteDia = value.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(somenteDia)) {
+    const date = parse(somenteDia, "yyyy-MM-dd", new Date());
+    return isValid(date) ? date : null;
+  }
   const date = new Date(value);
   return isValid(date) ? date : null;
 }
