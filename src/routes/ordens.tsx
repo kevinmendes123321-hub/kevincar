@@ -76,13 +76,22 @@ const meses: { value: Mes; label: string; mesNum: number; ano: number; dados: Se
   { value: "agosto/2026", label: "Agosto/2026", mesNum: 8, ano: 2026, dados: servicosAgosto },
 ];
 
+function parseMockDate(value: string, ano: number): Date | null {
+  const [dia, mes] = value.split("/");
+  if (!dia || !mes || dia === "00") return null;
+  const date = parse(`${dia}/${mes}/${ano}`, "dd/MM/yyyy", new Date());
+  return isValid(date) ? date : null;
+}
+
 type Item = ServicoAgosto & {
   dbId?: string;
   veiculo?: string;
   servico?: string;
   usouScanner?: boolean;
   valorScanner?: number;
+  date?: Date | null;
 };
+
 
 type LancamentoRow = {
   id: string;
