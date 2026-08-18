@@ -736,18 +736,19 @@ function ServicosPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {grupos.map(([data, itens]) => (
+                {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
                       <TableCell colSpan={6} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {brl(itens.reduce((s, i) => s + i.valor, 0))}
+                        {brl(grupo.itens.reduce((s, i) => s + i.valor, 0))}
                       </TableCell>
                       <TableCell />
                     </TableRow>
-                    {itens.map((item) => {
+                    {grupo.itens.map((item) => {
+
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
                       return (
