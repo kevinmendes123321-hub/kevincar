@@ -12,7 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import logoAsset from "@/assets/kevincar.png.asset.json";
 import { criarChamado, estimarTaxa } from "@/lib/emergencia.functions";
 
-export const Route = createFileRoute("/emergencia")({
+export const Route = createFileRoute("/emergencia/")({
   head: () => ({
     meta: [
       { title: "Atendimento Emergencial | Kevin Car" },
