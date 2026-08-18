@@ -86,6 +86,9 @@ const meses = [
 
 const total = (dados: { valor: number }[]) => dados.reduce((a, s) => a + s.valor, 0);
 
+const valorTotal = (l: { valor?: number | null; valor_scanner?: number | null }) =>
+  Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0);
+
 function parseMockDate(value: string): Date | null {
   // Mock dates are in DD/MM format, assume year 2026
   const [dia, mes] = value.split("/");
