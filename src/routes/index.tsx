@@ -471,8 +471,7 @@ function Dashboard() {
                 </div>
                 <Calendar
                   mode="single"
-                  month={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
-                  onMonthChange={() => undefined}
+                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
                   selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
                   onSelect={selecionarData}
                   numberOfMonths={1}
