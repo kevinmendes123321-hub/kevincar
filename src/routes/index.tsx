@@ -165,19 +165,19 @@ function Dashboard() {
         .reduce((a, s) => a + s.valor, 0);
       const dbTotal = dbFiltrados
         .filter((l) => parseISODate(l.data)?.getMonth() === month)
-        .reduce((a, l) => a + Number(l.valor ?? 0), 0);
+        .reduce((a, l) => a + valorTotal(l), 0);
       return { dia: label, valor: mockTotal + dbTotal };
     });
   }, [mockFiltrados, dbFiltrados]);
 
   const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor), 1);
 
-  const totalBanco = dbFiltrados.reduce((a, l) => a + Number(l.valor ?? 0), 0);
+  const totalBanco = dbFiltrados.reduce((a, l) => a + valorTotal(l), 0);
   const totalMock = total(mockFiltrados);
   const totalGeral = totalMock + totalBanco;
   const pendente =
     total(mockFiltrados.filter((s) => !s.pago)) +
-    dbFiltrados.filter((l) => !l.pago).reduce((a, l) => a + Number(l.valor ?? 0), 0);
+    dbFiltrados.filter((l) => !l.pago).reduce((a, l) => a + valorTotal(l), 0);
   const recebido = totalGeral - pendente;
 
   const totalServicos = mockFiltrados.length + dbFiltrados.length;
