@@ -2,10 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
+import type { DateRange } from "react-day-picker";
+import { format, isWithinInterval, startOfDay, endOfDay, isValid, parse } from "date-fns";
+import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
+
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -36,9 +40,12 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, servicosAgosto, servicosJunho, servicosJulho, type ServicoAgosto } from "@/lib/mock-data";
 import { cn } from "@/lib/utils";
+
 
 
 export const Route = createFileRoute("/ordens")({
@@ -69,13 +76,22 @@ const meses: { value: Mes; label: string; mesNum: number; ano: number; dados: Se
   { value: "agosto/2026", label: "Agosto/2026", mesNum: 8, ano: 2026, dados: servicosAgosto },
 ];
 
+function parseMockDate(value: string, ano: number): Date | null {
+  const [dia, mes] = value.split("/");
+  if (!dia || !mes || dia === "00") return null;
+  const date = parse(`${dia}/${mes}/${ano}`, "dd/MM/yyyy", new Date());
+  return isValid(date) ? date : null;
+}
+
 type Item = ServicoAgosto & {
   dbId?: string;
   veiculo?: string;
   servico?: string;
   usouScanner?: boolean;
   valorScanner?: number;
+  date?: Date | null;
 };
+
 
 type LancamentoRow = {
   id: string;
@@ -135,7 +151,12 @@ const normalizarPlaca = (v: string) =>
   v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
 
 function ServicosPage() {
-  const [mes, setMes] = useState<Mes>("junho/2026");
+  const [periodo, setPeriodo] = useState<DateRange | undefined>({
+    from: new Date(2026, 7, 1),
+    to: new Date(2026, 7, 31),
+  });
+  const [calendarioAberto, setCalendarioAberto] = useState(false);
+
   const [busca, setBusca] = useState("");
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
@@ -253,7 +274,13 @@ function ServicosPage() {
 
 
   const queryClient = useQueryClient();
-  const mesAtual = meses.find((m) => m.value === mes)!;
+  const range = useMemo(() => {
+    if (periodo?.from) {
+      return { start: startOfDay(periodo.from), end: endOfDay(periodo.to ?? periodo.from) };
+    }
+    return undefined;
+  }, [periodo]);
+
 
   const { data: lancamentos = [] } = useQuery({
     queryKey: ["lancamentos"],
@@ -333,30 +360,33 @@ function ServicosPage() {
   });
 
   const dados = useMemo<Item[]>(() => {
-    const doBanco: Item[] = lancamentos
-      .filter((l) => {
-        const [ano, m] = l.data.split("-").map(Number);
-        return ano === mesAtual.ano && m === mesAtual.mesNum;
-      })
-      .map((l) => {
-        const [, m, d] = l.data.split("-");
-        const scanner = Number(l.valor_scanner ?? 0);
-        return {
-          id: `db-${l.id}`,
-          dbId: l.id,
-          data: `${d}/${m}`,
-          descricao: l.descricao,
-          veiculo: l.veiculo ?? "",
-          servico: l.servico ?? "",
-          usouScanner: Boolean(l.usou_scanner),
-          valorScanner: scanner,
-          tipo: "Serviço" as ServicoAgosto["tipo"],
-          valor: Number(l.valor) + scanner,
-          pago: l.pago,
-        };
-      });
-    return [...mesAtual.dados, ...doBanco];
-  }, [lancamentos, mesAtual]);
+    const doBanco: Item[] = lancamentos.map((l) => {
+      const [ano, m, d] = l.data.split("-");
+      const scanner = Number(l.valor_scanner ?? 0);
+      return {
+        id: `db-${l.id}`,
+        dbId: l.id,
+        data: `${d}/${m}`,
+        date: parseMockDate(`${d}/${m}`, Number(ano)),
+        descricao: l.descricao,
+        veiculo: l.veiculo ?? "",
+        servico: l.servico ?? "",
+        usouScanner: Boolean(l.usou_scanner),
+        valorScanner: scanner,
+        tipo: "Serviço" as ServicoAgosto["tipo"],
+        valor: Number(l.valor) + scanner,
+        pago: l.pago,
+      };
+    });
+
+    const doHistorico: Item[] = meses.flatMap((m) =>
+      m.dados.map((s) => ({ ...s, date: parseMockDate(s.data, m.ano) })),
+    );
+
+    const todos = [...doHistorico, ...doBanco];
+    if (!range) return todos;
+    return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
+  }, [lancamentos, range]);
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
@@ -374,20 +404,34 @@ function ServicosPage() {
   }, [busca, filtro, dados]);
 
   const grupos = useMemo(() => {
-    const mapa = new Map<string, Item[]>();
+    const mapa = new Map<string, { itens: Item[]; date: Date | null }>();
     for (const item of lista) {
-      const atual = mapa.get(item.data) ?? [];
-      atual.push(item);
+      const atual = mapa.get(item.data) ?? { itens: [], date: item.date ?? null };
+      atual.itens.push(item);
       mapa.set(item.data, atual);
     }
-    return [...mapa.entries()];
+    return [...mapa.entries()].sort(
+      (a, b) => (b[1].date?.getTime() ?? 0) - (a[1].date?.getTime() ?? 0),
+    );
   }, [lista]);
+
+  const labelPeriodo = range
+    ? range.start.getTime() === startOfDay(range.end).getTime()
+      ? format(range.start, "dd/MM/yyyy")
+      : `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
+    : "Todo o período";
+
+  function aplicarMes(mesNum: number) {
+    setPeriodo({ from: new Date(2026, mesNum - 1, 1), to: new Date(2026, mesNum, 0) });
+    setCalendarioAberto(false);
+  }
+
 
   return (
     <div className="space-y-6">
       <PageHeader
         title="Serviços realizados"
-        subtitle={`${dados.length} lançamentos em ${mesAtual.label}`}
+        subtitle={`${dados.length} lançamentos — ${labelPeriodo}`}
         actions={
           <Button onClick={abrirNovo}>
             <Plus /> Novo lançamento
@@ -649,19 +693,55 @@ function ServicosPage() {
                 className="pl-9"
               />
             </div>
-            <Select value={mes} onValueChange={(v) => setMes(v as Mes)}>
-              <SelectTrigger className="w-[160px]">
-                <CalendarDays className="mr-2 h-4 w-4 text-muted-foreground" />
-                <SelectValue placeholder="Mês" />
-              </SelectTrigger>
-              <SelectContent>
-                {meses.map((m) => (
-                  <SelectItem key={m.value} value={m.value}>
-                    {m.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            <Popover open={calendarioAberto} onOpenChange={setCalendarioAberto}>
+              <PopoverTrigger asChild>
+                <Button variant="outline" className="gap-2">
+                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
+                  <span className="hidden sm:inline">{labelPeriodo}</span>
+                  <span className="sm:hidden">Período</span>
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <div className="flex flex-wrap gap-2 border-b p-3">
+                  {meses.map((m) => (
+                    <Button key={m.value} size="sm" variant="outline" onClick={() => aplicarMes(m.mesNum)}>
+                      {m.label.replace("/2026", "")}
+                    </Button>
+                  ))}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => {
+                      setPeriodo(undefined);
+                      setCalendarioAberto(false);
+                    }}
+                  >
+                    Limpar
+                  </Button>
+                </div>
+                <Calendar
+                  initialFocus
+                  mode="range"
+                  defaultMonth={periodo?.from ?? new Date(2026, 7, 1)}
+                  selected={periodo}
+                  onSelect={setPeriodo}
+                  numberOfMonths={2}
+                  locale={ptBR}
+                  className="[&_.rdp-months]:flex-col sm:[&_.rdp-months]:flex-row"
+                />
+              </PopoverContent>
+            </Popover>
+            {periodo?.from && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setPeriodo(undefined)}
+                aria-label="Limpar filtro de data"
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            )}
+
             <div className="flex gap-2">
               {(["todos", "pagos", "pendentes"] as const).map((f) => (
                 <Button
@@ -692,18 +772,19 @@ function ServicosPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {grupos.map(([data, itens]) => (
+                {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
                       <TableCell colSpan={6} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {brl(itens.reduce((s, i) => s + i.valor, 0))}
+                        {brl(grupo.itens.reduce((s, i) => s + i.valor, 0))}
                       </TableCell>
                       <TableCell />
                     </TableRow>
-                    {itens.map((item) => {
+                    {grupo.itens.map((item) => {
+
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
                       return (
