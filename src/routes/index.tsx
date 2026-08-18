@@ -48,11 +48,13 @@ import {
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
-    const result: { inicio?: string; fim?: string } = {};
+    const result: { inicio?: string; fim?: string; tudo?: string } = {};
     if (typeof search["inicio"] === "string") result.inicio = search["inicio"];
     if (typeof search["fim"] === "string") result.fim = search["fim"];
+    if (typeof search["tudo"] === "string") result.tudo = search["tudo"];
     return result;
   },
+
   head: () => ({
     meta: [
       { title: "Dashboard | Kevin Car" },
