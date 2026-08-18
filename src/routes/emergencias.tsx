@@ -237,10 +237,38 @@ function EmergenciasPage() {
                       {c.placa ? `• ${c.placa}` : ""}
                     </p>
                   </div>
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
-                    {statusLabel[c.status] ?? c.status}
-                  </span>
-                </div>
+                  <div className="flex shrink-0 items-center gap-1">
+                    <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-semibold">
+                      {statusLabel[c.status] ?? c.status}
+                    </span>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-8 w-8 text-muted-foreground hover:text-destructive"
+                          aria-label="Excluir chamado"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Excluir este chamado?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Essa ação não pode ser desfeita. O chamado de {c.nome} some da lista.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => excluir(c.id)}>
+                            Excluir
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+
 
                 <p className="text-sm text-foreground">{c.descricao}</p>
 
