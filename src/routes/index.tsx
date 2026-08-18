@@ -75,6 +75,9 @@ export const Route = createFileRoute("/")({
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
+const ORDEM_KEY = "kevincar:dashboard-kpi-order";
+
+
 const meses = [
   { label: "Junho", dados: servicosJunho },
   { label: "Julho", dados: servicosJulho },
