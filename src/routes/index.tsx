@@ -112,12 +112,17 @@ function Dashboard() {
   const inicio = search["inicio"] ? new Date(search["inicio"]) : null;
   const fim = search["fim"] ? new Date(search["fim"]) : null;
 
+  const hoje = useMemo(() => new Date(), []);
+  const mostrarTudo = search["tudo"] === "1";
+
   const range = useMemo(() => {
     if (inicio && fim) {
       return { start: startOfDay(inicio), end: endOfDay(fim) };
     }
-    return undefined;
-  }, [inicio, fim]);
+    if (mostrarTudo) return undefined;
+    return { start: startOfMonth(hoje), end: endOfDay(hoje) };
+  }, [inicio, fim, mostrarTudo, hoje]);
+
 
   const todosMock = useMemo(() => meses.flatMap((m) => m.dados), []);
 
