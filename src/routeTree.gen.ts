@@ -19,6 +19,7 @@ import { Route as OrcamentosRouteImport } from './routes/orcamentos'
 import { Route as OrdensRouteImport } from './routes/ordens'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as VeiculosRouteImport } from './routes/veiculos'
+import { Route as EmergenciaTokenRouteImport } from './routes/emergencia.$token'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -70,43 +71,51 @@ const VeiculosRoute = VeiculosRouteImport.update({
   path: '/veiculos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EmergenciaTokenRoute = EmergenciaTokenRouteImport.update({
+  id: '/$token',
+  path: '/$token',
+  getParentRoute: () => EmergenciaRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
-  '/emergencia': typeof EmergenciaRoute
+  '/emergencia': typeof EmergenciaRouteWithChildren
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
-  '/emergencia': typeof EmergenciaRoute
+  '/emergencia': typeof EmergenciaRouteWithChildren
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/agenda': typeof AgendaRoute
   '/clientes': typeof ClientesRoute
-  '/emergencia': typeof EmergenciaRoute
+  '/emergencia': typeof EmergenciaRouteWithChildren
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
   '/relatorios': typeof RelatoriosRoute
   '/veiculos': typeof VeiculosRoute
+  '/emergencia/$token': typeof EmergenciaTokenRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -121,6 +130,7 @@ export interface FileRouteTypes {
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -133,6 +143,7 @@ export interface FileRouteTypes {
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
   id:
     | '__root__'
     | '/'
@@ -145,13 +156,14 @@ export interface FileRouteTypes {
     | '/ordens'
     | '/relatorios'
     | '/veiculos'
+    | '/emergencia/$token'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AgendaRoute: typeof AgendaRoute
   ClientesRoute: typeof ClientesRoute
-  EmergenciaRoute: typeof EmergenciaRoute
+  EmergenciaRoute: typeof EmergenciaRouteWithChildren
   EstoqueRoute: typeof EstoqueRoute
   MecanicosRoute: typeof MecanicosRoute
   OrcamentosRoute: typeof OrcamentosRoute
@@ -232,14 +244,33 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VeiculosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/emergencia/$token': {
+      id: '/emergencia/$token'
+      path: '/$token'
+      fullPath: '/emergencia/$token'
+      preLoaderRoute: typeof EmergenciaTokenRouteImport
+      parentRoute: typeof EmergenciaRoute
+    }
   }
 }
+
+interface EmergenciaRouteChildren {
+  EmergenciaTokenRoute: typeof EmergenciaTokenRoute
+}
+
+const EmergenciaRouteChildren: EmergenciaRouteChildren = {
+  EmergenciaTokenRoute: EmergenciaTokenRoute,
+}
+
+const EmergenciaRouteWithChildren = EmergenciaRoute._addFileChildren(
+  EmergenciaRouteChildren,
+)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AgendaRoute: AgendaRoute,
   ClientesRoute: ClientesRoute,
-  EmergenciaRoute: EmergenciaRoute,
+  EmergenciaRoute: EmergenciaRouteWithChildren,
   EstoqueRoute: EstoqueRoute,
   MecanicosRoute: MecanicosRoute,
   OrcamentosRoute: OrcamentosRoute,
