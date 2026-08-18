@@ -421,10 +421,55 @@ function ServicosPage() {
       : `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
     : "Todo o período";
 
-  function aplicarMes(mesNum: number) {
-    setPeriodo({ from: new Date(2026, mesNum - 1, 1), to: new Date(2026, mesNum, 0) });
+  const selecionado: DateRange | undefined = rascunho ?? periodo;
+
+  function selecionarData(data: Date | undefined) {
+    if (!data) return;
+
+    if (campoData === "inicio") {
+      const fimAtual = selecionado?.to;
+      setRascunho({
+        from: data,
+        to: fimAtual && fimAtual.getTime() >= data.getTime() ? fimAtual : undefined,
+      });
+      setCampoData("fim");
+      return;
+    }
+
+    const inicioAtual = selecionado?.from;
+    if (!inicioAtual) {
+      setRascunho({ from: data, to: data });
+    } else if (data.getTime() < inicioAtual.getTime()) {
+      setRascunho({ from: data, to: inicioAtual });
+    } else {
+      setRascunho({ from: inicioAtual, to: data });
+    }
+  }
+
+  function aplicarPeriodo(de: Date, ate: Date) {
+    setPeriodo({ from: de, to: ate });
+    setRascunho(undefined);
     setCalendarioAberto(false);
   }
+
+  function limparPeriodo() {
+    setPeriodo(undefined);
+    setRascunho(undefined);
+    setCalendarioAberto(false);
+  }
+
+  const atalhos: { label: string; de: Date; ate: Date }[] = [
+    { label: "Hoje", de: hoje, ate: hoje },
+    { label: "Ontem", de: subDays(hoje, 1), ate: subDays(hoje, 1) },
+    { label: "Últimos 7 dias", de: subDays(hoje, 6), ate: hoje },
+    { label: "Últimos 30 dias", de: subDays(hoje, 29), ate: hoje },
+    { label: "Mês atual", de: startOfMonth(hoje), ate: hoje },
+    {
+      label: "Mês passado",
+      de: startOfMonth(subMonths(hoje, 1)),
+      ate: endOfMonth(subMonths(hoje, 1)),
+    },
+  ];
 
 
   return (
