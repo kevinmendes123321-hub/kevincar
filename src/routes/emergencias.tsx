@@ -187,6 +187,18 @@ function EmergenciasPage() {
     }
   }
 
+  async function excluir(id: string) {
+    try {
+      await apagar({ data: { id } });
+      notificados.current.delete(id);
+      await queryClient.invalidateQueries({ queryKey: ["chamados-emergencia"] });
+      toast.success("Chamado excluído.");
+    } catch {
+      toast.error("Não foi possível excluir o chamado.");
+    }
+  }
+
+
   return (
     <div className="space-y-4">
       <PageHeader
