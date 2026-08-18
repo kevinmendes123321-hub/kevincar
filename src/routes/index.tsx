@@ -224,7 +224,7 @@ function Dashboard() {
 
   const labelFiltro = range
     ? `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
-    : "Filtrar por período";
+    : "Todo o período";
 
   const selectedRange = range ? { from: range.start, to: range.end } : undefined;
 
@@ -232,7 +232,11 @@ function Dashboard() {
     <div className="space-y-6">
       <PageHeader
         title="Dashboard"
-        subtitle={range ? "Visão geral filtrada por período" : "Visão geral da oficina — junho a agosto/2026"}
+        subtitle={
+          range
+            ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Visão geral da oficina — todo o período"
+        }
         actions={
           <>
             <Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
@@ -244,14 +248,23 @@ function Dashboard() {
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="end">
+                <div className="flex flex-wrap gap-2 border-b p-3">
+                  <Button size="sm" variant="outline" onClick={mesAtual}>
+                    Mês atual
+                  </Button>
+                  <Button size="sm" variant="ghost" onClick={limparFiltro}>
+                    Limpar
+                  </Button>
+                </div>
                 <Calendar
                   initialFocus
                   mode="range"
-                  defaultMonth={inicio ?? new Date(2026, 5, 1)}
+                  defaultMonth={range?.start ?? hoje}
                   selected={selectedRange}
                   onSelect={(selected) => aplicarFiltro(selected)}
                   numberOfMonths={1}
                   locale={ptBR}
+                  className="pointer-events-auto"
                 />
               </PopoverContent>
             </Popover>
@@ -260,6 +273,19 @@ function Dashboard() {
                 <X className="h-4 w-4" />
               </Button>
             )}
+            <Button
+              variant={editando ? "default" : "outline"}
+              onClick={() => setEditando((v) => !v)}
+            >
+              {editando ? <Check /> : <LayoutGrid />}
+              {editando ? "Salvar layout" : "Editar layout"}
+            </Button>
+            {editando && (
+              <Button variant="outline" onClick={restaurarPadrao}>
+                <RotateCcw /> Padrão
+              </Button>
+            )}
+
             <Button
               variant="warning"
               onClick={() => toast.info("Notificações por WhatsApp em breve")}
