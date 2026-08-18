@@ -137,6 +137,17 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const publico = pathname.startsWith("/emergencia");
+
+  if (publico) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <Outlet />
+        <Toaster />
+      </QueryClientProvider>
+    );
+  }
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -156,6 +167,7 @@ function RootComponent() {
                 >
                   Dashboard
                 </Link>
+                <EmergenciasButton />
                 <div className="ml-auto flex items-center gap-2">
                   <PwaInstallButton />
                   <SairButton />
