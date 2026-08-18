@@ -360,30 +360,33 @@ function ServicosPage() {
   });
 
   const dados = useMemo<Item[]>(() => {
-    const doBanco: Item[] = lancamentos
-      .filter((l) => {
-        const [ano, m] = l.data.split("-").map(Number);
-        return ano === mesAtual.ano && m === mesAtual.mesNum;
-      })
-      .map((l) => {
-        const [, m, d] = l.data.split("-");
-        const scanner = Number(l.valor_scanner ?? 0);
-        return {
-          id: `db-${l.id}`,
-          dbId: l.id,
-          data: `${d}/${m}`,
-          descricao: l.descricao,
-          veiculo: l.veiculo ?? "",
-          servico: l.servico ?? "",
-          usouScanner: Boolean(l.usou_scanner),
-          valorScanner: scanner,
-          tipo: "Serviço" as ServicoAgosto["tipo"],
-          valor: Number(l.valor) + scanner,
-          pago: l.pago,
-        };
-      });
-    return [...mesAtual.dados, ...doBanco];
-  }, [lancamentos, mesAtual]);
+    const doBanco: Item[] = lancamentos.map((l) => {
+      const [ano, m, d] = l.data.split("-");
+      const scanner = Number(l.valor_scanner ?? 0);
+      return {
+        id: `db-${l.id}`,
+        dbId: l.id,
+        data: `${d}/${m}`,
+        date: parseMockDate(`${d}/${m}`, Number(ano)),
+        descricao: l.descricao,
+        veiculo: l.veiculo ?? "",
+        servico: l.servico ?? "",
+        usouScanner: Boolean(l.usou_scanner),
+        valorScanner: scanner,
+        tipo: "Serviço" as ServicoAgosto["tipo"],
+        valor: Number(l.valor) + scanner,
+        pago: l.pago,
+      };
+    });
+
+    const doHistorico: Item[] = meses.flatMap((m) =>
+      m.dados.map((s) => ({ ...s, date: parseMockDate(s.data, m.ano) })),
+    );
+
+    const todos = [...doHistorico, ...doBanco];
+    if (!range) return todos;
+    return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
+  }, [lancamentos, range]);
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
@@ -401,14 +404,28 @@ function ServicosPage() {
   }, [busca, filtro, dados]);
 
   const grupos = useMemo(() => {
-    const mapa = new Map<string, Item[]>();
+    const mapa = new Map<string, { itens: Item[]; date: Date | null }>();
     for (const item of lista) {
-      const atual = mapa.get(item.data) ?? [];
-      atual.push(item);
+      const atual = mapa.get(item.data) ?? { itens: [], date: item.date ?? null };
+      atual.itens.push(item);
       mapa.set(item.data, atual);
     }
-    return [...mapa.entries()];
+    return [...mapa.entries()].sort(
+      (a, b) => (b[1].date?.getTime() ?? 0) - (a[1].date?.getTime() ?? 0),
+    );
   }, [lista]);
+
+  const labelPeriodo = range
+    ? range.start.getTime() === startOfDay(range.end).getTime()
+      ? format(range.start, "dd/MM/yyyy")
+      : `${format(range.start, "dd/MM/yyyy")} - ${format(range.end, "dd/MM/yyyy")}`
+    : "Todo o período";
+
+  function aplicarMes(mesNum: number) {
+    setPeriodo({ from: new Date(2026, mesNum - 1, 1), to: new Date(2026, mesNum, 0) });
+    setCalendarioAberto(false);
+  }
+
 
   return (
     <div className="space-y-6">
