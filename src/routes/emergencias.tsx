@@ -287,11 +287,13 @@ function EmergenciasPage() {
                   </Button>
                 </div>
 
-                {c.status_pagamento !== "pago" ? (
-                  <Button className="w-full" onClick={() => pagar(c.id, true)}>
+                {c.status_pagamento !== "pago" && ["aguardando_pagamento", "novo"].includes(c.status) && (
+                  <Button variant="secondary" className="w-full" onClick={() => pagar(c.id, true)}>
                     <Check className="h-4 w-4" /> Confirmar pagamento
                   </Button>
-                ) : c.status === "novo" ? (
+                )}
+
+                {["aguardando_pagamento", "novo"].includes(c.status) ? (
                   <div className="grid grid-cols-2 gap-2">
                     <Button onClick={() => acao(c.id, "aceito")}>
                       <Check className="h-4 w-4" /> ACEITAR
@@ -300,6 +302,7 @@ function EmergenciasPage() {
                       <X className="h-4 w-4" /> RECUSAR
                     </Button>
                   </div>
+
                 ) : ["aceito", "a_caminho", "cheguei"].includes(c.status) ? (
                   <div className="grid grid-cols-3 gap-2">
                     <Button size="sm" variant="secondary" onClick={() => acao(c.id, "a_caminho")}>
