@@ -274,7 +274,13 @@ function ServicosPage() {
 
 
   const queryClient = useQueryClient();
-  const mesAtual = meses.find((m) => m.value === mes)!;
+  const range = useMemo(() => {
+    if (periodo?.from) {
+      return { start: startOfDay(periodo.from), end: endOfDay(periodo.to ?? periodo.from) };
+    }
+    return undefined;
+  }, [periodo]);
+
 
   const { data: lancamentos = [] } = useQuery({
     queryKey: ["lancamentos"],
