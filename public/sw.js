@@ -1,5 +1,5 @@
 // Service worker mínimo: habilita a instalação do app e serve o shell offline.
-const CACHE = "kevincar-v1";
+const CACHE = "kevincar-v2";
 const SHELL = ["/", "/icon-192.png", "/icon-512.png", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
@@ -14,17 +14,39 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data === "sw-off") {
+    event.waitUntil(
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((k) => caches.delete(k))))
+        .finally(() => self.registration.unregister()),
+    );
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   const req = event.request;
-  if (req.method !== "GET" || new URL(req.url).origin !== self.location.origin) return;
+  const url = new URL(req.url);
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  // Rotas públicas de emergência nunca usam cache.
+  if (url.pathname.startsWith("/emergencia")) return;
+
+  const ehNavegacao = req.mode === "navigate";
+
   event.respondWith(
     fetch(req)
       .then((res) => {
-        const copy = res.clone();
-        caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
+        // HTML nunca é guardado em cache: evita misturar página velha com arquivos novos.
+        if (!ehNavegacao && res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => undefined);
+        }
         return res;
       })
-      .catch(() => caches.match(req).then((hit) => hit || caches.match("/"))),
+      .catch(() =>
+        caches.match(req).then((hit) => hit || (ehNavegacao ? caches.match("/") : undefined)),
+      ),
   );
 });
 

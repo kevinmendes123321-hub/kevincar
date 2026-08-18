@@ -115,13 +115,14 @@ function EmergenciasPage() {
   const { data: chamados = [], isLoading } = useQuery({
     queryKey: ["chamados-emergencia"],
     queryFn: () => listar(),
-    refetchInterval: 15000,
+    refetchInterval: 5000,
   });
 
   const pendentes = useMemo(
-    () => chamados.filter((c) => c.status === "novo" && c.status_pagamento === "pago"),
+    () => chamados.filter((c) => ["aguardando_pagamento", "novo"].includes(c.status)),
     [chamados],
   );
+
 
   useAlarme(alarmeLigado && pendentes.length > 0);
 
@@ -206,7 +207,7 @@ function EmergenciasPage() {
             c.lat && c.lng
               ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
               : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(c.endereco ?? ""))}`;
-          const novo = c.status === "novo" && c.status_pagamento === "pago";
+          const novo = ["aguardando_pagamento", "novo"].includes(c.status);
 
           return (
             <Card key={c.id} className={novo ? "border-2 border-destructive" : undefined}>
@@ -286,11 +287,13 @@ function EmergenciasPage() {
                   </Button>
                 </div>
 
-                {c.status_pagamento !== "pago" ? (
-                  <Button className="w-full" onClick={() => pagar(c.id, true)}>
+                {c.status_pagamento !== "pago" && ["aguardando_pagamento", "novo"].includes(c.status) && (
+                  <Button variant="secondary" className="w-full" onClick={() => pagar(c.id, true)}>
                     <Check className="h-4 w-4" /> Confirmar pagamento
                   </Button>
-                ) : c.status === "novo" ? (
+                )}
+
+                {["aguardando_pagamento", "novo"].includes(c.status) ? (
                   <div className="grid grid-cols-2 gap-2">
                     <Button onClick={() => acao(c.id, "aceito")}>
                       <Check className="h-4 w-4" /> ACEITAR
@@ -299,6 +302,7 @@ function EmergenciasPage() {
                       <X className="h-4 w-4" /> RECUSAR
                     </Button>
                   </div>
+
                 ) : ["aceito", "a_caminho", "cheguei"].includes(c.status) ? (
                   <div className="grid grid-cols-3 gap-2">
                     <Button size="sm" variant="secondary" onClick={() => acao(c.id, "a_caminho")}>
