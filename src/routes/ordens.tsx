@@ -733,15 +733,29 @@ function ServicosPage() {
                               {item.pago ? "Pago" : "Pendente"}
                             </span>
                             {item.dbId && (
-                              <Button
-                                size="icon"
-                                variant="ghost"
-                                aria-label="Excluir lançamento"
-                                onClick={() => remover.mutate(item.dbId!)}
-                              >
-                                <Trash2 className="h-4 w-4 text-destructive" />
-                              </Button>
+                              <>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  aria-label="Editar lançamento"
+                                  onClick={() => {
+                                    const row = lancamentos.find((l) => l.id === item.dbId);
+                                    if (row) abrirEdicao(row);
+                                  }}
+                                >
+                                  <Pencil className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  aria-label="Excluir lançamento"
+                                  onClick={() => remover.mutate(item.dbId!)}
+                                >
+                                  <Trash2 className="h-4 w-4 text-destructive" />
+                                </Button>
+                              </>
                             )}
+
                           </div>
                         </TableCell>
                       </TableRow>
