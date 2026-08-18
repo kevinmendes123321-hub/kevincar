@@ -269,29 +269,56 @@ function ServicosPage() {
 
   const criar = useMutation({
     mutationFn: async () => {
+      const placa = normalizarPlaca(form.placa);
       const descricao = [form.veiculo.trim(), form.servico].filter(Boolean).join(" - ") || "Lançamento";
-      const { error } = await supabase.from("lancamentos").insert({
+
+      if (placa.length === 7) {
+        await supabase.from("veiculos").upsert(
+          {
+            placa,
+            marca: form.marca.trim() || null,
+            modelo: form.modelo.trim() || form.veiculo.trim() || null,
+            ano: form.ano ? Number(form.ano) || null : null,
+            cor: form.cor.trim() || null,
+            combustivel: form.combustivel.trim() || null,
+            categoria: form.categoria.trim() || null,
+            uf: form.uf.trim().toUpperCase() || null,
+            cliente: form.cliente.trim() || null,
+          },
+          { onConflict: "placa" },
+        );
+      }
+
+      const payload = {
         data: form.data,
         descricao,
-        veiculo: form.veiculo.trim() || null,
-        placa: form.placa.trim().toUpperCase() || null,
+        veiculo: form.veiculo.trim() || form.modelo.trim() || null,
+        placa: placa || null,
         servico: form.servico || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
-      });
+      };
+
+      const { error } = editandoId
+        ? await supabase.from("lancamentos").update(payload).eq("id", editandoId)
+        : await supabase.from("lancamentos").insert(payload);
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success("Lançamento salvo");
+      toast.success(editandoId ? "Lançamento atualizado" : "Lançamento salvo");
       setAberto(false);
+      setEditandoId(null);
+      setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+      queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
