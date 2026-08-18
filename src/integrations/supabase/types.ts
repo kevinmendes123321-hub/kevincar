@@ -14,6 +14,96 @@ export type Database = {
   }
   public: {
     Tables: {
+      chamados_emergencia: {
+        Row: {
+          aceite_termos: boolean
+          ano: string | null
+          comprovante_url: string | null
+          created_at: string
+          descricao: string
+          distancia_km: number | null
+          endereco: string
+          foto_url: string | null
+          id: string
+          lat: number | null
+          lng: number | null
+          luz_injecao: string | null
+          modelo: string | null
+          motor_gira: string | null
+          nome: string
+          observacao_interna: string | null
+          painel_acende: string | null
+          pegou_e_morreu: string | null
+          placa: string | null
+          status: string
+          status_pagamento: string
+          suspeita_bateria: string | null
+          taxa: number
+          token_publico: string
+          updated_at: string
+          veiculo: string
+          whatsapp: string
+        }
+        Insert: {
+          aceite_termos?: boolean
+          ano?: string | null
+          comprovante_url?: string | null
+          created_at?: string
+          descricao: string
+          distancia_km?: number | null
+          endereco: string
+          foto_url?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          luz_injecao?: string | null
+          modelo?: string | null
+          motor_gira?: string | null
+          nome: string
+          observacao_interna?: string | null
+          painel_acende?: string | null
+          pegou_e_morreu?: string | null
+          placa?: string | null
+          status?: string
+          status_pagamento?: string
+          suspeita_bateria?: string | null
+          taxa?: number
+          token_publico?: string
+          updated_at?: string
+          veiculo: string
+          whatsapp: string
+        }
+        Update: {
+          aceite_termos?: boolean
+          ano?: string | null
+          comprovante_url?: string | null
+          created_at?: string
+          descricao?: string
+          distancia_km?: number | null
+          endereco?: string
+          foto_url?: string | null
+          id?: string
+          lat?: number | null
+          lng?: number | null
+          luz_injecao?: string | null
+          modelo?: string | null
+          motor_gira?: string | null
+          nome?: string
+          observacao_interna?: string | null
+          painel_acende?: string | null
+          pegou_e_morreu?: string | null
+          placa?: string | null
+          status?: string
+          status_pagamento?: string
+          suspeita_bateria?: string | null
+          taxa?: number
+          token_publico?: string
+          updated_at?: string
+          veiculo?: string
+          whatsapp?: string
+        }
+        Relationships: []
+      }
       clientes: {
         Row: {
           cidade: string | null
@@ -44,6 +134,60 @@ export type Database = {
           observacoes?: string | null
           telefone?: string | null
           updated_at?: string
+        }
+        Relationships: []
+      }
+      emergencia_config: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          id: string
+          km_incluido: number
+          oficina_lat: number | null
+          oficina_lng: number | null
+          pix_chave: string | null
+          pix_nome: string | null
+          taxa_00_03: number
+          taxa_18_22: number
+          taxa_22_00: number
+          taxa_ate_18: number
+          updated_at: string
+          valor_km_adicional: number
+          whatsapp_oficina: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          km_incluido?: number
+          oficina_lat?: number | null
+          oficina_lng?: number | null
+          pix_chave?: string | null
+          pix_nome?: string | null
+          taxa_00_03?: number
+          taxa_18_22?: number
+          taxa_22_00?: number
+          taxa_ate_18?: number
+          updated_at?: string
+          valor_km_adicional?: number
+          whatsapp_oficina?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          id?: string
+          km_incluido?: number
+          oficina_lat?: number | null
+          oficina_lng?: number | null
+          pix_chave?: string | null
+          pix_nome?: string | null
+          taxa_00_03?: number
+          taxa_18_22?: number
+          taxa_22_00?: number
+          taxa_ate_18?: number
+          updated_at?: string
+          valor_km_adicional?: number
+          whatsapp_oficina?: string | null
         }
         Relationships: []
       }
@@ -92,6 +236,33 @@ export type Database = {
           valor?: number
           valor_scanner?: number
           veiculo?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          auth: string
+          created_at: string
+          endpoint: string
+          id: string
+          p256dh: string
+          user_id: string | null
+        }
+        Insert: {
+          auth: string
+          created_at?: string
+          endpoint: string
+          id?: string
+          p256dh: string
+          user_id?: string | null
+        }
+        Update: {
+          auth?: string
+          created_at?: string
+          endpoint?: string
+          id?: string
+          p256dh?: string
+          user_id?: string | null
         }
         Relationships: []
       }
