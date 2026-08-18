@@ -9,12 +9,13 @@ export function EmergenciasButton() {
   const { data = [] } = useQuery({
     queryKey: ["chamados-emergencia"],
     queryFn: () => listar(),
-    refetchInterval: 30000,
+    refetchInterval: 15000,
   });
 
-  const pendentes = data.filter(
-    (c) => c.status_pagamento === "pago" && ["novo", "aceito", "a_caminho", "cheguei"].includes(c.status),
+  const pendentes = data.filter((c) =>
+    ["aguardando_pagamento", "novo", "aceito", "a_caminho", "cheguei"].includes(c.status),
   ).length;
+
 
   return (
     <Link
