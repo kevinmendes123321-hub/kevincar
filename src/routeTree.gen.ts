@@ -84,9 +84,9 @@ const EmergenciaIndexRoute = EmergenciaIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmergenciaTokenRoute = EmergenciaTokenRouteImport.update({
-  id: '/$token',
-  path: '/$token',
-  getParentRoute: () => EmergenciaRoute,
+  id: '/emergencia/$token',
+  path: '/emergencia/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -195,6 +195,7 @@ export interface RootRouteChildren {
   OrdensRoute: typeof OrdensRoute
   RelatoriosRoute: typeof RelatoriosRoute
   VeiculosRoute: typeof VeiculosRoute
+  EmergenciaTokenRoute: typeof EmergenciaTokenRoute
   EmergenciaIndexRoute: typeof EmergenciaIndexRoute
 }
 
@@ -286,10 +287,10 @@ declare module '@tanstack/react-router' {
     }
     '/emergencia/$token': {
       id: '/emergencia/$token'
-      path: '/$token'
+      path: '/emergencia/$token'
       fullPath: '/emergencia/$token'
       preLoaderRoute: typeof EmergenciaTokenRouteImport
-      parentRoute: typeof EmergenciaRoute
+      parentRoute: typeof rootRouteImport
     }
   }
 }
@@ -306,6 +307,7 @@ const rootRouteChildren: RootRouteChildren = {
   OrdensRoute: OrdensRoute,
   RelatoriosRoute: RelatoriosRoute,
   VeiculosRoute: VeiculosRoute,
+  EmergenciaTokenRoute: EmergenciaTokenRoute,
   EmergenciaIndexRoute: EmergenciaIndexRoute,
 }
 export const routeTree = rootRouteImport
