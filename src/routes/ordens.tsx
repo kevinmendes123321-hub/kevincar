@@ -389,7 +389,7 @@ function ServicosPage() {
         title="Serviços realizados"
         subtitle={`${dados.length} lançamentos em ${mesAtual.label}`}
         actions={
-          <Button onClick={() => setAberto(true)}>
+          <Button onClick={abrirNovo}>
             <Plus /> Novo lançamento
           </Button>
         }
@@ -398,35 +398,83 @@ function ServicosPage() {
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>Novo lançamento</DialogTitle>
-            <DialogDescription>Registre um serviço realizado na oficina.</DialogDescription>
+            <DialogTitle>
+              {editandoId ? "Editar lançamento" : "Novo lançamento"} — {etapa === 1 ? "1. Veículo" : "2. Serviço"}
+            </DialogTitle>
+            <DialogDescription>
+              {etapa === 1
+                ? "Informe a placa digitando ou por foto. Os dados do veículo são preenchidos automaticamente."
+                : "Registre o serviço realizado, o scanner e o valor."}
+            </DialogDescription>
           </DialogHeader>
-          <div className="space-y-4">
-            <input
-              ref={inputFoto}
-              type="file"
-              accept="image/*"
-              capture="environment"
-              className="hidden"
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) void aoEscolherFoto(file);
-              }}
-            />
 
-            <div className="space-y-2">
-              <Label htmlFor="data">📅 Data</Label>
-              <Input
-                id="data"
-                type="date"
-                value={form.data}
-                onChange={(e) => setForm({ ...form, data: e.target.value })}
-              />
-            </div>
+          <input
+            ref={inputFoto}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) void aoEscolherFoto(file);
+            }}
+          />
 
-            <div className="grid gap-4 sm:grid-cols-2">
+          {etapa === 1 ? (
+            <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="veiculo">🚗 Veículo</Label>
+                <Label htmlFor="placa">🔢 Placa</Label>
+                <div className="flex gap-2">
+                  <Input
+                    id="placa"
+                    placeholder="ABC1D23"
+                    className="font-bold uppercase tracking-widest"
+                    value={form.placa}
+                    onChange={(e) => {
+                      const placa = normalizarPlaca(e.target.value);
+                      setForm((f) => ({ ...f, placa }));
+                      if (placa.length === 7) void preencherPorPlaca(placa);
+                    }}
+                    onBlur={() => void preencherPorPlaca(form.placa)}
+                  />
+                  <Button type="button" disabled={lendoPlaca} onClick={() => inputFoto.current?.click()}>
+                    {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+                    Foto
+                  </Button>
+                </div>
+                {buscandoPlaca && (
+                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                    <Loader2 className="h-3 w-3 animate-spin" /> Buscando veículo...
+                  </p>
+                )}
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                {(
+                  [
+                    ["marca", "Marca"],
+                    ["modelo", "Modelo"],
+                    ["ano", "Ano"],
+                    ["cor", "Cor"],
+                    ["combustivel", "Combustível"],
+                    ["categoria", "Categoria"],
+                    ["uf", "UF"],
+                    ["cliente", "Cliente"],
+                  ] as const
+                ).map(([key, label]) => (
+                  <div key={key} className="space-y-1.5">
+                    <Label htmlFor={key}>{label}</Label>
+                    <Input
+                      id={key}
+                      value={form[key]}
+                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                    />
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="veiculo">🚗 Nome do veículo no lançamento</Label>
                 <Input
                   id="veiculo"
                   placeholder="Ex.: Onix"
@@ -434,132 +482,151 @@ function ServicosPage() {
                   onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                 />
               </div>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="rounded-xl bg-muted p-3 text-sm">
+                <p className="font-semibold">
+                  {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
+                </p>
+                <p className="text-muted-foreground">
+                  {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
+                </p>
+              </div>
+
               <div className="space-y-2">
-                <Label htmlFor="placa">🔢 Placa</Label>
+                <Label htmlFor="data">📅 Data</Label>
                 <Input
-                  id="placa"
-                  placeholder="ABC1D23"
-                  className="uppercase"
-                  value={form.placa}
-                  onChange={(e) => setForm({ ...form, placa: e.target.value.toUpperCase() })}
+                  id="data"
+                  type="date"
+                  value={form.data}
+                  onChange={(e) => setForm({ ...form, data: e.target.value })}
                 />
               </div>
-            </div>
 
-            <Button
-              type="button"
-              variant="outline"
-              className="w-full"
-              disabled={lendoPlaca}
-              onClick={() => inputFoto.current?.click()}
-            >
-              {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-              Ler placa e preencher
-            </Button>
+              <div className="space-y-2">
+                <Label>🔧 Serviço realizado</Label>
+                <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Selecione o serviço" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {SERVICOS.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {s}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="space-y-2">
-              <Label>🔧 Serviço realizado</Label>
-              <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione o serviço" />
-                </SelectTrigger>
-                <SelectContent>
-                  {SERVICOS.map((s) => (
-                    <SelectItem key={s} value={s}>
-                      {s}
-                    </SelectItem>
+              <div className="space-y-2">
+                <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
+                <Input
+                  id="valor"
+                  inputMode="decimal"
+                  placeholder="0,00"
+                  value={form.valor}
+                  onChange={(e) => setForm({ ...form, valor: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-2 rounded-xl border p-3">
+                <Label>☑ Utilizou scanner?</Label>
+                <div className="flex gap-2">
+                  {[true, false].map((op) => (
+                    <Button
+                      key={String(op)}
+                      type="button"
+                      size="sm"
+                      variant={form.usouScanner === op ? "default" : "outline"}
+                      onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
+                    >
+                      {op ? "Sim" : "Não"}
+                    </Button>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
-              <Input
-                id="valor"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={form.valor}
-                onChange={(e) => setForm({ ...form, valor: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-2 rounded-xl border p-3">
-              <Label>☑ Utilizou scanner?</Label>
-              <div className="flex gap-2">
-                {[true, false].map((op) => (
-                  <Button
-                    key={String(op)}
-                    type="button"
-                    size="sm"
-                    variant={form.usouScanner === op ? "default" : "outline"}
-                    onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
-                  >
-                    {op ? "Sim" : "Não"}
-                  </Button>
-                ))}
-              </div>
-              {form.usouScanner && (
-                <div className="space-y-2 pt-2">
-                  <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
-                  <Input
-                    id="valorScanner"
-                    inputMode="decimal"
-                    placeholder="0,00"
-                    value={form.valorScanner}
-                    onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
-                  />
                 </div>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
-              <Input
-                id="observacoes"
-                placeholder="Detalhes do atendimento"
-                value={form.observacoes}
-                onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-              />
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Checkbox
-                id="pago"
-                checked={form.pago}
-                onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
-              />
-              <Label htmlFor="pago">Pago</Label>
-            </div>
-
-            <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Valor do serviço</span>
-                <span className="tabular-nums">{brl(valorServico)}</span>
+                {form.usouScanner && (
+                  <div className="space-y-2 pt-2">
+                    <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
+                    <Input
+                      id="valorScanner"
+                      inputMode="decimal"
+                      placeholder="0,00"
+                      value={form.valorScanner}
+                      onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
+                    />
+                  </div>
+                )}
               </div>
-              <div className="flex justify-between">
-                <span className="text-muted-foreground">Valor do scanner</span>
-                <span className="tabular-nums">{brl(valorScanner)}</span>
+
+              <div className="space-y-2">
+                <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
+                <Input
+                  id="observacoes"
+                  placeholder="Detalhes do atendimento"
+                  value={form.observacoes}
+                  onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                />
               </div>
-              <div className="flex justify-between border-t pt-1 font-bold">
-                <span>Total do lançamento</span>
-                <span className="tabular-nums">{brl(totalLancamento)}</span>
+
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  id="pago"
+                  checked={form.pago}
+                  onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
+                />
+                <Label htmlFor="pago">Pago</Label>
+              </div>
+
+              <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor do serviço</span>
+                  <span className="tabular-nums">{brl(valorServico)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Valor do scanner</span>
+                  <span className="tabular-nums">{brl(valorScanner)}</span>
+                </div>
+                <div className="flex justify-between border-t pt-1 font-bold">
+                  <span>Total do lançamento</span>
+                  <span className="tabular-nums">{brl(totalLancamento)}</span>
+                </div>
               </div>
             </div>
-          </div>
+          )}
+
           <DialogFooter>
-            <Button variant="outline" onClick={() => setAberto(false)}>
-              Cancelar
-            </Button>
-            <Button
-              onClick={() => criar.mutate()}
-              disabled={!form.veiculo.trim() || !form.servico || criar.isPending}
-            >
-              Salvar
-            </Button>
+            {etapa === 1 ? (
+              <>
+                <Button variant="outline" onClick={() => setAberto(false)}>
+                  Cancelar
+                </Button>
+                <Button
+                  onClick={() => setEtapa(2)}
+                  disabled={!form.placa.trim() && !form.veiculo.trim()}
+                >
+                  Continuar para o serviço
+                </Button>
+              </>
+            ) : (
+              <>
+                <Button variant="outline" onClick={() => setEtapa(1)}>
+                  Voltar
+                </Button>
+                <Button
+                  onClick={() => criar.mutate()}
+                  disabled={!form.servico || criar.isPending}
+                >
+                  {criar.isPending ? <Loader2 className="animate-spin" /> : null}
+                  {editandoId ? "Salvar alterações" : "Salvar"}
+                </Button>
+              </>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
 
 
