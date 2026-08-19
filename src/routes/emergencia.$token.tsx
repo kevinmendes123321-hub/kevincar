@@ -50,6 +50,62 @@ const pagamentoLabel: Record<string, string> = {
   pago: "Pago",
 };
 
+const soNumeros = (v: string) => v.replace(/\D/g, "");
+
+const respostaLabel: Record<string, string> = {
+  sim: "Sim",
+  nao: "Não",
+  nao_sei: "Não sei",
+};
+
+const dig = (v: unknown) => respostaLabel[String(v ?? "")] ?? "Não informado";
+
+function montarMensagem(c: Record<string, unknown>) {
+  const lat = c["lat"];
+  const lng = c["lng"];
+  const mapa =
+    lat != null && lng != null
+      ? `https://www.google.com/maps?q=${lat},${lng}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(c["endereco"] ?? ""))}`;
+  const pagamento = pagamentoLabel[String(c["status_pagamento"])] ?? String(c["status_pagamento"]);
+  const veiculo = [c["veiculo"], c["modelo"], c["placa"]].filter(Boolean).join(" ");
+
+  return [
+    "🚨 NOVO CHAMADO EMERGENCIAL — KEVIN CAR",
+    "",
+    `🆔 Chamado: #${String(c["id"] ?? "").slice(0, 8).toUpperCase()}`,
+    "",
+    `👤 Cliente: ${String(c["nome"] ?? "")}`,
+    `📞 WhatsApp: ${String(c["whatsapp"] ?? "")}`,
+    "",
+    `🚗 Veículo: ${veiculo}`,
+    `📅 Ano: ${String(c["ano"] ?? "Não informado")}`,
+    "",
+    "⚠️ Problema informado:",
+    String(c["descricao"] ?? ""),
+    "",
+    "📍 Endereço:",
+    String(c["endereco"] ?? ""),
+    "",
+    "🗺️ Localização:",
+    mapa,
+    "",
+    `💰 Taxa de deslocamento: R$ ${Number(c["taxa"] ?? 0).toFixed(2).replace(".", ",")}`,
+    "",
+    `💳 Status do pagamento: ${pagamento}`,
+    "",
+    "Diagnóstico informado pelo cliente:",
+    "",
+    `• Painel acende: ${dig(c["painel_acende"])}`,
+    `• Motor gira ao tentar ligar: ${dig(c["motor_gira"])}`,
+    `• Carro pegou e morreu: ${dig(c["pegou_e_morreu"])}`,
+    `• Luz da injeção acesa: ${dig(c["luz_injecao"])}`,
+    `• Suspeita de bateria descarregada: ${dig(c["suspeita_bateria"])}`,
+    "",
+    "Estou aguardando confirmação do atendimento.",
+  ].join("\n");
+}
+
 function AcompanharChamado() {
   const { token } = Route.useParams();
   const consultar = useServerFn(consultarChamado);
