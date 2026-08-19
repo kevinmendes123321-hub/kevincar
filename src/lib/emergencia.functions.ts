@@ -122,7 +122,7 @@ export const criarChamado = createServerFn({ method: "POST" })
         foto_url: fotoPath,
         taxa,
         aceite_termos: true,
-        status: "aguardando_pagamento",
+        status: "aguardando_whatsapp",
         status_pagamento: "aguardando",
       })
       .select("token_publico, taxa, distancia_km")
