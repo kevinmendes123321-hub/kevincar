@@ -1,0 +1,1 @@
+delete from public.chamados_emergencia where nome = 'Teste QA' and veiculo = 'Teste Veículo';
