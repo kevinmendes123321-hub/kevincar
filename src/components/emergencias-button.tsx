@@ -13,7 +13,7 @@ export function EmergenciasButton() {
   });
 
   const pendentes = data.filter((c) =>
-    ["aguardando_pagamento", "novo", "aceito", "a_caminho", "cheguei"].includes(c.status),
+    ["aguardando_whatsapp", "aguardando_pagamento", "novo", "aceito", "a_caminho", "cheguei"].includes(c.status),
   ).length;
 
 

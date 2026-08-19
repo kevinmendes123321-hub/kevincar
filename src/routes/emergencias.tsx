@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,8 +11,6 @@ import {
   Truck,
   MapPin,
   Flag,
-  BellRing,
-  BellOff,
   Loader2,
   Trash2,
 } from "lucide-react";
@@ -59,6 +57,7 @@ export const Route = createFileRoute("/emergencias")({
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const statusLabel: Record<string, string> = {
+  aguardando_whatsapp: "Aguardando contato pelo WhatsApp",
   aguardando_pagamento: "Aguardando pagamento",
   novo: "Novo chamado",
   aceito: "Aceito",
@@ -75,49 +74,6 @@ function soNumeros(v: string) {
   return v.replace(/\D/g, "");
 }
 
-function useAlarme(ativo: boolean) {
-  const ctxRef = useRef<AudioContext | null>(null);
-  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    function tocar() {
-      try {
-        const Ctor =
-          window.AudioContext ??
-          (window as unknown as { webkitAudioContext?: typeof AudioContext })
-            .webkitAudioContext;
-        if (!Ctor) return;
-        ctxRef.current ??= new Ctor();
-        const ctx = ctxRef.current;
-        void ctx.resume();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "square";
-        osc.frequency.value = 880;
-        gain.gain.value = 0.12;
-        osc.connect(gain).connect(ctx.destination);
-        osc.start();
-        osc.stop(ctx.currentTime + 0.5);
-      } catch {
-        /* ignore */
-      }
-      navigator.vibrate?.([300, 150, 300]);
-    }
-
-    if (!ativo) {
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = null;
-      return;
-    }
-    tocar();
-    timerRef.current = setInterval(tocar, 4000);
-    return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-      timerRef.current = null;
-    };
-  }, [ativo]);
-}
-
 function EmergenciasPage() {
   const listar = useServerFn(listarChamados);
   const mudarStatus = useServerFn(atualizarStatusChamado);
@@ -125,7 +81,6 @@ function EmergenciasPage() {
   const apagar = useServerFn(excluirChamado);
 
   const queryClient = useQueryClient();
-  const [alarmeLigado, setAlarmeLigado] = useState(true);
   const notificados = useRef<Set<string>>(new Set());
 
   const { data: chamados = [], isLoading } = useQuery({
@@ -135,12 +90,10 @@ function EmergenciasPage() {
   });
 
   const pendentes = useMemo(
-    () => chamados.filter((c) => ["aguardando_pagamento", "novo"].includes(c.status)),
+    () => chamados.filter((c) => ["aguardando_whatsapp", "aguardando_pagamento", "novo"].includes(c.status)),
     [chamados],
   );
 
-
-  useAlarme(alarmeLigado && pendentes.length > 0);
 
   useEffect(() => {
     if (typeof Notification === "undefined") return;
@@ -206,12 +159,6 @@ function EmergenciasPage() {
       <PageHeader
         title="Emergências"
         subtitle={`${pendentes.length} chamado(s) aguardando resposta`}
-        actions={
-          <Button variant="outline" onClick={() => setAlarmeLigado((v) => !v)}>
-            {alarmeLigado ? <BellRing className="h-4 w-4" /> : <BellOff className="h-4 w-4" />}
-            {alarmeLigado ? "Alarme ligado" : "Alarme desligado"}
-          </Button>
-        }
       />
 
       {isLoading && (
@@ -235,7 +182,7 @@ function EmergenciasPage() {
             c.lat && c.lng
               ? `https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}`
               : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(c.endereco ?? ""))}`;
-          const novo = ["aguardando_pagamento", "novo"].includes(c.status);
+          const novo = ["aguardando_whatsapp", "aguardando_pagamento", "novo"].includes(c.status);
 
           return (
             <Card key={c.id} className={novo ? "border-2 border-destructive" : undefined}>
@@ -346,13 +293,13 @@ function EmergenciasPage() {
                   </Button>
                 </div>
 
-                {c.status_pagamento !== "pago" && ["aguardando_pagamento", "novo"].includes(c.status) && (
+                {c.status_pagamento !== "pago" && ["aguardando_whatsapp", "aguardando_pagamento", "novo"].includes(c.status) && (
                   <Button variant="secondary" className="w-full" onClick={() => pagar(c.id, true)}>
                     <Check className="h-4 w-4" /> Confirmar pagamento
                   </Button>
                 )}
 
-                {["aguardando_pagamento", "novo"].includes(c.status) ? (
+                {["aguardando_whatsapp", "aguardando_pagamento", "novo"].includes(c.status) ? (
                   <div className="grid grid-cols-2 gap-2">
                     <Button onClick={() => acao(c.id, "aceito")}>
                       <Check className="h-4 w-4" /> ACEITAR

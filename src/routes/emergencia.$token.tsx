@@ -33,6 +33,7 @@ export const Route = createFileRoute("/emergencia/$token")({
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const statusLabel: Record<string, string> = {
+  aguardando_whatsapp: "Aguardando contato pelo WhatsApp",
   aguardando_pagamento: "Aguardando pagamento",
   novo: "Novo chamado",
   aceito: "Aceito",
@@ -48,6 +49,62 @@ const pagamentoLabel: Record<string, string> = {
   em_analise: "Comprovante em análise",
   pago: "Pago",
 };
+
+const soNumeros = (v: string) => v.replace(/\D/g, "");
+
+const respostaLabel: Record<string, string> = {
+  sim: "Sim",
+  nao: "Não",
+  nao_sei: "Não sei",
+};
+
+const dig = (v: unknown) => respostaLabel[String(v ?? "")] ?? "Não informado";
+
+function montarMensagem(c: Record<string, unknown>) {
+  const lat = c["lat"];
+  const lng = c["lng"];
+  const mapa =
+    lat != null && lng != null
+      ? `https://www.google.com/maps?q=${lat},${lng}`
+      : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(String(c["endereco"] ?? ""))}`;
+  const pagamento = pagamentoLabel[String(c["status_pagamento"])] ?? String(c["status_pagamento"]);
+  const veiculo = [c["veiculo"], c["modelo"], c["placa"]].filter(Boolean).join(" ");
+
+  return [
+    "🚨 NOVO CHAMADO EMERGENCIAL — KEVIN CAR",
+    "",
+    `🆔 Chamado: #${String(c["id"] ?? "").slice(0, 8).toUpperCase()}`,
+    "",
+    `👤 Cliente: ${String(c["nome"] ?? "")}`,
+    `📞 WhatsApp: ${String(c["whatsapp"] ?? "")}`,
+    "",
+    `🚗 Veículo: ${veiculo}`,
+    `📅 Ano: ${String(c["ano"] ?? "Não informado")}`,
+    "",
+    "⚠️ Problema informado:",
+    String(c["descricao"] ?? ""),
+    "",
+    "📍 Endereço:",
+    String(c["endereco"] ?? ""),
+    "",
+    "🗺️ Localização:",
+    mapa,
+    "",
+    `💰 Taxa de deslocamento: R$ ${Number(c["taxa"] ?? 0).toFixed(2).replace(".", ",")}`,
+    "",
+    `💳 Status do pagamento: ${pagamento}`,
+    "",
+    "Diagnóstico informado pelo cliente:",
+    "",
+    `• Painel acende: ${dig(c["painel_acende"])}`,
+    `• Motor gira ao tentar ligar: ${dig(c["motor_gira"])}`,
+    `• Carro pegou e morreu: ${dig(c["pegou_e_morreu"])}`,
+    `• Luz da injeção acesa: ${dig(c["luz_injecao"])}`,
+    `• Suspeita de bateria descarregada: ${dig(c["suspeita_bateria"])}`,
+    "",
+    "Estou aguardando confirmação do atendimento.",
+  ].join("\n");
+}
 
 function AcompanharChamado() {
   const { token } = Route.useParams();
@@ -103,7 +160,17 @@ function AcompanharChamado() {
   const c = data.chamado as Record<string, unknown>;
   const status = String(c["status"]);
   const pagamento = String(c["status_pagamento"]);
-  const pix = data.pix as { pix_chave?: string | null; pix_nome?: string | null } | null;
+  const pix = data.pix as {
+    pix_chave?: string | null;
+    pix_nome?: string | null;
+    whatsapp_oficina?: string | null;
+  } | null;
+
+  const zapOficina = soNumeros(String(pix?.whatsapp_oficina ?? ""));
+  const linkWhats = zapOficina
+    ? `https://wa.me/${zapOficina.length <= 11 ? `55${zapOficina}` : zapOficina}?text=${encodeURIComponent(montarMensagem(c))}`
+    : null;
+
 
   return (
     <div className="min-h-screen bg-muted/40 pb-16">
@@ -118,6 +185,35 @@ function AcompanharChamado() {
       </header>
 
       <div className="mx-auto mt-4 max-w-lg space-y-4 px-4">
+        <section className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+          <h2 className="text-lg font-extrabold text-foreground">
+            ✅ Solicitação preenchida com sucesso
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da
+            Kevin Car.
+          </p>
+          <p className="mt-3 rounded-lg bg-muted p-3 text-xs font-medium text-foreground">
+            Seu atendimento ainda não está confirmado. Envie esta mensagem pelo WhatsApp e aguarde
+            a confirmação da Kevin Car.
+          </p>
+          {linkWhats ? (
+            <Button
+              asChild
+              className="mt-4 h-14 w-full bg-[#25D366] text-base font-extrabold text-white hover:bg-[#1FB855]"
+            >
+              <a href={linkWhats} target="_blank" rel="noopener noreferrer">
+                🟢 ENVIAR CHAMADO PELO WHATSAPP
+              </a>
+            </Button>
+          ) : (
+            <p className="mt-4 text-sm text-destructive">
+              O WhatsApp da oficina ainda não está configurado. Ligue para a Kevin Car para
+              confirmar o atendimento.
+            </p>
+          )}
+        </section>
+
         <section className="rounded-2xl bg-card p-4 shadow-sm">
           <p className="text-sm text-muted-foreground">Status</p>
           <p className="text-2xl font-extrabold text-foreground">{statusLabel[status] ?? status}</p>

@@ -63,7 +63,7 @@ export function calcularTaxa(cfg: ConfigPublica, distanciaKm: number | null, ago
 }
 
 export const camposPublicos =
-  "id, token_publico, nome, veiculo, modelo, ano, placa, endereco, distancia_km, descricao, taxa, status, status_pagamento, created_at";
+  "id, token_publico, nome, whatsapp, veiculo, modelo, ano, placa, endereco, lat, lng, distancia_km, descricao, painel_acende, motor_gira, pegou_e_morreu, luz_injecao, suspeita_bateria, taxa, status, status_pagamento, created_at";
 
 export const parseChamado = (input: unknown) => chamadoSchema.parse(input);
 
@@ -87,6 +87,7 @@ export const parseStatus = (input: unknown) =>
     .object({
       id: z.string().uuid(),
       status: z.enum([
+        "aguardando_whatsapp",
         "aguardando_pagamento",
         "novo",
         "aceito",
