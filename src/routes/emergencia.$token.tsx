@@ -33,6 +33,7 @@ export const Route = createFileRoute("/emergencia/$token")({
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 export const statusLabel: Record<string, string> = {
+  aguardando_whatsapp: "Aguardando contato pelo WhatsApp",
   aguardando_pagamento: "Aguardando pagamento",
   novo: "Novo chamado",
   aceito: "Aceito",
