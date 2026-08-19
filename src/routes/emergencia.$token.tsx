@@ -185,6 +185,35 @@ function AcompanharChamado() {
       </header>
 
       <div className="mx-auto mt-4 max-w-lg space-y-4 px-4">
+        <section className="rounded-2xl border border-primary/30 bg-card p-4 shadow-sm">
+          <h2 className="text-lg font-extrabold text-foreground">
+            ✅ Solicitação preenchida com sucesso
+          </h2>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da
+            Kevin Car.
+          </p>
+          <p className="mt-3 rounded-lg bg-muted p-3 text-xs font-medium text-foreground">
+            Seu atendimento ainda não está confirmado. Envie esta mensagem pelo WhatsApp e aguarde
+            a confirmação da Kevin Car.
+          </p>
+          {linkWhats ? (
+            <Button
+              asChild
+              className="mt-4 h-14 w-full bg-[#25D366] text-base font-extrabold text-white hover:bg-[#1FB855]"
+            >
+              <a href={linkWhats} target="_blank" rel="noopener noreferrer">
+                🟢 ENVIAR CHAMADO PELO WHATSAPP
+              </a>
+            </Button>
+          ) : (
+            <p className="mt-4 text-sm text-destructive">
+              O WhatsApp da oficina ainda não está configurado. Ligue para a Kevin Car para
+              confirmar o atendimento.
+            </p>
+          )}
+        </section>
+
         <section className="rounded-2xl bg-card p-4 shadow-sm">
           <p className="text-sm text-muted-foreground">Status</p>
           <p className="text-2xl font-extrabold text-foreground">{statusLabel[status] ?? status}</p>
