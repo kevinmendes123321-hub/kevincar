@@ -87,6 +87,7 @@ export const parseStatus = (input: unknown) =>
     .object({
       id: z.string().uuid(),
       status: z.enum([
+        "aguardando_whatsapp",
         "aguardando_pagamento",
         "novo",
         "aceito",
