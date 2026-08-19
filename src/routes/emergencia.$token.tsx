@@ -104,7 +104,17 @@ function AcompanharChamado() {
   const c = data.chamado as Record<string, unknown>;
   const status = String(c["status"]);
   const pagamento = String(c["status_pagamento"]);
-  const pix = data.pix as { pix_chave?: string | null; pix_nome?: string | null } | null;
+  const pix = data.pix as {
+    pix_chave?: string | null;
+    pix_nome?: string | null;
+    whatsapp_oficina?: string | null;
+  } | null;
+
+  const zapOficina = soNumeros(String(pix?.whatsapp_oficina ?? ""));
+  const linkWhats = zapOficina
+    ? `https://wa.me/${zapOficina.length <= 11 ? `55${zapOficina}` : zapOficina}?text=${encodeURIComponent(montarMensagem(c))}`
+    : null;
+
 
   return (
     <div className="min-h-screen bg-muted/40 pb-16">
