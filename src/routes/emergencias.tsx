@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -11,8 +11,6 @@ import {
   Truck,
   MapPin,
   Flag,
-  BellRing,
-  BellOff,
   Loader2,
   Trash2,
 } from "lucide-react";
