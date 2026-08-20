@@ -172,15 +172,18 @@ function ServicosPage() {
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
+  const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+  const { data: catalogo = [] } = useServicosCatalogo();
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+    setItens([novoItem()]);
     setEditandoId(null);
     setEtapa(1);
     setAberto(true);
   }
 
-  function abrirEdicao(l: LancamentoRow) {
+  async function abrirEdicao(l: LancamentoRow) {
     setForm({
       ...formVazio,
       data: l.data,
@@ -193,10 +196,29 @@ function ServicosPage() {
       observacoes: l.observacoes ?? "",
       pago: l.pago,
     });
+    setItens([
+      { key: "atual", servico_id: null, nome: l.servico ?? "", valor: String(l.valor ?? "") },
+    ]);
     setEditandoId(l.id);
     setEtapa(1);
     setAberto(true);
     void preencherPorPlaca(l.placa ?? "", false);
+
+    const { data: linhas } = await supabase
+      .from("lancamento_itens")
+      .select("id, servico_id, nome, valor")
+      .eq("lancamento_id", l.id)
+      .order("created_at");
+    if (linhas && linhas.length) {
+      setItens(
+        linhas.map((i) => ({
+          key: i.id,
+          servico_id: i.servico_id,
+          nome: i.nome,
+          valor: String(i.valor),
+        })),
+      );
+    }
   }
 
   async function preencherPorPlaca(placaBruta: string, avisar = true) {
