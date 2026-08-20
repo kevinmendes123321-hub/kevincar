@@ -118,23 +118,14 @@ type LancamentoRow = {
   observacoes: string | null;
 };
 
-const SERVICOS = [
-  "Alternador",
-  "Motor de Partida",
-  "Scanner",
-  "Bateria",
-  "Farol",
-  "Farol de Milha",
-  "Injeção Eletrônica",
-  "Chicote",
-  "Módulo",
-  "Reboque",
-  "Boia",
-  "Bomba de Combustível",
-  "Ar Condicionado",
-  "Ventoinha",
-  "Outro",
-];
+type ItemForm = { key: string; servico_id: string | null; nome: string; valor: string };
+
+const novoItem = (): ItemForm => ({
+  key: Math.random().toString(36).slice(2),
+  servico_id: null,
+  nome: "",
+  valor: "",
+});
 
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
