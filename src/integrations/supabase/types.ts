@@ -14,6 +14,27 @@ export type Database = {
   }
   public: {
     Tables: {
+      app_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       chamados_emergencia: {
         Row: {
           aceite_termos: boolean
@@ -32,6 +53,7 @@ export type Database = {
           motor_gira: string | null
           nome: string
           observacao_interna: string | null
+          organization_id: string
           painel_acende: string | null
           pegou_e_morreu: string | null
           placa: string | null
@@ -61,6 +83,7 @@ export type Database = {
           motor_gira?: string | null
           nome: string
           observacao_interna?: string | null
+          organization_id: string
           painel_acende?: string | null
           pegou_e_morreu?: string | null
           placa?: string | null
@@ -90,6 +113,7 @@ export type Database = {
           motor_gira?: string | null
           nome?: string
           observacao_interna?: string | null
+          organization_id?: string
           painel_acende?: string | null
           pegou_e_morreu?: string | null
           placa?: string | null
@@ -102,7 +126,15 @@ export type Database = {
           veiculo?: string
           whatsapp?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "chamados_emergencia_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       clientes: {
         Row: {
@@ -112,6 +144,7 @@ export type Database = {
           id: string
           nome: string
           observacoes: string | null
+          organization_id: string
           telefone: string | null
           updated_at: string
         }
@@ -122,6 +155,7 @@ export type Database = {
           id?: string
           nome: string
           observacoes?: string | null
+          organization_id: string
           telefone?: string | null
           updated_at?: string
         }
@@ -132,10 +166,19 @@ export type Database = {
           id?: string
           nome?: string
           observacoes?: string | null
+          organization_id?: string
           telefone?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "clientes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       emergencia_config: {
         Row: {
@@ -145,6 +188,7 @@ export type Database = {
           km_incluido: number
           oficina_lat: number | null
           oficina_lng: number | null
+          organization_id: string
           pix_chave: string | null
           pix_nome: string | null
           taxa_00_03: number
@@ -162,6 +206,7 @@ export type Database = {
           km_incluido?: number
           oficina_lat?: number | null
           oficina_lng?: number | null
+          organization_id: string
           pix_chave?: string | null
           pix_nome?: string | null
           taxa_00_03?: number
@@ -179,6 +224,7 @@ export type Database = {
           km_incluido?: number
           oficina_lat?: number | null
           oficina_lng?: number | null
+          organization_id?: string
           pix_chave?: string | null
           pix_nome?: string | null
           taxa_00_03?: number
@@ -189,7 +235,15 @@ export type Database = {
           valor_km_adicional?: number
           whatsapp_oficina?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "emergencia_config_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       lancamentos: {
         Row: {
@@ -198,6 +252,7 @@ export type Database = {
           descricao: string
           id: string
           observacoes: string | null
+          organization_id: string
           pago: boolean
           placa: string | null
           servico: string | null
@@ -213,6 +268,7 @@ export type Database = {
           descricao: string
           id?: string
           observacoes?: string | null
+          organization_id: string
           pago?: boolean
           placa?: string | null
           servico?: string | null
@@ -228,6 +284,7 @@ export type Database = {
           descricao?: string
           id?: string
           observacoes?: string | null
+          organization_id?: string
           pago?: boolean
           placa?: string | null
           servico?: string | null
@@ -237,6 +294,103 @@ export type Database = {
           valor_scanner?: number
           veiculo?: string | null
         }
+        Relationships: [
+          {
+            foreignKeyName: "lancamentos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organization_members: {
+        Row: {
+          created_at: string
+          id: string
+          organization_id: string
+          role: Database["public"]["Enums"]["org_member_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          organization_id: string
+          role?: Database["public"]["Enums"]["org_member_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["org_member_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "organization_members_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizations: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          nome: string
+          responsavel: string | null
+          telefone: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          nome: string
+          responsavel?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          nome?: string
+          responsavel?: string | null
+          telefone?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      plan_features: {
+        Row: {
+          created_at: string
+          descricao: string | null
+          feature: string
+          habilitado: boolean
+          id: string
+          plano: Database["public"]["Enums"]["plan_tier"]
+        }
+        Insert: {
+          created_at?: string
+          descricao?: string | null
+          feature: string
+          habilitado?: boolean
+          id?: string
+          plano: Database["public"]["Enums"]["plan_tier"]
+        }
+        Update: {
+          created_at?: string
+          descricao?: string | null
+          feature?: string
+          habilitado?: boolean
+          id?: string
+          plano?: Database["public"]["Enums"]["plan_tier"]
+        }
         Relationships: []
       }
       push_subscriptions: {
@@ -245,6 +399,7 @@ export type Database = {
           created_at: string
           endpoint: string
           id: string
+          organization_id: string
           p256dh: string
           user_id: string | null
         }
@@ -253,6 +408,7 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
+          organization_id: string
           p256dh: string
           user_id?: string | null
         }
@@ -261,10 +417,19 @@ export type Database = {
           created_at?: string
           endpoint?: string
           id?: string
+          organization_id?: string
           p256dh?: string
           user_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "push_subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       servicos_veiculo: {
         Row: {
@@ -272,6 +437,7 @@ export type Database = {
           data: string
           descricao: string
           id: string
+          organization_id: string
           pago: boolean
           valor: number
           veiculo_id: string
@@ -281,6 +447,7 @@ export type Database = {
           data?: string
           descricao: string
           id?: string
+          organization_id: string
           pago?: boolean
           valor?: number
           veiculo_id: string
@@ -290,16 +457,146 @@ export type Database = {
           data?: string
           descricao?: string
           id?: string
+          organization_id?: string
           pago?: boolean
           valor?: number
           veiculo_id?: string
         }
         Relationships: [
           {
+            foreignKeyName: "servicos_veiculo_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "servicos_veiculo_veiculo_id_fkey"
             columns: ["veiculo_id"]
             isOneToOne: false
             referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscription_history: {
+        Row: {
+          acao: string
+          admin_email: string | null
+          admin_user_id: string | null
+          created_at: string
+          detalhes: string | null
+          id: string
+          organization_id: string
+          plano_anterior: Database["public"]["Enums"]["plan_tier"] | null
+          plano_novo: Database["public"]["Enums"]["plan_tier"] | null
+          status_anterior:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          status_novo: Database["public"]["Enums"]["subscription_status"] | null
+        }
+        Insert: {
+          acao: string
+          admin_email?: string | null
+          admin_user_id?: string | null
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          organization_id: string
+          plano_anterior?: Database["public"]["Enums"]["plan_tier"] | null
+          plano_novo?: Database["public"]["Enums"]["plan_tier"] | null
+          status_anterior?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          status_novo?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+        }
+        Update: {
+          acao?: string
+          admin_email?: string | null
+          admin_user_id?: string | null
+          created_at?: string
+          detalhes?: string | null
+          id?: string
+          organization_id?: string
+          plano_anterior?: Database["public"]["Enums"]["plan_tier"] | null
+          plano_novo?: Database["public"]["Enums"]["plan_tier"] | null
+          status_anterior?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+          status_novo?:
+            | Database["public"]["Enums"]["subscription_status"]
+            | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscription_history_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      subscriptions: {
+        Row: {
+          created_at: string
+          data_inicio: string
+          data_vencimento: string | null
+          id: string
+          observacoes: string | null
+          organization_id: string
+          plano: Database["public"]["Enums"]["plan_tier"]
+          provedor: string | null
+          provedor_assinatura_id: string | null
+          provedor_cliente_id: string | null
+          proxima_cobranca: string | null
+          status: Database["public"]["Enums"]["subscription_status"]
+          teste_fim: string | null
+          updated_at: string
+          valor_mensal: number
+        }
+        Insert: {
+          created_at?: string
+          data_inicio?: string
+          data_vencimento?: string | null
+          id?: string
+          observacoes?: string | null
+          organization_id: string
+          plano?: Database["public"]["Enums"]["plan_tier"]
+          provedor?: string | null
+          provedor_assinatura_id?: string | null
+          provedor_cliente_id?: string | null
+          proxima_cobranca?: string | null
+          status?: Database["public"]["Enums"]["subscription_status"]
+          teste_fim?: string | null
+          updated_at?: string
+          valor_mensal?: number
+        }
+        Update: {
+          created_at?: string
+          data_inicio?: string
+          data_vencimento?: string | null
+          id?: string
+          observacoes?: string | null
+          organization_id?: string
+          plano?: Database["public"]["Enums"]["plan_tier"]
+          provedor?: string | null
+          provedor_assinatura_id?: string | null
+          provedor_cliente_id?: string | null
+          proxima_cobranca?: string | null
+          status?: Database["public"]["Enums"]["subscription_status"]
+          teste_fim?: string | null
+          updated_at?: string
+          valor_mensal?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
@@ -318,6 +615,7 @@ export type Database = {
           modelo: string | null
           municipio: string | null
           observacoes: string | null
+          organization_id: string
           placa: string
           renavam: string | null
           uf: string | null
@@ -336,6 +634,7 @@ export type Database = {
           modelo?: string | null
           municipio?: string | null
           observacoes?: string | null
+          organization_id: string
           placa: string
           renavam?: string | null
           uf?: string | null
@@ -354,22 +653,42 @@ export type Database = {
           modelo?: string | null
           municipio?: string | null
           observacoes?: string | null
+          organization_id?: string
           placa?: string
           renavam?: string | null
           uf?: string | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "veiculos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      can_access_org: { Args: { _org: string }; Returns: boolean }
+      current_org_id: { Args: never; Returns: string }
+      default_org_id: { Args: never; Returns: string }
+      is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
     }
     Enums: {
-      [_ in never]: never
+      app_role: "super_admin"
+      org_member_role: "owner" | "staff"
+      plan_tier: "basico" | "profissional" | "premium"
+      subscription_status:
+        | "teste"
+        | "ativa"
+        | "vencida"
+        | "suspensa"
+        | "cancelada"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -496,6 +815,17 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      app_role: ["super_admin"],
+      org_member_role: ["owner", "staff"],
+      plan_tier: ["basico", "profissional", "premium"],
+      subscription_status: [
+        "teste",
+        "ativa",
+        "vencida",
+        "suspensa",
+        "cancelada",
+      ],
+    },
   },
 } as const
