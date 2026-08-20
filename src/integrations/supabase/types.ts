@@ -83,7 +83,7 @@ export type Database = {
           motor_gira?: string | null
           nome: string
           observacao_interna?: string | null
-          organization_id: string
+          organization_id?: string
           painel_acende?: string | null
           pegou_e_morreu?: string | null
           placa?: string | null
@@ -155,7 +155,7 @@ export type Database = {
           id?: string
           nome: string
           observacoes?: string | null
-          organization_id: string
+          organization_id?: string
           telefone?: string | null
           updated_at?: string
         }
@@ -206,7 +206,7 @@ export type Database = {
           km_incluido?: number
           oficina_lat?: number | null
           oficina_lng?: number | null
-          organization_id: string
+          organization_id?: string
           pix_chave?: string | null
           pix_nome?: string | null
           taxa_00_03?: number
@@ -268,7 +268,7 @@ export type Database = {
           descricao: string
           id?: string
           observacoes?: string | null
-          organization_id: string
+          organization_id?: string
           pago?: boolean
           placa?: string | null
           servico?: string | null
@@ -408,7 +408,7 @@ export type Database = {
           created_at?: string
           endpoint: string
           id?: string
-          organization_id: string
+          organization_id?: string
           p256dh: string
           user_id?: string | null
         }
@@ -447,7 +447,7 @@ export type Database = {
           data?: string
           descricao: string
           id?: string
-          organization_id: string
+          organization_id?: string
           pago?: boolean
           valor?: number
           veiculo_id: string
@@ -634,7 +634,7 @@ export type Database = {
           modelo?: string | null
           municipio?: string | null
           observacoes?: string | null
-          organization_id: string
+          organization_id?: string
           placa: string
           renavam?: string | null
           uf?: string | null
