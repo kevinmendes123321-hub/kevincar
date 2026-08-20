@@ -710,7 +710,7 @@ function ServicosPage() {
                 </Button>
                 <Button
                   onClick={() => criar.mutate()}
-                  disabled={!form.servico || criar.isPending}
+                  disabled={itens.every((i) => !i.nome.trim()) || criar.isPending}
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
                   {editandoId ? "Salvar alterações" : "Salvar"}
