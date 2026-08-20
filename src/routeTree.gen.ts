@@ -14,11 +14,14 @@ import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as AssinantesRouteImport } from './routes/assinantes'
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
+import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as OrcamentosRouteImport } from './routes/orcamentos'
 import { Route as OrdensRouteImport } from './routes/ordens'
+import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as ServicosRouteImport } from './routes/servicos'
 import { Route as VeiculosRouteImport } from './routes/veiculos'
@@ -50,6 +53,11 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
   path: '/configuracoes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CriarContaRoute = CriarContaRouteImport.update({
+  id: '/criar-conta',
+  path: '/criar-conta',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const EmergenciasRoute = EmergenciasRouteImport.update({
   id: '/emergencias',
   path: '/emergencias',
@@ -65,6 +73,11 @@ const MecanicosRoute = MecanicosRouteImport.update({
   path: '/mecanicos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const NovaSenhaRoute = NovaSenhaRouteImport.update({
+  id: '/nova-senha',
+  path: '/nova-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OrcamentosRoute = OrcamentosRouteImport.update({
   id: '/orcamentos',
   path: '/orcamentos',
@@ -73,6 +86,11 @@ const OrcamentosRoute = OrcamentosRouteImport.update({
 const OrdensRoute = OrdensRouteImport.update({
   id: '/ordens',
   path: '/ordens',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RecuperarSenhaRoute = RecuperarSenhaRouteImport.update({
+  id: '/recuperar-senha',
+  path: '/recuperar-senha',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RelatoriosRoute = RelatoriosRouteImport.update({
@@ -107,11 +125,14 @@ export interface FileRoutesByFullPath {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
+  '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
   '/veiculos': typeof VeiculosRoute
@@ -124,11 +145,14 @@ export interface FileRoutesByTo {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
+  '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
   '/veiculos': typeof VeiculosRoute
@@ -142,11 +166,14 @@ export interface FileRoutesById {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
+  '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
   '/veiculos': typeof VeiculosRoute
@@ -161,11 +188,14 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
+    | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
     | '/veiculos'
@@ -178,11 +208,14 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
+    | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
     | '/veiculos'
@@ -195,11 +228,14 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
+    | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
     | '/veiculos'
@@ -213,11 +249,14 @@ export interface RootRouteChildren {
   AssinantesRoute: typeof AssinantesRoute
   ClientesRoute: typeof ClientesRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
+  CriarContaRoute: typeof CriarContaRoute
   EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
   MecanicosRoute: typeof MecanicosRoute
+  NovaSenhaRoute: typeof NovaSenhaRoute
   OrcamentosRoute: typeof OrcamentosRoute
   OrdensRoute: typeof OrdensRoute
+  RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RelatoriosRoute: typeof RelatoriosRoute
   ServicosRoute: typeof ServicosRoute
   VeiculosRoute: typeof VeiculosRoute
@@ -262,6 +301,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfiguracoesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/criar-conta': {
+      id: '/criar-conta'
+      path: '/criar-conta'
+      fullPath: '/criar-conta'
+      preLoaderRoute: typeof CriarContaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/emergencias': {
       id: '/emergencias'
       path: '/emergencias'
@@ -283,6 +329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MecanicosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/nova-senha': {
+      id: '/nova-senha'
+      path: '/nova-senha'
+      fullPath: '/nova-senha'
+      preLoaderRoute: typeof NovaSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/orcamentos': {
       id: '/orcamentos'
       path: '/orcamentos'
@@ -295,6 +348,13 @@ declare module '@tanstack/react-router' {
       path: '/ordens'
       fullPath: '/ordens'
       preLoaderRoute: typeof OrdensRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/recuperar-senha': {
+      id: '/recuperar-senha'
+      path: '/recuperar-senha'
+      fullPath: '/recuperar-senha'
+      preLoaderRoute: typeof RecuperarSenhaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/relatorios': {
@@ -341,11 +401,14 @@ const rootRouteChildren: RootRouteChildren = {
   AssinantesRoute: AssinantesRoute,
   ClientesRoute: ClientesRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
+  CriarContaRoute: CriarContaRoute,
   EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
   MecanicosRoute: MecanicosRoute,
+  NovaSenhaRoute: NovaSenhaRoute,
   OrcamentosRoute: OrcamentosRoute,
   OrdensRoute: OrdensRoute,
+  RecuperarSenhaRoute: RecuperarSenhaRoute,
   RelatoriosRoute: RelatoriosRoute,
   ServicosRoute: ServicosRoute,
   VeiculosRoute: VeiculosRoute,

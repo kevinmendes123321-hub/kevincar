@@ -72,15 +72,48 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       recursos = (data ?? []).map((r: { feature: string }) => r.feature);
     }
 
+    const isSuperAdmin = Boolean(admin);
+    const hoje = new Date();
+    hoje.setHours(0, 0, 0, 0);
+
+    let diasTeste: number | null = null;
+    let bloqueado = false;
+    let motivo: string | null = null;
+
+    if (!isSuperAdmin && assinatura) {
+      if (assinatura.status === "teste") {
+        const fim = assinatura.teste_fim ? new Date(`${assinatura.teste_fim}T00:00:00`) : null;
+        if (fim) {
+          diasTeste = Math.ceil((fim.getTime() - hoje.getTime()) / 86_400_000);
+          if (diasTeste < 0) {
+            bloqueado = true;
+            motivo = "Seu teste terminou";
+            diasTeste = null;
+          }
+        }
+      } else if (["vencida", "suspensa", "cancelada"].includes(assinatura.status)) {
+        bloqueado = true;
+        motivo =
+          assinatura.status === "vencida"
+            ? "Sua assinatura venceu"
+            : assinatura.status === "suspensa"
+              ? "Sua assinatura está suspensa"
+              : "Sua assinatura foi cancelada";
+      }
+    }
+
     return {
-      isSuperAdmin: Boolean(admin),
+      isSuperAdmin,
       organization_id: membro?.organization_id ?? null,
       organizacao_nome: (membro as any)?.organizations?.nome ?? null,
       papel: membro?.role ?? null,
       assinatura,
       recursos,
-      bloqueado: false as const,
+      dias_teste: diasTeste,
+      bloqueado,
+      motivo_bloqueio: motivo,
     };
+
   });
 
 export const listarAssinantes = createServerFn({ method: "GET" })

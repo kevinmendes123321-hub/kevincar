@@ -140,7 +140,12 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const publico = pathname.startsWith("/emergencia");
+  const publico =
+    pathname.startsWith("/emergencia") ||
+    pathname.startsWith("/criar-conta") ||
+    pathname.startsWith("/recuperar-senha") ||
+    pathname.startsWith("/nova-senha");
+
 
   if (publico) {
     return (
