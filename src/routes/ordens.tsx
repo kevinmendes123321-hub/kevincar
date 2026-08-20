@@ -599,30 +599,106 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>🔧 Serviço realizado</Label>
-                <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o serviço" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SERVICOS.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                <div className="flex items-center justify-between">
+                  <Label>🔧 Serviços realizados</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setItens((l) => [...l, novoItem()])}
+                  >
+                    <Plus className="h-4 w-4" /> Adicionar serviço
+                  </Button>
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
-                <Input
-                  id="valor"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  value={form.valor}
-                  onChange={(e) => setForm({ ...form, valor: e.target.value })}
-                />
+                {itens.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Adicione pelo menos um serviço para salvar.
+                  </p>
+                )}
+
+                {itens.map((item, idx) => (
+                  <div key={item.key} className="space-y-2 rounded-xl border p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        Item {idx + 1}
+                      </span>
+                      {itens.length > 1 && (
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Remover item"
+                          onClick={() =>
+                            setItens((l) => l.filter((x) => x.key !== item.key))
+                          }
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+
+                    <Select
+                      value={item.servico_id ?? "livre"}
+                      onValueChange={(v) =>
+                        setItens((l) =>
+                          l.map((x) => {
+                            if (x.key !== item.key) return x;
+                            if (v === "livre") return { ...x, servico_id: null };
+                            const s = catalogo.find((c) => c.id === v);
+                            return {
+                              ...x,
+                              servico_id: v,
+                              nome: s?.nome ?? x.nome,
+                              valor:
+                                s && Number(s.valor_padrao) > 0
+                                  ? String(s.valor_padrao)
+                                  : x.valor,
+                            };
+                          }),
+                        )
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o serviço" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {catalogo.map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.nome}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="livre">Outro (digitar)</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Input
+                        placeholder="Descrição do serviço"
+                        value={item.nome}
+                        onChange={(e) =>
+                          setItens((l) =>
+                            l.map((x) =>
+                              x.key === item.key ? { ...x, nome: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <Input
+                        inputMode="decimal"
+                        placeholder="Valor (R$)"
+                        value={item.valor}
+                        onChange={(e) =>
+                          setItens((l) =>
+                            l.map((x) =>
+                              x.key === item.key ? { ...x, valor: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="space-y-2 rounded-xl border p-3">
