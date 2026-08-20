@@ -48,6 +48,8 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const { isSuperAdmin } = useAcesso();
+
 
   const renderItems = (items: typeof operacao) => (
     <SidebarMenu>
