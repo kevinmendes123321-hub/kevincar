@@ -55,6 +55,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, servicosAgosto, servicosJunho, servicosJulho, type ServicoAgosto } from "@/lib/mock-data";
+import { useServicosCatalogo } from "@/lib/servicos-catalogo";
 import { cn } from "@/lib/utils";
 
 
@@ -118,23 +119,14 @@ type LancamentoRow = {
   observacoes: string | null;
 };
 
-const SERVICOS = [
-  "Alternador",
-  "Motor de Partida",
-  "Scanner",
-  "Bateria",
-  "Farol",
-  "Farol de Milha",
-  "Injeção Eletrônica",
-  "Chicote",
-  "Módulo",
-  "Reboque",
-  "Boia",
-  "Bomba de Combustível",
-  "Ar Condicionado",
-  "Ventoinha",
-  "Outro",
-];
+type ItemForm = { key: string; servico_id: string | null; nome: string; valor: string };
+
+const novoItem = (): ItemForm => ({
+  key: Math.random().toString(36).slice(2),
+  servico_id: null,
+  nome: "",
+  valor: "",
+});
 
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
@@ -181,15 +173,18 @@ function ServicosPage() {
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
+  const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+  const { data: catalogo = [] } = useServicosCatalogo();
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+    setItens([novoItem()]);
     setEditandoId(null);
     setEtapa(1);
     setAberto(true);
   }
 
-  function abrirEdicao(l: LancamentoRow) {
+  async function abrirEdicao(l: LancamentoRow) {
     setForm({
       ...formVazio,
       data: l.data,
@@ -202,10 +197,29 @@ function ServicosPage() {
       observacoes: l.observacoes ?? "",
       pago: l.pago,
     });
+    setItens([
+      { key: "atual", servico_id: null, nome: l.servico ?? "", valor: String(l.valor ?? "") },
+    ]);
     setEditandoId(l.id);
     setEtapa(1);
     setAberto(true);
     void preencherPorPlaca(l.placa ?? "", false);
+
+    const { data: linhas } = await supabase
+      .from("lancamento_itens")
+      .select("id, servico_id, nome, valor")
+      .eq("lancamento_id", l.id)
+      .order("created_at");
+    if (linhas && linhas.length) {
+      setItens(
+        linhas.map((i) => ({
+          key: i.id,
+          servico_id: i.servico_id,
+          nome: i.nome,
+          valor: String(i.valor),
+        })),
+      );
+    }
   }
 
   async function preencherPorPlaca(placaBruta: string, avisar = true) {
@@ -239,7 +253,7 @@ function ServicosPage() {
   }
 
 
-  const valorServico = num(form.valor);
+  const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
 
@@ -330,12 +344,13 @@ function ServicosPage() {
         );
       }
 
+      const usados = itens.filter((i) => i.nome.trim());
       const payload = {
         data: form.data,
         descricao,
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
         placa: placa || null,
-        servico: form.servico || null,
+        servico: usados.map((i) => i.nome.trim()).join(" + ") || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
@@ -343,10 +358,34 @@ function ServicosPage() {
         pago: form.pago,
       };
 
-      const { error } = editandoId
-        ? await supabase.from("lancamentos").update(payload).eq("id", editandoId)
-        : await supabase.from("lancamentos").insert(payload);
-      if (error) throw error;
+      let lancamentoId = editandoId;
+      if (editandoId) {
+        const { error } = await supabase.from("lancamentos").update(payload).eq("id", editandoId);
+        if (error) throw error;
+      } else {
+        const { data: novo, error } = await supabase
+          .from("lancamentos")
+          .insert(payload)
+          .select("id")
+          .single();
+        if (error) throw error;
+        lancamentoId = novo.id;
+      }
+
+      if (lancamentoId) {
+        await supabase.from("lancamento_itens").delete().eq("lancamento_id", lancamentoId);
+        if (usados.length) {
+          const { error } = await supabase.from("lancamento_itens").insert(
+            usados.map((i) => ({
+              lancamento_id: lancamentoId as string,
+              servico_id: i.servico_id,
+              nome: i.nome.trim(),
+              valor: num(i.valor),
+            })),
+          );
+          if (error) throw error;
+        }
+      }
     },
     onSuccess: () => {
       toast.success(editandoId ? "Lançamento atualizado" : "Lançamento salvo");
@@ -354,6 +393,7 @@ function ServicosPage() {
       setEditandoId(null);
       setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+      setItens([novoItem()]);
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
@@ -608,30 +648,106 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label>🔧 Serviço realizado</Label>
-                <Select value={form.servico} onValueChange={(v) => setForm({ ...form, servico: v })}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o serviço" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SERVICOS.map((s) => (
-                      <SelectItem key={s} value={s}>
-                        {s}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
+                <div className="flex items-center justify-between">
+                  <Label>🔧 Serviços realizados</Label>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    onClick={() => setItens((l) => [...l, novoItem()])}
+                  >
+                    <Plus className="h-4 w-4" /> Adicionar serviço
+                  </Button>
+                </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="valor">💰 Valor do serviço (R$)</Label>
-                <Input
-                  id="valor"
-                  inputMode="decimal"
-                  placeholder="0,00"
-                  value={form.valor}
-                  onChange={(e) => setForm({ ...form, valor: e.target.value })}
-                />
+                {itens.length === 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    Adicione pelo menos um serviço para salvar.
+                  </p>
+                )}
+
+                {itens.map((item, idx) => (
+                  <div key={item.key} className="space-y-2 rounded-xl border p-3">
+                    <div className="flex items-center justify-between">
+                      <span className="text-xs font-semibold text-muted-foreground">
+                        Item {idx + 1}
+                      </span>
+                      {itens.length > 1 && (
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Remover item"
+                          onClick={() =>
+                            setItens((l) => l.filter((x) => x.key !== item.key))
+                          }
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+
+                    <Select
+                      value={item.servico_id ?? "livre"}
+                      onValueChange={(v) =>
+                        setItens((l) =>
+                          l.map((x) => {
+                            if (x.key !== item.key) return x;
+                            if (v === "livre") return { ...x, servico_id: null };
+                            const s = catalogo.find((c) => c.id === v);
+                            return {
+                              ...x,
+                              servico_id: v,
+                              nome: s?.nome ?? x.nome,
+                              valor:
+                                s && Number(s.valor_padrao) > 0
+                                  ? String(s.valor_padrao)
+                                  : x.valor,
+                            };
+                          }),
+                        )
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecione o serviço" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {catalogo.map((s) => (
+                          <SelectItem key={s.id} value={s.id}>
+                            {s.nome}
+                          </SelectItem>
+                        ))}
+                        <SelectItem value="livre">Outro (digitar)</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <Input
+                        placeholder="Descrição do serviço"
+                        value={item.nome}
+                        onChange={(e) =>
+                          setItens((l) =>
+                            l.map((x) =>
+                              x.key === item.key ? { ...x, nome: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                      <Input
+                        inputMode="decimal"
+                        placeholder="Valor (R$)"
+                        value={item.valor}
+                        onChange={(e) =>
+                          setItens((l) =>
+                            l.map((x) =>
+                              x.key === item.key ? { ...x, valor: e.target.value } : x,
+                            ),
+                          )
+                        }
+                      />
+                    </div>
+                  </div>
+                ))}
               </div>
 
               <div className="space-y-2 rounded-xl border p-3">
@@ -719,7 +835,7 @@ function ServicosPage() {
                 </Button>
                 <Button
                   onClick={() => criar.mutate()}
-                  disabled={!form.servico || criar.isPending}
+                  disabled={itens.every((i) => !i.nome.trim()) || criar.isPending}
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
                   {editandoId ? "Salvar alterações" : "Salvar"}

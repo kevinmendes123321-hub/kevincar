@@ -15,6 +15,7 @@ import {
   Siren,
   Settings,
   Building2,
+  ListChecks,
 
 } from "lucide-react";
 
@@ -41,6 +42,7 @@ const operacao = [
 ];
 
 const gestao = [
+  { title: "Catálogo de serviços", url: "/servicos", icon: ListChecks },
   { title: "Orçamentos", url: "/orcamentos", icon: Receipt },
   { title: "Estoque", url: "/estoque", icon: Package },
   { title: "Mecânicos", url: "/mecanicos", icon: HardHat },
