@@ -14,6 +14,7 @@ import { Route as AgendaRouteImport } from './routes/agenda'
 import { Route as AssinantesRouteImport } from './routes/assinantes'
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
+import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
@@ -48,6 +49,11 @@ const ClientesRoute = ClientesRouteImport.update({
 const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
   id: '/configuracoes',
   path: '/configuracoes',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CriarContaRoute = CriarContaRouteImport.update({
+  id: '/criar-conta',
+  path: '/criar-conta',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EmergenciasRoute = EmergenciasRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/assinantes': typeof AssinantesRoute
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
+  '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/mecanicos': typeof MecanicosRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/assinantes'
     | '/clientes'
     | '/configuracoes'
+    | '/criar-conta'
     | '/emergencias'
     | '/estoque'
     | '/mecanicos'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   AssinantesRoute: typeof AssinantesRoute
   ClientesRoute: typeof ClientesRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
+  CriarContaRoute: typeof CriarContaRoute
   EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
   MecanicosRoute: typeof MecanicosRoute
@@ -260,6 +273,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracoes'
       fullPath: '/configuracoes'
       preLoaderRoute: typeof ConfiguracoesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/criar-conta': {
+      id: '/criar-conta'
+      path: '/criar-conta'
+      fullPath: '/criar-conta'
+      preLoaderRoute: typeof CriarContaRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/emergencias': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   AssinantesRoute: AssinantesRoute,
   ClientesRoute: ClientesRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
+  CriarContaRoute: CriarContaRoute,
   EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
   MecanicosRoute: MecanicosRoute,
