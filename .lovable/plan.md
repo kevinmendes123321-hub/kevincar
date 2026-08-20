@@ -34,9 +34,12 @@ O campo "Scanner (Sim/Não + valor)" continua funcionando como hoje, sem quebrar
 
 Em Configurações, novo campo **Tipo de negócio**: Mecânica de carros, Autoelétrica, Oficina de motos, Bicicletaria, Caminhões/Diesel, Funilaria e pintura, Centro automotivo, Ar-condicionado automotivo, Outro (com texto livre). Serve só para personalizar sugestões e textos — não bloqueia nenhuma funcionalidade.
 
-## 4. Serviços sugeridos
+## 4. Serviços sugeridos por segmento
 
-Quando o catálogo estiver vazio, a página Serviços mostra um bloco "Sugestões para o seu segmento" com uma lista conforme o tipo de negócio. São apenas atalhos: ao importar, viram serviços normais da empresa, totalmente editáveis ou removíveis. Nada fica travado no sistema.
+Ao escolher o tipo de negócio, o sistema oferece uma lista pré-definida de serviços daquele segmento (ex.: autoelétrica → Alternador, Motor de partida, Bateria, Chicote, Farol...; bicicletaria → Revisão geral, Troca de câmara, Regulagem de marcha...). A empresa pode importar tudo, importar só alguns, ou ignorar e cadastrar manualmente. Depois de importados viram serviços normais do catálogo dela: editáveis, com preço próprio, desativáveis ou excluíveis. Nada fica travado.
+
+**Sua conta (kevinmendes123321@gmail.com — Kevin Car):** a migração já cria no seu catálogo exatamente os 15 serviços que você usa hoje (Alternador, Motor de Partida, Scanner, Bateria, Farol, Farol de Milha, Injeção Eletrônica, Chicote, Módulo, Reboque, Boia, Bomba de Combustível, Ar Condicionado, Ventoinha, Outro), com o tipo de negócio já marcado como Autoelétrica. Na prática nada muda para você — a lista continua igual, só que agora editável.
+
 
 ## 5. Preservar o histórico
 
