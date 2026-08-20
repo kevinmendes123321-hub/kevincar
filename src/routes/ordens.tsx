@@ -230,7 +230,7 @@ function ServicosPage() {
   }
 
 
-  const valorServico = num(form.valor);
+  const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
 
