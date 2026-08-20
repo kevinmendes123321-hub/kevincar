@@ -321,12 +321,13 @@ function ServicosPage() {
         );
       }
 
+      const usados = itens.filter((i) => i.nome.trim());
       const payload = {
         data: form.data,
         descricao,
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
         placa: placa || null,
-        servico: form.servico || null,
+        servico: usados.map((i) => i.nome.trim()).join(" + ") || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
@@ -334,10 +335,34 @@ function ServicosPage() {
         pago: form.pago,
       };
 
-      const { error } = editandoId
-        ? await supabase.from("lancamentos").update(payload).eq("id", editandoId)
-        : await supabase.from("lancamentos").insert(payload);
-      if (error) throw error;
+      let lancamentoId = editandoId;
+      if (editandoId) {
+        const { error } = await supabase.from("lancamentos").update(payload).eq("id", editandoId);
+        if (error) throw error;
+      } else {
+        const { data: novo, error } = await supabase
+          .from("lancamentos")
+          .insert(payload)
+          .select("id")
+          .single();
+        if (error) throw error;
+        lancamentoId = novo.id;
+      }
+
+      if (lancamentoId) {
+        await supabase.from("lancamento_itens").delete().eq("lancamento_id", lancamentoId);
+        if (usados.length) {
+          const { error } = await supabase.from("lancamento_itens").insert(
+            usados.map((i) => ({
+              lancamento_id: lancamentoId as string,
+              servico_id: i.servico_id,
+              nome: i.nome.trim(),
+              valor: num(i.valor),
+            })),
+          );
+          if (error) throw error;
+        }
+      }
     },
     onSuccess: () => {
       toast.success(editandoId ? "Lançamento atualizado" : "Lançamento salvo");
@@ -345,6 +370,7 @@ function ServicosPage() {
       setEditandoId(null);
       setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
+      setItens([novoItem()]);
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
