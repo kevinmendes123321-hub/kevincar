@@ -1,0 +1,298 @@
+import { createServerFn } from "@tanstack/react-start";
+
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import {
+  parseAcao,
+  parseEditarAssinatura,
+  parseNovoAssinante,
+  parseOrgId,
+  somarMeses,
+  type Plano,
+  type StatusAssinatura,
+} from "@/lib/assinaturas.server";
+
+type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
+
+async function exigirAdminGeral(context: Ctx) {
+  const { data, error } = await context.supabase.rpc("is_super_admin", {
+    _user_id: context.userId,
+  });
+  if (error || !data) throw new Error("Acesso restrito ao administrador geral.");
+  return (context.claims["email"] as string | undefined) ?? null;
+}
+
+async function registrar(
+  context: Ctx,
+  adminEmail: string | null,
+  entrada: {
+    organization_id: string;
+    acao: string;
+    plano_anterior?: Plano | null;
+    plano_novo?: Plano | null;
+    status_anterior?: StatusAssinatura | null;
+    status_novo?: StatusAssinatura | null;
+    detalhes?: string | null;
+  },
+) {
+  await context.supabase.from("subscription_history").insert({
+    ...entrada,
+    admin_user_id: context.userId,
+    admin_email: adminEmail,
+  });
+}
+
+export const getContextoAcesso = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const ctx = context as unknown as Ctx;
+    const { data: admin } = await ctx.supabase.rpc("is_super_admin", { _user_id: ctx.userId });
+    const { data: membro } = await ctx.supabase
+      .from("organization_members")
+      .select("organization_id, role, organizations(nome)")
+      .eq("user_id", ctx.userId)
+      .maybeSingle();
+
+    let assinatura: any = null;
+    if (membro?.organization_id) {
+      const { data } = await ctx.supabase
+        .from("subscriptions")
+        .select("*")
+        .eq("organization_id", membro.organization_id)
+        .maybeSingle();
+      assinatura = data ?? null;
+    }
+
+    let recursos: string[] = [];
+    if (assinatura?.plano) {
+      const { data } = await ctx.supabase
+        .from("plan_features")
+        .select("feature")
+        .eq("plano", assinatura.plano)
+        .eq("habilitado", true);
+      recursos = (data ?? []).map((r: { feature: string }) => r.feature);
+    }
+
+    return {
+      isSuperAdmin: Boolean(admin),
+      organization_id: membro?.organization_id ?? null,
+      organizacao_nome: (membro as any)?.organizations?.nome ?? null,
+      papel: membro?.role ?? null,
+      assinatura,
+      recursos,
+      bloqueado: false as const,
+    };
+  });
+
+export const listarAssinantes = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const ctx = context as unknown as Ctx;
+    await exigirAdminGeral(ctx);
+
+    const { data: orgs, error } = await ctx.supabase
+      .from("organizations")
+      .select("id, nome, responsavel, telefone, email, created_at")
+      .order("created_at", { ascending: false });
+    if (error) throw new Error("Não foi possível carregar as oficinas.");
+
+    const { data: subs } = await ctx.supabase.from("subscriptions").select("*");
+    const { data: membros } = await ctx.supabase
+      .from("organization_members")
+      .select("organization_id");
+
+    return (orgs ?? []).map((o: any) => ({
+      ...o,
+      assinatura: (subs ?? []).find((s: any) => s.organization_id === o.id) ?? null,
+      usuarios: (membros ?? []).filter((m: any) => m.organization_id === o.id).length,
+    }));
+  });
+
+export const detalharAssinante = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseOrgId)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    await exigirAdminGeral(ctx);
+
+    const { data: org } = await ctx.supabase
+      .from("organizations")
+      .select("*")
+      .eq("id", data.organization_id)
+      .maybeSingle();
+    const { data: assinatura } = await ctx.supabase
+      .from("subscriptions")
+      .select("*")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+    const { data: historico } = await ctx.supabase
+      .from("subscription_history")
+      .select("*")
+      .eq("organization_id", data.organization_id)
+      .order("created_at", { ascending: false });
+    const { count } = await ctx.supabase
+      .from("organization_members")
+      .select("id", { count: "exact", head: true })
+      .eq("organization_id", data.organization_id);
+
+    return { org, assinatura, historico: historico ?? [], usuarios: count ?? 0 };
+  });
+
+export const criarAssinante = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseNovoAssinante)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: org, error } = await ctx.supabase
+      .from("organizations")
+      .insert({
+        nome: data.nome,
+        responsavel: data.responsavel || null,
+        telefone: data.telefone || null,
+        email: data.email || null,
+      })
+      .select("id")
+      .single();
+    if (error || !org) throw new Error("Não foi possível criar a oficina.");
+
+    const vencimento = data.data_vencimento || somarMeses(new Date(), 1);
+    const { error: erroSub } = await ctx.supabase.from("subscriptions").insert({
+      organization_id: org.id,
+      plano: data.plano,
+      status: data.status,
+      valor_mensal: data.valor_mensal,
+      data_vencimento: vencimento,
+      proxima_cobranca: vencimento,
+      teste_fim: data.teste_fim || null,
+    });
+    if (erroSub) throw new Error("Oficina criada, mas a assinatura falhou.");
+
+    await registrar(ctx, adminEmail, {
+      organization_id: org.id,
+      acao: "criar",
+      plano_novo: data.plano,
+      status_novo: data.status,
+      detalhes: `Oficina ${data.nome} cadastrada.`,
+    });
+
+    return { id: org.id as string };
+  });
+
+export const editarAssinante = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseEditarAssinatura)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+
+    const orgPatch: Record<string, unknown> = {};
+    if (data.nome !== undefined) orgPatch["nome"] = data.nome;
+    if (data.responsavel !== undefined) orgPatch["responsavel"] = data.responsavel || null;
+    if (data.telefone !== undefined) orgPatch["telefone"] = data.telefone || null;
+    if (data.email !== undefined) orgPatch["email"] = data.email || null;
+    if (Object.keys(orgPatch).length) {
+      const { error } = await ctx.supabase
+        .from("organizations")
+        .update(orgPatch)
+        .eq("id", data.organization_id);
+      if (error) throw new Error("Não foi possível salvar a oficina.");
+    }
+
+    const subPatch: Record<string, unknown> = {};
+    if (data.plano !== undefined) subPatch["plano"] = data.plano;
+    if (data.status !== undefined) subPatch["status"] = data.status;
+    if (data.valor_mensal !== undefined) subPatch["valor_mensal"] = data.valor_mensal;
+    if (data.data_vencimento !== undefined) subPatch["data_vencimento"] = data.data_vencimento;
+    if (data.proxima_cobranca !== undefined) subPatch["proxima_cobranca"] = data.proxima_cobranca;
+    if (data.teste_fim !== undefined) subPatch["teste_fim"] = data.teste_fim;
+    if (data.observacoes !== undefined) subPatch["observacoes"] = data.observacoes || null;
+    if (Object.keys(subPatch).length) {
+      const { error } = await ctx.supabase
+        .from("subscriptions")
+        .update(subPatch)
+        .eq("organization_id", data.organization_id);
+      if (error) throw new Error("Não foi possível salvar a assinatura.");
+    }
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: "editar",
+      plano_anterior: atual?.plano ?? null,
+      plano_novo: (data.plano ?? atual?.plano) as Plano,
+      status_anterior: atual?.status ?? null,
+      status_novo: (data.status ?? atual?.status) as StatusAssinatura,
+      detalhes: "Assinatura atualizada manualmente.",
+    });
+
+    return { ok: true };
+  });
+
+export const acaoAssinatura = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseAcao)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status, data_vencimento")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+    if (!atual) throw new Error("Assinatura não encontrada.");
+
+    const patch: Record<string, unknown> = {};
+    if (data.acao === "ativar") patch["status"] = "ativa";
+    if (data.acao === "suspender") patch["status"] = "suspensa";
+    if (data.acao === "cancelar") patch["status"] = "cancelada";
+    if (data.acao === "renovar") {
+      const base = atual.data_vencimento ? new Date(`${atual.data_vencimento}T12:00:00`) : new Date();
+      const referencia = base.getTime() > Date.now() ? base : new Date();
+      const novo = somarMeses(referencia, data.meses);
+      patch["data_vencimento"] = novo;
+      patch["proxima_cobranca"] = novo;
+      patch["status"] = "ativa";
+    }
+
+    const { error } = await ctx.supabase
+      .from("subscriptions")
+      .update(patch)
+      .eq("organization_id", data.organization_id);
+    if (error) throw new Error("Não foi possível atualizar a assinatura.");
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: data.acao,
+      plano_anterior: atual.plano,
+      plano_novo: atual.plano,
+      status_anterior: atual.status,
+      status_novo: (patch["status"] as StatusAssinatura) ?? atual.status,
+      detalhes:
+        data.acao === "renovar"
+          ? `Novo vencimento: ${patch["data_vencimento"]}`
+          : null,
+    });
+
+    return { ok: true };
+  });
+
+export const excluirAssinante = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseOrgId)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    await exigirAdminGeral(ctx);
+    const { error } = await ctx.supabase
+      .from("organizations")
+      .delete()
+      .eq("id", data.organization_id);
+    if (error) throw new Error("Não foi possível excluir a oficina.");
+    return { ok: true };
+  });
