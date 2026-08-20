@@ -1,0 +1,775 @@
+import { useMemo, useState } from "react";
+import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Building2, Loader2, Plus, Search, ShieldAlert } from "lucide-react";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+import { useAcesso } from "@/hooks/use-acesso";
+import {
+  acaoAssinatura,
+  criarAssinante,
+  detalharAssinante,
+  editarAssinante,
+  listarAssinantes,
+} from "@/lib/assinaturas.functions";
+import {
+  PLANOS,
+  STATUS,
+  planoLabel,
+  statusClasse,
+  statusLabel,
+  acaoLabel,
+  type Plano,
+  type StatusAssinatura,
+} from "@/lib/assinaturas.server";
+
+export const Route = createFileRoute("/assinantes")({
+  head: () => ({
+    meta: [
+      { title: "Controle de Assinantes | Kevin Car" },
+      {
+        name: "description",
+        content:
+          "Painel do administrador geral: oficinas assinantes, planos, status, vencimentos e receita mensal.",
+      },
+      { property: "og:title", content: "Controle de Assinantes | Kevin Car" },
+      {
+        property: "og:description",
+        content: "Gerencie oficinas, planos e assinaturas do sistema Kevin Car.",
+      },
+    ],
+  }),
+  component: AssinantesPage,
+});
+
+const moeda = (v: number) =>
+  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
+
+const dataBr = (v?: string | null) => {
+  if (!v) return "—";
+  const [a, m, d] = v.slice(0, 10).split("-");
+  return `${d}/${m}/${a}`;
+};
+
+type Assinante = {
+  id: string;
+  nome: string;
+  responsavel: string | null;
+  telefone: string | null;
+  email: string | null;
+  created_at: string;
+  usuarios: number;
+  assinatura: {
+    plano: Plano;
+    status: StatusAssinatura;
+    valor_mensal: number;
+    data_inicio: string | null;
+    data_vencimento: string | null;
+    proxima_cobranca: string | null;
+    teste_fim: string | null;
+    observacoes: string | null;
+  } | null;
+};
+
+function StatusPill({ status }: { status: StatusAssinatura | null }) {
+  if (!status) return <span className="text-xs text-muted-foreground">—</span>;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+        statusClasse[status],
+      )}
+    >
+      {statusLabel[status]}
+    </span>
+  );
+}
+
+function AssinantesPage() {
+  const { isSuperAdmin, isLoading: carregandoAcesso } = useAcesso();
+
+  if (carregandoAcesso) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (!isSuperAdmin) {
+    return (
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-center">
+        <ShieldAlert className="h-10 w-10 text-destructive" />
+        <h1 className="text-xl font-bold">Acesso restrito</h1>
+        <p className="max-w-sm text-sm text-muted-foreground">
+          Esta área é exclusiva do administrador geral do sistema.
+        </p>
+      </div>
+    );
+  }
+
+  return <Painel />;
+}
+
+function Painel() {
+  const qc = useQueryClient();
+  const listar = useServerFn(listarAssinantes);
+  const criar = useServerFn(criarAssinante);
+  const editar = useServerFn(editarAssinante);
+  const executarAcao = useServerFn(acaoAssinatura);
+  const detalhar = useServerFn(detalharAssinante);
+
+  const [busca, setBusca] = useState("");
+  const [filtroPlano, setFiltroPlano] = useState<"todos" | Plano>("todos");
+  const [filtroStatus, setFiltroStatus] = useState<"todos" | StatusAssinatura>("todos");
+  const [novoAberto, setNovoAberto] = useState(false);
+  const [detalheId, setDetalheId] = useState<string | null>(null);
+  const [confirmacao, setConfirmacao] = useState<{
+    org: string;
+    acao: "ativar" | "suspender" | "cancelar" | "renovar";
+    texto: string;
+  } | null>(null);
+
+  const { data, isLoading } = useQuery({
+    queryKey: ["assinantes"],
+    queryFn: () => listar() as Promise<Assinante[]>,
+  });
+
+  const lista = data ?? [];
+
+  const filtrados = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    return lista.filter((o) => {
+      const plano = o.assinatura?.plano ?? null;
+      const status = o.assinatura?.status ?? null;
+      if (filtroPlano !== "todos" && plano !== filtroPlano) return false;
+      if (filtroStatus !== "todos" && status !== filtroStatus) return false;
+      if (!termo) return true;
+      return [o.nome, o.responsavel, o.telefone, o.email]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(termo));
+    });
+  }, [lista, busca, filtroPlano, filtroStatus]);
+
+  const totais = useMemo(() => {
+    const conta = (s: StatusAssinatura) =>
+      lista.filter((o) => o.assinatura?.status === s).length;
+    return {
+      total: lista.length,
+      ativas: conta("ativa"),
+      teste: conta("teste"),
+      vencidas: conta("vencida"),
+      suspensas: conta("suspensa"),
+      receita: lista
+        .filter((o) => o.assinatura?.status === "ativa")
+        .reduce((s, o) => s + Number(o.assinatura?.valor_mensal ?? 0), 0),
+    };
+  }, [lista]);
+
+  const invalidar = () => {
+    qc.invalidateQueries({ queryKey: ["assinantes"] });
+    qc.invalidateQueries({ queryKey: ["assinante-detalhe"] });
+  };
+
+  const mAcao = useMutation({
+    mutationFn: (v: { organization_id: string; acao: string; meses?: number }) =>
+      executarAcao({ data: v as never }),
+    onSuccess: () => {
+      toast.success("Assinatura atualizada.");
+      invalidar();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const detalheQuery = useQuery({
+    queryKey: ["assinante-detalhe", detalheId],
+    enabled: Boolean(detalheId),
+    queryFn: () => detalhar({ data: { organization_id: detalheId! } }) as Promise<any>,
+  });
+
+  const cards = [
+    { titulo: "Total de assinantes", valor: String(totais.total) },
+    { titulo: "Assinaturas ativas", valor: String(totais.ativas) },
+    { titulo: "Em teste", valor: String(totais.teste) },
+    { titulo: "Vencidas", valor: String(totais.vencidas) },
+    { titulo: "Suspensas", valor: String(totais.suspensas) },
+    { titulo: "Receita mensal", valor: moeda(totais.receita) },
+  ];
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title="Controle de Assinantes"
+        subtitle="Oficinas que utilizam o sistema, planos e vencimentos."
+        actions={
+          <Button onClick={() => setNovoAberto(true)}>
+            <Plus className="h-4 w-4" /> Nova oficina
+          </Button>
+        }
+      />
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
+        {cards.map((c) => (
+          <Card key={c.titulo}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-xs font-medium text-muted-foreground">
+                {c.titulo}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold tracking-tight">{c.valor}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardHeader className="gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[220px] flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+                placeholder="Buscar por oficina, responsável, telefone ou e-mail"
+                className="pl-9"
+              />
+            </div>
+            <Select
+              value={filtroPlano}
+              onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
+            >
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="Plano" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os planos</SelectItem>
+                {PLANOS.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {planoLabel[p]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={filtroStatus}
+              onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
+            >
+              <SelectTrigger className="w-[160px]">
+                <SelectValue placeholder="Status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="todos">Todos os status</SelectItem>
+                {STATUS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {statusLabel[s]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        </CardHeader>
+
+        <CardContent>
+          {isLoading ? (
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : filtrados.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 py-10 text-center">
+              <Building2 className="h-8 w-8 text-muted-foreground" />
+              <p className="text-sm text-muted-foreground">Nenhuma oficina encontrada.</p>
+            </div>
+          ) : (
+            <>
+              {/* Desktop */}
+              <div className="hidden overflow-x-auto md:block">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Oficina</TableHead>
+                      <TableHead>Responsável</TableHead>
+                      <TableHead>Telefone</TableHead>
+                      <TableHead>Plano</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead className="text-right">Valor</TableHead>
+                      <TableHead>Vencimento</TableHead>
+                      <TableHead>Cadastro</TableHead>
+                      <TableHead className="text-right">Ações</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filtrados.map((o) => (
+                      <TableRow key={o.id} className="cursor-pointer">
+                        <TableCell
+                          className="font-medium"
+                          onClick={() => setDetalheId(o.id)}
+                        >
+                          {o.nome}
+                        </TableCell>
+                        <TableCell onClick={() => setDetalheId(o.id)}>
+                          {o.responsavel ?? "—"}
+                        </TableCell>
+                        <TableCell>{o.telefone ?? "—"}</TableCell>
+                        <TableCell>
+                          {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}
+                        </TableCell>
+                        <TableCell>
+                          <StatusPill status={o.assinatura?.status ?? null} />
+                        </TableCell>
+                        <TableCell className="text-right">
+                          {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
+                        </TableCell>
+                        <TableCell>{dataBr(o.assinatura?.data_vencimento)}</TableCell>
+                        <TableCell>{dataBr(o.created_at)}</TableCell>
+                        <TableCell className="text-right">
+                          <Button variant="outline" size="sm" onClick={() => setDetalheId(o.id)}>
+                            Gerenciar
+                          </Button>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+
+              {/* Mobile */}
+              <div className="space-y-3 md:hidden">
+                {filtrados.map((o) => (
+                  <button
+                    key={o.id}
+                    onClick={() => setDetalheId(o.id)}
+                    className="w-full rounded-xl border border-border bg-card p-4 text-left"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <p className="font-semibold">{o.nome}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
+                        </p>
+                      </div>
+                      <StatusPill status={o.assinatura?.status ?? null} />
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                      <span>Plano: {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}</span>
+                      <span className="text-right">
+                        {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
+                      </span>
+                      <span>Vence: {dataBr(o.assinatura?.data_vencimento)}</span>
+                      <span className="text-right">Desde {dataBr(o.created_at)}</span>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </CardContent>
+      </Card>
+
+      <NovoAssinanteDialog
+        aberto={novoAberto}
+        onFechar={() => setNovoAberto(false)}
+        onSalvar={async (valores) => {
+          await criar({ data: valores as never });
+          toast.success("Oficina cadastrada.");
+          invalidar();
+          setNovoAberto(false);
+        }}
+      />
+
+      <Dialog open={Boolean(detalheId)} onOpenChange={(v) => !v && setDetalheId(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          {detalheQuery.isLoading || !detalheQuery.data ? (
+            <div className="flex justify-center py-10">
+              <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+            </div>
+          ) : (
+            <DetalheAssinante
+              dados={detalheQuery.data}
+              onAcao={(acao, texto) =>
+                setConfirmacao({ org: detalheId!, acao, texto })
+              }
+              onSalvar={async (patch) => {
+                await editar({ data: { organization_id: detalheId!, ...patch } as never });
+                toast.success("Dados salvos.");
+                invalidar();
+              }}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog
+        open={Boolean(confirmacao)}
+        onOpenChange={(v) => !v && setConfirmacao(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Confirmar ação</AlertDialogTitle>
+            <AlertDialogDescription>{confirmacao?.texto}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                if (!confirmacao) return;
+                mAcao.mutate({
+                  organization_id: confirmacao.org,
+                  acao: confirmacao.acao,
+                  meses: 1,
+                });
+                setConfirmacao(null);
+              }}
+            >
+              Confirmar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
+
+function DetalheAssinante({
+  dados,
+  onAcao,
+  onSalvar,
+}: {
+  dados: any;
+  onAcao: (acao: "ativar" | "suspender" | "cancelar" | "renovar", texto: string) => void;
+  onSalvar: (patch: Record<string, unknown>) => Promise<void>;
+}) {
+  const org = dados.org ?? {};
+  const sub = dados.assinatura ?? {};
+  const [plano, setPlano] = useState<Plano>(sub.plano ?? "basico");
+  const [valor, setValor] = useState(String(sub.valor_mensal ?? 0));
+  const [vencimento, setVencimento] = useState(sub.data_vencimento ?? "");
+  const [telefone, setTelefone] = useState(org.telefone ?? "");
+  const [responsavel, setResponsavel] = useState(org.responsavel ?? "");
+  const [observacoes, setObservacoes] = useState(sub.observacoes ?? "");
+  const [salvando, setSalvando] = useState(false);
+
+  return (
+    <>
+      <DialogHeader>
+        <DialogTitle>{org.nome}</DialogTitle>
+        <DialogDescription>
+          Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
+        </DialogDescription>
+      </DialogHeader>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">E-mail</p>
+          <p className="font-medium">{org.email ?? "—"}</p>
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">Status</p>
+          <StatusPill status={sub.status ?? null} />
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">Início</p>
+          <p className="font-medium">{dataBr(sub.data_inicio)}</p>
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">Próxima cobrança</p>
+          <p className="font-medium">{dataBr(sub.proxima_cobranca)}</p>
+        </div>
+      </div>
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-2">
+          <Label>Responsável</Label>
+          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label>Telefone</Label>
+          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+        </div>
+        <div className="space-y-2">
+          <Label>Plano</Label>
+          <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {PLANOS.map((p) => (
+                <SelectItem key={p} value={p}>
+                  {planoLabel[p]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label>Valor mensal (R$)</Label>
+          <Input
+            inputMode="decimal"
+            value={valor}
+            onChange={(e) => setValor(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label>Vencimento</Label>
+          <Input
+            type="date"
+            value={vencimento ?? ""}
+            onChange={(e) => setVencimento(e.target.value)}
+          />
+        </div>
+        <div className="space-y-2 sm:col-span-2">
+          <Label>Observações</Label>
+          <Textarea
+            value={observacoes ?? ""}
+            onChange={(e) => setObservacoes(e.target.value)}
+            rows={2}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
+        >
+          Ativar
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onAcao("renovar", "Deseja renovar por mais 1 mês?")}
+        >
+          Renovar
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => onAcao("suspender", "Tem certeza que deseja suspender esta assinatura?")}
+        >
+          Suspender
+        </Button>
+        <Button
+          variant="destructive"
+          size="sm"
+          onClick={() => onAcao("cancelar", "Tem certeza que deseja cancelar esta assinatura?")}
+        >
+          Cancelar
+        </Button>
+      </div>
+
+      <div className="rounded-lg border border-border p-3">
+        <p className="mb-2 text-sm font-semibold">Histórico</p>
+        {dados.historico.length === 0 ? (
+          <p className="text-xs text-muted-foreground">Nenhuma alteração registrada.</p>
+        ) : (
+          <ul className="space-y-2">
+            {dados.historico.map((h: any) => (
+              <li key={h.id} className="text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">
+                  {acaoLabel[h.acao] ?? h.acao}
+                </span>{" "}
+                — {new Date(h.created_at).toLocaleString("pt-BR")}
+                {h.plano_anterior && h.plano_novo && h.plano_anterior !== h.plano_novo
+                  ? ` · plano ${planoLabel[h.plano_anterior as Plano]} → ${planoLabel[h.plano_novo as Plano]}`
+                  : ""}
+                {h.status_anterior && h.status_novo && h.status_anterior !== h.status_novo
+                  ? ` · status ${statusLabel[h.status_anterior as StatusAssinatura]} → ${statusLabel[h.status_novo as StatusAssinatura]}`
+                  : ""}
+                {h.admin_email ? ` · por ${h.admin_email}` : ""}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <DialogFooter>
+        <Button
+          disabled={salvando}
+          onClick={async () => {
+            setSalvando(true);
+            try {
+              await onSalvar({
+                responsavel,
+                telefone,
+                plano,
+                valor_mensal: Number(String(valor).replace(",", ".")) || 0,
+                data_vencimento: vencimento || null,
+                observacoes,
+              });
+            } catch (e) {
+              toast.error((e as Error).message);
+            } finally {
+              setSalvando(false);
+            }
+          }}
+        >
+          {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar alterações"}
+        </Button>
+      </DialogFooter>
+    </>
+  );
+}
+
+function NovoAssinanteDialog({
+  aberto,
+  onFechar,
+  onSalvar,
+}: {
+  aberto: boolean;
+  onFechar: () => void;
+  onSalvar: (v: Record<string, unknown>) => Promise<void>;
+}) {
+  const [nome, setNome] = useState("");
+  const [responsavel, setResponsavel] = useState("");
+  const [telefone, setTelefone] = useState("");
+  const [email, setEmail] = useState("");
+  const [plano, setPlano] = useState<Plano>("basico");
+  const [status, setStatus] = useState<StatusAssinatura>("teste");
+  const [valor, setValor] = useState("0");
+  const [vencimento, setVencimento] = useState("");
+  const [salvando, setSalvando] = useState(false);
+
+  return (
+    <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Nova oficina assinante</DialogTitle>
+          <DialogDescription>Cadastre a oficina e a assinatura inicial.</DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Nome da oficina</Label>
+            <Input value={nome} onChange={(e) => setNome(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Responsável</Label>
+            <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Telefone</Label>
+            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>E-mail</Label>
+            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Plano</Label>
+            <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {PLANOS.map((p) => (
+                  <SelectItem key={p} value={p}>
+                    {planoLabel[p]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Status</Label>
+            <Select value={status} onValueChange={(v) => setStatus(v as StatusAssinatura)}>
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {STATUS.map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {statusLabel[s]}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label>Valor mensal (R$)</Label>
+            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Vencimento</Label>
+            <Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onFechar}>
+            Cancelar
+          </Button>
+          <Button
+            disabled={salvando || nome.trim().length < 2}
+            onClick={async () => {
+              setSalvando(true);
+              try {
+                await onSalvar({
+                  nome: nome.trim(),
+                  responsavel: responsavel.trim() || null,
+                  telefone: telefone.trim() || null,
+                  email: email.trim() || null,
+                  plano,
+                  status,
+                  valor_mensal: Number(valor.replace(",", ".")) || 0,
+                  data_vencimento: vencimento || null,
+                });
+                setNome("");
+                setResponsavel("");
+                setTelefone("");
+                setEmail("");
+                setValor("0");
+                setVencimento("");
+              } catch (e) {
+                toast.error((e as Error).message);
+              } finally {
+                setSalvando(false);
+              }
+            }}
+          >
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cadastrar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
