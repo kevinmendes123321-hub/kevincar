@@ -55,6 +55,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { brl, servicosAgosto, servicosJunho, servicosJulho, type ServicoAgosto } from "@/lib/mock-data";
+import { useServicosCatalogo } from "@/lib/servicos-catalogo";
 import { cn } from "@/lib/utils";
 
 
