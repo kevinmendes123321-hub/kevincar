@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import logoAsset from "@/assets/kevincar.png.asset.json";
+import { useAcesso } from "@/hooks/use-acesso";
+
 import {
   LayoutDashboard,
   Users,
@@ -12,6 +14,8 @@ import {
   HardHat,
   Siren,
   Settings,
+  Building2,
+
 } from "lucide-react";
 
 import {
@@ -48,6 +52,8 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const { isSuperAdmin } = useAcesso();
+
 
   const renderItems = (items: typeof operacao) => (
     <SidebarMenu>
@@ -90,6 +96,17 @@ export function AppSidebar() {
           <SidebarGroupLabel>Gestão</SidebarGroupLabel>
           <SidebarGroupContent>{renderItems(gestao)}</SidebarGroupContent>
         </SidebarGroup>
+        {isSuperAdmin && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Administração</SidebarGroupLabel>
+            <SidebarGroupContent>
+              {renderItems([
+                { title: "Controle de Assinantes", url: "/assinantes", icon: Building2 },
+              ])}
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
       </SidebarContent>
     </Sidebar>
   );
