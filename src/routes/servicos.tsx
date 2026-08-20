@@ -162,7 +162,7 @@ function ServicosCatalogoPage() {
       <PageHeader
         title="Catálogo de serviços"
         subtitle="Os serviços que aparecem nas ordens de serviço da sua oficina"
-        action={
+        actions={
           <Button
             onClick={() => {
               setForm(vazio);
