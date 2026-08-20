@@ -245,10 +245,66 @@ export type Database = {
           },
         ]
       }
+      lancamento_itens: {
+        Row: {
+          created_at: string
+          id: string
+          lancamento_id: string
+          nome: string
+          organization_id: string
+          quantidade: number
+          servico_id: string | null
+          valor: number
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          lancamento_id: string
+          nome: string
+          organization_id?: string
+          quantidade?: number
+          servico_id?: string | null
+          valor?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lancamento_id?: string
+          nome?: string
+          organization_id?: string
+          quantidade?: number
+          servico_id?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamento_itens_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos_catalogo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lancamentos: {
         Row: {
           created_at: string
           data: string
+          desconto: number
           descricao: string
           id: string
           observacoes: string | null
@@ -265,6 +321,7 @@ export type Database = {
         Insert: {
           created_at?: string
           data?: string
+          desconto?: number
           descricao: string
           id?: string
           observacoes?: string | null
@@ -281,6 +338,7 @@ export type Database = {
         Update: {
           created_at?: string
           data?: string
+          desconto?: number
           descricao?: string
           id?: string
           observacoes?: string | null
@@ -344,6 +402,8 @@ export type Database = {
           nome: string
           responsavel: string | null
           telefone: string | null
+          tipo_negocio: string | null
+          tipo_negocio_outro: string | null
           updated_at: string
         }
         Insert: {
@@ -353,6 +413,8 @@ export type Database = {
           nome: string
           responsavel?: string | null
           telefone?: string | null
+          tipo_negocio?: string | null
+          tipo_negocio_outro?: string | null
           updated_at?: string
         }
         Update: {
@@ -362,6 +424,8 @@ export type Database = {
           nome?: string
           responsavel?: string | null
           telefone?: string | null
+          tipo_negocio?: string | null
+          tipo_negocio_outro?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -424,6 +488,53 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "push_subscriptions_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      servicos_catalogo: {
+        Row: {
+          ativo: boolean
+          categoria: string | null
+          created_at: string
+          descricao: string | null
+          id: string
+          nome: string
+          organization_id: string
+          tempo_estimado_min: number | null
+          updated_at: string
+          valor_padrao: number
+        }
+        Insert: {
+          ativo?: boolean
+          categoria?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome: string
+          organization_id?: string
+          tempo_estimado_min?: number | null
+          updated_at?: string
+          valor_padrao?: number
+        }
+        Update: {
+          ativo?: boolean
+          categoria?: string | null
+          created_at?: string
+          descricao?: string | null
+          id?: string
+          nome?: string
+          organization_id?: string
+          tempo_estimado_min?: number | null
+          updated_at?: string
+          valor_padrao?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "servicos_catalogo_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
