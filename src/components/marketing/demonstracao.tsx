@@ -65,7 +65,9 @@ export function Demonstracao() {
                     <kpi.icone className="h-3.5 w-3.5 text-primary" aria-hidden />
                     {kpi.rotulo}
                   </div>
-                  <p className="mt-1 text-lg font-bold text-foreground">{brl(kpi.valor)}</p>
+                  <p className="mt-1 text-base font-bold tracking-tight text-foreground">
+                    {brl(kpi.valor)}
+                  </p>
                 </CardContent>
               </Card>
             ))}
