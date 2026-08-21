@@ -763,7 +763,8 @@ function ServicosPage() {
         cliente: cliente?.nome ?? null,
         telefone: cliente?.telefone ?? null,
         item: row.veiculo ?? null,
-        placa: row.placa ?? null,
+        rotuloItem: cfg.rotulo,
+        placa: cfg.usaPlaca ? (row.placa ?? null) : null,
         observacoes: row.observacoes ?? null,
         itens: listaItens,
         scanner: Number(row.valor_scanner ?? 0),
@@ -1079,7 +1080,7 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="veiculo">🚗 Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
+                <Label htmlFor="veiculo">Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
                 <Input
                   id="veiculo"
                   placeholder="Ex.: Onix, CG 160, Caloi Elite..."
