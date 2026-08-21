@@ -50,10 +50,13 @@ const COLUNAS_TEXTO = [
   "identificador",
 ] as const;
 
-type FormItem = Record<string, string> & { tipo_item: TipoItem };
+type FormItem = {
+  tipo_item: TipoItem;
+  valores: Record<string, string>;
+};
 
 function formVazio(tipo: TipoItem): FormItem {
-  const base: Record<string, string> = {
+  const valores: Record<string, string> = {
     placa: "",
     nome_item: "",
     cliente_id: "",
@@ -61,13 +64,13 @@ function formVazio(tipo: TipoItem): FormItem {
     ano: "",
     km: "",
   };
-  for (const c of COLUNAS_TEXTO) base[c] = "";
-  return { ...base, tipo_item: tipo } as FormItem;
+  for (const c of COLUNAS_TEXTO) valores[c] = "";
+  return { tipo_item: tipo, valores };
 }
 
 function formDoVeiculo(v: VeiculoInicial): FormItem {
   const attrs = (v.atributos ?? {}) as Record<string, unknown>;
-  const base: Record<string, string> = {
+  const valores: Record<string, string> = {
     placa: v.placa ?? "",
     nome_item: v.nome_item ?? "",
     cliente_id: v.cliente_id ?? "",
@@ -75,9 +78,11 @@ function formDoVeiculo(v: VeiculoInicial): FormItem {
     ano: v.ano ? String(v.ano) : "",
     km: v.km != null ? String(v.km) : "",
   };
-  for (const c of COLUNAS_TEXTO) base[c] = (v[c] as string | null) ?? "";
-  for (const [k, val] of Object.entries(attrs)) base[k] = val == null ? "" : String(val);
-  return { ...base, tipo_item: (v.tipo_item as TipoItem) ?? "carro" } as FormItem;
+  for (const c of COLUNAS_TEXTO) {
+    valores[c] = ((v as Record<string, unknown>)[c] as string | null) ?? "";
+  }
+  for (const [k, val] of Object.entries(attrs)) valores[k] = val == null ? "" : String(val);
+  return { tipo_item: (v.tipo_item as TipoItem) ?? "carro", valores };
 }
 
 export function LeituraPlacaDialog({
@@ -112,7 +117,11 @@ export function LeituraPlacaDialog({
     },
   });
 
-  const set = (campo: string, valor: string) => setForm((f) => ({ ...f, [campo]: valor }));
+  const g = (k: string) => form.valores[k] ?? "";
+  const set = (campo: string, valor: string) =>
+    setForm((f) => ({ ...f, valores: { ...f.valores, [campo]: valor } }));
+  const setVarios = (novos: Record<string, string>) =>
+    setForm((f) => ({ ...f, valores: { ...f.valores, ...novos } }));
 
   const reset = () => setForm(formVazio(cfg.tipoPadrao));
 
@@ -123,7 +132,7 @@ export function LeituraPlacaDialog({
 
   async function buscarNoBanco(placaBruta: string) {
     const placa = normalizarPlaca(placaBruta);
-    if (placa.length < 7) return;
+    if (placa.length < 7 || veiculoInicial) return;
     const { data: veiculo } = await supabase
       .from("veiculos")
       .select("*")
@@ -153,20 +162,21 @@ export function LeituraPlacaDialog({
       }
       const d = resultado.dados;
       const placa = normalizarPlaca(d.placa);
-      setForm((f) => ({
-        ...f,
-        placa,
-        marca: d.marca || f.marca,
-        modelo: d.modelo || f.modelo,
-        ano: d.ano || f.ano,
-        cor: d.cor || f.cor,
-        combustivel: d.combustivel || f.combustivel,
-        categoria: d.categoria || f.categoria,
-        chassi: d.chassi || f.chassi,
-        renavam: d.renavam || f.renavam,
-        municipio: d.municipio || f.municipio,
-        uf: d.uf || f.uf,
-      }));
+      const novos: Record<string, string> = { placa };
+      const mapa: Record<string, string | undefined> = {
+        marca: d.marca,
+        modelo: d.modelo,
+        ano: d.ano,
+        cor: d.cor,
+        combustivel: d.combustivel,
+        categoria: d.categoria,
+        chassi: d.chassi,
+        renavam: d.renavam,
+        municipio: d.municipio,
+        uf: d.uf,
+      };
+      for (const [k, v] of Object.entries(mapa)) if (v) novos[k] = v;
+      setVarios(novos);
       toast.success(`Placa lida: ${placa}`);
       await buscarNoBanco(placa);
     } catch (e) {
@@ -181,18 +191,19 @@ export function LeituraPlacaDialog({
   async function salvar() {
     const tipo = form.tipo_item;
     const campos = CAMPOS_POR_TIPO[tipo];
-    const km = form.km.trim() ? Number(form.km.replace(",", ".")) : null;
+    const kmTexto = g("km").trim();
+    const km = kmTexto ? Number(kmTexto.replace(",", ".")) : null;
     if (km != null && (Number.isNaN(km) || km < 0)) {
       toast.error("Quilometragem inválida");
       return;
     }
 
     const temIdentificacao =
-      form.placa.trim() ||
-      form.nome_item.trim() ||
-      form.marca?.trim() ||
-      form.modelo?.trim() ||
-      form.identificador?.trim();
+      g("placa").trim() ||
+      g("nome_item").trim() ||
+      g("marca").trim() ||
+      g("modelo").trim() ||
+      g("identificador").trim();
     if (!temIdentificacao) {
       toast.error("Informe ao menos placa, nome, marca, modelo ou identificador");
       return;
@@ -200,25 +211,29 @@ export function LeituraPlacaDialog({
 
     const atributos: Record<string, string> = {};
     for (const c of campos) {
-      if (c.atributo && form[c.key]?.trim()) atributos[c.key] = form[c.key].trim();
+      if (c.atributo && g(c.key).trim()) atributos[c.key] = g(c.key).trim();
     }
 
+    const clienteId = g("cliente_id");
     const payload: Record<string, unknown> = {
       tipo_item: tipo,
-      placa: placaOuNulo(form.placa),
-      nome_item: form.nome_item.trim() || null,
-      cliente_id: form.cliente_id || null,
-      cliente: clientes.find((c) => c.id === form.cliente_id)?.nome ?? null,
-      observacoes: form.observacoes.trim() || null,
-      ano: form.ano.trim() ? Number(form.ano) || null : null,
+      placa: placaOuNulo(g("placa")),
+      nome_item: g("nome_item").trim() || null,
+      cliente_id: clienteId || null,
+      cliente: clientes.find((c) => c.id === clienteId)?.nome ?? null,
+      observacoes: g("observacoes").trim() || null,
+      ano: g("ano").trim() ? Number(g("ano")) || null : null,
       km,
       atributos,
     };
-    for (const c of COLUNAS_TEXTO) payload[c] = form[c]?.trim() || null;
+    for (const c of COLUNAS_TEXTO) payload[c] = g(c).trim() || null;
 
     setSalvando(true);
     const { error } = veiculoInicial
-      ? await supabase.from("veiculos").update(payload).eq("id", veiculoInicial.id)
+      ? await supabase
+          .from("veiculos")
+          .update(payload as never)
+          .eq("id", veiculoInicial.id)
       : await supabase.from("veiculos").insert(payload as never);
     setSalvando(false);
 
@@ -251,10 +266,12 @@ export function LeituraPlacaDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>
-            {veiculoInicial ? `Alterar ${cfg.rotulo.toLowerCase()}` : `Novo ${cfg.rotulo.toLowerCase()}`}
+            {veiculoInicial
+              ? `Alterar ${cfg.rotulo.toLowerCase()}`
+              : `Novo ${cfg.rotulo.toLowerCase()}`}
           </DialogTitle>
           <DialogDescription>
-            Nenhum campo é obrigatório além de uma identificação mínima. A placa é opcional.
+            Preencha o que fizer sentido para o seu tipo de serviço. A placa é opcional.
           </DialogDescription>
         </DialogHeader>
 
@@ -273,7 +290,10 @@ export function LeituraPlacaDialog({
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label>Tipo do item</Label>
-            <Select value={form.tipo_item} onValueChange={(v) => set("tipo_item", v)}>
+            <Select
+              value={form.tipo_item}
+              onValueChange={(v) => setForm((f) => ({ ...f, tipo_item: v as TipoItem }))}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -290,7 +310,7 @@ export function LeituraPlacaDialog({
           <div className="space-y-1.5">
             <Label>Cliente (opcional)</Label>
             <Select
-              value={form.cliente_id || "nenhum"}
+              value={g("cliente_id") || "nenhum"}
               onValueChange={(v) => set("cliente_id", v === "nenhum" ? "" : v)}
             >
               <SelectTrigger>
@@ -314,9 +334,9 @@ export function LeituraPlacaDialog({
             <div className="flex gap-2">
               <Input
                 id="placa"
-                value={form.placa}
+                value={g("placa")}
                 onChange={(e) => set("placa", normalizarPlaca(e.target.value))}
-                onBlur={() => void buscarNoBanco(form.placa)}
+                onBlur={() => void buscarNoBanco(g("placa"))}
                 placeholder="ABC1D23"
                 className="font-bold tracking-widest uppercase"
               />
@@ -335,9 +355,9 @@ export function LeituraPlacaDialog({
           <Label htmlFor="nome_item">Nome do item (opcional)</Label>
           <Input
             id="nome_item"
-            value={form.nome_item}
+            value={g("nome_item")}
             onChange={(e) => set("nome_item", e.target.value)}
-            placeholder="Gol G5, CG 160, Caloi Elite, Compressor Schulz..."
+            placeholder="Gol G5, CG 160, Caloi Elite, Compressor..."
           />
         </div>
 
@@ -347,7 +367,7 @@ export function LeituraPlacaDialog({
               <Label htmlFor={c.key}>{c.label}</Label>
               <Input
                 id={c.key}
-                value={form[c.key] ?? ""}
+                value={g(c.key)}
                 inputMode={c.numero ? "numeric" : undefined}
                 onChange={(e) => set(c.key, e.target.value)}
                 placeholder={c.placeholder}
@@ -360,7 +380,7 @@ export function LeituraPlacaDialog({
           <Label htmlFor="observacoes">Observações</Label>
           <Textarea
             id="observacoes"
-            value={form.observacoes}
+            value={g("observacoes")}
             onChange={(e) => set("observacoes", e.target.value)}
             rows={2}
           />
