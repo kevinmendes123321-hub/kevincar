@@ -54,20 +54,20 @@ function Moldura({
 
 export function Demonstracao() {
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.9fr)_minmax(0,1fr)] lg:items-start">
       <Moldura rotulo="Painel do Gestor Pro — dados de demonstração">
         <div className="space-y-4">
           <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             {KPIS.map((kpi) => (
               <Card key={kpi.rotulo} className="min-w-0 border-border/70">
                 <CardContent className="min-w-0 p-3 sm:p-4">
-                  <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                    <kpi.icone className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-                    <span className="truncate">{kpi.rotulo}</span>
+                  <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-tight text-muted-foreground">
+                    <kpi.icone className="mt-px h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 break-words">{kpi.rotulo}</span>
                   </div>
                   <p
                     className="mt-1 whitespace-nowrap font-bold leading-tight tracking-tight text-foreground"
-                    style={{ fontSize: "clamp(0.8125rem, 1.25vw + 0.3rem, 1.125rem)" }}
+                    style={{ fontSize: "clamp(0.75rem, 0.7vw + 0.35rem, 1.05rem)" }}
                   >
                     {brl(kpi.valor)}
                   </p>
@@ -133,7 +133,7 @@ export function Demonstracao() {
         </div>
       </Moldura>
 
-      <Moldura rotulo="No celular" className="mx-auto w-full max-w-[320px]">
+      <Moldura rotulo="No celular" className="mx-auto w-full max-w-[300px]">
         <div className="space-y-3">
           <Card className="border-border/70">
             <CardContent className="p-3">
