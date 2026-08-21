@@ -406,6 +406,30 @@ function ServicosPage() {
       }
 
       const usados = itens.filter((i) => i.nome.trim());
+
+      // Salva no catálogo da oficina os serviços digitados que o usuário marcou
+      let criouServicoCatalogo = false;
+      for (const item of usados) {
+        if (item.servico_id || !item.salvarNoCatalogo) continue;
+        const nome = item.nome.trim();
+        const existente = catalogo.find((s) => chaveServico(s.nome) === chaveServico(nome));
+        if (existente) {
+          item.servico_id = existente.id;
+          continue;
+        }
+        const { data: criado, error: erroCatalogo } = await supabase
+          .from("servicos_catalogo")
+          .insert({ nome, valor_padrao: num(item.valor) })
+          .select("id")
+          .single();
+        if (erroCatalogo) throw erroCatalogo;
+        item.servico_id = criado?.id ?? null;
+        criouServicoCatalogo = true;
+      }
+      if (criouServicoCatalogo) {
+        queryClient.invalidateQueries({ queryKey: ["servicos-catalogo"] });
+      }
+
       const payload = {
         data: form.data,
         descricao,
