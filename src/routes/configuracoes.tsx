@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,6 +11,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
+import { useOrganizacao } from "@/lib/servicos-catalogo";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
@@ -206,5 +208,57 @@ function ConfiguracoesPage() {
         Salvar configurações
       </Button>
     </div>
+  );
+}
+
+function MetaMensalCard() {
+  const qc = useQueryClient();
+  const { data: org } = useOrganizacao();
+  const [meta, setMeta] = useState<string | null>(null);
+  const [salvando, setSalvando] = useState(false);
+
+  const valor = meta ?? (org?.meta_faturamento_mensal != null ? String(org.meta_faturamento_mensal) : "");
+
+  async function salvarMeta() {
+    if (!org?.id) return;
+    setSalvando(true);
+    const { error } = await supabase
+      .from("organizations")
+      .update({ meta_faturamento_mensal: valor === "" ? null : Number(valor) })
+      .eq("id", org.id);
+    setSalvando(false);
+    if (error) {
+      toast.error("Não foi possível salvar a meta.");
+      return;
+    }
+    toast.success("Meta mensal salva.");
+    qc.invalidateQueries({ queryKey: ["organizacao-atual"] });
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Meta de faturamento mensal</CardTitle>
+      </CardHeader>
+      <CardContent className="grid gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <Label>Meta do mês (R$)</Label>
+          <Input
+            type="number"
+            step="0.01"
+            min="0"
+            placeholder="Deixe vazio para não usar meta"
+            value={valor}
+            onChange={(e) => setMeta(e.target.value)}
+          />
+        </div>
+        <div className="flex items-end">
+          <Button type="button" onClick={salvarMeta} disabled={salvando}>
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            Salvar meta
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
   );
 }
