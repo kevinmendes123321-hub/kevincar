@@ -4,6 +4,7 @@ import { Logo } from "@/components/logo";
 import { useAcesso } from "@/hooks/use-acesso";
 import { SEGMENTOS } from "@/lib/onboarding.server";
 import { rotuloEquipe } from "@/lib/equipe";
+import { configSegmento } from "@/lib/segmento-item";
 import { RecursoBloqueadoDialog } from "@/components/recurso-gate";
 
 import {
@@ -67,14 +68,20 @@ export function AppSidebar() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { isSuperAdmin, contexto, temRecurso } = useAcesso();
   const [bloqueado, setBloqueado] = useState<string | null>(null);
-  const nomeOficina = contexto?.organizacao_nome ?? "Minha oficina";
+  const nomeOficina = contexto?.organizacao_nome ?? "Meu negócio";
   const segmento = (contexto as any)?.organizacao_segmento as string | null | undefined;
   const rotulo = SEGMENTOS.find((s) => s.value === segmento)?.label ?? segmento ?? "Gestão de serviços";
+
+  const cfgItem = configSegmento(segmento);
 
   const gestao = gestaoBase.map((item) =>
     item.url === "/mecanicos"
       ? { ...item, title: rotuloEquipe(segmento).menu }
       : item,
+  );
+
+  const operacaoMenu = operacao.map((item) =>
+    item.url === "/veiculos" ? { ...item, title: cfgItem.rotuloPlural } : item,
   );
 
   const renderItems = (items: ItemMenu[]) => (
@@ -87,7 +94,7 @@ export function AppSidebar() {
               <SidebarMenuButton
                 tooltip={`${item.title} (plano superior)`}
                 onClick={() => setBloqueado(item.feature!)}
-                className="text-sidebar-foreground/60"
+                className="text-sidebar-foreground/80"
               >
                 <item.icon className="h-4 w-4" />
                 {!collapsed && (
@@ -130,7 +137,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Operação</SidebarGroupLabel>
-          <SidebarGroupContent>{renderItems(operacao)}</SidebarGroupContent>
+          <SidebarGroupContent>{renderItems(operacaoMenu)}</SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Gestão</SidebarGroupLabel>
