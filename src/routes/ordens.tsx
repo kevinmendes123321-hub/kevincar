@@ -1231,7 +1231,52 @@ function ServicosPage() {
                     </div>
 
                     {item.tipo === "peca" && (
-                      <div className="space-y-1">
+                      <div className="space-y-2">
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <Select
+                            value={item.produto_id ?? "avulso"}
+                            onValueChange={(v) =>
+                              setItens((l) =>
+                                l.map((x) => {
+                                  if (x.key !== item.key) return x;
+                                  if (v === "avulso") return { ...x, produto_id: null };
+                                  const p = produtosEstoque.find((pr) => pr.id === v);
+                                  return {
+                                    ...x,
+                                    produto_id: v,
+                                    nome: x.nome.trim() || (p?.nome ?? ""),
+                                    valor: x.valor || (p ? String(p.preco_venda) : ""),
+                                    custo: x.custo || (p ? String(p.preco_custo) : ""),
+                                  };
+                                }),
+                              )
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Produto do estoque (opcional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="avulso">Peça avulsa (sem estoque)</SelectItem>
+                              {produtosEstoque.map((p) => (
+                                <SelectItem key={p.id} value={p.id}>
+                                  {p.nome} — saldo {qtdFmt(p.quantidade)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            inputMode="numeric"
+                            placeholder="Quantidade"
+                            value={item.quantidade}
+                            onChange={(e) =>
+                              setItens((l) =>
+                                l.map((x) =>
+                                  x.key === item.key ? { ...x, quantidade: e.target.value } : x,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
                         <Input
                           inputMode="decimal"
                           placeholder="Custo da peça (R$) — uso interno"
@@ -1246,9 +1291,13 @@ function ServicosPage() {
                         />
                         <p className="text-xs text-muted-foreground">
                           O custo não aparece para o cliente.
+                          {item.produto_id
+                            ? " Esta peça dá baixa no estoque quando a OS sai de orçamento."
+                            : " Peça avulsa não movimenta o estoque."}
                         </p>
                       </div>
                     )}
+
 
                     {!item.servico_id &&
                       item.nome.trim().length > 1 &&
