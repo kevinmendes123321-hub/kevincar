@@ -53,6 +53,8 @@ function EquipePage() {
   const [mostrarInativos, setMostrarInativos] = useState(false);
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<FuncionarioRow | null>(null);
+  const [acessoAberto, setAcessoAberto] = useState(false);
+  const [acessoAlvo, setAcessoAlvo] = useState<FuncionarioRow | null>(null);
 
   const { data: funcionarios = [], isLoading } = useQuery({
     queryKey: ["funcionarios"],
@@ -74,6 +76,74 @@ function EquipePage() {
     enabled: podeGerenciar,
     retry: false,
   });
+
+  const carregarAcessos = useServerFn(listarAcessos);
+  const { data: painel } = useQuery({
+    queryKey: ["painel-acessos"],
+    queryFn: () => carregarAcessos() as Promise<PainelAcessos>,
+    enabled: podeGerenciar,
+    retry: false,
+  });
+
+  const limite = painel?.limite ?? 1;
+  const ocupacao = painel?.ocupacao ?? 0;
+  const acimaDoLimite = painel?.acima_do_limite ?? false;
+  const convites = painel?.convites ?? [];
+
+  const atualizarAcessos = () => {
+    void qc.invalidateQueries({ queryKey: ["painel-acessos"] });
+    void qc.invalidateQueries({ queryKey: ["membros-org"] });
+    void qc.invalidateQueries({ queryKey: ["funcionarios"] });
+  };
+
+  const convidar = useMutation({
+    mutationFn: (dados: DarAcessoDados) => convidarFn({ data: dados }),
+    onSuccess: () => {
+      toast.success("Convite enviado por e-mail.");
+      setAcessoAberto(false);
+      setAcessoAlvo(null);
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const convidarFn = useServerFn(convidarFuncionario);
+
+  const alternarAcesso = useMutation({
+    mutationFn: (v: { user_id: string; ativo: boolean }) => definirAcessoFn({ data: v }),
+    onSuccess: () => {
+      toast.success("Acesso atualizado.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const definirAcessoFn = useServerFn(definirAcessoMembro);
+
+  const removerAcessoMut = useMutation({
+    mutationFn: (user_id: string) => removerAcessoFn({ data: { user_id } }),
+    onSuccess: () => {
+      toast.success("Acesso removido. O funcionário e as OS foram preservados.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const removerAcessoFn = useServerFn(removerAcesso);
+
+  const reenviar = useMutation({
+    mutationFn: (convite_id: string) => reenviarFn({ data: { convite_id } }),
+    onSuccess: () => toast.success("Convite reenviado."),
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const reenviarFn = useServerFn(reenviarConvite);
+
+  const cancelar = useMutation({
+    mutationFn: (convite_id: string) => cancelarFn({ data: { convite_id } }),
+    onSuccess: () => {
+      toast.success("Convite cancelado.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const cancelarFn = useServerFn(cancelarConvite);
 
   const { data: osPorResponsavel = new Map<string, { qtd: number; total: number }>() } = useQuery({
     queryKey: ["os-por-responsavel"],
