@@ -133,76 +133,57 @@ function Dashboard() {
   }, [lancamentos, range]);
 
   const faturamentoMensal = useMemo(() => {
-    const labels = ["Junho", "Julho", "Agosto"];
-    return labels.map((label, idx) => {
-      const month = idx + 6; // June = 6
-      const mockTotal = mockFiltrados
-        .filter((s) => parseMockDate(s.data)?.getMonth() === month)
-        .reduce((a, s) => a + s.valor, 0);
-      const dbTotal = dbFiltrados
-        .filter((l) => parseISODate(l.data)?.getMonth() === month)
+    const meses: { dia: string; valor: number }[] = [];
+    for (let i = 5; i >= 0; i -= 1) {
+      const ref = new Date(hoje.getFullYear(), hoje.getMonth() - i, 1);
+      const valor = dbFiltrados
+        .filter((l) => {
+          const d = parseISODate(l.data);
+          return (
+            !!d && d.getMonth() === ref.getMonth() && d.getFullYear() === ref.getFullYear()
+          );
+        })
         .reduce((a, l) => a + valorTotal(l), 0);
-      return { dia: label, valor: mockTotal + dbTotal };
-    });
-  }, [mockFiltrados, dbFiltrados]);
+      meses.push({ dia: format(ref, "MMM", { locale: ptBR }), valor });
+    }
+    return meses;
+  }, [dbFiltrados, hoje]);
 
   const maxValor = Math.max(...faturamentoMensal.map((d) => d.valor), 1);
 
-  const totalBanco = dbFiltrados.reduce((a, l) => a + valorTotal(l), 0);
-  const totalMock = total(mockFiltrados);
-  const totalGeral = totalMock + totalBanco;
-  const pendente =
-    total(mockFiltrados.filter((s) => !s.pago)) +
-    dbFiltrados.filter((l) => !l.pago).reduce((a, l) => a + valorTotal(l), 0);
+  const totalGeral = dbFiltrados.reduce((a, l) => a + valorTotal(l), 0);
+  const pendente = dbFiltrados
+    .filter((l) => !l.pago)
+    .reduce((a, l) => a + valorTotal(l), 0);
   const recebido = totalGeral - pendente;
 
-  const totalServicos = mockFiltrados.length + dbFiltrados.length;
-  const scannerMock = mockFiltrados
-    .filter((s) => `${s.tipo} ${s.descricao}`.toLowerCase().includes("scanner"))
-    .reduce((a, s) => a + s.valor, 0);
-  const scannerBanco = dbFiltrados.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
-  const totalScanner = scannerMock + scannerBanco;
+  const totalServicos = dbFiltrados.length;
+  const totalScanner = dbFiltrados.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
 
   const ultimos = useMemo(() => {
-    const mockRows = mockFiltrados.map((s) => ({
-      id: s.id,
-      data: s.data,
-      descricao: s.descricao,
-      tipo: s.tipo,
-      valor: s.valor,
-      pago: s.pago,
-      date: parseMockDate(s.data),
-    }));
-    const dbRows = dbFiltrados.map((l) => ({
-      id: l.id,
-      data: format(parseISODate(l.data) ?? new Date(), "dd/MM"),
-      descricao: l.descricao,
-      tipo: "Serviço" as const,
-      valor: Number(l.valor ?? 0),
-      pago: l.pago,
-      date: parseISODate(l.data),
-    }));
-    return [...mockRows, ...dbRows]
+    return dbFiltrados
+      .map((l) => ({
+        id: l.id,
+        data: format(parseISODate(l.data) ?? new Date(), "dd/MM"),
+        descricao: l.descricao,
+        tipo: "Serviço" as const,
+        valor: Number(l.valor ?? 0),
+        pago: l.pago,
+        date: parseISODate(l.data),
+      }))
       .filter((r) => r.date)
       .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
       .slice(0, 5);
-  }, [mockFiltrados, dbFiltrados]);
+  }, [dbFiltrados]);
 
   const faturadoHoje = useMemo(() => {
-    const mockHoje = todosMock
-      .filter((s) => {
-        const d = parseMockDate(s.data);
-        return d ? isSameDay(d, hoje) : false;
-      })
-      .reduce((a, s) => a + s.valor, 0);
-    const dbHoje = lancamentos
+    return lancamentos
       .filter((l) => {
         const d = parseISODate(l.data);
         return d ? isSameDay(d, hoje) : false;
       })
       .reduce((a, l) => a + Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0), 0);
-    return mockHoje + dbHoje;
-  }, [todosMock, lancamentos, hoje]);
+  }, [lancamentos, hoje]);
 
 
   const kpis = useMemo(
