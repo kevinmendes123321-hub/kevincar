@@ -298,19 +298,19 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       </Secao>
 
       {/* COMO FUNCIONA */}
-      <Secao id="como-funciona" className="bg-navy text-primary-foreground">
-        <h2 className="text-3xl font-bold tracking-tight">Como funciona</h2>
-        <p className="mt-2 max-w-2xl text-primary-foreground/70">
+      <Secao id="como-funciona" className="bg-navy text-foreground">
+        <h2 className="text-3xl font-bold tracking-tight text-foreground">Como funciona</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
           Três passos para colocar o negócio no lugar.
         </p>
         <ol className="mt-8 grid gap-4 md:grid-cols-3">
           {PASSOS.map((p) => (
-            <li key={p.numero} className="rounded-xl border border-primary-foreground/15 p-5">
+            <li key={p.numero} className="rounded-xl border border-border p-5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                 {p.numero}
               </span>
-              <h3 className="mt-4 text-base font-semibold">{p.titulo}</h3>
-              <p className="mt-1 text-sm text-primary-foreground/70">{p.texto}</p>
+              <h3 className="mt-4 text-base font-semibold text-foreground">{p.titulo}</h3>
+              <p className="mt-1 text-sm text-muted-foreground">{p.texto}</p>
             </li>
           ))}
         </ol>
