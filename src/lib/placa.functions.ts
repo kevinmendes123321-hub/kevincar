@@ -1,5 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
+
+
 export type DadosPlaca = {
   placa: string;
   marca: string;
