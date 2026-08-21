@@ -188,7 +188,10 @@ function ServicosPage() {
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
   const [veiculoId, setVeiculoId] = useState<string | null>(null);
+  const [clienteId, setClienteId] = useState<string | null>(null);
+  const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+
   const { data: catalogo = [] } = useServicosCatalogo();
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
