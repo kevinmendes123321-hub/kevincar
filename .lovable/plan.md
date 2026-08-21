@@ -28,6 +28,7 @@ Tabela nova `public.funcionarios`:
 
 - `id uuid pk`, `organization_id uuid not null` (trigger `set_org_id`), `nome text not null`, `funcao text`, `telefone text`, `email text`, `ativo boolean not null default true`, `user_id uuid null` (membro com login), `created_at`, `updated_at` (trigger `set_updated_at`).
 - Índice único parcial de `(organization_id, user_id)` quando `user_id` não é nulo, para não haver dois funcionários para o mesmo login.
+- Trigger nova `validar_funcionario_usuario`: quando `user_id` estiver preenchido, o banco exige que esse usuário tenha registro em `organization_members` da **mesma** `organization_id`. Bloqueia vincular usuário de outra oficina e bloqueia UUID inventado; o índice único continua como proteção adicional.
 - GRANTs para `authenticated` e `service_role`; RLS habilitada com `can_access_org(organization_id)`.
 
 Coluna nova em `public.lancamentos` (hoje **não existe** nada de responsável):
@@ -36,6 +37,15 @@ Coluna nova em `public.lancamentos` (hoje **não existe** nada de responsável):
 - Trigger de validação já existente (`validar_vinculos_lancamento`) será estendido para exigir que o funcionário seja da mesma oficina, no mesmo padrão de cliente/veículo — o backend não confia no ID vindo do frontend.
 
 Uma única migration. Nenhuma mudança em autenticação, papéis, permissões ou RLS existentes.
+
+## ACESSO AO SISTEMA (ajuste 2)
+
+Verificação feita: **não existe fluxo de convite de membro** no projeto — `organization_members` só recebe registro no onboarding do dono. Portanto, nesta etapa:
+
+- O formulário separa claramente "Funcionário sem acesso ao sistema" e "Funcionário com acesso ao sistema".
+- Em "com acesso", o administrador **só pode escolher, numa lista, um membro que já existe** em `organization_members` da própria oficina (mostrando o papel de acesso dele). Não há campo de UUID, não há criação de senha e nenhum sistema de login novo.
+- Como o convite ainda não existe, isso fica registrado como pendência no relatório final: para um funcionário novo ganhar login, ainda é preciso criar o convite/membro (bloco futuro). Nenhuma solução insegura será inventada.
+
 
 ## ARQUIVOS
 
