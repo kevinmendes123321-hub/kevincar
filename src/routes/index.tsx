@@ -37,6 +37,7 @@ import {
 import { ptBR } from "date-fns/locale";
 
 
+import { lerPreferencia, gravarPreferencia } from "@/lib/marca";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
