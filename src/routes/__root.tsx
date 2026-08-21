@@ -132,6 +132,7 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_INLINE_SCRIPT }} />
         {children}
         <Scripts />
       </body>
