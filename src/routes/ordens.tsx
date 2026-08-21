@@ -155,6 +155,7 @@ type LancamentoRow = {
   aprovacao_motivo?: string | null;
   token_publico?: string | null;
   link_ativo?: boolean | null;
+  forma_pagamento?: string | null;
 };
 
 
