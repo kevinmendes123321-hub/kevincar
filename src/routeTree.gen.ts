@@ -17,6 +17,7 @@ import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
+import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as OrcamentosRouteImport } from './routes/orcamentos'
@@ -67,6 +68,11 @@ const EmergenciasRoute = EmergenciasRouteImport.update({
 const EstoqueRoute = EstoqueRouteImport.update({
   id: '/estoque',
   path: '/estoque',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MecanicosRoute = MecanicosRouteImport.update({
@@ -134,6 +140,7 @@ export interface FileRoutesByFullPath {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
@@ -264,6 +276,7 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
+  InicioRoute: typeof InicioRoute
   MecanicosRoute: typeof MecanicosRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   OrcamentosRoute: typeof OrcamentosRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/estoque'
       fullPath: '/estoque'
       preLoaderRoute: typeof EstoqueRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mecanicos': {
@@ -424,6 +444,7 @@ const rootRouteChildren: RootRouteChildren = {
   CriarContaRoute: CriarContaRoute,
   EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
+  InicioRoute: InicioRoute,
   MecanicosRoute: MecanicosRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   OrcamentosRoute: OrcamentosRoute,
