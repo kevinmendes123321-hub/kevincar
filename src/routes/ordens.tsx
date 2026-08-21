@@ -508,10 +508,13 @@ function ServicosPage() {
       return {
         id: `db-${l.id}`,
         dbId: l.id,
+        numero: l.numero ?? null,
         data: `${d}/${m}`,
         date: parseDiaMes(`${d}/${m}`, Number(ano)),
         descricao: l.descricao,
         veiculo: l.veiculo ?? "",
+        placa: l.placa ?? "",
+        cliente: l.cliente_id ? (nomesClientes.get(l.cliente_id) ?? "") : "",
         servico: l.servico ?? "",
         usouScanner: Boolean(l.usou_scanner),
         valorScanner: scanner,
@@ -520,6 +523,7 @@ function ServicosPage() {
         pago: l.pago,
       };
     });
+
 
     const todos = doBanco;
     if (!range) return todos;
