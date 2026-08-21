@@ -534,12 +534,25 @@ function ServicosPage() {
   const lista = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return dados.filter((i) => {
-      const okBusca = !termo || i.descricao.toLowerCase().includes(termo) || i.data.includes(termo);
+      const alvo = [
+        i.descricao,
+        i.data,
+        i.veiculo ?? "",
+        i.placa ?? "",
+        i.servico ?? "",
+        i.cliente ?? "",
+        i.numero != null ? String(i.numero) : "",
+        i.numero != null ? numeroOS(i.numero) : "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
         filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
       return okBusca && okFiltro;
     });
   }, [busca, filtro, dados]);
+
 
   const grupos = useMemo(() => {
     const mapa = new Map<string, { itens: Item[]; date: Date | null }>();
