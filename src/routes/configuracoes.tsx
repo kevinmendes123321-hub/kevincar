@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save } from "lucide-react";
@@ -132,6 +132,20 @@ function ConfiguracoesPage() {
         title="Configurações"
         subtitle="Taxa de deslocamento do atendimento emergencial"
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Plano e assinatura</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Veja a situação da sua assinatura, compare os planos e faça upgrade.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/plano">Ver meu plano</Link>
+          </Button>
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>

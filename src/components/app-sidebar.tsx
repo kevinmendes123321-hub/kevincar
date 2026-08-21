@@ -20,6 +20,7 @@ import {
   Siren,
   Settings,
   Building2,
+  CreditCard,
   ListChecks,
   Lock,
 } from "lucide-react";
@@ -59,6 +60,7 @@ const gestaoBase: ItemMenu[] = [
   { title: "Estoque", url: "/estoque", icon: Package, feature: "estoque" },
   { title: "Equipe", url: "/mecanicos", icon: HardHat, feature: "equipe" },
   { title: "Relatórios", url: "/relatorios", icon: BarChart3, feature: "financeiro_avancado" },
+  { title: "Meu plano", url: "/plano", icon: CreditCard },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 

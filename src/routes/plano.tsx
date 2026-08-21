@@ -1,0 +1,192 @@
+import { useState } from "react";
+import { createFileRoute, useSearch } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
+import { Check, CreditCard, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { toast } from "sonner";
+
+import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { useAcesso } from "@/hooks/use-acesso";
+import { criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
+import { PLANOS_VENDA } from "@/lib/vendas";
+import { PLANO_LABEL, type Plano } from "@/lib/planos";
+import { brl } from "@/lib/utils";
+
+export const Route = createFileRoute("/plano")({
+  head: () => ({
+    meta: [
+      { title: "Meu plano | Gestor Pro" },
+      {
+        name: "description",
+        content:
+          "Veja a situação da sua assinatura e escolha o plano Básico, Profissional ou Premium do Gestor Pro.",
+      },
+      { property: "og:title", content: "Meu plano | Gestor Pro" },
+      {
+        property: "og:description",
+        content: "Assine o Gestor Pro e mantenha a gestão do seu negócio liberada.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  validateSearch: (busca: Record<string, unknown>): { checkout?: string } =>
+    typeof busca["checkout"] === "string" ? { checkout: busca["checkout"] as string } : {},
+  component: PlanoPage,
+});
+
+function PlanoPage() {
+  const { checkout } = useSearch({ from: "/plano" });
+  const { contexto, planoEfetivo, emTeste, diasTeste, papel, isSuperAdmin } = useAcesso();
+  const gerar = useServerFn(criarCheckoutAssinatura);
+  const [carregando, setCarregando] = useState<Plano | null>(null);
+
+  const assinatura = (contexto as any)?.assinatura ?? null;
+  const status: string | null = assinatura?.status ?? null;
+  const ehDono = papel === "owner" || isSuperAdmin;
+
+  async function assinar(plano: Plano) {
+    setCarregando(plano);
+    try {
+      const { url } = await gerar({ data: { plano } });
+      window.location.href = url;
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      setCarregando(null);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      <PageHeader title="Meu plano" subtitle="Assinatura e recursos liberados" />
+
+      {checkout === "sucesso" && (
+        <Card className="border-primary/40">
+          <CardContent className="flex items-start gap-3 p-4">
+            <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
+            <div>
+              <p className="text-sm font-semibold text-foreground">Pagamento em processamento</p>
+              <p className="text-sm text-muted-foreground">
+                Recebemos seu pagamento. Assim que a operadora confirmar, o plano é liberado
+                automaticamente — pode levar alguns minutos.
+              </p>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+      {(checkout === "cancelado" || checkout === "expirado") && (
+        <Card>
+          <CardContent className="p-4 text-sm text-muted-foreground">
+            {checkout === "cancelado"
+              ? "O pagamento foi cancelado. Você pode escolher um plano novamente quando quiser."
+              : "A página de pagamento expirou. Escolha o plano novamente para gerar um novo link."}
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">Situação atual</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          {emTeste ? (
+            <>
+              <Badge className="mb-1">Teste Premium</Badge>
+              <p className="text-sm text-muted-foreground">
+                {diasTeste !== null && diasTeste !== undefined
+                  ? diasTeste <= 0
+                    ? "Último dia de teste. Escolha um plano para continuar sem interrupção."
+                    : `Faltam ${diasTeste} ${diasTeste === 1 ? "dia" : "dias"} de teste. Escolha um plano para continuar sem interrupção.`
+                  : "Escolha um plano para continuar sem interrupção."}
+              </p>
+            </>
+          ) : status === "ativa" && planoEfetivo ? (
+            <>
+              <Badge className="mb-1">Plano {PLANO_LABEL[planoEfetivo]}</Badge>
+              <p className="text-sm text-muted-foreground">Assinatura ativa.</p>
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              {status === "vencida"
+                ? "Sua assinatura está vencida."
+                : status === "suspensa"
+                  ? "Sua assinatura está suspensa."
+                  : status === "cancelada"
+                    ? "Sua assinatura foi cancelada."
+                    : "Você ainda não tem um plano ativo."}{" "}
+              Seus dados continuam guardados.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+
+      {!ehDono && (
+        <p className="text-sm text-muted-foreground">
+          Somente o proprietário da empresa pode contratar ou alterar o plano.
+        </p>
+      )}
+
+      <div className="grid gap-4 md:grid-cols-3">
+        {PLANOS_VENDA.map((p) => {
+          const atual = status === "ativa" && planoEfetivo === p.id;
+          return (
+            <Card
+              key={p.id}
+              className={p.destaque ? "border-primary shadow-sm" : undefined}
+            >
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">{p.nome}</CardTitle>
+                  {p.selo && <Badge variant="secondary">{p.selo}</Badge>}
+                  {atual && <Badge>Plano atual</Badge>}
+                </div>
+                <p className="text-2xl font-bold text-foreground">
+                  {brl(p.preco)}
+                  <span className="text-sm font-medium text-muted-foreground">/mês</span>
+                </p>
+                <p className="text-sm text-muted-foreground">{p.resumo}</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <ul className="space-y-1.5">
+                  {p.itens.map((item) => (
+                    <li key={item} className="flex gap-2 text-sm text-muted-foreground">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                  <li className="flex gap-2 text-sm text-muted-foreground">
+                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                    <span>
+                      Até {p.usuarios} {p.usuarios === 1 ? "usuário" : "usuários"} com acesso
+                    </span>
+                  </li>
+                </ul>
+                <Button
+                  className="w-full"
+                  variant={p.destaque ? "default" : "outline"}
+                  disabled={!ehDono || carregando !== null}
+                  onClick={() => void assinar(p.id)}
+                >
+                  {carregando === p.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <CreditCard className="h-4 w-4" />
+                  )}
+                  {atual ? "Renovar assinatura" : "Assinar"}
+                </Button>
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
+
+      <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
+        <Sparkles className="h-3.5 w-3.5" />
+        Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são
+        digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados.
+      </p>
+    </div>
+  );
+}

@@ -51,9 +51,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function AssinaturaGate({ children }: { children: ReactNode }) {
   const { contexto, isLoading } = useAcesso();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
 
   if (isLoading || !contexto) return <>{children}</>;
-  if (contexto.bloqueado) return <BloqueioScreen motivo={contexto.motivo_bloqueio} />;
+  // A página "Meu plano" continua acessível mesmo bloqueado: é onde o cliente
+  // contrata a assinatura para voltar a usar o sistema.
+  if (contexto.bloqueado && pathname !== "/plano") {
+    return <BloqueioScreen motivo={contexto.motivo_bloqueio} />;
+  }
 
   const emTeste = Boolean(contexto.em_teste) && contexto.dias_teste !== null && contexto.dias_teste !== undefined;
 
@@ -82,11 +87,14 @@ function BloqueioScreen({ motivo }: { motivo?: string | null }) {
           {motivo ?? "Seu teste terminou"}
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Seus dados continuam guardados. Fale com o suporte para ativar sua assinatura e voltar a
-          usar o sistema.
+          Seus dados continuam guardados. Escolha um plano para voltar a usar o sistema agora
+          mesmo.
         </p>
         <div className="mt-6 space-y-2">
           <Button asChild className="w-full">
+            <Link to="/plano">Ver planos e assinar</Link>
+          </Button>
+          <Button asChild variant="outline" className="w-full">
             <a
               href={linkSuporte(`Quero ativar minha assinatura ${MARCA.nome}.`)}
               target="_blank"
