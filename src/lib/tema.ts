@@ -29,11 +29,12 @@ export function sistemaPrefereEscuro(): boolean {
 export function aplicarTema(tema: Tema) {
   if (typeof document === "undefined") return;
   const escuro = tema === "escuro" || (tema === "sistema" && sistemaPrefereEscuro());
-  document.body?.classList.toggle("dark", escuro);
+  document.documentElement.classList.toggle("dark", escuro);
+  document.body?.classList.remove("dark");
 }
 
 /** Script inline aplicado antes da hidratação para evitar piscar. */
-export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||${JSON.stringify(TEMA_PADRAO)};var d=v==="escuro"||(v==="sistema"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",d);}catch(e){document.body.classList.add("dark");}})();`;
+export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||${JSON.stringify(TEMA_PADRAO)};var d=v==="escuro"||(v==="sistema"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.body.classList.remove("dark");}catch(e){document.documentElement.classList.add("dark");document.body.classList.remove("dark");}})();`;
 
 export function useTema() {
   const [tema, setTemaState] = useState<Tema>(TEMA_PADRAO);
