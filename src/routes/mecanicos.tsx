@@ -19,6 +19,16 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { funcoesSugeridas, rotuloEquipe, rotuloPapel } from "@/lib/equipe";
 import { listarMembrosOrg, type MembroOrg } from "@/lib/equipe.functions";
+import { DarAcessoDialog, type DarAcessoDados } from "@/components/dar-acesso-dialog";
+import {
+  cancelarConvite,
+  convidarFuncionario,
+  definirAcessoMembro,
+  listarAcessos,
+  removerAcesso,
+  reenviarConvite,
+  type PainelAcessos,
+} from "@/lib/convites.functions";
 import { STATUS_RECEITA } from "@/lib/financeiro";
 
 export const Route = createFileRoute("/mecanicos")({
