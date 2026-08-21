@@ -99,7 +99,8 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
       } else {
         const { error } = await supabase
           .from("produtos")
-          .insert({ ...payload, quantidade: num(form.quantidade) });
+          // organization_id é preenchido pelo trigger set_org_id no banco
+          .insert({ ...payload, quantidade: num(form.quantidade) } as never);
         if (error) throw error;
       }
     },
