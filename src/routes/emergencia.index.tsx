@@ -162,7 +162,7 @@ function EmergenciaPage() {
           <img src={logoAsset.url} alt="Gestor Pro" className="h-12 w-12 rounded-xl object-cover" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">
-              🚨 Atendimento Emergencial Kevin Car
+              🚨 Atendimento Emergencial
             </h1>
             <p className="text-xs text-sidebar-foreground/70">
               Autoelétrica e Injeção Eletrônica — atendimento emergencial até 03:00.
@@ -304,7 +304,7 @@ function EmergenciaPage() {
           <div className="flex gap-2">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p className="text-sm leading-relaxed text-foreground">
-              A Kevin Car atua com elétrica automotiva e injeção eletrônica. A taxa de atendimento
+              A oficina atua com elétrica automotiva e injeção eletrônica. A taxa de atendimento
               cobre deslocamento e avaliação inicial. Caso seja constatado defeito exclusivamente
               mecânico, a taxa de deslocamento não será devolvida.
             </p>

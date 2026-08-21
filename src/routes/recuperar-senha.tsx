@@ -18,7 +18,7 @@ export const Route = createFileRoute("/recuperar-senha")({
       { property: "og:title", content: "Recuperar senha | Gestor Pro" },
       {
         property: "og:description",
-        content: "Redefina a senha de acesso ao sistema de gestão Kevin Car.",
+        content: "Redefina a senha de acesso ao sistema de gestão Gestor Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

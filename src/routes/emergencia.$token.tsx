@@ -71,7 +71,7 @@ function montarMensagem(c: Record<string, unknown>) {
   const veiculo = [c["veiculo"], c["modelo"], c["placa"]].filter(Boolean).join(" ");
 
   return [
-    "🚨 NOVO CHAMADO EMERGENCIAL — KEVIN CAR",
+    "🚨 NOVO CHAMADO EMERGENCIAL",
     "",
     `🆔 Chamado: #${String(c["id"] ?? "").slice(0, 8).toUpperCase()}`,
     "",
@@ -179,7 +179,7 @@ function AcompanharChamado() {
           <img src={logoAsset.url} alt="Gestor Pro" className="h-12 w-12 rounded-xl object-cover" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">Seu chamado</h1>
-            <p className="text-xs text-sidebar-foreground/70">Kevin Car — atendimento emergencial</p>
+            <p className="text-xs text-sidebar-foreground/70">Atendimento emergencial</p>
           </div>
         </div>
       </header>
@@ -208,7 +208,7 @@ function AcompanharChamado() {
             </Button>
           ) : (
             <p className="mt-4 text-sm text-destructive">
-              O WhatsApp da oficina ainda não está configurado. Ligue para a Kevin Car para
+              O WhatsApp da oficina ainda não está configurado. Ligue para a oficina para
               confirmar o atendimento.
             </p>
           )}

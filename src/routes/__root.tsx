@@ -91,7 +91,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         content:
           "Sistema de gestão do Gestor Pro: clientes, veículos, ordens de serviço e faturamento.",
       },
-      { name: "author", content: "Kevin Car" },
+      { name: "author", content: MARCA.nome },
       { property: "og:title", content: "Gestor Pro | Gestão de serviços" },
       {
         property: "og:description",

@@ -16,7 +16,7 @@ export const Route = createFileRoute("/nova-senha")({
       { title: "Nova senha | Gestor Pro" },
       {
         name: "description",
-        content: "Defina uma nova senha para acessar o sistema de gestão Kevin Car.",
+        content: "Defina uma nova senha para acessar o sistema de gestão Gestor Pro.",
       },
       { property: "og:title", content: "Nova senha | Gestor Pro" },
       {
