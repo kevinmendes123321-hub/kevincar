@@ -3,6 +3,7 @@ import logoEscuro from "@/assets/gestorpro-logo-dark.png.asset.json";
 import simbolo from "@/assets/gestorpro-symbol.png.asset.json";
 import { MARCA } from "@/lib/marca";
 import { cn } from "@/lib/utils";
+import { useTema } from "@/lib/tema";
 
 export type LogoVariante = "completa" | "completa-escura" | "simbolo";
 
@@ -23,9 +24,12 @@ export function Logo({
   variante?: LogoVariante;
   className?: string;
 }) {
+  const { escuro } = useTema();
+  const final: LogoVariante =
+    variante === "completa" && escuro ? "completa-escura" : variante;
   return (
     <img
-      src={LOGO_URL[variante]}
+      src={LOGO_URL[final]}
       alt={MARCA.nome}
       className={cn("object-contain", className)}
       loading="eager"

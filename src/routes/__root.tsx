@@ -21,6 +21,8 @@ import { EmergenciasButton } from "@/components/emergencias-button";
 import { PwaInstallButton, SairButton } from "@/components/pwa-install";
 import { Button } from "@/components/ui/button";
 import { recoverAndReload } from "@/lib/pwa-recovery";
+import { TEMA_INLINE_SCRIPT } from "@/lib/tema";
+import { TemaToggle } from "@/components/tema-toggle";
 
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -131,7 +133,8 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body suppressHydrationWarning>
+        <script dangerouslySetInnerHTML={{ __html: TEMA_INLINE_SCRIPT }} />
         {children}
         <Scripts />
       </body>
@@ -179,6 +182,7 @@ function RootComponent() {
                 </Link>
                 <EmergenciasButton />
                 <div className="ml-auto flex items-center gap-2">
+                  <TemaToggle />
                   <PwaInstallButton />
                   <SairButton />
                 </div>

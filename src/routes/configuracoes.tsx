@@ -11,6 +11,7 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { TemaSeletor } from "@/components/tema-toggle";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
@@ -128,6 +129,18 @@ function ConfiguracoesPage() {
         title="Configurações"
         subtitle="Taxa de deslocamento do atendimento emergencial"
       />
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Aparência</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Escolha o tema da interface. "Sistema" segue a configuração do seu aparelho.
+          </p>
+          <TemaSeletor />
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
