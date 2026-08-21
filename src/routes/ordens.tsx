@@ -38,6 +38,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  OS_STATUS,
   OS_STATUS_SELECIONAVEIS,
   STATUS_ORCAMENTO,
   STATUS_PADRAO,
