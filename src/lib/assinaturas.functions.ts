@@ -4,13 +4,16 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
   parseAcao,
+  parseArquivar,
   parseEditarAssinatura,
   parseNovoAssinante,
   parseOrgId,
+  parsePagamento,
   somarMeses,
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
 
