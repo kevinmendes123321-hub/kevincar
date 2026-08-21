@@ -42,7 +42,7 @@ import {
   OS_STATUS_SELECIONAVEIS,
   STATUS_ORCAMENTO,
   STATUS_PADRAO,
-  statusLabel,
+  
 } from "@/lib/os-status";
 import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
 
