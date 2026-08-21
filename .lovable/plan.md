@@ -21,11 +21,15 @@ Verificação rápida feita: `src/routes/ordens.tsx`, `status-badge.tsx`, `segme
 6. **WhatsApp**: menu por OS com mensagens prontas (enviar orçamento, orçamento aprovado, item pronto, cobrança), preenchidas com empresa, número da OS e total. Estrutura já preparada para depois acrescentar o link público.
 7. **`/orcamentos`**: em vez de módulo novo, passa a redirecionar/filtrar `/ordens` pelos status de orçamento (alteração mínima na página placeholder).
 
-## Banco (1 migration)
+## Banco (1 migration, em 3 passos na mesma execução)
 
-- `ALTER TABLE public.lancamentos ADD COLUMN status text NOT NULL DEFAULT 'concluido'`, `aprovacao_status text`, `aprovacao_em timestamptz`, `aprovacao_motivo text`.
-- `ALTER TABLE public.lancamento_itens ADD COLUMN tipo text NOT NULL DEFAULT 'servico'`, `custo_unitario numeric NOT NULL DEFAULT 0`.
-- Nenhuma tabela nova, nenhuma alteração de RLS, grants ou triggers (as políticas por organização já cobrem as colunas novas).
+1. `ALTER TABLE public.lancamentos ADD COLUMN status text` (sem NOT NULL e sem default), mais `aprovacao_status text`, `aprovacao_em timestamptz`, `aprovacao_motivo text` — apenas esses três campos de aprovação, sem duplicidade.
+2. `UPDATE public.lancamentos SET status = 'concluido' WHERE status IS NULL` — backfill das OS históricas, sem inferir nenhum outro estado.
+3. `ALTER TABLE public.lancamentos ALTER COLUMN status SET DEFAULT 'em_servico', ALTER COLUMN status SET NOT NULL` — novas OS nascem em `em_servico`; quando criadas explicitamente como orçamento, a aplicação grava `orcamento`.
+
+E `ALTER TABLE public.lancamento_itens ADD COLUMN tipo text NOT NULL DEFAULT 'servico'`, `custo_unitario numeric NOT NULL DEFAULT 0`.
+
+Nenhuma tabela nova, nenhuma alteração de RLS, grants ou triggers (as políticas por organização já cobrem as colunas novas).
 
 ## Arquivos
 
