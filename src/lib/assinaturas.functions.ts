@@ -247,11 +247,25 @@ export const editarAssinante = createServerFn({ method: "POST" })
     if (data.responsavel !== undefined) orgPatch["responsavel"] = data.responsavel || null;
     if (data.telefone !== undefined) orgPatch["telefone"] = data.telefone || null;
     if (data.email !== undefined) orgPatch["email"] = data.email || null;
+    if (data.cnpj !== undefined) {
+      const cnpjDigitos = normalizarCnpj(data.cnpj);
+      if (cnpjDigitos) {
+        const { data: existente } = await ctx.supabase
+          .from("organizations")
+          .select("id")
+          .eq("cnpj_digitos", cnpjDigitos)
+          .neq("id", data.organization_id)
+          .maybeSingle();
+        if (existente) throw new Error(CNPJ_DUPLICADO);
+      }
+      orgPatch["cnpj"] = cnpjDigitos;
+    }
     if (Object.keys(orgPatch).length) {
       const { error } = await ctx.supabase
         .from("organizations")
         .update(orgPatch)
         .eq("id", data.organization_id);
+      if (error?.code === "23505") throw new Error(CNPJ_DUPLICADO);
       if (error) throw new Error("Não foi possível salvar a oficina.");
     }
 
