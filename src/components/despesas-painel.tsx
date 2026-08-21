@@ -40,14 +40,15 @@ export function DespesasPainel({ despesas }: Props) {
 
   const criar = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("despesas").insert({
-        descricao: descricao.trim(),
-        categoria: categoria || null,
-        valor: Number(valor) || 0,
-        data,
-        observacao: observacao.trim() || null,
-      } as never);
-      if (error) throw error;
+      await criarDespesaFn({
+        data: {
+          descricao: descricao.trim(),
+          categoria: categoria || null,
+          valor: Number(valor) || 0,
+          data,
+          observacao: observacao.trim() || null,
+        },
+      });
     },
     onSuccess: () => {
       toast.success("Despesa registrada.");
