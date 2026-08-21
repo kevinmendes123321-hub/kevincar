@@ -1,0 +1,4 @@
+ALTER TABLE public.lancamentos ADD CONSTRAINT lancamentos_status_check CHECK (status IN ('orcamento','aguardando_aprovacao','aprovado','recusado','em_servico','aguardando_peca','finalizado','entregue','cancelado','concluido'));
+ALTER TABLE public.lancamentos ADD CONSTRAINT lancamentos_aprovacao_status_check CHECK (aprovacao_status IS NULL OR aprovacao_status IN ('aprovado','recusado'));
+ALTER TABLE public.lancamento_itens ADD CONSTRAINT lancamento_itens_tipo_check CHECK (tipo IN ('servico','peca'));
+ALTER TABLE public.lancamento_itens ADD CONSTRAINT lancamento_itens_custo_unitario_check CHECK (custo_unitario >= 0);
