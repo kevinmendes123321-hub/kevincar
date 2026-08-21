@@ -13,7 +13,7 @@ Verificação rápida feita: `src/routes/ordens.tsx`, `status-badge.tsx`, `segme
 
 ## Alterações realmente necessárias
 
-1. **Status operacional** separado do pagamento: novo campo em `lancamentos` com os valores orçamento, aguardando_aprovacao, aprovado, recusado, em_servico, aguardando_peca, finalizado, entregue, cancelado. `pago` continua independente e funcionando.
+1. **Status operacional** separado do pagamento: novo campo em `lancamentos` com os valores orcamento, aguardando_aprovacao, aprovado, recusado, em_servico, aguardando_peca, finalizado, entregue, cancelado, mais `concluido` usado exclusivamente pelas OS históricas. `pago` continua independente e funcionando.
 2. **Peça x mão de obra** em `lancamento_itens`: campo de tipo (servico/peca) e custo unitário. Quantidade e valor já existem.
 3. **Cálculos** no formulário e na lista: mão de obra, peças, desconto, total e (interno) custo das peças. A fórmula atual do total não muda.
 4. **Orçamento dentro da OS**: mesma OS muda de status, sem duplicar registro nem número. Botões Aprovar / Recusar com data e motivo.
