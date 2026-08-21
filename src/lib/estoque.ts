@@ -1,7 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { supabase } from "@/integrations/supabase/client";
+import { useAcesso } from "@/hooks/use-acesso";
 import type { TipoNegocio } from "@/lib/servicos-catalogo";
+
 
 export type Produto = {
   id: string;
@@ -69,23 +71,36 @@ export function estoqueBaixo(p: Pick<Produto, "quantidade" | "estoque_minimo">) 
   return Number(p.quantidade) <= Number(p.estoque_minimo);
 }
 
+/**
+ * Produtos do estoque. Quem não tem "financeiro.ver" lê a visão operacional,
+ * que não expõe preço de custo nem de venda (restrição garantida no banco).
+ */
 export function useProdutos(apenasAtivos = false) {
+  const { pode, isLoading: carregandoAcesso } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   return useQuery({
-    queryKey: ["produtos", apenasAtivos],
+    queryKey: ["produtos", apenasAtivos, podeFinanceiro],
+    enabled: !carregandoAcesso,
     queryFn: async () => {
-      let q = supabase
-        .from("produtos")
-        .select(
-          "id, nome, sku, categoria, quantidade, estoque_minimo, preco_custo, preco_venda, observacao, ativo, created_at",
-        )
+      const campos = podeFinanceiro
+        ? "id, nome, sku, categoria, quantidade, estoque_minimo, preco_custo, preco_venda, observacao, ativo, created_at"
+        : "id, nome, sku, categoria, quantidade, estoque_minimo, observacao, ativo, created_at";
+      let q = (supabase as any)
+        .from(podeFinanceiro ? "produtos" : "produtos_operacional")
+        .select(campos)
         .order("nome");
       if (apenasAtivos) q = q.eq("ativo", true);
       const { data, error } = await q;
       if (error) throw error;
-      return (data ?? []) as Produto[];
+      return ((data ?? []) as any[]).map((p) => ({
+        preco_custo: 0,
+        preco_venda: 0,
+        ...p,
+      })) as Produto[];
     },
   });
 }
+
 
 export function useMovimentacoes(produtoId: string | null) {
   return useQuery({
