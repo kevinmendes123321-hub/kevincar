@@ -758,6 +758,7 @@ function NovoAssinanteDialog({
                   responsavel: responsavel.trim() || null,
                   telefone: telefone.trim() || null,
                   email: email.trim() || null,
+                  cnpj: cnpj.trim() || null,
                   plano,
                   status,
                   valor_mensal: Number(valor.replace(",", ".")) || 0,
@@ -767,6 +768,7 @@ function NovoAssinanteDialog({
                 setResponsavel("");
                 setTelefone("");
                 setEmail("");
+                setCnpj("");
                 setValor("0");
                 setVencimento("");
               } catch (e) {
