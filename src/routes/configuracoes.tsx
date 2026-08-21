@@ -142,6 +142,8 @@ function ConfiguracoesPage() {
         </CardContent>
       </Card>
 
+      <ExpedienteCard />
+
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Taxa por faixa de horário (R$)</CardTitle>
