@@ -333,8 +333,18 @@ function ServicosPage() {
 
 
   const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
+  const valorMaoObra = itens
+    .filter((i) => i.tipo !== "peca")
+    .reduce((s, i) => s + num(i.valor), 0);
+  const valorPecas = itens
+    .filter((i) => i.tipo === "peca")
+    .reduce((s, i) => s + num(i.valor), 0);
+  const custoPecas = itens
+    .filter((i) => i.tipo === "peca")
+    .reduce((s, i) => s + num(i.custo), 0);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
+  const lucroEstimado = totalLancamento - custoPecas;
 
   async function aoEscolherFoto(file: File) {
     setLendoPlaca(true);
