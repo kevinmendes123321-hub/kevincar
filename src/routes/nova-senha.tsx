@@ -43,11 +43,17 @@ function NovaSenha() {
     if (senha !== confirmar) return setErro("As senhas não conferem.");
     setCarregando(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
-    setCarregando(false);
     if (error) {
+      setCarregando(false);
       setErro("Link expirado ou inválido. Peça um novo link de recuperação.");
       return;
     }
+    try {
+      await aceitarConvite();
+    } catch {
+      // convite pode não existir (recuperação de senha comum) — segue o fluxo
+    }
+    setCarregando(false);
     toast.success("Senha redefinida com sucesso.");
     await router.navigate({ to: "/" });
   }
