@@ -2,10 +2,20 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CalendarDays, ChevronLeft, ChevronRight, Clock, Plus, Trash2 } from "lucide-react";
+import {
+  Ban,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  Plus,
+  Trash2,
+  TriangleAlert,
+} from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { RecursoGate } from "@/components/recurso-gate";
+import { AgendaMes, AgendaSemana, ListaBloqueios } from "@/components/agenda/visoes";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -26,22 +36,41 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
 import { cn } from "@/lib/utils";
 import { useOrganizacao, useServicosCatalogo } from "@/lib/servicos-catalogo";
 import { dentroDoExpediente, descreverDia, useExpediente } from "@/lib/expediente";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
-import { AGENDA_STATUS, agendaStatusDef, type AgendaStatus } from "@/lib/agenda-status";
+import {
+  AGENDA_STATUS,
+  agendaStatusDef,
+  proximosStatus,
+  STATUS_ENCERRADO,
+  type AgendaStatus,
+} from "@/lib/agenda-status";
+import {
+  checarConflito,
+  horariosDisponiveis,
+  ocupacoesDoDia,
+} from "@/lib/agenda-conflitos";
 import {
   dataLongaBR,
+  diaISO,
+  diasDaSemana,
   duracaoMin,
   hojeISO,
   horaLocal,
+  limitesDoMes,
+  mesLongoBR,
   montarInstante,
+  MOTIVOS_BLOQUEIO,
   somarDias,
+  somarMeses,
   somarMinutos,
-  useAgendamentosDoDia,
+  useAgendamentosPeriodo,
+  useBloqueiosPeriodo,
   type Agendamento,
 } from "@/lib/agenda";
 
@@ -52,12 +81,12 @@ export const Route = createFileRoute("/agenda")({
       {
         name: "description",
         content:
-          "Agenda de horários: marque atendimentos por dia, vincule cliente, item e responsável.",
+          "Agenda de horários por dia, semana e mês: horários livres, bloqueios e reagendamento sem conflito.",
       },
       { property: "og:title", content: "Agenda | Gestor Pro" },
       {
         property: "og:description",
-        content: "Marque atendimentos por dia com cliente, serviço e responsável.",
+        content: "Veja dia, semana e mês, bloqueie períodos e reagende sem conflito de horário.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -69,6 +98,8 @@ export const Route = createFileRoute("/agenda")({
     </RecursoGate>
   ),
 });
+
+type Visao = "dia" | "semana" | "mes";
 
 type FormState = {
   id: string | null;
@@ -82,6 +113,15 @@ type FormState = {
   titulo: string;
   status: AgendaStatus;
   observacao: string;
+};
+
+type FormBloqueio = {
+  dia: string;
+  inicio: string;
+  fim: string;
+  motivo: string;
+  responsavelId: string;
+  descricao: string;
 };
 
 const SEM = "sem";
@@ -102,6 +142,20 @@ function formVazio(dia: string): FormState {
   };
 }
 
+const bloqueioVazio = (dia: string): FormBloqueio => ({
+  dia,
+  inicio: "08:00",
+  fim: "18:00",
+  motivo: "feriado",
+  responsavelId: SEM,
+  descricao: "",
+});
+
+const horaDoISO = (iso: string) => {
+  const d = new Date(iso);
+  return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+};
+
 function AgendaPage() {
   const qc = useQueryClient();
   const { pode } = useAcesso();
@@ -109,11 +163,25 @@ function AgendaPage() {
   const { data: org } = useOrganizacao();
   const segmento = configSegmento(org?.tipo_negocio);
 
+  const [visao, setVisao] = useState<Visao>("dia");
   const [dia, setDia] = useState(hojeISO());
   const [aberto, setAberto] = useState(false);
   const [form, setForm] = useState<FormState>(() => formVazio(hojeISO()));
+  const [abertoBloqueio, setAbertoBloqueio] = useState(false);
+  const [formBloqueio, setFormBloqueio] = useState<FormBloqueio>(() => bloqueioVazio(hojeISO()));
 
-  const { data: agendamentos = [], isLoading } = useAgendamentosDoDia(dia);
+  const periodo = useMemo(() => {
+    if (visao === "dia") return { de: dia, ate: dia };
+    if (visao === "semana") {
+      const dias = diasDaSemana(dia);
+      return { de: dias[0] as string, ate: dias[6] as string };
+    }
+    const { primeiro, ultimo } = limitesDoMes(dia);
+    return { de: somarDias(primeiro, -7), ate: somarDias(ultimo, 7) };
+  }, [visao, dia]);
+
+  const { data: agendamentos = [], isLoading } = useAgendamentosPeriodo(periodo.de, periodo.ate);
+  const { data: bloqueios = [] } = useBloqueiosPeriodo(periodo.de, periodo.ate);
   const { data: servicos = [] } = useServicosCatalogo();
   const { data: expediente = [] } = useExpediente();
 
@@ -161,10 +229,7 @@ function AgendaPage() {
   });
 
   const nomeCliente = useMemo(() => new Map(clientes.map((c) => [c.id, c.nome])), [clientes]);
-  const nomeItem = useMemo(
-    () => new Map(itens.map((i) => [i.id, rotuloItem(i)])),
-    [itens],
-  );
+  const nomeItem = useMemo(() => new Map(itens.map((i) => [i.id, rotuloItem(i)])), [itens]);
   const nomeServico = useMemo(() => new Map(servicos.map((s) => [s.id, s.nome])), [servicos]);
   const nomeResponsavel = useMemo(() => new Map(equipe.map((f) => [f.id, f.nome])), [equipe]);
 
@@ -173,36 +238,68 @@ function AgendaPage() {
     return itens.filter((i) => i.cliente_id === form.clienteId || i.id === form.itemId);
   }, [itens, form.clienteId, form.itemId]);
 
+  const doDiaSelecionado = useMemo(
+    () => agendamentos.filter((a) => diaISO(new Date(a.inicio)) === dia),
+    [agendamentos, dia],
+  );
+  const bloqueiosDoDia = useMemo(
+    () => bloqueios.filter((b) => diaISO(new Date(b.inicio)) === dia),
+    [bloqueios, dia],
+  );
+
+  const descrever = (a: Agendamento) => ({
+    titulo:
+      a.titulo || (a.servico_id ? (nomeServico.get(a.servico_id) ?? "") : "") || "Atendimento",
+    detalhe:
+      [
+        a.cliente_id ? nomeCliente.get(a.cliente_id) : null,
+        a.veiculo_id ? nomeItem.get(a.veiculo_id) : null,
+        a.responsavel_id ? nomeResponsavel.get(a.responsavel_id) : null,
+      ]
+        .filter(Boolean)
+        .join(" · ") || `Sem cliente ou ${segmento.rotulo.toLowerCase()} vinculado`,
+  });
+
+  // Ocupações do dia do formulário (agendamentos + bloqueios), ignorando o próprio registro.
+  const ocupacoesForm = useMemo(() => {
+    const doDia = agendamentos.filter((a) => diaISO(new Date(a.inicio)) === form.dia);
+    const bl = bloqueios.filter((b) => diaISO(new Date(b.inicio)) === form.dia);
+    return ocupacoesDoDia(doDia, bl, form.id);
+  }, [agendamentos, bloqueios, form.dia, form.id]);
+
+  const duracaoForm = Math.max(5, Number(form.duracao) || 60);
+  const responsavelForm = form.responsavelId === SEM ? null : form.responsavelId;
+
+  const livres = useMemo(
+    () => horariosDisponiveis(expediente, form.dia, duracaoForm, ocupacoesForm, responsavelForm),
+    [expediente, form.dia, duracaoForm, ocupacoesForm, responsavelForm],
+  );
+
+  const conflito = useMemo(
+    () => checarConflito(ocupacoesForm, form.dia, form.hora, duracaoForm, responsavelForm),
+    [ocupacoesForm, form.dia, form.hora, duracaoForm, responsavelForm],
+  );
+
   const salvar = useMutation({
     mutationFn: async (dados: FormState) => {
       const minutos = Math.max(5, Number(dados.duracao) || 60);
       const diaSemana = new Date(`${dados.dia}T12:00:00`).getDay();
       const checagem = dentroDoExpediente(expediente, diaSemana, dados.hora, minutos);
       if (!checagem.ok) throw new Error(checagem.mensagem ?? "Fora do expediente");
-      const registro = {
-        cliente_id: dados.clienteId === SEM ? null : dados.clienteId,
-        veiculo_id: dados.itemId === SEM ? null : dados.itemId,
-        servico_id: dados.servicoId === SEM ? null : dados.servicoId,
-        responsavel_id: dados.responsavelId === SEM ? null : dados.responsavelId,
-        titulo: dados.titulo.trim() || null,
-        inicio: montarInstante(dados.dia, dados.hora),
-        fim: montarInstante(dados.dia, somarMinutos(dados.hora, minutos)),
-        status: dados.status,
-        observacao: dados.observacao.trim() || null,
-      };
-      if (dados.id) {
-        const { error } = await supabase
-          .from("agendamentos")
-          .update(registro)
-          .eq("id", dados.id);
-        if (error) throw error;
-      } else {
-        // organization_id é preenchido pelo gatilho set_org_id no banco
-        const { error } = await supabase
-          .from("agendamentos")
-          .insert(registro as unknown as never);
-        if (error) throw error;
-      }
+
+      const { error } = await supabase.rpc("agendar_horario", {
+        _inicio: montarInstante(dados.dia, dados.hora),
+        _fim: montarInstante(dados.dia, somarMinutos(dados.hora, minutos)),
+        _id: dados.id,
+        _cliente_id: dados.clienteId === SEM ? null : dados.clienteId,
+        _veiculo_id: dados.itemId === SEM ? null : dados.itemId,
+        _servico_id: dados.servicoId === SEM ? null : dados.servicoId,
+        _responsavel_id: dados.responsavelId === SEM ? null : dados.responsavelId,
+        _titulo: dados.titulo.trim() || null,
+        _status: dados.status,
+        _observacao: dados.observacao.trim() || null,
+      } as never);
+      if (error) throw new Error(error.message);
     },
     onSuccess: (_d, dados) => {
       toast.success(dados.id ? "Agendamento atualizado" : "Agendamento criado");
@@ -233,17 +330,73 @@ function AgendaPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  function abrirNovo() {
-    setForm(formVazio(dia));
+  const salvarBloqueio = useMutation({
+    mutationFn: async (dados: FormBloqueio) => {
+      const inicio = montarInstante(dados.dia, dados.inicio);
+      const fim = montarInstante(dados.dia, dados.fim);
+      if (new Date(fim) <= new Date(inicio)) {
+        throw new Error("O horário final precisa ser maior que o inicial.");
+      }
+      const { error } = await supabase.from("agenda_bloqueios").insert({
+        inicio,
+        fim,
+        motivo: dados.motivo,
+        descricao: dados.descricao.trim() || null,
+        responsavel_id: dados.responsavelId === SEM ? null : dados.responsavelId,
+      } as never);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Bloqueio criado");
+      qc.invalidateQueries({ queryKey: ["agenda-bloqueios"] });
+      setAbertoBloqueio(false);
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const removerBloqueio = useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from("agenda_bloqueios").delete().eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Bloqueio removido");
+      qc.invalidateQueries({ queryKey: ["agenda-bloqueios"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  // Quantos agendamentos ativos ficariam dentro do bloqueio que está sendo criado.
+  const afetadosPeloBloqueio = useMemo(() => {
+    const ini = new Date(montarInstante(formBloqueio.dia, formBloqueio.inicio)).getTime();
+    const fim = new Date(montarInstante(formBloqueio.dia, formBloqueio.fim)).getTime();
+    const alvo = formBloqueio.responsavelId === SEM ? null : formBloqueio.responsavelId;
+    return agendamentos.filter((a) => {
+      if (STATUS_ENCERRADO.includes(a.status)) return false;
+      if (alvo && a.responsavel_id !== alvo) return false;
+      const aIni = new Date(a.inicio).getTime();
+      const aFim = new Date(a.fim).getTime();
+      return aIni < fim && aFim > ini;
+    }).length;
+  }, [agendamentos, formBloqueio]);
+
+  function abrirNovo(horaSugerida?: string) {
+    setForm({ ...formVazio(dia), hora: horaSugerida ?? livresDoDia(dia) });
     setAberto(true);
   }
 
+  function livresDoDia(d: string) {
+    const doDia = agendamentos.filter((a) => diaISO(new Date(a.inicio)) === d);
+    const bl = bloqueios.filter((b) => diaISO(new Date(b.inicio)) === d);
+    const opcoes = horariosDisponiveis(expediente, d, 60, ocupacoesDoDia(doDia, bl), null);
+    return opcoes[0] ?? "09:00";
+  }
+
   function abrirEdicao(a: Agendamento) {
-    const inicio = new Date(a.inicio);
     setForm({
       id: a.id,
-      dia,
-      hora: `${String(inicio.getHours()).padStart(2, "0")}:${String(inicio.getMinutes()).padStart(2, "0")}`,
+      dia: diaISO(new Date(a.inicio)),
+      hora: horaDoISO(a.inicio),
       duracao: String(duracaoMin(a.inicio, a.fim) || 60),
       clienteId: a.cliente_id ?? SEM,
       itemId: a.veiculo_id ?? SEM,
@@ -268,23 +421,47 @@ function AgendaPage() {
     }));
   }
 
+  function navegar(passo: number) {
+    if (visao === "dia") setDia((d) => somarDias(d, passo));
+    else if (visao === "semana") setDia((d) => somarDias(d, passo * 7));
+    else setDia((d) => somarMeses(d, passo));
+  }
+
+  const rotuloPeriodo =
+    visao === "mes"
+      ? mesLongoBR(dia)
+      : visao === "semana"
+        ? `Semana de ${dataLongaBR(diasDaSemana(dia)[0] as string)}`
+        : dataLongaBR(dia);
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Agenda"
-        subtitle="Horários marcados por dia, com cliente, serviço e responsável"
+        subtitle="Dia, semana e mês — com horários livres, bloqueios e reagendamento"
         actions={
           podeEditar ? (
-            <Button onClick={abrirNovo}>
-              <Plus className="h-4 w-4" /> Novo agendamento
-            </Button>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setFormBloqueio(bloqueioVazio(dia));
+                  setAbertoBloqueio(true);
+                }}
+              >
+                <Ban className="h-4 w-4" /> Bloquear
+              </Button>
+              <Button onClick={() => abrirNovo()}>
+                <Plus className="h-4 w-4" /> Novo agendamento
+              </Button>
+            </div>
           ) : null
         }
       />
 
       <Card>
         <CardContent className="flex flex-wrap items-center gap-2 p-4">
-          <Button variant="outline" size="icon" onClick={() => setDia((d) => somarDias(d, -1))}>
+          <Button variant="outline" size="icon" onClick={() => navegar(-1)} aria-label="Anterior">
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <Input
@@ -293,126 +470,161 @@ function AgendaPage() {
             onChange={(e) => setDia(e.target.value || hojeISO())}
             className="w-[170px]"
           />
-          <Button variant="outline" size="icon" onClick={() => setDia((d) => somarDias(d, 1))}>
+          <Button variant="outline" size="icon" onClick={() => navegar(1)} aria-label="Próximo">
             <ChevronRight className="h-4 w-4" />
           </Button>
           <Button variant="ghost" onClick={() => setDia(hojeISO())}>
             Hoje
           </Button>
-          <span className="ml-auto text-sm capitalize text-muted-foreground">
-            {dataLongaBR(dia)} · {agendamentos.length} agendamento(s)
+          <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="ml-auto">
+            <TabsList>
+              <TabsTrigger value="dia">Dia</TabsTrigger>
+              <TabsTrigger value="semana">Semana</TabsTrigger>
+              <TabsTrigger value="mes">Mês</TabsTrigger>
+            </TabsList>
+          </Tabs>
+          <span className="w-full text-sm capitalize text-muted-foreground sm:w-auto">
+            {rotuloPeriodo}
           </span>
         </CardContent>
       </Card>
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando agenda…</p>
-      ) : agendamentos.length === 0 ? (
-        <Card>
-          <CardContent className="flex flex-col items-start gap-3 p-6">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
-              <CalendarDays className="h-5 w-5 text-muted-foreground" />
-            </span>
-            <div>
-              <p className="font-semibold">Nenhum horário marcado neste dia</p>
-              <p className="text-sm text-muted-foreground">
-                Crie um agendamento com cliente, serviço e responsável. Nada é cobrado e nada vira
-                ordem de serviço automaticamente.
-              </p>
-            </div>
-            {podeEditar && (
-              <Button onClick={abrirNovo}>
-                <Plus className="h-4 w-4" /> Novo agendamento
-              </Button>
-            )}
-          </CardContent>
-        </Card>
+      ) : visao === "semana" ? (
+        <AgendaSemana
+          dias={diasDaSemana(dia)}
+          agendamentos={agendamentos}
+          bloqueios={bloqueios}
+          diaAtual={dia}
+          descrever={descrever}
+          onSelecionarDia={(d) => {
+            setDia(d);
+            setVisao("dia");
+          }}
+          onAbrir={abrirEdicao}
+        />
+      ) : visao === "mes" ? (
+        <AgendaMes
+          dia={dia}
+          agendamentos={agendamentos}
+          bloqueios={bloqueios}
+          onSelecionarDia={(d) => {
+            setDia(d);
+            setVisao("dia");
+          }}
+        />
       ) : (
         <div className="space-y-3">
-          {agendamentos.map((a) => {
-            const def = agendaStatusDef(a.status);
-            return (
-              <Card key={a.id}>
-                <CardContent className="flex flex-wrap items-center gap-3 p-4">
-                  <div className="flex min-w-[92px] flex-col">
-                    <span className="text-lg font-bold text-foreground">{horaLocal(a.inicio)}</span>
-                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Clock className="h-3 w-3" /> {duracaoMin(a.inicio, a.fim)} min
-                    </span>
-                  </div>
-                  <div className="min-w-[180px] flex-1">
-                    <p className="font-semibold text-foreground">
-                      {a.titulo ||
-                        (a.servico_id ? nomeServico.get(a.servico_id) : null) ||
-                        "Atendimento"}
-                    </p>
-                    <p className="text-sm text-muted-foreground">
-                      {[
-                        a.cliente_id ? nomeCliente.get(a.cliente_id) : null,
-                        a.veiculo_id ? nomeItem.get(a.veiculo_id) : null,
-                        a.responsavel_id ? nomeResponsavel.get(a.responsavel_id) : null,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ") || `Sem cliente ou ${segmento.rotulo.toLowerCase()} vinculado`}
-                    </p>
-                    {a.observacao && (
-                      <p className="mt-1 text-xs text-muted-foreground">{a.observacao}</p>
-                    )}
-                  </div>
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
-                      def.classe,
-                    )}
-                  >
-                    {def.label}
-                  </span>
-                  {podeEditar && (
-                    <div className="flex items-center gap-2">
-                      <Select
-                        value={a.status}
-                        onValueChange={(v) =>
-                          mudarStatus.mutate({ id: a.id, status: v as AgendaStatus })
-                        }
-                      >
-                        <SelectTrigger className="w-[168px]">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {AGENDA_STATUS.map((s) => (
-                            <SelectItem key={s.value} value={s.value}>
-                              {s.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Button variant="outline" onClick={() => abrirEdicao(a)}>
-                        Editar
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => excluir.mutate(a.id)}
-                        aria-label="Excluir agendamento"
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+          <ListaBloqueios
+            bloqueios={bloqueiosDoDia}
+            nomeResponsavel={(id) =>
+              id ? (nomeResponsavel.get(id) ?? "Responsável") : "Empresa inteira"
+            }
+            podeEditar={podeEditar}
+            onRemover={(id) => removerBloqueio.mutate(id)}
+          />
+
+          {doDiaSelecionado.length === 0 ? (
+            <Card>
+              <CardContent className="flex flex-col items-start gap-3 p-6">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
+                  <CalendarDays className="h-5 w-5 text-muted-foreground" />
+                </span>
+                <div>
+                  <p className="font-semibold">Nenhum horário marcado neste dia</p>
+                  <p className="text-sm text-muted-foreground">
+                    Crie um agendamento com cliente, serviço e responsável. Nada é cobrado e nada
+                    vira ordem de serviço automaticamente.
+                  </p>
+                </div>
+                {podeEditar && (
+                  <Button onClick={() => abrirNovo()}>
+                    <Plus className="h-4 w-4" /> Novo agendamento
+                  </Button>
+                )}
+              </CardContent>
+            </Card>
+          ) : (
+            doDiaSelecionado.map((a) => {
+              const def = agendaStatusDef(a.status);
+              const info = descrever(a);
+              const proximos = proximosStatus(a.status);
+              return (
+                <Card key={a.id}>
+                  <CardContent className="flex flex-wrap items-center gap-3 p-4">
+                    <div className="flex min-w-[92px] flex-col">
+                      <span className="text-lg font-bold text-foreground">
+                        {horaLocal(a.inicio)}
+                      </span>
+                      <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="h-3 w-3" /> {duracaoMin(a.inicio, a.fim)} min
+                      </span>
                     </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
+                    <div className="min-w-[180px] flex-1">
+                      <p className="font-semibold text-foreground">{info.titulo}</p>
+                      <p className="text-sm text-muted-foreground">{info.detalhe}</p>
+                      {a.observacao && (
+                        <p className="mt-1 text-xs text-muted-foreground">{a.observacao}</p>
+                      )}
+                    </div>
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
+                        def.classe,
+                      )}
+                    >
+                      {def.label}
+                    </span>
+                    {podeEditar && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {proximos.length > 0 && (
+                          <Select
+                            value=""
+                            onValueChange={(v) =>
+                              mudarStatus.mutate({ id: a.id, status: v as AgendaStatus })
+                            }
+                          >
+                            <SelectTrigger className="w-[168px]">
+                              <SelectValue placeholder="Mudar situação" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {proximos.map((s) => (
+                                <SelectItem key={s.value} value={s.value}>
+                                  {s.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                        <Button variant="outline" onClick={() => abrirEdicao(a)}>
+                          Editar / reagendar
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => excluir.mutate(a.id)}
+                          aria-label="Excluir agendamento"
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              );
+            })
+          )}
         </div>
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form.id ? "Editar agendamento" : "Novo agendamento"}</DialogTitle>
+            <DialogTitle>{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
             <DialogDescription>
-              Defina o horário e vincule cliente, {segmento.rotulo.toLowerCase()}, serviço e
-              responsável. Tudo é opcional, menos data, hora e duração.
+              Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos
+              antes de salvar.
             </DialogDescription>
           </DialogHeader>
 
@@ -453,6 +665,38 @@ function AgendaPage() {
               <p className="text-xs text-muted-foreground">
                 Expediente deste dia:{" "}
                 {descreverDia(expediente, new Date(`${form.dia}T12:00:00`).getDay())}.
+              </p>
+            )}
+
+            <div className="space-y-1.5">
+              <Label>Horários livres</Label>
+              {livres.length === 0 ? (
+                <p className="text-xs text-muted-foreground">
+                  Nenhum horário livre para esta duração neste dia.
+                </p>
+              ) : (
+                <div className="flex flex-wrap gap-1.5">
+                  {livres.slice(0, 24).map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setForm((f) => ({ ...f, hora: h }))}
+                      className={cn(
+                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted",
+                        form.hora === h && "border-primary bg-primary/10 text-primary",
+                      )}
+                    >
+                      {h}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {!conflito.ok && (
+              <p className="flex items-start gap-2 rounded-md bg-destructive/10 p-2 text-xs text-destructive">
+                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {conflito.mensagem}
               </p>
             )}
 
@@ -582,8 +826,126 @@ function AgendaPage() {
             <Button variant="outline" onClick={() => setAberto(false)}>
               Cancelar
             </Button>
-            <Button onClick={() => salvar.mutate(form)} disabled={salvar.isPending}>
+            <Button
+              onClick={() => salvar.mutate(form)}
+              disabled={salvar.isPending || !conflito.ok}
+            >
               {salvar.isPending ? "Salvando…" : "Salvar"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={abertoBloqueio} onOpenChange={setAbertoBloqueio}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Bloquear período</DialogTitle>
+            <DialogDescription>
+              Feriado, reunião, ausência ou férias. Horários bloqueados deixam de aparecer como
+              livres.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid gap-4">
+            <div className="grid grid-cols-3 gap-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="bl-dia">Data</Label>
+                <Input
+                  id="bl-dia"
+                  type="date"
+                  value={formBloqueio.dia}
+                  onChange={(e) => setFormBloqueio((f) => ({ ...f, dia: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bl-ini">Início</Label>
+                <Input
+                  id="bl-ini"
+                  type="time"
+                  value={formBloqueio.inicio}
+                  onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="bl-fim">Fim</Label>
+                <Input
+                  id="bl-fim"
+                  type="time"
+                  value={formBloqueio.fim}
+                  onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Motivo</Label>
+              <Select
+                value={formBloqueio.motivo}
+                onValueChange={(v) => setFormBloqueio((f) => ({ ...f, motivo: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {MOTIVOS_BLOQUEIO.map((m) => (
+                    <SelectItem key={m.value} value={m.value}>
+                      {m.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Aplicar a</Label>
+              <Select
+                value={formBloqueio.responsavelId}
+                onValueChange={(v) => setFormBloqueio((f) => ({ ...f, responsavelId: v }))}
+              >
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value={SEM}>Empresa inteira</SelectItem>
+                  {equipe
+                    .filter((f) => f.ativo)
+                    .map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.nome}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="bl-desc">Descrição</Label>
+              <Input
+                id="bl-desc"
+                value={formBloqueio.descricao}
+                placeholder="Opcional"
+                onChange={(e) => setFormBloqueio((f) => ({ ...f, descricao: e.target.value }))}
+              />
+            </div>
+
+            {afetadosPeloBloqueio > 0 && (
+              <p className="flex items-start gap-2 rounded-md bg-warning/15 p-2 text-xs text-warning-foreground">
+                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                {afetadosPeloBloqueio} agendamento(s) já marcados caem dentro deste período. Eles
+                não serão apagados — reagende ou cancele manualmente.
+              </p>
+            )}
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAbertoBloqueio(false)}>
+              Cancelar
+            </Button>
+            <Button
+              onClick={() => salvarBloqueio.mutate(formBloqueio)}
+              disabled={salvarBloqueio.isPending}
+            >
+              {salvarBloqueio.isPending ? "Salvando…" : "Bloquear"}
             </Button>
           </DialogFooter>
         </DialogContent>

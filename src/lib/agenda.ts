@@ -64,14 +64,61 @@ export function duracaoMin(inicio: string, fim: string) {
   return Math.max(0, Math.round((new Date(fim).getTime() - new Date(inicio).getTime()) / 60000));
 }
 
-/** Agendamentos de um dia (ordenados por horário). */
-export function useAgendamentosDoDia(dia: string, habilitado = true) {
+/** Primeiro dia (domingo) da semana que contém o dia informado. */
+export function inicioDaSemana(dia: string) {
+  const d = new Date(`${dia}T12:00:00`);
+  d.setDate(d.getDate() - d.getDay());
+  return diaISO(d);
+}
+
+export function diasDaSemana(dia: string) {
+  const base = inicioDaSemana(dia);
+  return Array.from({ length: 7 }, (_, i) => somarDias(base, i));
+}
+
+/** Primeiro e último dia do mês do dia informado. */
+export function limitesDoMes(dia: string) {
+  const d = new Date(`${dia}T12:00:00`);
+  const primeiro = new Date(d.getFullYear(), d.getMonth(), 1, 12);
+  const ultimo = new Date(d.getFullYear(), d.getMonth() + 1, 0, 12);
+  return { primeiro: diaISO(primeiro), ultimo: diaISO(ultimo) };
+}
+
+export function somarMeses(dia: string, meses: number) {
+  const d = new Date(`${dia}T12:00:00`);
+  const alvo = new Date(d.getFullYear(), d.getMonth() + meses, 1, 12);
+  const ultimo = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+  alvo.setDate(Math.min(d.getDate(), ultimo));
+  return diaISO(alvo);
+}
+
+export function mesLongoBR(dia: string) {
+  return new Date(`${dia}T12:00:00`).toLocaleDateString("pt-BR", {
+    month: "long",
+    year: "numeric",
+  });
+}
+
+export function dataCurtaBR(dia: string) {
+  return new Date(`${dia}T12:00:00`).toLocaleDateString("pt-BR", {
+    weekday: "short",
+    day: "2-digit",
+    month: "2-digit",
+  });
+}
+
+const limitesISO = (de: string, ate: string) => ({
+  de: new Date(`${de}T00:00:00`).toISOString(),
+  ate: new Date(`${ate}T23:59:59.999`).toISOString(),
+});
+
+/** Agendamentos entre dois dias (inclusive), ordenados por horário. */
+export function useAgendamentosPeriodo(de: string, ate: string, habilitado = true) {
   return useQuery({
-    queryKey: ["agendamentos", dia],
+    queryKey: ["agendamentos", de, ate],
     enabled: habilitado,
     queryFn: async () => {
-      const inicio = new Date(`${dia}T00:00:00`).toISOString();
-      const fim = new Date(`${dia}T23:59:59.999`).toISOString();
+      const { de: inicio, ate: fim } = limitesISO(de, ate);
       const { data, error } = await supabase
         .from("agendamentos")
         .select(CAMPOS)
@@ -83,3 +130,65 @@ export function useAgendamentosDoDia(dia: string, habilitado = true) {
     },
   });
 }
+
+/** Agendamentos de um dia (ordenados por horário). */
+export function useAgendamentosDoDia(dia: string, habilitado = true) {
+  return useAgendamentosPeriodo(dia, dia, habilitado);
+}
+
+export type MotivoBloqueio =
+  | "feriado"
+  | "almoco"
+  | "reuniao"
+  | "ausencia"
+  | "ferias"
+  | "manutencao"
+  | "indisponivel"
+  | "outro";
+
+export const MOTIVOS_BLOQUEIO: { value: MotivoBloqueio; label: string }[] = [
+  { value: "feriado", label: "Feriado" },
+  { value: "almoco", label: "Almoço excepcional" },
+  { value: "reuniao", label: "Reunião" },
+  { value: "ausencia", label: "Ausência" },
+  { value: "ferias", label: "Férias" },
+  { value: "manutencao", label: "Manutenção" },
+  { value: "indisponivel", label: "Horário indisponível" },
+  { value: "outro", label: "Outro motivo" },
+];
+
+export function rotuloMotivo(motivo: string | null) {
+  return MOTIVOS_BLOQUEIO.find((m) => m.value === motivo)?.label ?? "Bloqueio";
+}
+
+export type Bloqueio = {
+  id: string;
+  responsavel_id: string | null;
+  inicio: string;
+  fim: string;
+  motivo: string;
+  descricao: string | null;
+  created_at: string;
+};
+
+const CAMPOS_BLOQUEIO = "id, responsavel_id, inicio, fim, motivo, descricao, created_at";
+
+/** Bloqueios que tocam o período informado. */
+export function useBloqueiosPeriodo(de: string, ate: string, habilitado = true) {
+  return useQuery({
+    queryKey: ["agenda-bloqueios", de, ate],
+    enabled: habilitado,
+    queryFn: async () => {
+      const { de: inicio, ate: fim } = limitesISO(de, ate);
+      const { data, error } = await supabase
+        .from("agenda_bloqueios")
+        .select(CAMPOS_BLOQUEIO)
+        .lt("inicio", fim)
+        .gt("fim", inicio)
+        .order("inicio", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as unknown as Bloqueio[];
+    },
+  });
+}
+

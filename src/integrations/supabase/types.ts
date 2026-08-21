@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      agenda_bloqueios: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          descricao: string | null
+          fim: string
+          id: string
+          inicio: string
+          motivo: string
+          organization_id: string
+          responsavel_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          descricao?: string | null
+          fim: string
+          id?: string
+          inicio: string
+          motivo?: string
+          organization_id: string
+          responsavel_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          descricao?: string | null
+          fim?: string
+          id?: string
+          inicio?: string
+          motivo?: string
+          organization_id?: string
+          responsavel_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_bloqueios_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agenda_bloqueios_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agendamentos: {
         Row: {
           cliente_id: string | null
@@ -1453,6 +1504,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      agendamentos_no_periodo: {
+        Args: { _fim: string; _inicio: string; _responsavel?: string }
+        Returns: number
+      }
+      agendar_horario: {
+        Args: {
+          _cliente_id?: string
+          _fim: string
+          _id?: string
+          _inicio: string
+          _observacao?: string
+          _responsavel_id?: string
+          _servico_id?: string
+          _status?: string
+          _titulo?: string
+          _veiculo_id?: string
+        }
+        Returns: string
+      }
       can_access_org: { Args: { _org: string }; Returns: boolean }
       consumir_tentativa: {
         Args: { _chave: string; _janela: string; _limite: number }
