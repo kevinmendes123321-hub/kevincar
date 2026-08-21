@@ -1,132 +1,49 @@
-# Auditoria — Integração Asaas (Sandbox) no Gestor Pro
+# Asaas Sandbox — Etapa 1: base segura da integração
 
-Somente relatório. Nenhuma migration, função ou alteração de banco foi feita.
+Nada de checkout, cliente, assinatura, botão "Assinar" ou mutação de plano por webhook nesta etapa. Só a fundação.
 
-## 1. O que já existe (e será reaproveitado)
+## 1. Secrets (você precisa cadastrar)
 
-**subscriptions** (1 linha por organização) já tem:
-`organization_id`, `plano` (basico/profissional/premium), `status` (teste/ativa/vencida/suspensa/cancelada), `valor_mensal`, `data_inicio`, `data_vencimento`, `proxima_cobranca`, `teste_fim`, `observacoes`, e — muito relevante — **`provedor`, `provedor_assinatura_id`, `provedor_cliente_id`** (já preparados para gateway, hoje não usados).
+Hoje o projeto tem apenas `LOVABLE_API_KEY` — nenhum secret do Asaas existe. Ao aprovar, o sistema abrirá o formulário seguro de secrets do Lovable (no chat) para você colar os valores; nada vai para código, `.env` versionado ou frontend.
 
-**subscription_history**: `acao`, `plano_anterior/novo`, `status_anterior/novo`, `detalhes`, `admin_user_id`, `admin_email`, `created_at`. Serve como trilha de auditoria do webhook.
+Nomes exatos:
+- `ASAAS_API_KEY` — chave da conta **Sandbox** do Asaas (Asaas Sandbox > Configurações > Integrações > Chave de API).
+- `ASAAS_WEBHOOK_TOKEN` — um valor forte inventado por você; o mesmo será colado no Asaas ao cadastrar o webhook (campo "Token de autenticação").
+- `ASAAS_ENV` — não precisa cadastrar: o código assume `sandbox` por padrão e só usa produção se a variável existir com o valor `production`.
 
-**assinatura_pagamentos**: `valor`, `data_pagamento`, `competencia`, `plano`, `forma`, `observacao`, `registrado_por`. Hoje é preenchida manualmente pelo Super Admin e alimenta a receita do mês em `/assinantes`. Pode receber os pagamentos confirmados pelo Asaas automaticamente.
+## 2. Cliente HTTP (novo arquivo `src/lib/asaas.server.ts`)
 
-**organizations**: `nome`, `responsavel`, `email`, `telefone`, `cnpj_digitos`, `cpf_digitos`, `documento_tipo` — exatamente os dados que o Asaas exige para criar um customer (nome, e-mail, cpfCnpj, telefone).
+Módulo server-only (bloqueado no bundle do navegador pelo sufixo `.server`):
+- Base URL escolhida por `ASAAS_ENV`: sandbox `https://api-sandbox.asaas.com/v3`, produção `https://api.asaas.com/v3`.
+- `ASAAS_API_KEY` lida somente dentro das funções, nunca no escopo do módulo, nunca logada (mensagens de erro mostram só método, caminho e status).
+- Header `access_token`, `Content-Type: application/json` e `User-Agent` do Gestor Pro.
+- Timeout de 15s via `AbortSignal.timeout`, com erro claro.
+- Tratamento uniforme: 2xx retorna JSON tipado; 4xx transforma o array `errors` do Asaas em mensagem legível; 5xx e timeout viram erro "serviço indisponível"; corpo não-JSON vira "resposta inválida do Asaas".
+- Helpers genéricos `asaasGet/asaasPost/asaasDelete` e um `asaasConfigurado()` para checar se a chave existe — sem nenhuma chamada de cobrança.
 
-**Regra de acesso já pronta**: `plano_efetivo()` (teste válido = premium, ativa = plano contratado, resto = nada) + `org_tem_recurso()` + `org_ativa()` nas RLS. **Nada disso precisa mudar**: basta o webhook escrever `status`/`plano` corretos e o acesso se ajusta sozinho.
+## 3. Preços oficiais (novo arquivo `src/lib/precos.server.ts`)
 
-**Fluxo atual de cadastro** (`onboarding.functions.ts`): cria usuário → organização → membro owner → `subscriptions` com `status='teste'`, `plano='basico'`, `valor_mensal=0`, `teste_fim = hoje+3` → registra em `subscription_history`. O teste vale como Premium via `plano_efetivo`.
+Fonte única no servidor: básico 39,90 · profissional 69,90 · premium 99,90, com função `valorDoPlano(plano)`. O frontend só poderá mandar `basico | profissional | premium`; o valor nunca vem do cliente. Os textos da landing continuam como estão (nenhuma alteração visual).
 
-**Ações administrativas existentes** (`assinaturas.functions.ts`, todas exigindo super admin): `acaoAssinatura` (ativar/suspender/cancelar/renovar +N meses), `editarAssinante`, `arquivarAssinante`, `registrarPagamento`. A lógica de renovação (`somarMeses`, atualiza `data_vencimento` + `proxima_cobranca` + status ativa) é exatamente o que o webhook de pagamento confirmado deve reutilizar.
+## 4. Migration (1 migration)
 
-**Não existe hoje**: nenhuma integração de pagamento, nenhuma rota `src/routes/api/`, nenhum secret de gateway, nenhum campo de valor de plano no código do backend (preços só na landing).
+Em `subscriptions` (só se ainda não existirem): `metodo_pagamento`, `status_pagamento`, `ultimo_pagamento_em`, `cancelada_em`. Os campos `provedor`, `provedor_cliente_id` e `provedor_assinatura_id` já existem e serão reaproveitados.
 
-## 2. O que falta (campos novos)
+Em `assinatura_pagamentos`: `provedor_pagamento_id` e `status`, com índice UNIQUE parcial em `provedor_pagamento_id` (quando não nulo) — base da idempotência.
 
-Reaproveitando os campos de provedor, o mínimo necessário é:
+Nova tabela `asaas_webhook_eventos`: `id`, `event_id` (UNIQUE), `evento`, `payload jsonb`, `recebido_em`, `processado_em`, `erro`. RLS ativa; leitura apenas para o administrador geral (`is_super_admin`); gravação exclusiva do backend (service role). Usuário comum não enxerga nada.
 
-Em `subscriptions`:
-- `provedor` = `'asaas'`, `provedor_cliente_id` = customer id, `provedor_assinatura_id` = subscription id — **já existem**.
-- Novos: `metodo_pagamento` (`CREDIT_CARD` | `PIX` | `BOLETO`), `status_pagamento` (pendente/confirmado/vencido/falhou), `ultimo_pagamento_em` (date), `cancelada_em` (timestamptz, opcional — hoje só existe status).
+## 5. Compatibilidade com o checkout recorrente hospedado
 
-Em `assinatura_pagamentos`:
-- `provedor_pagamento_id` (id da cobrança no Asaas) com **UNIQUE** — é a chave de idempotência natural.
-- `status` da cobrança (opcional; hoje a tabela só guarda pagamento efetivado).
+O cliente HTTP e os preços já ficam prontos para, na Etapa 2, criar customer + checkout hospedado com `chargeTypes: ["RECURRENT"]`, ciclo mensal e cartão/Pix — sem que dados de cartão passem pelo Gestor Pro.
 
-Nova tabela (recomendada) `asaas_webhook_eventos`: `event_id` (UNIQUE), `evento`, `payload jsonb`, `recebido_em`, `processado_em`, `erro`. Garante idempotência e permite reprocessar.
+## O que NÃO será feito agora
 
-Não é preciso guardar `asaas_payment_id` em `subscriptions` — ele pertence à linha de pagamento.
+Checkout, criação de customer/assinatura, botão "Assinar", página "Meu plano", cobrança, cancelamento automático e webhook alterando assinaturas. Nenhuma cobrança será criada; tudo permanece em Sandbox.
 
-Tabela de preços: hoje os valores (39,90 / 69,90 / 99,90) só existem na landing. Deve virar uma constante compartilhada no servidor para não divergir do valor cobrado.
+## Resumo técnico
 
-## 3. Onde o Asaas entra no cadastro
-
-O fluxo atual não muda:
-
-```text
-criar conta -> org + owner + subscriptions(teste, teste_fim=+3d)  [inalterado]
-       |
-       v
-usuário escolhe plano (tela nova "Assinar")
-       |
-       v
-backend: garante customer no Asaas (usa organizations.email/cpf_digitos/cnpj_digitos)
-         cria assinatura recorrente -> salva provedor_* em subscriptions
-         status continua 'teste' até o primeiro pagamento confirmar
-       |
-       v
-webhook PAYMENT_CONFIRMED/RECEIVED -> status='ativa', plano=escolhido,
-         valor_mensal, data_vencimento/proxima_cobranca = nextDueDate,
-         insere assinatura_pagamentos + subscription_history
-```
-
-O upgrade/downgrade de quem já paga segue o mesmo caminho (atualizar a assinatura no Asaas em vez de criar).
-
-## 4. Cobrança recorrente — opção recomendada
-
-Asaas tem dois caminhos:
-- **`POST /v3/subscriptions` com dados de cartão** — exige capturar o cartão no seu frontend (PCI, risco alto). Descartar.
-- **Checkout/link hospedado do Asaas** (ou assinatura criada pela API com `billingType` e o cliente pagando na fatura hospedada `invoiceUrl`) — o cartão nunca toca o Gestor Pro. **Recomendado.**
-
-Recomendação: criar a assinatura pela API (define ciclo `MONTHLY`, valor, `nextDueDate`) e redirecionar o cliente para a `invoiceUrl` da primeira cobrança. A recorrência fica sob controle do Asaas; nosso sistema só reage a webhooks.
-
-## 5. Cartão x Pix
-
-- **Cartão de crédito**: recorrência real. Após a primeira tokenização feita na página do Asaas, as próximas mensalidades são cobradas automaticamente. Renovação silenciosa via webhook.
-- **Pix**: não existe débito automático. A assinatura gera uma nova cobrança Pix a cada mês e o cliente precisa pagar manualmente. É preciso notificar (e-mail/WhatsApp) e tolerar atraso.
-- `billingType: UNDEFINED` deixa o cliente escolher entre Pix/boleto/cartão na fatura — bom para o lançamento.
-
-Consequência prática: para Pix, `status_pagamento='pendente'` até o webhook confirmar, e a suspensão por vencimento precisa de carência.
-
-## 6. Webhook
-
-Uma única rota pública: `src/routes/api/public/asaas-webhook.ts` (POST). Não é edge function do Supabase — o padrão do projeto é rota TanStack.
-
-Eventos a tratar: `PAYMENT_CONFIRMED`, `PAYMENT_RECEIVED`, `PAYMENT_OVERDUE`, `PAYMENT_DELETED`, `PAYMENT_REFUNDED`, `PAYMENT_CREATED` (opcional), `SUBSCRIPTION_CREATED`, `SUBSCRIPTION_UPDATED`, `SUBSCRIPTION_DELETED`. Os nomes exatos devem ser reconferidos na doc vigente do Asaas antes de codar; eventos desconhecidos devem ser apenas registrados e respondidos com 200.
-
-Autenticação: o Asaas envia o header `asaas-access-token` com um valor que nós definimos no painel — comparar com um secret. Sem assinatura HMAC, então o token é a única barreira; responder 401 se não bater.
-
-## 7. Reação a cada evento
-
-- **Pagamento confirmado/recebido**: localizar org por `provedor_assinatura_id` (fallback `provedor_cliente_id`) → `status='ativa'`, `plano` do plano pago, `valor_mensal`, `data_vencimento`/`proxima_cobranca` = próxima data → inserir em `assinatura_pagamentos` (idempotente) → `subscription_history` ação `pagamento`.
-- **Vencido**: **não bloquear na hora**. O sistema já bloqueia quando `status` é `vencida`. Proposta: marcar `status_pagamento='vencido'` imediatamente e só mudar `status` para `vencida` após carência (ex.: 3 dias) — coerente com Pix manual.
-- **Cancelamento pelo cliente / assinatura excluída**: `status='cancelada'`, registrar histórico. Nada é apagado (regra já vigente: downgrade/cancelamento não apaga dados).
-- **Cobrança falhou (cartão recusado)**: manter ativa, marcar `status_pagamento='falhou'`, deixar o Asaas retentar; só vencer no `PAYMENT_OVERDUE` + carência.
-- **Estorno**: registrar histórico e reverter `status_pagamento`.
-
-## 8. Segurança
-
-Secrets no backend apenas: `ASAAS_API_KEY`, `ASAAS_ENV` (`sandbox`/`production`) e `ASAAS_WEBHOOK_TOKEN`. Base URL derivada do env: sandbox `https://api-sandbox.asaas.com/v3`, produção `https://api.asaas.com/v3`. Ler sempre dentro do `.handler()`, nunca em escopo de módulo, nunca com prefixo `VITE_`.
-
-Riscos a mitigar: valor do plano vindo do frontend (deve vir de constante do servidor); webhook sem validação de token; usar `supabaseAdmin` no webhook (necessário, pois não há sessão) exige validar rigorosamente a origem; log de payload contendo dados pessoais — armazenar sem dados de cartão.
-
-## 9. Idempotência
-
-- UNIQUE em `asaas_webhook_eventos.event_id` → se já existe, responder 200 e sair.
-- UNIQUE em `assinatura_pagamentos.provedor_pagamento_id` → o mesmo pagamento nunca entra duas vezes na receita.
-- Renovação por **data absoluta** (`nextDueDate` vindo do Asaas), nunca `vencimento + 1 mês`, para que reprocessar não empurre a data.
-- Escrita de status/plano é idempotente por natureza (set, não incremento).
-
-## 10. Super Admin /assinantes
-
-Já mostra: plano, status, vencimento, usuários, receita do mês, histórico, pagamentos, ações manuais (ativar/suspender/cancelar/renovar/registrar pagamento/arquivar).
-
-Faltaria acrescentar: status de pagamento, forma de pagamento, ID do cliente e da assinatura Asaas (com link para o painel Asaas), origem do pagamento (manual x Asaas) e um indicador de webhook com erro. As ações manuais devem continuar existindo como escape hatch.
-
-## Resumo de esforço
-
-- **Migrations: 2** — (1) colunas novas em `subscriptions` + `assinatura_pagamentos` e tabela `asaas_webhook_eventos` com GRANTs/RLS; (2) ajustes finos após o primeiro teste real do webhook.
-- **Rotas/funções de servidor: 1 rota pública** (webhook) + **1 arquivo de server functions** (`assinatura-asaas.functions.ts`: criar/garantir customer, criar assinatura, gerar link de pagamento, cancelar, sincronizar) + 1 módulo `.server.ts` com o cliente HTTP do Asaas. Nenhuma edge function Supabase.
-
-## Ordem ideal de implementação
-
-1. Secrets no backend + cliente HTTP do Asaas (sandbox) e constante de preços no servidor.
-2. Migration das colunas/tabela de eventos.
-3. Server function "assinar plano" (customer + subscription + link de pagamento).
-4. Rota do webhook com validação de token e idempotência (só logando, sem alterar plano).
-5. Ativar as mutações de plano no webhook (confirmado, vencido, cancelado).
-6. Tela do cliente "Meu plano / Assinar".
-7. Campos Asaas no painel `/assinantes`.
-8. Regra de carência para vencimento e teste ponta a ponta no sandbox.
-
-Aguardo aprovação antes de qualquer implementação.
+- Migration: 1
+- Arquivos novos: `src/lib/asaas.server.ts`, `src/lib/precos.server.ts`
+- Arquivos alterados: nenhum
+- Secrets esperados: `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` (e opcionalmente `ASAAS_ENV`)
