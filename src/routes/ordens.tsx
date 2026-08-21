@@ -273,6 +273,8 @@ function ServicosPage() {
   const reconciliar = useServerFn(reconciliarEstoqueOS);
   const { contexto, temRecurso, pode } = useAcesso();
   const podeFinanceiro = pode("financeiro.ver");
+  // Sem "financeiro.ver" os valores não são lidos do banco; não exibimos zeros falsos.
+  const money = (v: number) => (podeFinanceiro ? brl(v) : "—");
   const temEquipe = temRecurso("equipe");
   const temEstoque = temRecurso("estoque");
   const temAnexos = temRecurso("anexos_os");
@@ -1481,24 +1483,24 @@ function ServicosPage() {
               <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Mão de obra</span>
-                  <span className="tabular-nums">{brl(valorMaoObra)}</span>
+                  <span className="tabular-nums">{money(valorMaoObra)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Peças / produtos</span>
-                  <span className="tabular-nums">{brl(valorPecas)}</span>
+                  <span className="tabular-nums">{money(valorPecas)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Valor do scanner</span>
-                  <span className="tabular-nums">{brl(valorScanner)}</span>
+                  <span className="tabular-nums">{money(valorScanner)}</span>
                 </div>
                 <div className="flex justify-between border-t pt-1 font-bold">
                   <span>Total do lançamento</span>
-                  <span className="tabular-nums">{brl(totalLancamento)}</span>
+                  <span className="tabular-nums">{money(totalLancamento)}</span>
                 </div>
                 {custoPecas > 0 && (
                   <div className="flex justify-between border-t pt-1 text-xs text-muted-foreground">
                     <span>Lucro estimado (uso interno)</span>
-                    <span className="tabular-nums">{brl(lucroEstimado)}</span>
+                    <span className="tabular-nums">{money(lucroEstimado)}</span>
                   </div>
                 )}
               </div>
@@ -1557,9 +1559,13 @@ function ServicosPage() {
 
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Kpi icon={Wallet} label="Total faturado" valor={brl(total)} tone="default" />
-        <Kpi icon={CheckCircle2} label="Recebido" valor={brl(recebido)} tone="success" />
-        <Kpi icon={AlertCircle} label="Pendente" valor={brl(pendente)} tone="danger" />
+        {podeFinanceiro && (
+          <>
+            <Kpi icon={Wallet} label="Total faturado" valor={brl(total)} tone="default" />
+            <Kpi icon={CheckCircle2} label="Recebido" valor={brl(recebido)} tone="success" />
+            <Kpi icon={AlertCircle} label="Pendente" valor={brl(pendente)} tone="danger" />
+          </>
+        )}
         <Kpi icon={Wrench} label="Serviços" valor={String(dados.length)} tone="default" />
       </div>
 
@@ -1714,7 +1720,7 @@ function ServicosPage() {
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
-                        {brl(grupo.itens.reduce((s, i) => s + i.valor, 0))}
+                        {money(grupo.itens.reduce((s, i) => s + i.valor, 0))}
                       </TableCell>
                       <TableCell />
                     </TableRow>
@@ -1769,12 +1775,12 @@ function ServicosPage() {
                             <StatusBadge status={item.status ?? ""} />
                           )}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{brl(servicoValor)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{money(servicoValor)}</TableCell>
                         <TableCell className="text-muted-foreground">
                           {item.usouScanner ? "Sim" : "Não"}
                         </TableCell>
-                        <TableCell className="text-right tabular-nums">{brl(scanner)}</TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">{brl(item.valor)}</TableCell>
+                        <TableCell className="text-right tabular-nums">{money(scanner)}</TableCell>
+                        <TableCell className="text-right font-semibold tabular-nums">{money(item.valor)}</TableCell>
                         <TableCell className="text-right">
                           <div className="inline-flex items-center gap-2">
                             <span

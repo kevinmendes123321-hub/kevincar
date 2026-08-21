@@ -54,7 +54,7 @@ export const Route = createFileRoute("/veiculos")({
   component: VeiculosPage,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brlBase = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const dataBr = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split("-");
