@@ -449,6 +449,13 @@ function AgendaPage() {
               </div>
             </div>
 
+            {expediente.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Expediente deste dia:{" "}
+                {descreverDia(expediente, new Date(`${form.dia}T12:00:00`).getDay())}.
+              </p>
+            )}
+
             <div className="space-y-1.5">
               <Label>Cliente</Label>
               <Select
