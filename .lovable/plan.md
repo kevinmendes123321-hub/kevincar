@@ -6,8 +6,10 @@ Escopo fechado na Etapa 2A. Nada da Etapa 2B (histórico consolidado, busca glob
 
 Sobre a tabela `veiculos`, que continua sendo a tabela única de itens atendidos:
 
+- **Verificação prévia obrigatória**: a migration começa checando placas repetidas dentro da mesma oficina. Se houver qualquer conflito, ela é abortada e lista os registros conflitantes — nada é apagado, alterado ou unido automaticamente. (Consulta já executada agora: nenhum conflito encontrado.)
 - `placa` passa a aceitar NULL; placas vazias existentes viram NULL.
 - Novas colunas opcionais: `tipo_item` (texto, padrão `carro`), `cliente_id` (FK → `clientes.id`, `ON DELETE SET NULL`), `nome_item`, `identificador`, `km` (numérico), `atributos` (JSONB, padrão `{}`).
+- Validações: `tipo_item` só aceita `carro`, `moto`, `bicicleta` ou `outro`; `km`, quando preenchido, não pode ser negativo.
 - Registros antigos ficam com `tipo_item = 'carro'` — só para compatibilidade.
 - Remoção do índice `veiculos_placa_key` (UNIQUE global) e criação de um índice único parcial por oficina: `(organization_id, upper(regexp_replace(placa,'[^A-Za-z0-9]','','g')))` apenas quando a placa não é nula/vazia. Assim duas oficinas podem ter a mesma placa e a mesma oficina não duplica.
 
@@ -17,7 +19,8 @@ Sobre `lancamentos`:
 - Colunas de texto atuais (`placa`, `veiculo`, `servico`, `descricao`) permanecem intactas — os ~143 registros históricos continuam sendo lidos por elas.
 - Nenhum UPDATE de dados históricos, nenhuma tentativa de casar registros antigos por nome. Ficam exatamente como estão.
 
-Isolamento entre oficinas: as FKs não bastam, então entram duas triggers `BEFORE INSERT OR UPDATE` que rejeitam `cliente_id`/`veiculo_id` de outra organização. RLS, `organization_id`, triggers `set_org_id` e políticas atuais não são tocados.
+Isolamento e coerência: as FKs não bastam, então entram duas triggers `BEFORE INSERT OR UPDATE`. Elas rejeitam `cliente_id`/`veiculo_id` de outra organização e, quando o item já tem `cliente_id` definido, exigem que o cliente do lançamento seja exatamente esse — não é possível lançar o item de um cliente em nome de outro. RLS, `organization_id`, triggers `set_org_id` e políticas atuais não são tocados.
+
 
 ## 2. Segmentos e rótulos
 
