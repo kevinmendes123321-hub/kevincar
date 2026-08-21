@@ -27,24 +27,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
+import { configSegmento, rotuloItem } from "@/lib/segmento-item";
 
 type Veiculo = Tables<"veiculos">;
 
 export const Route = createFileRoute("/veiculos")({
   head: () => ({
     meta: [
-      { title: "Veículos | Kevin Car" },
+      { title: "Veículos e itens | Kevin Car" },
       {
         name: "description",
         content:
-          "Cadastro de veículos da oficina com leitura automática de placa por foto, dados do veículo e histórico de serviços.",
+          "Cadastro de veículos, motos, bicicletas e equipamentos atendidos, com leitura opcional de placa por foto e histórico de serviços.",
       },
-      { property: "og:title", content: "Veículos | Kevin Car" },
+      { property: "og:title", content: "Veículos e itens | Kevin Car" },
       {
         property: "og:description",
-        content: "Leia a placa pela câmera e cadastre o veículo automaticamente.",
+        content: "Cadastre o que você atende: carro, moto, bicicleta ou equipamento.",
       },
     ],
   }),
@@ -59,6 +61,9 @@ const dataBr = (iso: string) => {
 };
 
 function VeiculosPage() {
+  const { contexto } = useAcesso();
+  const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
+
   const [aberto, setAberto] = useState(false);
   const [busca, setBusca] = useState("");
   const [detalhe, setDetalhe] = useState<Veiculo | null>(null);
@@ -78,13 +83,15 @@ function VeiculosPage() {
   });
 
   const { data: servicos = [] } = useQuery({
-    queryKey: ["servicos-veiculo", detalhe?.placa],
-    enabled: Boolean(detalhe?.placa),
+    queryKey: ["servicos-veiculo", detalhe?.id, detalhe?.placa],
+    enabled: Boolean(detalhe),
     queryFn: async () => {
+      const filtros = [`veiculo_id.eq.${detalhe!.id}`];
+      if (detalhe!.placa) filtros.push(`placa.eq.${detalhe!.placa}`);
       const { data, error } = await supabase
         .from("lancamentos")
         .select("id, data, descricao, servico, valor, valor_scanner, usou_scanner, pago")
-        .eq("placa", detalhe!.placa)
+        .or(filtros.join(","))
         .order("data", { ascending: false });
       if (error) throw error;
       return data ?? [];
@@ -103,10 +110,10 @@ function VeiculosPage() {
     if (!excluindo) return;
     const { error } = await supabase.from("veiculos").delete().eq("id", excluindo.id);
     if (error) {
-      toast.error("Não foi possível excluir o veículo");
+      toast.error("Não foi possível excluir o cadastro");
       return;
     }
-    toast.success("Veículo excluído");
+    toast.success("Cadastro excluído");
     setExcluindo(null);
     setDetalhe(null);
     void refetch();
@@ -115,48 +122,60 @@ function VeiculosPage() {
   const termo = busca.trim().toLowerCase();
   const filtrados = termo
     ? veiculos.filter((v) =>
-        [v.placa, v.marca, v.modelo, v.cliente].some((c) => (c ?? "").toLowerCase().includes(termo)),
+        [v.placa, v.marca, v.modelo, v.cliente, v.nome_item, v.identificador].some((c) =>
+          (c ?? "").toLowerCase().includes(termo),
+        ),
       )
     : veiculos;
 
-  const infos = (v: Veiculo) =>
-    [
+  const infos = (v: Veiculo) => {
+    const attrs = (v.atributos ?? {}) as Record<string, unknown>;
+    const base: { label: string; valor: string | null }[] = [
       { label: "Marca", valor: v.marca },
       { label: "Modelo", valor: v.modelo },
       { label: "Ano", valor: v.ano ? String(v.ano) : null },
       { label: "Cor", valor: v.cor },
+      { label: "Placa", valor: v.placa },
+      { label: "Identificador", valor: v.identificador },
+      { label: "Quilometragem", valor: v.km != null ? String(v.km) : null },
       { label: "Combustível", valor: v.combustivel },
-      { label: "Categoria", valor: v.categoria },
       { label: "Chassi", valor: v.chassi },
       { label: "Renavam", valor: v.renavam },
       { label: "Município", valor: v.municipio },
       { label: "UF", valor: v.uf },
       { label: "Cliente", valor: v.cliente },
-    ] as const;
+    ];
+    for (const [k, val] of Object.entries(attrs)) {
+      if (val != null && String(val).trim()) base.push({ label: k, valor: String(val) });
+    }
+    return base.filter((i) => i.valor);
+  };
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Veículos"
-        subtitle={`${veiculos.length} veículos cadastrados`}
+        title={cfg.rotuloPlural}
+        subtitle={`${veiculos.length} cadastrados`}
         actions={
           <div className="flex gap-2">
+            {cfg.usaPlaca && (
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setEditando(null);
+                  setAberto(true);
+                }}
+              >
+                <ScanLine /> Ler placa
+              </Button>
+            )}
             <Button
-              variant="outline"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
               }}
             >
-              <ScanLine /> Ler placa
-            </Button>
-            <Button
-              onClick={() => {
-                setEditando(null);
-                setAberto(true);
-              }}
-            >
-              <Plus /> Novo veículo
+              <Plus /> Novo {cfg.rotulo.toLowerCase()}
             </Button>
           </div>
         }
@@ -167,7 +186,7 @@ function VeiculosPage() {
         <Input
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por placa, modelo ou cliente"
+          placeholder="Buscar por placa, nome, modelo ou cliente"
           className="pl-9"
         />
       </div>
@@ -179,10 +198,10 @@ function VeiculosPage() {
               <Car className="h-6 w-6 text-muted-foreground" />
             </span>
             <p className="text-sm text-muted-foreground">
-              Nenhum veículo cadastrado. Use "Ler placa" para cadastrar pela foto.
+              Nenhum cadastro ainda. {cfg.usaPlaca ? 'Use "Ler placa" para cadastrar pela foto.' : ""}
             </p>
             <Button onClick={() => setAberto(true)}>
-              <ScanLine /> Ler placa
+              <Plus /> Novo {cfg.rotulo.toLowerCase()}
             </Button>
           </CardContent>
         </Card>
@@ -200,7 +219,7 @@ function VeiculosPage() {
                     <Car className="h-5 w-5" />
                   </span>
                   <div>
-                    <p className="font-bold tracking-wide text-foreground">{v.placa}</p>
+                    <p className="font-bold tracking-wide text-foreground">{rotuloItem(v)}</p>
                     <p className="text-sm text-muted-foreground">
                       {[v.marca, v.modelo].filter(Boolean).join(" ") || "Sem modelo informado"}
                     </p>
@@ -217,8 +236,10 @@ function VeiculosPage() {
                     <dd className="text-sm font-semibold">{v.cor ?? "—"}</dd>
                   </div>
                   <div className="rounded-lg bg-muted p-2">
-                    <dt className="text-[11px] text-muted-foreground">UF</dt>
-                    <dd className="text-sm font-semibold">{v.uf ?? "—"}</dd>
+                    <dt className="text-[11px] text-muted-foreground">
+                      {v.placa ? "Placa" : "Tipo"}
+                    </dt>
+                    <dd className="text-sm font-semibold">{v.placa ?? v.tipo_item ?? "—"}</dd>
                   </div>
                 </dl>
 
@@ -227,7 +248,12 @@ function VeiculosPage() {
                 )}
 
                 <div className="mt-4 flex gap-2">
-                  <Button variant="outline" size="sm" className="flex-1" onClick={() => setDetalhe(v)}>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="flex-1"
+                    onClick={() => setDetalhe(v)}
+                  >
                     <Wrench /> Detalhes
                   </Button>
                   <Button
@@ -237,7 +263,7 @@ function VeiculosPage() {
                       setEditando(v);
                       setAberto(true);
                     }}
-                    aria-label={`Alterar veículo ${v.placa}`}
+                    aria-label={`Alterar ${rotuloItem(v)}`}
                   >
                     <Pencil />
                   </Button>
@@ -245,7 +271,7 @@ function VeiculosPage() {
                     variant="destructive"
                     size="sm"
                     onClick={() => setExcluindo(v)}
-                    aria-label={`Excluir veículo ${v.placa}`}
+                    aria-label={`Excluir ${rotuloItem(v)}`}
                   >
                     <Trash2 />
                   </Button>
@@ -259,10 +285,10 @@ function VeiculosPage() {
       <Dialog open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{detalhe?.placa}</DialogTitle>
+            <DialogTitle>{detalhe ? rotuloItem(detalhe) : ""}</DialogTitle>
             <DialogDescription>
               {[detalhe?.marca, detalhe?.modelo].filter(Boolean).join(" ") ||
-                "Dados do veículo e serviços realizados"}
+                "Dados do cadastro e serviços realizados"}
             </DialogDescription>
           </DialogHeader>
 
@@ -271,8 +297,8 @@ function VeiculosPage() {
               <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {infos(detalhe).map((i) => (
                   <div key={i.label} className="rounded-lg bg-muted p-3">
-                    <dt className="text-[11px] text-muted-foreground">{i.label}</dt>
-                    <dd className="text-sm font-semibold break-words">{i.valor || "—"}</dd>
+                    <dt className="text-[11px] text-muted-foreground capitalize">{i.label}</dt>
+                    <dd className="text-sm font-semibold break-words">{i.valor}</dd>
                   </div>
                 ))}
               </dl>
@@ -292,12 +318,15 @@ function VeiculosPage() {
 
                 {servicos.length === 0 ? (
                   <p className="mt-3 text-sm text-muted-foreground">
-                    Nenhum serviço lançado para esta placa.
+                    Nenhum serviço lançado para este cadastro.
                   </p>
                 ) : (
                   <ul className="mt-3 space-y-2 text-sm">
                     {servicos.map((s) => (
-                      <li key={s.id} className="flex justify-between gap-3 border-b border-border pb-2 last:border-0">
+                      <li
+                        key={s.id}
+                        className="flex justify-between gap-3 border-b border-border pb-2 last:border-0"
+                      >
                         <span className="text-muted-foreground">
                           {dataBr(s.data)} · {s.servico || s.descricao}
                           {s.usou_scanner ? " · scanner" : ""}
@@ -320,7 +349,7 @@ function VeiculosPage() {
                     setAberto(true);
                   }}
                 >
-                  <Pencil /> Alterar veículo
+                  <Pencil /> Alterar cadastro
                 </Button>
                 <Button variant="destructive" onClick={() => setExcluindo(detalhe)}>
                   <Trash2 /> Excluir
@@ -334,9 +363,11 @@ function VeiculosPage() {
       <AlertDialog open={Boolean(excluindo)} onOpenChange={(v) => !v && setExcluindo(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Excluir veículo {excluindo?.placa}?</AlertDialogTitle>
+            <AlertDialogTitle>
+              Excluir {excluindo ? rotuloItem(excluindo) : ""}?
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              O cadastro do veículo será removido. Os lançamentos de serviço continuam salvos.
+              O cadastro será removido. Os lançamentos de serviço continuam salvos.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -352,6 +383,7 @@ function VeiculosPage() {
           setAberto(v);
           if (!v) setEditando(null);
         }}
+        segmento={contexto?.organizacao_segmento ?? null}
         veiculoInicial={editando}
         onSalvo={() => void refetch()}
       />

@@ -302,6 +302,7 @@ export type Database = {
       }
       lancamentos: {
         Row: {
+          cliente_id: string | null
           created_at: string
           data: string
           desconto: number
@@ -317,8 +318,10 @@ export type Database = {
           valor: number
           valor_scanner: number
           veiculo: string | null
+          veiculo_id: string | null
         }
         Insert: {
+          cliente_id?: string | null
           created_at?: string
           data?: string
           desconto?: number
@@ -334,8 +337,10 @@ export type Database = {
           valor?: number
           valor_scanner?: number
           veiculo?: string | null
+          veiculo_id?: string | null
         }
         Update: {
+          cliente_id?: string | null
           created_at?: string
           data?: string
           desconto?: number
@@ -351,13 +356,28 @@ export type Database = {
           valor?: number
           valor_scanner?: number
           veiculo?: string | null
+          veiculo_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "lancamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "lancamentos_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
             referencedColumns: ["id"]
           },
         ]
@@ -751,62 +771,87 @@ export type Database = {
       veiculos: {
         Row: {
           ano: number | null
+          atributos: Json
           categoria: string | null
           chassi: string | null
           cliente: string | null
+          cliente_id: string | null
           combustivel: string | null
           cor: string | null
           created_at: string
           id: string
+          identificador: string | null
+          km: number | null
           marca: string | null
           modelo: string | null
           municipio: string | null
+          nome_item: string | null
           observacoes: string | null
           organization_id: string
-          placa: string
+          placa: string | null
           renavam: string | null
+          tipo_item: string
           uf: string | null
           updated_at: string
         }
         Insert: {
           ano?: number | null
+          atributos?: Json
           categoria?: string | null
           chassi?: string | null
           cliente?: string | null
+          cliente_id?: string | null
           combustivel?: string | null
           cor?: string | null
           created_at?: string
           id?: string
+          identificador?: string | null
+          km?: number | null
           marca?: string | null
           modelo?: string | null
           municipio?: string | null
+          nome_item?: string | null
           observacoes?: string | null
           organization_id?: string
-          placa: string
+          placa?: string | null
           renavam?: string | null
+          tipo_item?: string
           uf?: string | null
           updated_at?: string
         }
         Update: {
           ano?: number | null
+          atributos?: Json
           categoria?: string | null
           chassi?: string | null
           cliente?: string | null
+          cliente_id?: string | null
           combustivel?: string | null
           cor?: string | null
           created_at?: string
           id?: string
+          identificador?: string | null
+          km?: number | null
           marca?: string | null
           modelo?: string | null
           municipio?: string | null
+          nome_item?: string | null
           observacoes?: string | null
           organization_id?: string
-          placa?: string
+          placa?: string | null
           renavam?: string | null
+          tipo_item?: string
           uf?: string | null
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "veiculos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "veiculos_organization_id_fkey"
             columns: ["organization_id"]
