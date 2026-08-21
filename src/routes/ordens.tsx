@@ -879,7 +879,13 @@ function ServicosPage() {
                 </Button>
                 <Button
                   onClick={() => setEtapa(2)}
-                  disabled={!form.placa.trim() && !form.veiculo.trim()}
+                  disabled={
+                    !form.placa.trim() &&
+                    !form.veiculo.trim() &&
+                    !form.modelo.trim() &&
+                    !form.marca.trim()
+                  }
+
                 >
                   Continuar para o serviço
                 </Button>
