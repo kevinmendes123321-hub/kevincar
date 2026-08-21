@@ -15,7 +15,7 @@ export const Route = createFileRoute("/emergencia/$token")({
       { title: "Acompanhar chamado | Gestor Pro" },
       {
         name: "description",
-        content: "Acompanhe o status do seu chamado emergencial do Gestor Pro.",
+        content: "Acompanhe o status do seu chamado emergencial.",
       },
       { property: "og:title", content: "Acompanhar chamado | Gestor Pro" },
       {
