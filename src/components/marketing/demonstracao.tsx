@@ -38,7 +38,7 @@ function Moldura({
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div className={className ? `min-w-0 ${className}` : "min-w-0"}>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
         <div className="flex items-center gap-1.5 border-b border-border bg-muted/60 px-3 py-2">
           <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" aria-hidden />
