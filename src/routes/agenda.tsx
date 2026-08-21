@@ -192,7 +192,10 @@ function AgendaPage() {
           .eq("id", dados.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("agendamentos").insert(registro);
+        // organization_id é preenchido pelo gatilho set_org_id no banco
+        const { error } = await supabase
+          .from("agendamentos")
+          .insert(registro as unknown as never);
         if (error) throw error;
       }
     },
