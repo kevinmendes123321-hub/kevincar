@@ -77,9 +77,10 @@ Consequências diretas:
 - **OS cancelada/recusada**: alvo vira zero em tudo e o estoque volta integralmente.
 - **OS reaberta**: baixa novamente, pois o alvo volta a ser positivo.
 - **OS excluída**: estorno total antes do delete.
-- Estoque pode ficar negativo? Por padrão a baixa é **permitida com aviso** (a peça foi usada de fato); a tela mostra o produto zerado/negativo em destaque. Bloquear travaria o trabalho da oficina.
+- **Estoque negativo é proibido nesta versão.** Antes de efetivar qualquer saída, o saldo é validado. Faltando quantidade, a operação inteira é abortada (nenhuma movimentação parcial) e o erro nomeia o produto, o disponível e o necessário — ex.: "Pastilha de freio: disponível 2, necessário 5". Não haverá configuração para liberar negativo.
 
-Tudo isso roda numa função de servidor (`createServerFn` autenticado) e não no cliente, para que o cálculo não dependa do navegador.
+**Transação e concorrência.** A reconciliação roda inteira dentro de uma função de banco `SECURITY DEFINER` (`public.reconciliar_estoque_os`), chamada por RPC a partir de uma função de servidor autenticada. Dentro dela, na mesma transação e nesta ordem: `SELECT ... FOR UPDATE` nas linhas de `produtos` envolvidas (ordenadas por `id`, para evitar deadlock), cálculo de alvo/atual/diff, validação de saldo, `INSERT` nas movimentações e `UPDATE` do saldo. Duas operações simultâneas sobre o mesmo produto são serializadas pelo lock: a segunda só lê o saldo depois da primeira concluir, então ou passa com o saldo já atualizado ou é rejeitada por falta de estoque. Nada de consistência dependendo do frontend — o cliente só chama e trata o erro.
+
 
 ## 7. Arquivos criados/alterados
 
