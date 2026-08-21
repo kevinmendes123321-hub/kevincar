@@ -276,20 +276,83 @@ function Painel() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        {cards.map((c) => (
-          <Card key={c.titulo}>
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {cards.map((c) => (
+            <Card key={c.titulo}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xs font-medium text-muted-foreground">
+                  {c.titulo}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className={cn("text-2xl font-bold tracking-tight", c.cor)}>{c.valor}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground">
-                {c.titulo}
-              </CardTitle>
+              <CardTitle className="text-sm font-medium">Receita deste mês</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold tracking-tight">{c.valor}</p>
+            <CardContent className="space-y-1">
+              <p className="text-3xl font-bold tracking-tight text-success">
+                {moeda(Number(resumo?.receita_mes ?? 0))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {resumo?.pagamentos_mes
+                  ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
+                  : "Nenhum pagamento registrado neste mês."}
+              </p>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">
+                Previsão próximo mês (faturamento)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              <p className="text-3xl font-bold tracking-tight text-primary">
+                {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Só assinaturas ativas. Em atraso:{" "}
+                <span className="font-medium text-destructive">
+                  {moeda(Number(resumo?.em_atraso_valor ?? 0))}
+                </span>{" "}
+                ({resumo?.em_atraso_qtd ?? 0} assinante(s)).
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Assinantes por plano</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(resumo?.por_plano ?? []).map((p: any) => (
+            <Card key={p.plano}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium">
+                  {planoLabel[p.plano as Plano]}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tracking-tight">{p.ativos} ativos</p>
+                <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
 
       <Card>
         <CardHeader className="gap-3">
