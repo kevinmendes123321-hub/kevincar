@@ -210,9 +210,11 @@ function ServicosPage() {
       { key: "atual", servico_id: null, nome: l.servico ?? "", valor: String(l.valor ?? "") },
     ]);
     setEditandoId(l.id);
+    setVeiculoId(l.veiculo_id ?? null);
     setEtapa(1);
     setAberto(true);
     void preencherPorPlaca(l.placa ?? "", false);
+
 
     const { data: linhas } = await supabase
       .from("lancamento_itens")
