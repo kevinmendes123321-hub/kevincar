@@ -579,6 +579,7 @@ function ServicosPage() {
         pago: form.pago,
         status: form.status,
         forma_pagamento: form.formaPagamento || null,
+        responsavel_id: form.responsavelId || null,
       };
 
 
