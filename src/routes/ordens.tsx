@@ -528,7 +528,7 @@ function ServicosPage() {
     const todos = doBanco;
     if (!range) return todos;
     return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
-  }, [lancamentos, range]);
+  }, [lancamentos, range, nomesClientes]);
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
