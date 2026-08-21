@@ -258,6 +258,9 @@ function ServicosCatalogoPage() {
                               categoria: s.categoria ?? "",
                               valor_padrao: s.valor_padrao ? String(s.valor_padrao) : "",
                               descricao: s.descricao ?? "",
+                              tempo_estimado_min: s.tempo_estimado_min
+                                ? String(s.tempo_estimado_min)
+                                : "",
                               ativo: s.ativo,
                             });
                             setEditandoId(s.id);
