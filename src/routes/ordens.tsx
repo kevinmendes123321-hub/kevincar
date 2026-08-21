@@ -25,7 +25,10 @@ import { toast } from "sonner";
 import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
 
 
+import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
+import { numeroOS } from "@/components/historico-cliente";
 import { PageHeader } from "@/components/page-header";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -98,7 +101,10 @@ type Item = {
   valor: number;
   pago: boolean;
   dbId?: string;
+  numero?: number | null;
   veiculo?: string;
+  placa?: string;
+  cliente?: string;
   servico?: string;
   usouScanner?: boolean;
   valorScanner?: number;
@@ -108,6 +114,7 @@ type Item = {
 
 type LancamentoRow = {
   id: string;
+  numero: number | null;
   data: string;
   descricao: string;
   valor: number;
@@ -121,6 +128,7 @@ type LancamentoRow = {
   veiculo_id?: string | null;
   cliente_id?: string | null;
 };
+
 
 
 type ItemForm = {
@@ -188,7 +196,10 @@ function ServicosPage() {
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
   const [veiculoId, setVeiculoId] = useState<string | null>(null);
+  const [clienteId, setClienteId] = useState<string | null>(null);
+  const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+
   const { data: catalogo = [] } = useServicosCatalogo();
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
@@ -197,6 +208,8 @@ function ServicosPage() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
     setVeiculoId(null);
+    setClienteId(null);
+
     setEditandoId(null);
     setEtapa(1);
     setAberto(true);
@@ -227,6 +240,8 @@ function ServicosPage() {
     ]);
     setEditandoId(l.id);
     setVeiculoId(l.veiculo_id ?? null);
+    setClienteId(l.cliente_id ?? null);
+
     setEtapa(1);
     setAberto(true);
     void preencherPorPlaca(l.placa ?? "", false);
@@ -353,6 +368,24 @@ function ServicosPage() {
     },
   });
 
+  const { data: clientes = [], refetch: recarregarClientes } = useQuery({
+    queryKey: ["clientes"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id, nome, telefone, email, cidade, observacoes, ativo")
+        .order("nome", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as (ClienteBasico & { ativo: boolean })[];
+    },
+  });
+
+  const nomesClientes = useMemo(
+    () => new Map(clientes.map((c) => [c.id, c.nome])),
+    [clientes],
+  );
+
+
   const criar = useMutation({
     mutationFn: async () => {
       const placa = normalizarPlaca(form.placa);
@@ -395,15 +428,20 @@ function ServicosPage() {
         itemId = novoItemCadastro?.id ?? null;
       }
 
-      let clienteId: string | null = null;
+      let clienteIdFinal: string | null = clienteId;
       if (itemId) {
-        const { data: itemAtual } = await supabase
-          .from("veiculos")
-          .select("cliente_id")
-          .eq("id", itemId)
-          .maybeSingle();
-        clienteId = itemAtual?.cliente_id ?? null;
+        if (clienteIdFinal) {
+          await supabase.from("veiculos").update({ cliente_id: clienteIdFinal }).eq("id", itemId);
+        } else {
+          const { data: itemAtual } = await supabase
+            .from("veiculos")
+            .select("cliente_id")
+            .eq("id", itemId)
+            .maybeSingle();
+          clienteIdFinal = itemAtual?.cliente_id ?? null;
+        }
       }
+
 
       const usados = itens.filter((i) => i.nome.trim());
 
@@ -436,7 +474,7 @@ function ServicosPage() {
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
         placa: placa || null,
         veiculo_id: itemId,
-        cliente_id: clienteId,
+        cliente_id: clienteIdFinal,
         servico: usados.map((i) => i.nome.trim()).join(" + ") || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
@@ -508,10 +546,13 @@ function ServicosPage() {
       return {
         id: `db-${l.id}`,
         dbId: l.id,
+        numero: l.numero ?? null,
         data: `${d}/${m}`,
         date: parseDiaMes(`${d}/${m}`, Number(ano)),
         descricao: l.descricao,
         veiculo: l.veiculo ?? "",
+        placa: l.placa ?? "",
+        cliente: l.cliente_id ? (nomesClientes.get(l.cliente_id) ?? "") : "",
         servico: l.servico ?? "",
         usouScanner: Boolean(l.usou_scanner),
         valorScanner: scanner,
@@ -521,10 +562,11 @@ function ServicosPage() {
       };
     });
 
+
     const todos = doBanco;
     if (!range) return todos;
     return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
-  }, [lancamentos, range]);
+  }, [lancamentos, range, nomesClientes]);
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
@@ -534,12 +576,25 @@ function ServicosPage() {
   const lista = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return dados.filter((i) => {
-      const okBusca = !termo || i.descricao.toLowerCase().includes(termo) || i.data.includes(termo);
+      const alvo = [
+        i.descricao,
+        i.data,
+        i.veiculo ?? "",
+        i.placa ?? "",
+        i.servico ?? "",
+        i.cliente ?? "",
+        i.numero != null ? String(i.numero) : "",
+        i.numero != null ? numeroOS(i.numero) : "",
+      ]
+        .join(" ")
+        .toLowerCase();
+      const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
         filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
       return okBusca && okFiltro;
     });
   }, [busca, filtro, dados]);
+
 
   const grupos = useMemo(() => {
     const mapa = new Map<string, { itens: Item[]; date: Date | null }>();
@@ -714,6 +769,38 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="cliente-os">Cliente</Label>
+                <div className="flex gap-2">
+                  <select
+                    id="cliente-os"
+                    className="h-10 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
+                    value={clienteId ?? ""}
+                    onChange={(e) => {
+                      const id = e.target.value || null;
+                      setClienteId(id);
+                      const c = clientes.find((x) => x.id === id);
+                      setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
+                    }}
+                  >
+                    <option value="">Sem cliente vinculado</option>
+                    {clientes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                        {c.telefone ? ` · ${c.telefone}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setClienteDialogAberto(true)}
+                  >
+                    <Plus className="h-4 w-4" /> Novo
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="veiculo">🚗 Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
                 <Input
                   id="veiculo"
@@ -725,6 +812,7 @@ function ServicosPage() {
 
             </div>
           ) : (
+
             <div className="space-y-4">
               <div className="rounded-xl bg-muted p-3 text-sm">
                 <p className="font-semibold">
@@ -983,6 +1071,17 @@ function ServicosPage() {
         </DialogContent>
       </Dialog>
 
+      <ClienteDialog
+        open={clienteDialogAberto}
+        onOpenChange={setClienteDialogAberto}
+        onSaved={(c) => {
+          void recarregarClientes();
+          setClienteId(c.id);
+          setForm((f) => ({ ...f, cliente: c.nome }));
+        }}
+      />
+
+
 
 
 
@@ -1001,7 +1100,7 @@ function ServicosPage() {
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por veículo, serviço ou data"
+                placeholder="Buscar por nº da OS, cliente, placa, veículo, serviço ou data"
                 className="pl-9"
               />
             </div>
@@ -1109,7 +1208,9 @@ function ServicosPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>OS</TableHead>
                   <TableHead>Data</TableHead>
+
                   <TableHead>Veículo</TableHead>
                   <TableHead>Serviço</TableHead>
                   <TableHead className="text-right">Valor serviço</TableHead>
@@ -1123,7 +1224,7 @@ function ServicosPage() {
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={6} className="font-semibold">
+                      <TableCell colSpan={7} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
@@ -1137,8 +1238,20 @@ function ServicosPage() {
                       const servicoValor = item.valor - scanner;
                       return (
                       <TableRow key={item.id}>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {numeroOS(item.numero)}
+                        </TableCell>
                         <TableCell className="text-muted-foreground">{item.data}</TableCell>
-                        <TableCell className="font-medium">{item.veiculo || item.descricao}</TableCell>
+                        <TableCell className="font-medium">
+                          {item.veiculo || item.descricao}
+                          {item.placa && (
+                            <span className="block text-xs text-muted-foreground">{item.placa}</span>
+                          )}
+                          {item.cliente && (
+                            <span className="block text-xs text-muted-foreground">{item.cliente}</span>
+                          )}
+                        </TableCell>
+
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
                         </TableCell>
@@ -1194,7 +1307,7 @@ function ServicosPage() {
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
                       Nenhum lançamento encontrado.
                     </TableCell>
 

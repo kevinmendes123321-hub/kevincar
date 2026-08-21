@@ -138,6 +138,7 @@ export type Database = {
       }
       clientes: {
         Row: {
+          ativo: boolean
           cidade: string | null
           created_at: string
           email: string | null
@@ -149,6 +150,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          ativo?: boolean
           cidade?: string | null
           created_at?: string
           email?: string | null
@@ -160,6 +162,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          ativo?: boolean
           cidade?: string | null
           created_at?: string
           email?: string | null
@@ -308,6 +311,7 @@ export type Database = {
           desconto: number
           descricao: string
           id: string
+          numero: number | null
           observacoes: string | null
           organization_id: string
           pago: boolean
@@ -327,6 +331,7 @@ export type Database = {
           desconto?: number
           descricao: string
           id?: string
+          numero?: number | null
           observacoes?: string | null
           organization_id?: string
           pago?: boolean
@@ -346,6 +351,7 @@ export type Database = {
           desconto?: number
           descricao?: string
           id?: string
+          numero?: number | null
           observacoes?: string | null
           organization_id?: string
           pago?: boolean
