@@ -1420,7 +1420,7 @@ function ServicosPage() {
               </Button>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(["todos", "pagos", "pendentes"] as const).map((f) => (
                 <Button
                   key={f}
@@ -1432,6 +1432,20 @@ function ServicosPage() {
                   {f}
                 </Button>
               ))}
+              <Select value={filtroStatus} onValueChange={setFiltroStatus}>
+                <SelectTrigger className="h-9 w-[200px]">
+                  <SelectValue placeholder="Situação" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todas as situações</SelectItem>
+                  <SelectItem value="orcamento">Somente orçamentos</SelectItem>
+                  {OS_STATUS.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -1444,6 +1458,7 @@ function ServicosPage() {
 
                   <TableHead>Veículo</TableHead>
                   <TableHead>Serviço</TableHead>
+                  <TableHead>Situação</TableHead>
                   <TableHead className="text-right">Valor serviço</TableHead>
                   <TableHead>Scanner</TableHead>
                   <TableHead className="text-right">Valor scanner</TableHead>
