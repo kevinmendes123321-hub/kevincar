@@ -229,9 +229,20 @@ function ServicosPage() {
   const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
 
+  const busca_ = Route.useSearch();
+  const [filtroStatus, setFiltroStatus] = useState<string>(
+    busca_.status === "orcamento" ? "orcamento" : "todos",
+  );
+  const [documento, setDocumento] = useState<
+    { tipo: TipoDocumento; dados: DadosDocumento } | null
+  >(null);
+  const [recusando, setRecusando] = useState<{ id: string; numero: string } | null>(null);
+  const [motivoRecusa, setMotivoRecusa] = useState("");
+
   const { data: catalogo = [] } = useServicosCatalogo();
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
+  const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
