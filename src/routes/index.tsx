@@ -50,6 +50,7 @@ import {
   type Despesa,
   type ItemFinanceiro,
 } from "@/lib/financeiro";
+import { useAcesso } from "@/hooks/use-acesso";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
@@ -368,6 +369,9 @@ function Dashboard() {
       varFaturamento,
     ],
   );
+
+  const { temRecurso } = useAcesso();
+  const financeiroAvancado = temRecurso("financeiro_avancado");
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
   const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
