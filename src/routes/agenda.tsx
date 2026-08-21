@@ -30,6 +30,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
 import { cn } from "@/lib/utils";
 import { useOrganizacao, useServicosCatalogo } from "@/lib/servicos-catalogo";
+import { dentroDoExpediente, descreverDia, useExpediente } from "@/lib/expediente";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
 import { AGENDA_STATUS, agendaStatusDef, type AgendaStatus } from "@/lib/agenda-status";
 import {
