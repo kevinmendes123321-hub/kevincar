@@ -49,7 +49,7 @@ export function EstoqueMovimentoDialog({ produto, tipo, onOpenChange }: Props) {
           produtoId: produto.id,
           tipo,
           quantidade: qtd,
-          motivo: motivo.trim() || undefined,
+          ...(motivo.trim() ? { motivo: motivo.trim() } : {}),
         },
       });
     },
