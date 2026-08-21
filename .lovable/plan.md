@@ -79,24 +79,26 @@ Ainda fixo:
 - Cores: trocar apenas os valores em `src/styles.css` (`:root`/`.dark`). Como o `@theme inline` já mapeia tudo, nenhum componente precisa mudar — exceto as poucas cores fora do token listadas no item 5, que passam a usar `success`/`warning`/`destructive`.
 - Adicionar tokens `--info` e `--brand-*` para gráficos e planos, e centralizar as classes dos gráficos em `--chart-1..5`.
 
-## 8. Paleta proposta (HEX)
+## 8. Paleta oficial Gestor Pro (HEX)
 
 | Uso | HEX |
 | --- | --- |
-| Primário (azul Gestor Pro) | `#1D6FF2` |
-| Primário hover/escuro | `#1553BE` |
-| Navy (elementos fortes/gradiente) | `#0B2545` |
-| Sidebar grafite | `#171A1F` |
-| Fundo app | `#F5F7FA` |
+| Primário | `#2563EB` |
+| Primário hover | `#1D4ED8` |
+| Navy | `#0F172A` |
+| Sidebar / grafite | `#1E293B` |
+| Fundo app | `#F8FAFC` |
 | Card | `#FFFFFF` |
-| Borda | `#E2E8F0` |
-| Texto | `#0F172A` / secundário `#64748B` |
-| Sucesso/pago | `#16A34A` |
-| Atenção | `#F59E0B` |
-| Erro/excluir | `#DC2626` |
-| Gráficos | `#1D6FF2`, `#0B2545`, `#38BDF8`, `#16A34A`, `#94A3B8` |
+| Texto principal | `#0F172A` |
+| Texto secundário | `#64748B` |
+| Bordas | `#E2E8F0` |
+| Sucesso / pago | `#16A34A` |
+| Atenção / pendente | `#D97706` |
+| Erro / excluir / cancelar | `#DC2626` |
+| Gráficos | `#2563EB`, `#0F172A`, `#38BDF8`, `#16A34A`, `#94A3B8` |
 
-Convertida para `oklch` no `styles.css`, como já é o padrão do projeto.
+Convertida para `oklch` no `styles.css`, como já é o padrão do projeto. Tudo centralizado nos tokens do tema; as poucas cores hardcoded listadas no item 5 passam a usar `success` / `warning` / `destructive` / `primary`.
+
 
 ## 9. Componentes a padronizar
 
