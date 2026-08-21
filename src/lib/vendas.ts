@@ -218,7 +218,6 @@ export const PLANOS_VENDA: PlanoVenda[] = [
       "Fotos na ordem de serviço",
       "Estoque com baixa automática",
       "Financeiro avançado, despesas e metas",
-      "Leitura de placa por foto",
     ],
   },
   {
