@@ -129,7 +129,8 @@ function EquipePage() {
           .eq("id", editando.id);
         if (error) throw error;
       } else {
-        const { error } = await supabase.from("funcionarios").insert(payload);
+        // organization_id é preenchido pelo trigger set_org_id
+        const { error } = await supabase.from("funcionarios").insert(payload as never);
         if (error) throw error;
       }
     },
