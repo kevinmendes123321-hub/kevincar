@@ -93,8 +93,8 @@
   --muted-foreground: oklch(0.554 0.041 257.4); /* #64748B */
   --warning: oklch(0.666 0.157 58.3); /* #D97706 */
   --warning-foreground: oklch(0.99 0 0);
-  --success: oklch(0.723 0.192 149.6); /* #22C55E */
-  --success-foreground: oklch(0.208 0.04 265.8);
+  --success: oklch(0.627 0.17 149.2); /* #16A34A */
+  --success-foreground: oklch(0.99 0 0);
   --info: oklch(0.777 0.152 163.2); /* #34D399 */
   --info-foreground: oklch(0.208 0.04 265.8);
   --accent: oklch(0.968 0.007 247.9);
