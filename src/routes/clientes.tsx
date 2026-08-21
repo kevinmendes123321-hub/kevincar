@@ -49,33 +49,18 @@ export const Route = createFileRoute("/clientes")({
   component: ClientesPage,
 });
 
-type Cliente = {
-  id: string;
-  nome: string;
-  telefone: string | null;
-  email: string | null;
-  cidade: string | null;
-  observacoes: string | null;
+type Cliente = ClienteBasico & {
   created_at: string;
+  ativo: boolean;
 };
-
-type Form = {
-  nome: string;
-  telefone: string;
-  email: string;
-  cidade: string;
-  observacoes: string;
-};
-
-const formVazio: Form = { nome: "", telefone: "", email: "", cidade: "", observacoes: "" };
 
 function ClientesPage() {
   const [busca, setBusca] = useState("");
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<Cliente | null>(null);
-  const [form, setForm] = useState<Form>(formVazio);
-  const [salvando, setSalvando] = useState(false);
+  const [historico, setHistorico] = useState<Cliente | null>(null);
   const [excluir, setExcluir] = useState<Cliente | null>(null);
+  const [mostrarInativos, setMostrarInativos] = useState(false);
 
   const { data: clientes = [], refetch, isLoading } = useQuery({
     queryKey: ["clientes"],
@@ -89,59 +74,56 @@ function ClientesPage() {
     },
   });
 
+  const ativos = clientes.filter((c) => c.ativo !== false);
+  const visiveis = mostrarInativos ? clientes : ativos;
+
   const termo = busca.trim().toLowerCase();
   const filtrados = termo
-    ? clientes.filter((c) =>
+    ? visiveis.filter((c) =>
         [c.nome, c.telefone, c.cidade, c.email].some((v) => (v ?? "").toLowerCase().includes(termo)),
       )
-    : clientes;
+    : visiveis;
 
   function abrirNovo() {
     setEditando(null);
-    setForm(formVazio);
     setAberto(true);
   }
 
   function abrirEdicao(cliente: Cliente) {
     setEditando(cliente);
-    setForm({
-      nome: cliente.nome,
-      telefone: cliente.telefone ?? "",
-      email: cliente.email ?? "",
-      cidade: cliente.cidade ?? "",
-      observacoes: cliente.observacoes ?? "",
-    });
     setAberto(true);
   }
 
-  async function salvar() {
-    const nome = form.nome.trim();
-    if (!nome) {
-      toast.error("Informe o nome do cliente.");
-      return;
-    }
-    setSalvando(true);
-    const payload = {
-      nome: nome.slice(0, 120),
-      telefone: form.telefone.trim().slice(0, 40) || null,
-      email: form.email.trim().slice(0, 160) || null,
-      cidade: form.cidade.trim().slice(0, 80) || null,
-      observacoes: form.observacoes.trim().slice(0, 500) || null,
-    };
-
-    const { error } = editando
-      ? await supabase.from("clientes").update(payload).eq("id", editando.id)
-      : await supabase.from("clientes").insert(payload);
-
-    setSalvando(false);
-
+  async function alternarAtivo(cliente: Cliente) {
+    const novo = !(cliente.ativo !== false);
+    const { error } = await supabase.from("clientes").update({ ativo: novo }).eq("id", cliente.id);
     if (error) {
-      toast.error("Não foi possível salvar o cliente.");
+      toast.error("Não foi possível atualizar o cliente.");
       return;
     }
-    toast.success(editando ? "Cliente atualizado." : "Cliente cadastrado.");
-    setAberto(false);
+    toast.success(novo ? "Cliente reativado." : "Cliente inativado. O histórico foi preservado.");
     void refetch();
+  }
+
+  async function tentarExcluir(cliente: Cliente) {
+    const [{ count: itens }, { count: lancs }] = await Promise.all([
+      supabase
+        .from("veiculos")
+        .select("id", { count: "exact", head: true })
+        .eq("cliente_id", cliente.id),
+      supabase
+        .from("lancamentos")
+        .select("id", { count: "exact", head: true })
+        .eq("cliente_id", cliente.id),
+    ]);
+
+    if ((itens ?? 0) > 0 || (lancs ?? 0) > 0) {
+      toast.error(
+        "Este cliente tem itens ou ordens de serviço vinculados. Use “Inativar cliente” para preservar o histórico.",
+      );
+      return;
+    }
+    setExcluir(cliente);
   }
 
   async function confirmarExclusao() {
@@ -160,7 +142,9 @@ function ClientesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Clientes"
-        subtitle={`${clientes.length} clientes cadastrados`}
+        subtitle={`${ativos.length} clientes ativos${
+          clientes.length - ativos.length > 0 ? ` · ${clientes.length - ativos.length} inativos` : ""
+        }`}
         actions={
           <Button onClick={abrirNovo}>
             <Plus /> Novo cliente
@@ -170,14 +154,23 @@ function ClientesPage() {
 
       <Card>
         <CardContent className="p-4">
-          <div className="relative max-w-sm">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Buscar por nome, telefone ou cidade"
-              className="pl-9"
-              value={busca}
-              onChange={(e) => setBusca(e.target.value)}
-            />
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por nome, telefone ou cidade"
+                className="pl-9"
+                value={busca}
+                onChange={(e) => setBusca(e.target.value)}
+              />
+            </div>
+            <Button
+              variant={mostrarInativos ? "default" : "outline"}
+              size="sm"
+              onClick={() => setMostrarInativos((v) => !v)}
+            >
+              <EyeOff className="h-4 w-4" /> Mostrar inativos
+            </Button>
           </div>
 
           {filtrados.length === 0 ? (
@@ -210,9 +203,14 @@ function ClientesPage() {
                 </TableHeader>
                 <TableBody>
                   {filtrados.map((c) => (
-                    <TableRow key={c.id}>
+                    <TableRow key={c.id} className={c.ativo === false ? "opacity-60" : undefined}>
                       <TableCell className="font-medium">
                         {c.nome}
+                        {c.ativo === false && (
+                          <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                            Inativo
+                          </span>
+                        )}
                         {c.observacoes && (
                           <span className="block text-xs text-muted-foreground">{c.observacoes}</span>
                         )}
@@ -225,6 +223,14 @@ function ClientesPage() {
                       <TableCell>
                         <div className="flex justify-end gap-2">
                           <Button
+                            variant="outline"
+                            size="icon"
+                            aria-label={`Histórico de ${c.nome}`}
+                            onClick={() => setHistorico(c)}
+                          >
+                            <History />
+                          </Button>
+                          <Button
                             variant="warning"
                             size="icon"
                             aria-label={`Editar ${c.nome}`}
@@ -233,10 +239,20 @@ function ClientesPage() {
                             <Pencil />
                           </Button>
                           <Button
+                            variant="secondary"
+                            size="icon"
+                            aria-label={
+                              c.ativo === false ? `Reativar ${c.nome}` : `Inativar ${c.nome}`
+                            }
+                            onClick={() => void alternarAtivo(c)}
+                          >
+                            {c.ativo === false ? <RotateCcw /> : <EyeOff />}
+                          </Button>
+                          <Button
                             variant="destructive"
                             size="icon"
                             aria-label={`Excluir ${c.nome}`}
-                            onClick={() => setExcluir(c)}
+                            onClick={() => void tentarExcluir(c)}
                           >
                             <Trash2 />
                           </Button>
@@ -251,74 +267,14 @@ function ClientesPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>{editando ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-            <DialogDescription>Preencha os dados do cliente e salve.</DialogDescription>
-          </DialogHeader>
+      <ClienteDialog
+        open={aberto}
+        onOpenChange={setAberto}
+        cliente={editando}
+        onSaved={() => void refetch()}
+      />
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2">
-              <Label htmlFor="nome">Nome</Label>
-              <Input
-                id="nome"
-                value={form.nome}
-                maxLength={120}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-                placeholder="Nome do cliente"
-              />
-            </div>
-            <div>
-              <Label htmlFor="telefone">Telefone</Label>
-              <Input
-                id="telefone"
-                value={form.telefone}
-                maxLength={40}
-                onChange={(e) => setForm({ ...form, telefone: e.target.value })}
-                placeholder="(00) 00000-0000"
-              />
-            </div>
-            <div>
-              <Label htmlFor="cidade">Cidade</Label>
-              <Input
-                id="cidade"
-                value={form.cidade}
-                maxLength={80}
-                onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                type="email"
-                value={form.email}
-                maxLength={160}
-                onChange={(e) => setForm({ ...form, email: e.target.value })}
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <Label htmlFor="obs">Observações</Label>
-              <Textarea
-                id="obs"
-                value={form.observacoes}
-                maxLength={500}
-                onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-              />
-            </div>
-          </div>
-
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setAberto(false)}>
-              Cancelar
-            </Button>
-            <Button onClick={salvar} disabled={salvando}>
-              <Save /> {salvando ? "Salvando..." : "Salvar cliente"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      <HistoricoCliente cliente={historico} onOpenChange={(o) => !o && setHistorico(null)} />
 
       <AlertDialog open={excluir !== null} onOpenChange={(o) => !o && setExcluir(null)}>
         <AlertDialogContent>
@@ -342,3 +298,4 @@ function ClientesPage() {
     </div>
   );
 }
+
