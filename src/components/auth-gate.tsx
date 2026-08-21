@@ -51,9 +51,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
 function AssinaturaGate({ children }: { children: ReactNode }) {
   const { contexto, isLoading } = useAcesso();
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
 
   if (isLoading || !contexto) return <>{children}</>;
-  if (contexto.bloqueado) return <BloqueioScreen motivo={contexto.motivo_bloqueio} />;
+  // A página "Meu plano" continua acessível mesmo bloqueado: é onde o cliente
+  // contrata a assinatura para voltar a usar o sistema.
+  if (contexto.bloqueado && pathname !== "/plano") {
+    return <BloqueioScreen motivo={contexto.motivo_bloqueio} />;
+  }
 
   const emTeste = Boolean(contexto.em_teste) && contexto.dias_teste !== null && contexto.dias_teste !== undefined;
 
