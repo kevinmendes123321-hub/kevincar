@@ -149,7 +149,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
           aria-label={aberto ? "Fechar menu" : "Abrir menu"}
           className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground md:hidden"
         >
-          {aberto ? <Menu className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          {aberto ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
         </button>
       </div>
 
