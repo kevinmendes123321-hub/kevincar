@@ -12,11 +12,11 @@ Verificação feita agora: não existe nenhuma tabela `despesas`, nenhuma coluna
 
 ## ALTERAÇÕES NECESSÁRIAS
 
-1. **Despesas**: cadastro simples (lista + formulário) dentro de `/relatorios`.
-2. **Forma de pagamento**: seletor na OS (dinheiro, pix, débito, crédito, transferência, outro), vazio = "Não informado" para as OS antigas.
+1. **Despesas**: cadastro simples (lista + formulário) dentro de `/relatorios`, rotulado como **despesas operacionais adicionais**. A categoria "Peças" continua existindo, mas sem qualquer vínculo automático com o `custo_unitario` da OS — aviso na interface para não relançar ali um custo já informado no item da OS (evita dupla contagem).
+2. **Forma de pagamento**: uma única forma por OS (sem pagamento parcial ou múltiplas formas nesta etapa) — seletor na OS (dinheiro, pix, débito, crédito, transferência, outro), vazio = "Não informado" para as OS antigas.
 3. **Fechamento do dia/período** em `/relatorios`: faturamento, recebido, pendente, mão de obra, peças vendidas, custo das peças, despesas, resultado estimado, nº de OS, ticket médio.
 4. **Comparação mês atual x mês anterior**: faturamento, recebido, ticket médio, nº de OS — variação só quando o mês anterior tiver base > 0.
-5. **Clientes devendo**: lista com cliente, OS, data, total, telefone e botão de WhatsApp.
+5. **Clientes devendo**: apenas OS efetivamente aprovadas/realizadas e ainda não pagas — nunca orçamento, aguardando aprovação, recusado ou cancelado. Mostra cliente, OS, data, total, telefone e botão de WhatsApp.
 6. **Meta mensal**: campo em Configurações; se vazia, nada é exibido.
 7. **Dashboard**: acrescentar poucos cards (despesas, resultado estimado, ticket médio, meta mensal, comparação com mês anterior), mantendo o layout reordenável atual.
 8. **Rankings**: serviços mais realizados e de maior faturamento, derivados de `lancamento_itens`.
