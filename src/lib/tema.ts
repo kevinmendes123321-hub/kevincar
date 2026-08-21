@@ -10,7 +10,7 @@ const TEMAS: Tema[] = ["claro", "escuro", "sistema"];
 
 export function lerTema(): Tema {
   const valor = lerPreferencia("tema");
-  return TEMAS.includes(valor as Tema) ? (valor as Tema) : "sistema";
+  return TEMAS.includes(valor as Tema) ? (valor as Tema) : TEMA_PADRAO;
 }
 
 export function gravarTema(tema: Tema) {
