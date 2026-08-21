@@ -41,7 +41,7 @@ Alterados:
 
 Criados:
 - `src/components/os-documento.tsx` — layout imprimível (orçamento / OS / recibo).
-- `src/lib/os-status.ts` — lista de status, rótulos e ordem.
+- `src/lib/os-status.ts` — lista de status, rótulos e ordem, incluindo `concluido` com o rótulo "Concluído (histórico)" para as OS antigas aparecerem corretamente.
 - `src/lib/os-mensagens.ts` — geração dos textos de WhatsApp.
 
 ## Risco para os dados existentes
