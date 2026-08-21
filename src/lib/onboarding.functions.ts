@@ -1,11 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import { DIAS_TESTE, parseRegistro } from "@/lib/onboarding.server";
 
 export const registrarOficina = createServerFn({ method: "POST" })
   .inputValidator(parseRegistro)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const cnpjDigitos = normalizarCnpj(data.cnpj);
+    if (cnpjDigitos) {
+      const { data: existente } = await supabaseAdmin
+        .from("organizations")
+        .select("id")
+        .eq("cnpj_digitos", cnpjDigitos)
+        .maybeSingle();
+      if (existente) throw new Error(CNPJ_DUPLICADO);
+    }
+
 
     const { data: criado, error: erroUsuario } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
