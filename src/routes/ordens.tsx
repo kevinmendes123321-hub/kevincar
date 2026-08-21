@@ -240,6 +240,8 @@ function ServicosPage() {
     ]);
     setEditandoId(l.id);
     setVeiculoId(l.veiculo_id ?? null);
+    setClienteId(l.cliente_id ?? null);
+
     setEtapa(1);
     setAberto(true);
     void preencherPorPlaca(l.placa ?? "", false);
