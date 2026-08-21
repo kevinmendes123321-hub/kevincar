@@ -104,6 +104,13 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       }
     }
 
+    // Acesso suspenso pelo proprietário (ex.: downgrade acima do limite):
+    // nada é apagado, apenas o acesso fica bloqueado.
+    if (!isSuperAdmin && membro && membro.ativo === false) {
+      bloqueado = true;
+      motivo = "Seu acesso está suspenso pelo proprietário da oficina";
+    }
+
     // Plano efetivo: teste válido vale como Premium; assinatura ativa usa o plano
     // contratado; qualquer outro status não libera recurso nenhum.
     const emTeste = assinatura?.status === "teste" && !testeExpirado;
