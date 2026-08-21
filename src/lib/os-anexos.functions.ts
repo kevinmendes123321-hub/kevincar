@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
 
 const VALIDADE_URL_SEGUNDOS = 300;
 const BUCKET = "emergencia";
@@ -57,6 +58,7 @@ export const enviarAnexo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(parseEnviar)
   .handler(async ({ data, context }) => {
+    await exigirRecurso(context.supabase, "anexos_os");
     const { data: os } = await context.supabase
       .from("lancamentos")
       .select("id")
