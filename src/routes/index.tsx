@@ -76,24 +76,8 @@ const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", curren
 const ORDEM_KEY = "kevincar:dashboard-kpi-order";
 
 
-const meses = [
-  { label: "Junho", dados: servicosJunho },
-  { label: "Julho", dados: servicosJulho },
-  { label: "Agosto", dados: servicosAgosto },
-];
-
-const total = (dados: { valor: number }[]) => dados.reduce((a, s) => a + s.valor, 0);
-
 const valorTotal = (l: { valor?: number | null; valor_scanner?: number | null }) =>
   Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0);
-
-function parseMockDate(value: string): Date | null {
-  // Mock dates are in DD/MM format, assume year 2026
-  const [dia, mes] = value.split("/");
-  if (!dia || !mes || dia === "00") return null;
-  const date = parse(`${dia}/${mes}/2026`, "dd/MM/yyyy", new Date());
-  return isValid(date) ? date : null;
-}
 
 function parseISODate(value: string): Date | null {
   if (!value) return null;
