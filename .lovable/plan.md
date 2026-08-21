@@ -22,14 +22,21 @@ Na etapa "Sobre sua empresa", entra um seletor **Tipo de documento** com três o
 
 ## 3. Validação imediata do documento
 
-Assim que o número fica completo:
+Quando o número fica completo (e no máximo uma consulta por documento digitado, com debounce):
 
 - CNPJ já usado: "Este CNPJ já está cadastrado."
 - CNPJ incompleto/inválido: mensagem atual de CNPJ inválido.
 - CPF já usado: "Este CPF já está cadastrado."
 - CPF inválido (dígitos verificadores): "CPF inválido."
 
+A resposta do servidor é só "disponível: sim/não" — nunca nome, ID, oficina ou qualquer dado ligado ao documento. As consultas também têm limite de tentativas.
+
 Mensagens sempre abaixo do campo, sem pop-up. Enquanto houver conflito, não avança de etapa. A unicidade definitiva continua garantida pelo banco.
+
+## 3.1 Proteção contra automação
+
+Toda verificação (e-mail, CPF e CNPJ) passa por um limite por IP e por sessão do navegador — algo como 10 tentativas por minuto e 60 por hora. Ao estourar, o servidor responde "tente novamente em instantes" sem revelar se o dado existe, e o formulário mostra esse aviso no campo. Nada disso impede o cadastro normal de uma pessoa real.
+
 
 ## 4. Testes ao final
 
