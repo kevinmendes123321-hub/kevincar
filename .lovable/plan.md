@@ -20,9 +20,9 @@ Verificação feita nos arquivos e tabelas diretamente ligados: `src/routes/emer
 ## Banco (uma migration)
 
 - `lancamentos`: `token_publico uuid default gen_random_uuid()` (único, backfill das OS existentes) e `link_ativo boolean default true`.
-- Nova tabela `os_fotos`: OS, organização, caminho do arquivo, legenda, etapa (entrada, diagnóstico, durante, depois, evidência), `visivel_cliente boolean default false`. Mesma política por oficina usada nas outras tabelas, mais GRANTs.
+- Nova tabela genérica `os_anexos`: OS, organização, `tipo_midia` (imagem/vídeo/documento), `mime_type`, caminho do arquivo, etapa (entrada, diagnóstico, durante, depois, evidência), legenda, tamanho e `visivel_cliente boolean default false`. Mesma política por oficina usada nas outras tabelas, mais GRANTs. Nenhuma URL é gravada no banco, só o caminho.
 - Storage: **reaproveitar o bucket privado existente** com uma pasta separada para OS. Ele já é privado e já usa URL assinada; criar bucket novo não traria ganho de segurança.
-- Vídeos: **não** nesta etapa. Ficam preparados para depois porque a tabela de anexos já comporta outros tipos de arquivo — só faltaria liberar o tipo e o limite de tamanho.
+- Vídeos: **não** nesta etapa (só imagens). Ficam preparados para depois porque `os_anexos` já é genérica — bastará liberar o tipo e o limite de tamanho, sem migration de renomeação.
 
 ## Arquivos
 
@@ -30,8 +30,8 @@ Criados:
 - `src/lib/portal.server.ts` — schemas e lista de campos públicos.
 - `src/lib/portal.functions.ts` — `consultarOS`, `decidirOrcamento` (aprovar/recusar por token).
 - `src/routes/acompanhar.$token.tsx` — portal público.
-- `src/lib/os-fotos.functions.ts` — upload, listagem, remoção e alternância de visibilidade (autenticado).
-- `src/components/os-fotos.tsx` — bloco de fotos dentro da OS.
+- `src/lib/os-anexos.functions.ts` — upload, listagem, remoção e alternância de visibilidade (autenticado).
+- `src/components/os-anexos.tsx` — bloco de fotos dentro da OS.
 
 Alterados:
 - `src/routes/ordens.tsx` — bloco de fotos no detalhe da OS, ação "Enviar acompanhamento", copiar link, revogar/regenerar link.
@@ -43,7 +43,7 @@ Alterados:
 - A server function pública localiza a OS exclusivamente pelo token e ignora qualquer id vindo do frontend.
 - O retorno público usa lista fixa de campos: sem `custo_unitario`, sem lucro, sem `organization_id`, sem ids internos, sem observações internas.
 - Aprovar/recusar só é aceito quando a OS está em orçamento/aguardando aprovação e `aprovacao_status` está vazio; a segunda tentativa é recusada pelo servidor e a tela mostra a decisão já registrada com data e hora.
-- Fotos: bucket privado; o portal recebe apenas URLs assinadas de curta duração das fotos marcadas como visíveis. Fotos privadas não têm URL gerada, então não há como adivinhá-las.
+- Fotos: bucket privado. Nenhuma URL assinada é persistida no banco; o servidor gera URLs assinadas sob demanda, com validade curta (5 minutos), apenas para as fotos marcadas como visíveis. Fotos privadas nunca recebem URL, então não há como adivinhá-las.
 - Link revogado (`link_ativo = false`) responde como token inválido.
 
 ## Testes
