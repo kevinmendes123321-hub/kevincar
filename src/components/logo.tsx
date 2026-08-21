@@ -23,9 +23,12 @@ export function Logo({
   variante?: LogoVariante;
   className?: string;
 }) {
+  const { escuro } = useTema();
+  const final: LogoVariante =
+    variante === "completa" && escuro ? "completa-escura" : variante;
   return (
     <img
-      src={LOGO_URL[variante]}
+      src={LOGO_URL[final]}
       alt={MARCA.nome}
       className={cn("object-contain", className)}
       loading="eager"
