@@ -47,12 +47,3 @@ export async function consumirTentativa(escopo: string): Promise<boolean> {
   return true;
 }
 
-export function ipDaRequisicao(headers: Headers): string {
-  return (
-    headers.get("cf-connecting-ip") ??
-    headers.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    headers.get("x-real-ip") ??
-    "sem-ip"
-  );
-}
-
