@@ -464,7 +464,7 @@ function Painel() {
                           <TableCell>{o.responsavel ?? "—"}</TableCell>
                           <TableCell>{o.telefone ?? "—"}</TableCell>
                           <TableCell>
-                            {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}
+                            {rotuloPlano(o.assinatura)}
                           </TableCell>
                           <TableCell>
                             <StatusPill status={o.assinatura?.status ?? null} />
@@ -530,7 +530,7 @@ function Painel() {
                         <StatusPill status={o.assinatura?.status ?? null} />
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                        <span>Plano: {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}</span>
+                        <span>Plano: {rotuloPlano(o.assinatura)}</span>
                         <span className="text-right">
                           {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
                         </span>
