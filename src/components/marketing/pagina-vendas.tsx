@@ -432,7 +432,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         </div>
       </Secao>
 
-      <FooterPublico aoEntrar={aoEntrar} />
+      <FooterPublico {...(aoEntrar ? { aoEntrar } : {})} />
     </div>
   );
 }
