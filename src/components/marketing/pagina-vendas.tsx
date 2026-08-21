@@ -120,7 +120,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
         <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
-          <Logo variante="completa" className="h-7 w-auto" />
+          <Logo variante="completa-escura" className="h-7 w-auto" />
         </a>
 
         <nav aria-label="Navegação principal" className="ml-6 hidden items-center gap-1 md:flex">
@@ -451,17 +451,23 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         </div>
       </Secao>
 
-      <FooterPublico {...(aoEntrar ? { aoEntrar } : {})} />
+      <FooterPublico logoEscura {...(aoEntrar ? { aoEntrar } : {})} />
     </div>
   );
 }
 
-export function FooterPublico({ aoEntrar }: { aoEntrar?: () => void }) {
+export function FooterPublico({
+  aoEntrar,
+  logoEscura,
+}: {
+  aoEntrar?: () => void;
+  logoEscura?: boolean;
+}) {
   return (
     <footer className="border-t border-border bg-card">
       <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
         <div className="sm:col-span-2">
-          <Logo variante="completa" className="h-7 w-auto" />
+          <Logo variante={logoEscura ? "completa-escura" : "completa"} className="h-7 w-auto" />
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">{MARCA.descricaoCurta}</p>
           <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
