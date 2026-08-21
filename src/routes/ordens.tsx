@@ -22,7 +22,7 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban } from "lucide-react";
 
 
 import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
@@ -45,6 +45,7 @@ import {
   
 } from "@/lib/os-status";
 import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
+import { OsAnexos } from "@/components/os-anexos";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -152,6 +153,8 @@ type LancamentoRow = {
   aprovacao_status?: string | null;
   aprovacao_em?: string | null;
   aprovacao_motivo?: string | null;
+  token_publico?: string | null;
+  link_ativo?: boolean | null;
 };
 
 
@@ -630,6 +633,21 @@ function ServicosPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const alterarLink = useMutation({
+    mutationFn: async ({ id, ativo }: { id: string; ativo: boolean }) => {
+      const payload = ativo
+        ? { link_ativo: true, token_publico: crypto.randomUUID() }
+        : { link_ativo: false };
+      const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: (_d, v) => {
+      toast.success(v.ativo ? "Novo link gerado" : "Link desativado");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const dadosCliente = useMemo(
     () => new Map(clientes.map((c) => [c.id, c])),
     [clientes],
@@ -682,11 +700,29 @@ function ServicosPage() {
     });
   }
 
+  function linkAcompanhamento(row: LancamentoRow) {
+    if (!row.token_publico || row.link_ativo === false) return null;
+    if (typeof window === "undefined") return null;
+    return `${window.location.origin}/acompanhar/${row.token_publico}`;
+  }
+
+  async function copiarLink(item: Item) {
+    const row = lancamentos.find((l) => l.id === item.dbId);
+    const url = row ? linkAcompanhamento(row) : null;
+    if (!url) {
+      toast.error("Esta OS está sem link ativo.");
+      return;
+    }
+    await navigator.clipboard.writeText(url);
+    toast.success("Link copiado");
+  }
+
   function abrirWhatsapp(item: Item, tipo: Parameters<typeof mensagemOS>[0]) {
     const row = lancamentos.find((l) => l.id === item.dbId);
     if (!row) return;
     const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
     const texto = mensagemOS(tipo, {
+      link: linkAcompanhamento(row),
       empresa: nomeEmpresa,
       numero: numeroOS(row.numero),
       cliente: cliente?.nome ?? null,
@@ -1239,6 +1275,13 @@ function ServicosPage() {
                 <Label htmlFor="pago">Pago</Label>
               </div>
 
+              {editandoId && (
+                <div className="space-y-2">
+                  <Label>Fotos da OS</Label>
+                  <OsAnexos lancamentoId={editandoId} />
+                </div>
+              )}
+
               <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Mão de obra</span>
@@ -1613,6 +1656,35 @@ function ServicosPage() {
                                         {m.label}
                                       </DropdownMenuItem>
                                     ))}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Link do cliente">
+                                      <Link2 className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => void copiarLink(item)}>
+                                      <Copy className="h-4 w-4" />
+                                      Copiar link de acompanhamento
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        alterarLink.mutate({ id: item.dbId!, ativo: false })
+                                      }
+                                    >
+                                      <Ban className="h-4 w-4" />
+                                      Desativar link
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() =>
+                                        alterarLink.mutate({ id: item.dbId!, ativo: true })
+                                      }
+                                    >
+                                      <Link2 className="h-4 w-4" />
+                                      Gerar novo link
+                                    </DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>
                                 <Button
