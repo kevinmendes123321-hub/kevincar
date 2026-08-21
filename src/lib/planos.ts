@@ -89,3 +89,13 @@ export const MSG_RECURSO_BLOQUEADO = (feature: string) => {
   const info = infoRecurso(feature);
   return `${info.nome} está disponível no plano ${PLANO_LABEL[info.plano]}.`;
 };
+
+/** Limite de usuários COM LOGIN por plano (o proprietário conta; sem login não conta). */
+export const LIMITE_USUARIOS: Record<Plano, number> = {
+  basico: 2,
+  profissional: 5,
+  premium: 10,
+};
+
+export const limiteUsuarios = (plano?: Plano | null) =>
+  plano ? LIMITE_USUARIOS[plano] : 1;
