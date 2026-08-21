@@ -30,6 +30,7 @@ export const Route = createFileRoute("/nova-senha")({
 
 function NovaSenha() {
   const router = useRouter();
+  const aceitarConvite = useServerFn(marcarConviteAceito);
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [ver, setVer] = useState(false);
