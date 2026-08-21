@@ -12,12 +12,10 @@ import {
 export const verificarDocumento = createServerFn({ method: "POST" })
   .inputValidator(parseVerificarDocumento)
   .handler(async ({ data }) => {
-    const { consumirTentativa, ipDaRequisicao, RATE_LIMIT_MSG } = await import(
-      "@/lib/rate-limit.server"
-    );
-    const ip = ipDaRequisicao(getRequest().headers);
-    const permitido = await consumirTentativa(`${ip}|${data.sessao}|${data.campo}`);
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    const permitido = await consumirTentativa(`${data.sessao}|${data.campo}`);
     if (!permitido) throw new Error(RATE_LIMIT_MSG);
+
 
     const digitos = somenteDigitos(data.valor);
     if (data.campo === "cnpj" && digitos.length !== 14) return { disponivel: true as const };
