@@ -51,7 +51,8 @@ Abaixo dos indicadores, uma faixa única com os dois botões lado a lado, mesma 
 ```
 
 - "Avisar prontos" segue laranja (variant warning) e com a mesma ação; "Nova ordem" segue azul e apontando para /ordens.
-- Em telas muito estreitas eles se dividem em 50/50 com texto reduzido, sem quebrar.
+- Em telas muito estreitas eles quebram um acima do outro, mantendo altura e largura confortáveis para toque, sem texto reduzido.
+
 
 ## 5. Resto da página
 
