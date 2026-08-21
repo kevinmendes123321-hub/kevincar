@@ -21,6 +21,8 @@ import { EmergenciasButton } from "@/components/emergencias-button";
 import { PwaInstallButton, SairButton } from "@/components/pwa-install";
 import { Button } from "@/components/ui/button";
 import { recoverAndReload } from "@/lib/pwa-recovery";
+import { TEMA_INLINE_SCRIPT } from "@/lib/tema";
+import { TemaToggle } from "@/components/tema-toggle";
 
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
