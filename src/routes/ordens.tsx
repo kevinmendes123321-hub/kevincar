@@ -174,16 +174,21 @@ function ServicosPage() {
   const inputFoto = useRef<HTMLInputElement>(null);
   const lerPlacaFn = useServerFn(lerPlaca);
   const [form, setForm] = useState(formVazio);
+  const [veiculoId, setVeiculoId] = useState<string | null>(null);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
   const { data: catalogo = [] } = useServicosCatalogo();
+  const { contexto } = useAcesso();
+  const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
+    setVeiculoId(null);
     setEditandoId(null);
     setEtapa(1);
     setAberto(true);
   }
+
 
   async function abrirEdicao(l: LancamentoRow) {
     setForm({
