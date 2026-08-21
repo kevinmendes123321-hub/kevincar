@@ -20,9 +20,9 @@ Verificação feita nos arquivos e tabelas diretamente ligados: `src/routes/emer
 ## Banco (uma migration)
 
 - `lancamentos`: `token_publico uuid default gen_random_uuid()` (único, backfill das OS existentes) e `link_ativo boolean default true`.
-- Nova tabela `os_fotos`: OS, organização, caminho do arquivo, legenda, etapa (entrada, diagnóstico, durante, depois, evidência), `visivel_cliente boolean default false`. Mesma política por oficina usada nas outras tabelas, mais GRANTs.
+- Nova tabela genérica `os_anexos`: OS, organização, `tipo_midia` (imagem/vídeo/documento), `mime_type`, caminho do arquivo, etapa (entrada, diagnóstico, durante, depois, evidência), legenda, tamanho e `visivel_cliente boolean default false`. Mesma política por oficina usada nas outras tabelas, mais GRANTs. Nenhuma URL é gravada no banco, só o caminho.
 - Storage: **reaproveitar o bucket privado existente** com uma pasta separada para OS. Ele já é privado e já usa URL assinada; criar bucket novo não traria ganho de segurança.
-- Vídeos: **não** nesta etapa. Ficam preparados para depois porque a tabela de anexos já comporta outros tipos de arquivo — só faltaria liberar o tipo e o limite de tamanho.
+- Vídeos: **não** nesta etapa (só imagens). Ficam preparados para depois porque `os_anexos` já é genérica — bastará liberar o tipo e o limite de tamanho, sem migration de renomeação.
 
 ## Arquivos
 
