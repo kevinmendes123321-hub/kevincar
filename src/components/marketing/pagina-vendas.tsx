@@ -196,8 +196,27 @@ function Secao({
 }
 
 export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
+  const raizRef = useRef<HTMLDivElement>(null);
+
+  // A landing tem tema escuro fixo: mantém o fundo da rolagem escuro sem
+  // alterar o tema das telas internas.
+  useEffect(() => {
+    const el = raizRef.current;
+    if (!el) return;
+    const anterior = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = getComputedStyle(el).backgroundColor;
+    return () => {
+      document.body.style.backgroundColor = anterior;
+    };
+  }, []);
+
   return (
-    <div id="inicio" className="min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+    <div
+      id="inicio"
+      ref={raizRef}
+      style={{ colorScheme: "dark" }}
+      className="dark min-h-screen w-full overflow-x-hidden bg-background text-foreground"
+    >
       <Header {...(aoEntrar ? { aoEntrar } : {})} />
 
       {/* HERO */}
