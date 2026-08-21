@@ -23,7 +23,7 @@ Verificação rápida feita: `src/routes/ordens.tsx`, `status-badge.tsx`, `segme
 
 ## Banco (1 migration)
 
-- `ALTER TABLE public.lancamentos ADD COLUMN status text NOT NULL DEFAULT 'finalizado'`, `aprovacao_em timestamptz`, `aprovacao_status text`, `aprovacao_motivo text`.
+- `ALTER TABLE public.lancamentos ADD COLUMN status text NOT NULL DEFAULT 'concluido'`, `aprovacao_status text`, `aprovacao_em timestamptz`, `aprovacao_motivo text`.
 - `ALTER TABLE public.lancamento_itens ADD COLUMN tipo text NOT NULL DEFAULT 'servico'`, `custo_unitario numeric NOT NULL DEFAULT 0`.
 - Nenhuma tabela nova, nenhuma alteração de RLS, grants ou triggers (as políticas por organização já cobrem as colunas novas).
 
@@ -42,7 +42,7 @@ Criados:
 
 ## Risco para os dados existentes
 
-Todas as colunas entram com `DEFAULT` e sem reescrever dados: as 153 OS atuais recebem `status = 'finalizado'` e todos os itens atuais viram `tipo = 'servico'` com custo 0 — exatamente o comportamento de hoje. Nada é apagado, renumerado ou migrado; `numero`, `pago`, `desconto`, scanner e vínculos permanecem iguais.
+Todas as colunas entram com `DEFAULT` e sem reescrever dados. As 153 OS históricas recebem o status neutro `concluido` — nenhuma tentativa de inferir se foram orçamento, em serviço ou canceladas — e os itens atuais viram `tipo = 'servico'` com custo 0, exatamente o comportamento de hoje. Nada é apagado, renumerado ou migrado; `numero`, `pago`, `desconto`, scanner e vínculos permanecem iguais.
 
 ## Testes
 
