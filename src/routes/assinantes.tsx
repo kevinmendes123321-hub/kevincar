@@ -67,16 +67,16 @@ import {
 export const Route = createFileRoute("/assinantes")({
   head: () => ({
     meta: [
-      { title: "Controle de Assinantes | Kevin Car" },
+      { title: "Controle de Assinantes | Gestor Pro" },
       {
         name: "description",
         content:
           "Painel do administrador geral: oficinas assinantes, planos, status, vencimentos e receita mensal.",
       },
-      { property: "og:title", content: "Controle de Assinantes | Kevin Car" },
+      { property: "og:title", content: "Controle de Assinantes | Gestor Pro" },
       {
         property: "og:description",
-        content: "Gerencie oficinas, planos e assinaturas do sistema Kevin Car.",
+        content: "Gerencie oficinas, planos e assinaturas do sistema Gestor Pro.",
       },
     ],
   }),

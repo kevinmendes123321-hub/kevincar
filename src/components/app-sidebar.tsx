@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { useAcesso } from "@/hooks/use-acesso";
 import { SEGMENTOS } from "@/lib/onboarding.server";
 import { rotuloEquipe } from "@/lib/equipe";
+import { configSegmento } from "@/lib/segmento-item";
 import { RecursoBloqueadoDialog } from "@/components/recurso-gate";
 
 import {
@@ -67,14 +68,20 @@ export function AppSidebar() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { isSuperAdmin, contexto, temRecurso } = useAcesso();
   const [bloqueado, setBloqueado] = useState<string | null>(null);
-  const nomeOficina = contexto?.organizacao_nome ?? "Minha oficina";
+  const nomeOficina = contexto?.organizacao_nome ?? "Meu negócio";
   const segmento = (contexto as any)?.organizacao_segmento as string | null | undefined;
   const rotulo = SEGMENTOS.find((s) => s.value === segmento)?.label ?? segmento ?? "Gestão de serviços";
+
+  const cfgItem = configSegmento(segmento);
 
   const gestao = gestaoBase.map((item) =>
     item.url === "/mecanicos"
       ? { ...item, title: rotuloEquipe(segmento).menu }
       : item,
+  );
+
+  const operacaoMenu = operacao.map((item) =>
+    item.url === "/veiculos" ? { ...item, title: cfgItem.rotuloPlural } : item,
   );
 
   const renderItems = (items: ItemMenu[]) => (
@@ -87,7 +94,7 @@ export function AppSidebar() {
               <SidebarMenuButton
                 tooltip={`${item.title} (plano superior)`}
                 onClick={() => setBloqueado(item.feature!)}
-                className="text-sidebar-foreground/60"
+                className="text-sidebar-foreground/80"
               >
                 <item.icon className="h-4 w-4" />
                 {!collapsed && (
@@ -116,12 +123,12 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
-            <img src={logoAsset.url} alt="Logo do sistema" className="h-9 w-9 object-cover" />
+            <Logo variante="simbolo" className="h-7 w-7" />
           </span>
           {!collapsed && (
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-bold tracking-tight">{nomeOficina}</p>
-              <p className="truncate text-xs text-sidebar-foreground/60">{rotulo}</p>
+              <p className="truncate text-xs text-sidebar-foreground/70">{rotulo}</p>
             </div>
           )}
         </div>
@@ -130,7 +137,7 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Operação</SidebarGroupLabel>
-          <SidebarGroupContent>{renderItems(operacao)}</SidebarGroupContent>
+          <SidebarGroupContent>{renderItems(operacaoMenu)}</SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
           <SidebarGroupLabel>Gestão</SidebarGroupLabel>

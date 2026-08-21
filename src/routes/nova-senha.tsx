@@ -13,15 +13,15 @@ import { marcarConviteAceito } from "@/lib/convites.functions";
 export const Route = createFileRoute("/nova-senha")({
   head: () => ({
     meta: [
-      { title: "Nova senha | Kevin Car" },
+      { title: "Nova senha | Gestor Pro" },
       {
         name: "description",
-        content: "Defina uma nova senha para acessar o sistema de gestão Kevin Car.",
+        content: "Defina uma nova senha para acessar o sistema de gestão Gestor Pro.",
       },
-      { property: "og:title", content: "Nova senha | Kevin Car" },
+      { property: "og:title", content: "Nova senha | Gestor Pro" },
       {
         property: "og:description",
-        content: "Conclua a redefinição de senha da sua conta Kevin Car.",
+        content: "Conclua a redefinição de senha da sua conta Gestor Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

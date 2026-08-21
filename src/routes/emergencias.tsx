@@ -42,12 +42,12 @@ import {
 export const Route = createFileRoute("/emergencias")({
   head: () => ({
     meta: [
-      { title: "Emergências | Kevin Car" },
+      { title: "Emergências | Gestor Pro" },
       {
         name: "description",
         content: "Painel de chamados emergenciais: aceitar, recusar e acompanhar atendimentos.",
       },
-      { property: "og:title", content: "Emergências | Kevin Car" },
+      { property: "og:title", content: "Emergências | Gestor Pro" },
       { property: "og:description", content: "Gestão dos chamados de socorro automotivo." },
     ],
   }),

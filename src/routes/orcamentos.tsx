@@ -8,9 +8,9 @@ import { Card, CardContent } from "@/components/ui/card";
 export const Route = createFileRoute("/orcamentos")({
   head: () => ({
     meta: [
-      { title: "Orçamentos | Kevin Car" },
-      { name: "description", content: "Propostas de serviço e aprovação do cliente na Kevin Car." },
-      { property: "og:title", content: "Orçamentos | Kevin Car" },
+      { title: "Orçamentos | Gestor Pro" },
+      { name: "description", content: "Propostas de serviço e aprovação do cliente." },
+      { property: "og:title", content: "Orçamentos | Gestor Pro" },
       { property: "og:description", content: "Propostas de serviço e aprovação do cliente." },
     ],
   }),

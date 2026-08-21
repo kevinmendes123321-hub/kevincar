@@ -6,18 +6,18 @@ import { Loader2, Upload, CheckCircle2, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { consultarChamado, enviarComprovante } from "@/lib/emergencia.functions";
 
 export const Route = createFileRoute("/emergencia/$token")({
   head: () => ({
     meta: [
-      { title: "Acompanhar chamado | Kevin Car" },
+      { title: "Acompanhar chamado | Gestor Pro" },
       {
         name: "description",
-        content: "Acompanhe o status do seu chamado emergencial da Kevin Car.",
+        content: "Acompanhe o status do seu chamado emergencial.",
       },
-      { property: "og:title", content: "Acompanhar chamado | Kevin Car" },
+      { property: "og:title", content: "Acompanhar chamado | Gestor Pro" },
       {
         property: "og:description",
         content: "Status do atendimento emergencial em tempo real.",
@@ -71,7 +71,7 @@ function montarMensagem(c: Record<string, unknown>) {
   const veiculo = [c["veiculo"], c["modelo"], c["placa"]].filter(Boolean).join(" ");
 
   return [
-    "🚨 NOVO CHAMADO EMERGENCIAL — KEVIN CAR",
+    "🚨 NOVO CHAMADO EMERGENCIAL",
     "",
     `🆔 Chamado: #${String(c["id"] ?? "").slice(0, 8).toUpperCase()}`,
     "",
@@ -176,10 +176,10 @@ function AcompanharChamado() {
     <div className="min-h-screen bg-muted/40 pb-16">
       <header className="bg-sidebar px-4 py-6 text-sidebar-foreground">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <img src={logoAsset.url} alt="Kevin Car" className="h-12 w-12 rounded-xl object-cover" />
+          <Logo variante="simbolo" className="h-12 w-12" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">Seu chamado</h1>
-            <p className="text-xs text-sidebar-foreground/70">Kevin Car — atendimento emergencial</p>
+            <p className="text-xs text-sidebar-foreground/70">Atendimento emergencial</p>
           </div>
         </div>
       </header>
@@ -190,17 +190,16 @@ function AcompanharChamado() {
             ✅ Solicitação preenchida com sucesso
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da
-            Kevin Car.
+            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da oficina.
           </p>
           <p className="mt-3 rounded-lg bg-muted p-3 text-xs font-medium text-foreground">
             Seu atendimento ainda não está confirmado. Envie esta mensagem pelo WhatsApp e aguarde
-            a confirmação da Kevin Car.
+            a confirmação da oficina.
           </p>
           {linkWhats ? (
             <Button
               asChild
-              className="mt-4 h-14 w-full bg-[#25D366] text-base font-extrabold text-white hover:bg-[#1FB855]"
+              className="mt-4 h-14 w-full bg-success text-base font-extrabold text-success-foreground hover:bg-success/90"
             >
               <a href={linkWhats} target="_blank" rel="noopener noreferrer">
                 🟢 ENVIAR CHAMADO PELO WHATSAPP
@@ -208,7 +207,7 @@ function AcompanharChamado() {
             </Button>
           ) : (
             <p className="mt-4 text-sm text-destructive">
-              O WhatsApp da oficina ainda não está configurado. Ligue para a Kevin Car para
+              O WhatsApp da oficina ainda não está configurado. Ligue para a oficina para
               confirmar o atendimento.
             </p>
           )}

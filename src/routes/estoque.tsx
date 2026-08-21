@@ -43,13 +43,13 @@ import { excluirOuInativarProduto } from "@/lib/estoque.functions";
 export const Route = createFileRoute("/estoque")({
   head: () => ({
     meta: [
-      { title: "Estoque | Kevin Car" },
+      { title: "Estoque | Gestor Pro" },
       {
         name: "description",
         content:
           "Controle de peças e produtos: saldo, estoque mínimo, entradas, ajustes e baixa automática pelas ordens de serviço.",
       },
-      { property: "og:title", content: "Estoque | Kevin Car" },
+      { property: "og:title", content: "Estoque | Gestor Pro" },
       {
         property: "og:description",
         content: "Peças e produtos com saldo, histórico e baixa automática nas ordens de serviço.",
@@ -312,7 +312,7 @@ function EstoquePage() {
                     <span className="font-medium">{ROTULO_MOVIMENTACAO[m.tipo]}</span>
                     <span
                       className={
-                        m.tipo === "saida_os" ? "text-destructive" : "text-emerald-600"
+                        m.tipo === "saida_os" ? "text-destructive" : "text-success"
                       }
                     >
                       {m.tipo === "saida_os" ? "-" : "+"}

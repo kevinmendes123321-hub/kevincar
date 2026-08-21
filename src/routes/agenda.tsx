@@ -6,9 +6,9 @@ import { EmBreve } from "@/components/em-breve";
 export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
-      { title: "Agenda | Kevin Car" },
-      { name: "description", content: "Agendamento de serviços e distribuição por mecânico na Kevin Car." },
-      { property: "og:title", content: "Agenda | Kevin Car" },
+      { title: "Agenda | Gestor Pro" },
+      { name: "description", content: "Agendamento de serviços e distribuição pela equipe." },
+      { property: "og:title", content: "Agenda | Gestor Pro" },
       { property: "og:description", content: "Agendamento de serviços e distribuição por mecânico." },
     ],
   }),

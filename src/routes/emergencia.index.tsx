@@ -9,19 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { criarChamado, estimarTaxa } from "@/lib/emergencia.functions";
 
 export const Route = createFileRoute("/emergencia/")({
   head: () => ({
     meta: [
-      { title: "Atendimento Emergencial | Kevin Car" },
+      { title: "Atendimento Emergencial | Gestor Pro" },
       {
         name: "description",
         content:
           "Autoelétrica e injeção eletrônica com atendimento emergencial até 03:00. Solicite socorro pelo celular.",
       },
-      { property: "og:title", content: "Atendimento Emergencial | Kevin Car" },
+      { property: "og:title", content: "Atendimento Emergencial | Gestor Pro" },
       {
         property: "og:description",
         content: "Socorro automotivo elétrico e injeção eletrônica até 03:00.",
@@ -159,10 +159,10 @@ function EmergenciaPage() {
     <div className="min-h-screen bg-muted/40 pb-16">
       <header className="bg-sidebar px-4 py-6 text-sidebar-foreground">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <img src={logoAsset.url} alt="Kevin Car" className="h-12 w-12 rounded-xl object-cover" />
+          <Logo variante="simbolo" className="h-12 w-12" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">
-              🚨 Atendimento Emergencial Kevin Car
+              🚨 Atendimento Emergencial
             </h1>
             <p className="text-xs text-sidebar-foreground/70">
               Autoelétrica e Injeção Eletrônica — atendimento emergencial até 03:00.
@@ -304,7 +304,7 @@ function EmergenciaPage() {
           <div className="flex gap-2">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-warning" />
             <p className="text-sm leading-relaxed text-foreground">
-              A Kevin Car atua com elétrica automotiva e injeção eletrônica. A taxa de atendimento
+              A oficina atua com elétrica automotiva e injeção eletrônica. A taxa de atendimento
               cobre deslocamento e avaliação inicial. Caso seja constatado defeito exclusivamente
               mecânico, a taxa de deslocamento não será devolvida.
             </p>

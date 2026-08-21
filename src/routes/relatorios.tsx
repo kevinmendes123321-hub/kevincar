@@ -39,13 +39,13 @@ import {
 export const Route = createFileRoute("/relatorios")({
   head: () => ({
     meta: [
-      { title: "Financeiro | Kevin Car" },
+      { title: "Financeiro | Gestor Pro" },
       {
         name: "description",
         content:
           "Fechamento do período, despesas, resultado estimado, ticket médio e clientes devendo.",
       },
-      { property: "og:title", content: "Financeiro | Kevin Car" },
+      { property: "og:title", content: "Financeiro | Gestor Pro" },
       {
         property: "og:description",
         content: "Faturamento, despesas e resultado estimado da oficina.",

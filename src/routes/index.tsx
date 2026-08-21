@@ -37,6 +37,8 @@ import {
 import { ptBR } from "date-fns/locale";
 
 
+import { lerPreferencia, gravarPreferencia } from "@/lib/marca";
+import { configSegmento } from "@/lib/segmento-item";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -63,16 +65,16 @@ export const Route = createFileRoute("/")({
 
   head: () => ({
     meta: [
-      { title: "Dashboard | Kevin Car" },
+      { title: "Dashboard | Gestor Pro" },
       {
         name: "description",
         content:
-          "Painel de gestão da Kevin Car: faturamento do dia, serviços em andamento e veículos na oficina.",
+          "Painel de gestão do seu negócio: faturamento do dia, serviços em andamento e itens em atendimento.",
       },
-      { property: "og:title", content: "Dashboard | Kevin Car" },
+      { property: "og:title", content: "Dashboard | Gestor Pro" },
       {
         property: "og:description",
-        content: "Faturamento, ordens de serviço e veículos em andamento em um só painel.",
+        content: "Faturamento, ordens de serviço e atendimentos em andamento em um só painel.",
       },
     ],
   }),
@@ -81,7 +83,7 @@ export const Route = createFileRoute("/")({
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const ORDEM_KEY = "kevincar:dashboard-kpi-order";
+const ORDEM_PREF = "dashboard-kpi-order";
 
 
 const valorTotal = (l: { valor?: number | null; valor_scanner?: number | null }) =>
@@ -123,7 +125,8 @@ function Dashboard() {
     },
   });
 
-  const { temRecurso } = useAcesso();
+  const { temRecurso, contexto } = useAcesso();
+  const cfgItem = configSegmento((contexto as any)?.organizacao_segmento);
   const financeiroAvancado = temRecurso("financeiro_avancado");
 
   const { data: despesasTodas = [] } = useQuery({
@@ -309,7 +312,14 @@ function Dashboard() {
           icon: Laptop,
           tone: "accent",
         },
-        { id: "veiculos", label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
+        {
+          id: "veiculos",
+          label: `${cfgItem.rotuloPlural} em andamento`,
+          valor: "0",
+          sub: "Em atendimento hoje",
+          icon: Car,
+          tone: "primary",
+        },
         {
           id: "despesas",
           label: "Despesas",
@@ -371,7 +381,9 @@ function Dashboard() {
       mesAtualResumo,
       mesPassado,
       varFaturamento,
+      cfgItem,
     ],
+
   );
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
@@ -381,7 +393,7 @@ function Dashboard() {
 
   useEffect(() => {
     try {
-      const salvo = localStorage.getItem(ORDEM_KEY);
+      const salvo = lerPreferencia(ORDEM_PREF);
       if (salvo) {
         const ids = JSON.parse(salvo) as string[];
         if (Array.isArray(ids)) setOrdem(ids.filter((id) => typeof id === "string"));
@@ -394,7 +406,7 @@ function Dashboard() {
   function salvarOrdem(nova: string[]) {
     setOrdem(nova);
     try {
-      localStorage.setItem(ORDEM_KEY, JSON.stringify(nova));
+      gravarPreferencia(ORDEM_PREF, JSON.stringify(nova));
     } catch {
       /* ignore */
     }
@@ -510,7 +522,7 @@ function Dashboard() {
         subtitle={
           range
             ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
-            : "Visão geral da oficina — todo o período"
+            : "Visão geral do negócio — todo o período"
         }
         actions={
           <>
@@ -749,11 +761,13 @@ function Dashboard() {
 
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-base">Veículos na oficina</CardTitle>
+          <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
         <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
           <Car className="h-8 w-8 text-muted-foreground/60" />
-          <p className="text-sm font-medium text-muted-foreground">Nenhum veículo na oficina no momento</p>
+          <p className="text-sm font-medium text-muted-foreground">
+            Nenhum registro em atendimento no momento
+          </p>
         </CardContent>
       </Card>
     </div>

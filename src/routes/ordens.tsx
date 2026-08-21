@@ -91,13 +91,13 @@ export const Route = createFileRoute("/ordens")({
     typeof search['status'] === "string" ? { status: search['status'] as string } : {},
   head: () => ({
     meta: [
-      { title: "Serviços realizados | Kevin Car" },
+      { title: "Serviços realizados | Gestor Pro" },
       {
         name: "description",
         content:
-          "Controle dos serviços realizados na Kevin Car, com valores recebidos e pendentes.",
+          "Controle dos serviços realizados, com valores recebidos e pendentes.",
       },
-      { property: "og:title", content: "Serviços realizados | Kevin Car" },
+      { property: "og:title", content: "Serviços realizados | Gestor Pro" },
       {
         property: "og:description",
         content: "Lançamentos por data, valores de serviço, scanner e status de pagamento.",
@@ -763,7 +763,8 @@ function ServicosPage() {
         cliente: cliente?.nome ?? null,
         telefone: cliente?.telefone ?? null,
         item: row.veiculo ?? null,
-        placa: row.placa ?? null,
+        rotuloItem: cfg.rotulo,
+        placa: cfg.usaPlaca ? (row.placa ?? null) : null,
         observacoes: row.observacoes ?? null,
         itens: listaItens,
         scanner: Number(row.valor_scanner ?? 0),
@@ -1079,7 +1080,7 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="veiculo">🚗 Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
+                <Label htmlFor="veiculo">Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
                 <Input
                   id="veiculo"
                   placeholder="Ex.: Onix, CG 160, Caloi Elite..."
@@ -1113,7 +1114,7 @@ function ServicosPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label>🔧 Serviços realizados</Label>
+                  <Label>Serviços realizados</Label>
                   <Button
                     type="button"
                     size="sm"
@@ -1551,7 +1552,7 @@ function ServicosPage() {
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por nº da OS, cliente, placa, veículo, serviço ou data"
+                placeholder={`Buscar por nº da OS, cliente, ${cfg.usaPlaca ? "placa, " : ""}${cfg.rotulo.toLowerCase()}, serviço ou data`}
                 className="pl-9"
               />
             </div>

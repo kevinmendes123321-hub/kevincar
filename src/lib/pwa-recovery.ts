@@ -1,4 +1,7 @@
-const APP_CACHE_PREFIX = "kevincar-";
+import { MARCA, PREFIXOS_ANTIGOS } from "@/lib/marca";
+
+/** limpa o cache atual e também o prefixo antigo, evitando cache órfão */
+const APP_CACHE_PREFIXES = [MARCA.cachePrefix, PREFIXOS_ANTIGOS.cache];
 
 function registrationUsesAppWorker(registration: ServiceWorkerRegistration) {
   return [registration.installing, registration.waiting, registration.active].some((worker) =>
@@ -18,7 +21,7 @@ export async function clearLegacyAppWorker() {
     const cacheNames = await caches.keys();
     await Promise.all(
       cacheNames
-        .filter((cacheName) => cacheName.startsWith(APP_CACHE_PREFIX))
+        .filter((cacheName) => APP_CACHE_PREFIXES.some((prefix) => cacheName.startsWith(prefix)))
         .map((cacheName) => caches.delete(cacheName)),
     );
   }

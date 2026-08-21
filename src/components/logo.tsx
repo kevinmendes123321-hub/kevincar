@@ -1,0 +1,35 @@
+import logoClaro from "@/assets/gestorpro-logo.png.asset.json";
+import logoEscuro from "@/assets/gestorpro-logo-dark.png.asset.json";
+import simbolo from "@/assets/gestorpro-symbol.png.asset.json";
+import { MARCA } from "@/lib/marca";
+import { cn } from "@/lib/utils";
+
+export type LogoVariante = "completa" | "completa-escura" | "simbolo";
+
+export const LOGO_URL: Record<LogoVariante, string> = {
+  completa: logoClaro.url,
+  "completa-escura": logoEscuro.url,
+  simbolo: simbolo.url,
+};
+
+/**
+ * Logo da plataforma Gestor Pro.
+ * Use "simbolo" quando não houver espaço para a marca completa.
+ */
+export function Logo({
+  variante = "completa",
+  className,
+}: {
+  variante?: LogoVariante;
+  className?: string;
+}) {
+  return (
+    <img
+      src={LOGO_URL[variante]}
+      alt={MARCA.nome}
+      className={cn("object-contain", className)}
+      loading="eager"
+      decoding="async"
+    />
+  );
+}

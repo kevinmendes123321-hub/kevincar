@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Logo } from "@/components/logo";
+import { MARCA } from "@/lib/marca";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
@@ -85,14 +87,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kevin Car | Gestão de Oficina" },
+      { title: "Gestor Pro | Gestão de serviços" },
       {
         name: "description",
         content:
-          "Sistema de gestão da Kevin Car: clientes, veículos, ordens de serviço e faturamento.",
+          "Gestor Pro: clientes, itens atendidos, ordens de serviço e financeiro em um só lugar.",
       },
-      { name: "author", content: "Kevin Car" },
-      { property: "og:title", content: "Kevin Car | Gestão de Oficina" },
+      { name: "author", content: MARCA.nome },
+      { property: "og:title", content: "Gestor Pro | Gestão de serviços" },
       {
         property: "og:description",
         content: "Controle completo da oficina em um painel moderno e simples de usar.",
@@ -166,8 +168,8 @@ function RootComponent() {
             <div className="flex min-w-0 flex-1 flex-col">
               <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4">
                 <SidebarTrigger />
-                <Link to="/" className="text-sm font-semibold text-foreground hover:opacity-80">
-                  Kevin Car
+                <Link to="/" className="flex items-center hover:opacity-80" aria-label={MARCA.nome}>
+                  <Logo variante="completa" className="h-6 w-auto" />
                 </Link>
                 <Link
                   to="/"
