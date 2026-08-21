@@ -141,6 +141,15 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       recursos = (data ?? []).map((r: { feature: string }) => r.feature);
     }
 
+    // Carência: pagamento vencido mas ainda dentro dos 3 dias — avisa sem bloquear.
+    let diasCarencia: number | null = null;
+    const pagamentoVencido =
+      !isSuperAdmin && assinatura?.status === "ativa" && assinatura?.status_pagamento === "vencido";
+    if (pagamentoVencido && assinatura?.data_vencimento) {
+      const venc = new Date(`${assinatura.data_vencimento}T00:00:00`);
+      const passados = Math.floor((hoje.getTime() - venc.getTime()) / 86_400_000);
+      diasCarencia = Math.max(0, 3 - passados);
+    }
 
     return {
       isSuperAdmin,
@@ -159,8 +168,10 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       dias_teste: diasTeste,
       bloqueado,
       motivo_bloqueio: motivo,
-
+      pagamento_vencido: pagamentoVencido,
+      dias_carencia: diasCarencia,
     };
+
 
   });
 
