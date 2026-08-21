@@ -98,7 +98,10 @@ type Item = {
   valor: number;
   pago: boolean;
   dbId?: string;
+  numero?: number | null;
   veiculo?: string;
+  placa?: string;
+  cliente?: string;
   servico?: string;
   usouScanner?: boolean;
   valorScanner?: number;
@@ -108,6 +111,7 @@ type Item = {
 
 type LancamentoRow = {
   id: string;
+  numero: number | null;
   data: string;
   descricao: string;
   valor: number;
@@ -121,6 +125,7 @@ type LancamentoRow = {
   veiculo_id?: string | null;
   cliente_id?: string | null;
 };
+
 
 
 type ItemForm = {
