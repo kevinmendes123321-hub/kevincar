@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
   parseAcao,
   parseEditarAssinatura,
@@ -181,6 +182,16 @@ export const criarAssinante = createServerFn({ method: "POST" })
     const ctx = context as unknown as Ctx;
     const adminEmail = await exigirAdminGeral(ctx);
 
+    const cnpjDigitos = normalizarCnpj(data.cnpj);
+    if (cnpjDigitos) {
+      const { data: existente } = await ctx.supabase
+        .from("organizations")
+        .select("id")
+        .eq("cnpj_digitos", cnpjDigitos)
+        .maybeSingle();
+      if (existente) throw new Error(CNPJ_DUPLICADO);
+    }
+
     const { data: org, error } = await ctx.supabase
       .from("organizations")
       .insert({
@@ -188,9 +199,11 @@ export const criarAssinante = createServerFn({ method: "POST" })
         responsavel: data.responsavel || null,
         telefone: data.telefone || null,
         email: data.email || null,
+        cnpj: cnpjDigitos,
       })
       .select("id")
       .single();
+    if (error?.code === "23505") throw new Error(CNPJ_DUPLICADO);
     if (error || !org) throw new Error("Não foi possível criar a oficina.");
 
     const vencimento = data.data_vencimento || somarMeses(new Date(), 1);
