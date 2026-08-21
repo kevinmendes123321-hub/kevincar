@@ -91,13 +91,13 @@ export const Route = createFileRoute("/ordens")({
     typeof search['status'] === "string" ? { status: search['status'] as string } : {},
   head: () => ({
     meta: [
-      { title: "Serviços realizados | Kevin Car" },
+      { title: "Serviços realizados | Gestor Pro" },
       {
         name: "description",
         content:
           "Controle dos serviços realizados na Kevin Car, com valores recebidos e pendentes.",
       },
-      { property: "og:title", content: "Serviços realizados | Kevin Car" },
+      { property: "og:title", content: "Serviços realizados | Gestor Pro" },
       {
         property: "og:description",
         content: "Lançamentos por data, valores de serviço, scanner e status de pagamento.",

@@ -47,13 +47,13 @@ import {
 export const Route = createFileRoute("/servicos")({
   head: () => ({
     meta: [
-      { title: "Catálogo de serviços | Kevin Car" },
+      { title: "Catálogo de serviços | Gestor Pro" },
       {
         name: "description",
         content:
           "Cadastre e edite os serviços oferecidos pela sua oficina, com valores padrão e categorias.",
       },
-      { property: "og:title", content: "Catálogo de serviços | Kevin Car" },
+      { property: "og:title", content: "Catálogo de serviços | Gestor Pro" },
       {
         property: "og:description",
         content: "Serviços personalizados por oficina, usados nas ordens de serviço.",

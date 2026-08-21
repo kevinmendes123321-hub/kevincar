@@ -28,15 +28,15 @@ import { DIAS_TESTE, SEGMENTOS } from "@/lib/onboarding.server";
 export const Route = createFileRoute("/criar-conta")({
   head: () => ({
     meta: [
-      { title: "Criar conta | Kevin Car" },
+      { title: "Criar conta | Gestor Pro" },
       {
         name: "description",
-        content: `Crie a conta da sua oficina e teste o sistema Kevin Car grátis por ${DIAS_TESTE} dias.`,
+        content: `Crie a conta da sua oficina e teste o sistema Gestor Pro grátis por ${DIAS_TESTE} dias.`,
       },
-      { property: "og:title", content: "Criar conta | Kevin Car" },
+      { property: "og:title", content: "Criar conta | Gestor Pro" },
       {
         property: "og:description",
-        content: "Cadastre sua oficina e comece o teste grátis do sistema Kevin Car.",
+        content: "Cadastre sua oficina e comece o teste grátis do sistema Gestor Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -244,7 +244,7 @@ function CriarConta() {
             <h1 className="flex-1 text-center text-base font-semibold text-foreground">
               {etapa === 1 ? "Criar conta" : etapa === 2 ? "Sobre sua empresa" : "Segmento da empresa"}
             </h1>
-            <img src={logoAsset.url} alt="Kevin Car" className="h-7 w-7 rounded-md object-cover" />
+            <img src={logoAsset.url} alt="Gestor Pro" className="h-7 w-7 rounded-md object-cover" />
           </div>
 
           {etapa === 1 && (

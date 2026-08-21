@@ -20,12 +20,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
     meta: [
-      { title: "Configurações | Kevin Car" },
+      { title: "Configurações | Gestor Pro" },
       {
         name: "description",
         content: "Defina a taxa de deslocamento por horário, km incluído e dados do Pix.",
       },
-      { property: "og:title", content: "Configurações | Kevin Car" },
+      { property: "og:title", content: "Configurações | Gestor Pro" },
       { property: "og:description", content: "Preços do atendimento emergencial da oficina." },
     ],
   }),

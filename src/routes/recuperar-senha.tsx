@@ -10,12 +10,12 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/recuperar-senha")({
   head: () => ({
     meta: [
-      { title: "Recuperar senha | Kevin Car" },
+      { title: "Recuperar senha | Gestor Pro" },
       {
         name: "description",
-        content: "Receba por e-mail o link para redefinir a senha da sua conta Kevin Car.",
+        content: "Receba por e-mail o link para redefinir a senha da sua conta Gestor Pro.",
       },
-      { property: "og:title", content: "Recuperar senha | Kevin Car" },
+      { property: "og:title", content: "Recuperar senha | Gestor Pro" },
       {
         property: "og:description",
         content: "Redefina a senha de acesso ao sistema de gestão Kevin Car.",

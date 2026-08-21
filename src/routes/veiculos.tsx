@@ -37,13 +37,13 @@ type Veiculo = Tables<"veiculos">;
 export const Route = createFileRoute("/veiculos")({
   head: () => ({
     meta: [
-      { title: "Veículos e itens | Kevin Car" },
+      { title: "Veículos e itens | Gestor Pro" },
       {
         name: "description",
         content:
           "Cadastro de veículos, motos, bicicletas e equipamentos atendidos, com leitura opcional de placa por foto e histórico de serviços.",
       },
-      { property: "og:title", content: "Veículos e itens | Kevin Car" },
+      { property: "og:title", content: "Veículos e itens | Gestor Pro" },
       {
         property: "og:description",
         content: "Cadastre o que você atende: carro, moto, bicicleta ou equipamento.",

@@ -34,9 +34,9 @@ import { STATUS_RECEITA } from "@/lib/financeiro";
 export const Route = createFileRoute("/mecanicos")({
   head: () => ({
     meta: [
-      { title: "Equipe | Kevin Car" },
+      { title: "Equipe | Gestor Pro" },
       { name: "description", content: "Cadastro da equipe, funções e responsáveis pelas ordens de serviço." },
-      { property: "og:title", content: "Equipe | Kevin Car" },
+      { property: "og:title", content: "Equipe | Gestor Pro" },
       { property: "og:description", content: "Cadastro da equipe e responsáveis pelas ordens de serviço." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -12,12 +12,12 @@ import { consultarChamado, enviarComprovante } from "@/lib/emergencia.functions"
 export const Route = createFileRoute("/emergencia/$token")({
   head: () => ({
     meta: [
-      { title: "Acompanhar chamado | Kevin Car" },
+      { title: "Acompanhar chamado | Gestor Pro" },
       {
         name: "description",
-        content: "Acompanhe o status do seu chamado emergencial da Kevin Car.",
+        content: "Acompanhe o status do seu chamado emergencial do Gestor Pro.",
       },
-      { property: "og:title", content: "Acompanhar chamado | Kevin Car" },
+      { property: "og:title", content: "Acompanhar chamado | Gestor Pro" },
       {
         property: "og:description",
         content: "Status do atendimento emergencial em tempo real.",
@@ -176,7 +176,7 @@ function AcompanharChamado() {
     <div className="min-h-screen bg-muted/40 pb-16">
       <header className="bg-sidebar px-4 py-6 text-sidebar-foreground">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <img src={logoAsset.url} alt="Kevin Car" className="h-12 w-12 rounded-xl object-cover" />
+          <img src={logoAsset.url} alt="Gestor Pro" className="h-12 w-12 rounded-xl object-cover" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">Seu chamado</h1>
             <p className="text-xs text-sidebar-foreground/70">Kevin Car — atendimento emergencial</p>
@@ -195,7 +195,7 @@ function AcompanharChamado() {
           </p>
           <p className="mt-3 rounded-lg bg-muted p-3 text-xs font-medium text-foreground">
             Seu atendimento ainda não está confirmado. Envie esta mensagem pelo WhatsApp e aguarde
-            a confirmação da Kevin Car.
+            a confirmação do Gestor Pro.
           </p>
           {linkWhats ? (
             <Button

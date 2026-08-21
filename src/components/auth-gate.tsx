@@ -70,7 +70,7 @@ function BloqueioScreen({ motivo }: { motivo?: string | null }) {
       <div className="w-full max-w-sm rounded-2xl bg-card p-6 text-center shadow-lg">
         <img
           src={logoAsset.url}
-          alt="Kevin Car"
+          alt="Gestor Pro"
           className="mx-auto h-14 w-14 rounded-xl object-cover"
         />
         <h1 className="mt-4 text-lg font-bold text-foreground">
@@ -134,7 +134,7 @@ function LoginScreen() {
         className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-lg"
       >
         <div className="flex flex-col items-center gap-2 text-center">
-          <img src={logoAsset.url} alt="Kevin Car" className="h-16 w-16 rounded-xl object-cover" />
+          <img src={logoAsset.url} alt="Gestor Pro" className="h-16 w-16 rounded-xl object-cover" />
           <h1 className="text-xl font-bold text-foreground">Kevin Car</h1>
           <p className="text-sm text-muted-foreground">Acesso restrito à oficina</p>
         </div>

@@ -85,14 +85,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Kevin Car | Gestão de Oficina" },
+      { title: "Gestor Pro | Gestão de serviços" },
       {
         name: "description",
         content:
-          "Sistema de gestão da Kevin Car: clientes, veículos, ordens de serviço e faturamento.",
+          "Sistema de gestão do Gestor Pro: clientes, veículos, ordens de serviço e faturamento.",
       },
       { name: "author", content: "Kevin Car" },
-      { property: "og:title", content: "Kevin Car | Gestão de Oficina" },
+      { property: "og:title", content: "Gestor Pro | Gestão de serviços" },
       {
         property: "og:description",
         content: "Controle completo da oficina em um painel moderno e simples de usar.",
