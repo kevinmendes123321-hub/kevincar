@@ -135,6 +135,20 @@ function ConfiguracoesPage() {
 
       <Card>
         <CardHeader>
+          <CardTitle className="text-base">Plano e assinatura</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">
+            Veja a situação da sua assinatura, compare os planos e faça upgrade.
+          </p>
+          <Button asChild variant="outline" size="sm">
+            <Link to="/plano">Ver meu plano</Link>
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">Aparência</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
