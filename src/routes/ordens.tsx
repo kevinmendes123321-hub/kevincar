@@ -3,6 +3,12 @@ import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
 import { useAcesso } from "@/hooks/use-acesso";
+import {
+  completarItens,
+  completarOS,
+  origemOS,
+  origemOSItens,
+} from "@/lib/os-consulta";
 import { configSegmento } from "@/lib/segmento-item";
 
 import type { DateRange } from "react-day-picker";
@@ -265,7 +271,8 @@ function ServicosPage() {
   const { data: catalogo = [] } = useServicosCatalogo();
   const { data: produtosEstoque = [] } = useProdutos(true);
   const reconciliar = useServerFn(reconciliarEstoqueOS);
-  const { contexto, temRecurso } = useAcesso();
+  const { contexto, temRecurso, pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   const temEquipe = temRecurso("equipe");
   const temEstoque = temRecurso("estoque");
   const temAnexos = temRecurso("anexos_os");
@@ -354,14 +361,18 @@ function ServicosPage() {
     void preencherPorPlaca(l.placa ?? "", false);
 
 
-    const { data: linhas } = await supabase
-      .from("lancamento_itens")
-      .select("id, servico_id, nome, valor, tipo, custo_unitario, quantidade, produto_id")
+    const { data: linhas } = await (supabase as any)
+      .from(origemOSItens(podeFinanceiro))
+      .select(
+        podeFinanceiro
+          ? "id, servico_id, nome, valor, tipo, custo_unitario, quantidade, produto_id"
+          : "id, servico_id, nome, tipo, quantidade, produto_id",
+      )
       .eq("lancamento_id", l.id)
       .order("created_at");
     if (linhas && linhas.length) {
       setItens(
-        linhas.map((i) => ({
+        completarItens(linhas as any[]).map((i: any) => ({
           key: i.id,
           servico_id: i.servico_id,
           nome: i.nome,
@@ -478,14 +489,14 @@ function ServicosPage() {
 
 
   const { data: lancamentos = [] } = useQuery({
-    queryKey: ["lancamentos"],
+    queryKey: ["lancamentos", podeFinanceiro],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lancamentos")
+      const { data, error } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
         .select("*")
         .order("data", { ascending: true });
       if (error) throw error;
-      return (data ?? []) as LancamentoRow[];
+      return completarOS((data ?? []) as any[]) as unknown as LancamentoRow[];
     },
   });
 
@@ -613,13 +624,14 @@ function ServicosPage() {
         const { error } = await supabase.from("lancamentos").update(payload).eq("id", editandoId);
         if (error) throw error;
       } else {
-        const { data: novo, error } = await supabase
+        // Id gerado no cliente: sem "returning", a criação funciona também para
+        // papéis sem permissão de leitura financeira.
+        const novoId = crypto.randomUUID();
+        const { error } = await supabase
           .from("lancamentos")
-          .insert(payload)
-          .select("id")
-          .single();
+          .insert({ ...payload, id: novoId });
         if (error) throw error;
-        lancamentoId = novo.id;
+        lancamentoId = novoId;
       }
 
       if (lancamentoId) {
@@ -691,8 +703,8 @@ function ServicosPage() {
             }
           : {}),
       };
-      const { data: anterior } = await supabase
-        .from("lancamentos")
+      const { data: anterior } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
         .select("status")
         .eq("id", id)
         .single();
@@ -738,14 +750,14 @@ function ServicosPage() {
     const row = lancamentos.find((l) => l.id === item.dbId);
     if (!row) return;
     const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
-    const { data: linhas } = await supabase
-      .from("lancamento_itens")
-      .select("nome, valor, quantidade, tipo")
+    const { data: linhas } = await (supabase as any)
+      .from(origemOSItens(podeFinanceiro))
+      .select(podeFinanceiro ? "nome, valor, quantidade, tipo" : "nome, quantidade, tipo")
       .eq("lancamento_id", row.id)
       .order("created_at");
 
     const listaItens = (linhas ?? []).length
-      ? (linhas ?? []).map((i) => ({
+      ? completarItens((linhas ?? []) as any[]).map((i: any) => ({
           nome: i.nome,
           tipo: String(i.tipo ?? "servico"),
           quantidade: Number(i.quantidade ?? 1),
