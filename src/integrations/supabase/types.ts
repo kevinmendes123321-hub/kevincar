@@ -65,55 +65,126 @@ export type Database = {
           },
         ]
       }
+      agenda_config: {
+        Row: {
+          antecedencia_min_horas: number
+          cancelamento_limite_horas: number
+          created_at: string
+          exigir_confirmacao: boolean
+          id: string
+          organization_id: string
+          sinal_padrao: boolean
+          sinal_valor_padrao: number
+          updated_at: string
+        }
+        Insert: {
+          antecedencia_min_horas?: number
+          cancelamento_limite_horas?: number
+          created_at?: string
+          exigir_confirmacao?: boolean
+          id?: string
+          organization_id: string
+          sinal_padrao?: boolean
+          sinal_valor_padrao?: number
+          updated_at?: string
+        }
+        Update: {
+          antecedencia_min_horas?: number
+          cancelamento_limite_horas?: number
+          created_at?: string
+          exigir_confirmacao?: boolean
+          id?: string
+          organization_id?: string
+          sinal_padrao?: boolean
+          sinal_valor_padrao?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agenda_config_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: true
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       agendamentos: {
         Row: {
+          cancelado_em: string | null
+          cancelado_por: string | null
           cliente_id: string | null
+          confirmado_em: string | null
           created_at: string
           created_by: string | null
           fim: string
           id: string
           inicio: string
+          lancamento_id: string | null
+          lembrete_enviado_em: string | null
           observacao: string | null
           organization_id: string
           origem: string
           responsavel_id: string | null
           servico_id: string | null
+          sinal_solicitado: boolean
+          sinal_status: string
+          sinal_valor: number
           status: string
           titulo: string | null
+          token_publico: string
           updated_at: string
           veiculo_id: string | null
         }
         Insert: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
           cliente_id?: string | null
+          confirmado_em?: string | null
           created_at?: string
           created_by?: string | null
           fim: string
           id?: string
           inicio: string
+          lancamento_id?: string | null
+          lembrete_enviado_em?: string | null
           observacao?: string | null
           organization_id: string
           origem?: string
           responsavel_id?: string | null
           servico_id?: string | null
+          sinal_solicitado?: boolean
+          sinal_status?: string
+          sinal_valor?: number
           status?: string
           titulo?: string | null
+          token_publico?: string
           updated_at?: string
           veiculo_id?: string | null
         }
         Update: {
+          cancelado_em?: string | null
+          cancelado_por?: string | null
           cliente_id?: string | null
+          confirmado_em?: string | null
           created_at?: string
           created_by?: string | null
           fim?: string
           id?: string
           inicio?: string
+          lancamento_id?: string | null
+          lembrete_enviado_em?: string | null
           observacao?: string | null
           organization_id?: string
           origem?: string
           responsavel_id?: string | null
           servico_id?: string | null
+          sinal_solicitado?: boolean
+          sinal_status?: string
+          sinal_valor?: number
           status?: string
           titulo?: string | null
+          token_publico?: string
           updated_at?: string
           veiculo_id?: string | null
         }
@@ -123,6 +194,13 @@ export type Database = {
             columns: ["cliente_id"]
             isOneToOne: false
             referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agendamentos_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
             referencedColumns: ["id"]
           },
           {
@@ -1536,6 +1614,10 @@ export type Database = {
         }
         Returns: string
       }
+      criar_os_do_agendamento: {
+        Args: { _agendamento_id: string }
+        Returns: string
+      }
       current_org_id: { Args: never; Returns: string }
       current_org_role: {
         Args: { _user_id?: string }
@@ -1574,6 +1656,10 @@ export type Database = {
       reconciliar_estoque_os: {
         Args: { _forcar_zero?: boolean; _lancamento_id: string }
         Returns: undefined
+      }
+      responder_agendamento_publico: {
+        Args: { _acao: string; _token: string }
+        Returns: string
       }
     }
     Enums: {
