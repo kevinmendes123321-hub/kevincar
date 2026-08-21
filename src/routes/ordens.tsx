@@ -131,6 +131,7 @@ type Item = {
   valorScanner?: number;
   date?: Date | null;
   status?: string;
+  responsavel?: string;
 };
 
 
@@ -157,6 +158,7 @@ type LancamentoRow = {
   token_publico?: string | null;
   link_ativo?: boolean | null;
   forma_pagamento?: string | null;
+  responsavel_id?: string | null;
 };
 
 
@@ -204,6 +206,7 @@ const formVazio = {
   pago: true,
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
+  responsavelId: "" as string,
 };
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
@@ -251,6 +254,36 @@ function ServicosPage() {
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
   const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
 
+  type FuncionarioOpcao = {
+    id: string;
+    nome: string;
+    funcao: string | null;
+    ativo: boolean;
+  };
+
+  const { data: equipe = [] } = useQuery({
+    queryKey: ["funcionarios"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("funcionarios")
+        .select("id, nome, funcao, telefone, email, ativo, user_id, created_at")
+        .order("nome");
+      if (error) throw error;
+      return (data ?? []) as unknown as FuncionarioOpcao[];
+    },
+  });
+
+  const nomesEquipe = useMemo(
+    () => new Map(equipe.map((f) => [f.id, f.nome])),
+    [equipe],
+  );
+
+  /** Inativos não podem ser escolhidos, exceto quando já são o responsável da OS editada. */
+  const equipeSelecionavel = useMemo(
+    () => equipe.filter((f) => f.ativo || f.id === form.responsavelId),
+    [equipe, form.responsavelId],
+  );
+
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
@@ -277,6 +310,7 @@ function ServicosPage() {
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
       formaPagamento: l.forma_pagamento ?? "",
+      responsavelId: l.responsavel_id ?? "",
     });
     setItens([
       {
@@ -546,6 +580,7 @@ function ServicosPage() {
         pago: form.pago,
         status: form.status,
         forma_pagamento: form.formaPagamento || null,
+        responsavel_id: form.responsavelId || null,
       };
 
 
@@ -760,6 +795,7 @@ function ServicosPage() {
         valor: Number(l.valor) + scanner,
         pago: l.pago,
         status: l.status,
+        responsavel: l.responsavel_id ? (nomesEquipe.get(l.responsavel_id) ?? "") : "",
       };
     });
 
@@ -1293,6 +1329,30 @@ function ServicosPage() {
                 </Select>
               </div>
 
+              <div className="space-y-1.5">
+                <Label>Responsável</Label>
+                <Select
+                  value={form.responsavelId || "sem_responsavel"}
+                  onValueChange={(v) =>
+                    setForm({ ...form, responsavelId: v === "sem_responsavel" ? "" : v })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sem responsável" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sem_responsavel">Sem responsável</SelectItem>
+                    {equipeSelecionavel.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.nome}
+                        {f.funcao ? ` — ${f.funcao}` : ""}
+                        {f.ativo ? "" : " (inativo)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="pago"
@@ -1571,6 +1631,9 @@ function ServicosPage() {
 
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
+                          {item.responsavel && (
+                            <span className="block text-xs">Resp.: {item.responsavel}</span>
+                          )}
                         </TableCell>
                         <TableCell>
                           {item.dbId ? (

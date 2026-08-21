@@ -289,6 +289,53 @@ export type Database = {
           },
         ]
       }
+      funcionarios: {
+        Row: {
+          ativo: boolean
+          created_at: string
+          email: string | null
+          funcao: string | null
+          id: string
+          nome: string
+          organization_id: string
+          telefone: string | null
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          ativo?: boolean
+          created_at?: string
+          email?: string | null
+          funcao?: string | null
+          id?: string
+          nome: string
+          organization_id: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          ativo?: boolean
+          created_at?: string
+          email?: string | null
+          funcao?: string | null
+          id?: string
+          nome?: string
+          organization_id?: string
+          telefone?: string | null
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "funcionarios_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lancamento_itens: {
         Row: {
           created_at: string
@@ -368,6 +415,7 @@ export type Database = {
           organization_id: string
           pago: boolean
           placa: string | null
+          responsavel_id: string | null
           servico: string | null
           status: string
           token_publico: string
@@ -395,6 +443,7 @@ export type Database = {
           organization_id?: string
           pago?: boolean
           placa?: string | null
+          responsavel_id?: string | null
           servico?: string | null
           status?: string
           token_publico?: string
@@ -422,6 +471,7 @@ export type Database = {
           organization_id?: string
           pago?: boolean
           placa?: string | null
+          responsavel_id?: string | null
           servico?: string | null
           status?: string
           token_publico?: string
@@ -445,6 +495,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
             referencedColumns: ["id"]
           },
           {
