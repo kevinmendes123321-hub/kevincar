@@ -44,3 +44,4 @@ export function ipDaRequisicao(headers: Headers): string {
     "sem-ip"
   );
 }
+
