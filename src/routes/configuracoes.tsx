@@ -4,7 +4,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
-import { useServerFn } from "@tanstack/react-start";
 
 import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
 import { useAcesso } from "@/hooks/use-acesso";
