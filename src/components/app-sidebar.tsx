@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import logoAsset from "@/assets/kevincar.png.asset.json";
 import { useAcesso } from "@/hooks/use-acesso";
+import { SEGMENTOS } from "@/lib/onboarding.server";
 
 import {
   LayoutDashboard,
@@ -54,7 +55,10 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const { isSuperAdmin } = useAcesso();
+  const { isSuperAdmin, contexto } = useAcesso();
+  const nomeOficina = contexto?.organizacao_nome ?? "Minha oficina";
+  const segmento = (contexto as any)?.organizacao_segmento as string | null | undefined;
+  const rotulo = SEGMENTOS.find((s) => s.value === segmento)?.label ?? segmento ?? "Gestão de serviços";
 
 
   const renderItems = (items: typeof operacao) => (
@@ -77,12 +81,12 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
-            <img src={logoAsset.url} alt="Kevin Car" className="h-9 w-9 object-cover" />
+            <img src={logoAsset.url} alt="Logo do sistema" className="h-9 w-9 object-cover" />
           </span>
           {!collapsed && (
-            <div className="leading-tight">
-              <p className="text-sm font-bold tracking-tight">Kevin Car</p>
-              <p className="text-xs text-sidebar-foreground/60">Oficina & Auto Elétrica</p>
+            <div className="min-w-0 leading-tight">
+              <p className="truncate text-sm font-bold tracking-tight">{nomeOficina}</p>
+              <p className="truncate text-xs text-sidebar-foreground/60">{rotulo}</p>
             </div>
           )}
         </div>
