@@ -1293,6 +1293,30 @@ function ServicosPage() {
                 </Select>
               </div>
 
+              <div className="space-y-1.5">
+                <Label>Responsável</Label>
+                <Select
+                  value={form.responsavelId || "sem_responsavel"}
+                  onValueChange={(v) =>
+                    setForm({ ...form, responsavelId: v === "sem_responsavel" ? "" : v })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Sem responsável" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="sem_responsavel">Sem responsável</SelectItem>
+                    {equipeSelecionavel.map((f) => (
+                      <SelectItem key={f.id} value={f.id}>
+                        {f.nome}
+                        {f.funcao ? ` — ${f.funcao}` : ""}
+                        {f.ativo ? "" : " (inativo)"}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="pago"
