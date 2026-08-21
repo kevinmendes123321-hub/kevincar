@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import logoAsset from "@/assets/kevincar.png.asset.json";
 import { useAcesso } from "@/hooks/use-acesso";
 import { SEGMENTOS } from "@/lib/onboarding.server";
 import { rotuloEquipe } from "@/lib/equipe";
+import { RecursoBloqueadoDialog } from "@/components/recurso-gate";
 
 import {
   LayoutDashboard,
@@ -18,7 +20,7 @@ import {
   Settings,
   Building2,
   ListChecks,
-
+  Lock,
 } from "lucide-react";
 
 import {
@@ -34,21 +36,28 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 
-const operacao = [
+type ItemMenu = {
+  title: string;
+  url: string;
+  icon: typeof Users;
+  feature?: string;
+};
+
+const operacao: ItemMenu[] = [
   { title: "Dashboard", url: "/", icon: LayoutDashboard },
   { title: "Clientes", url: "/clientes", icon: Users },
   { title: "Veículos", url: "/veiculos", icon: Car },
   { title: "Ordens de serviço", url: "/ordens", icon: Wrench },
-  { title: "Agenda", url: "/agenda", icon: CalendarDays },
+  { title: "Agenda", url: "/agenda", icon: CalendarDays, feature: "agenda" },
   { title: "Emergências", url: "/emergencias", icon: Siren },
 ];
 
-const gestaoBase = [
+const gestaoBase: ItemMenu[] = [
   { title: "Catálogo de serviços", url: "/servicos", icon: ListChecks },
   { title: "Orçamentos", url: "/orcamentos", icon: Receipt },
-  { title: "Estoque", url: "/estoque", icon: Package },
-  { title: "Equipe", url: "/mecanicos", icon: HardHat },
-  { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
+  { title: "Estoque", url: "/estoque", icon: Package, feature: "estoque" },
+  { title: "Equipe", url: "/mecanicos", icon: HardHat, feature: "equipe" },
+  { title: "Relatórios", url: "/relatorios", icon: BarChart3, feature: "financeiro_avancado" },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
 
@@ -56,11 +65,11 @@ export function AppSidebar() {
   const { state } = useSidebar();
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
-  const { isSuperAdmin, contexto } = useAcesso();
+  const { isSuperAdmin, contexto, temRecurso } = useAcesso();
+  const [bloqueado, setBloqueado] = useState<string | null>(null);
   const nomeOficina = contexto?.organizacao_nome ?? "Minha oficina";
   const segmento = (contexto as any)?.organizacao_segmento as string | null | undefined;
   const rotulo = SEGMENTOS.find((s) => s.value === segmento)?.label ?? segmento ?? "Gestão de serviços";
-
 
   const gestao = gestaoBase.map((item) =>
     item.url === "/mecanicos"
@@ -68,18 +77,37 @@ export function AppSidebar() {
       : item,
   );
 
-  const renderItems = (items: typeof operacao) => (
+  const renderItems = (items: ItemMenu[]) => (
     <SidebarMenu>
-      {items.map((item) => (
-        <SidebarMenuItem key={item.url}>
-          <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
-            <Link to={item.url} className="flex items-center gap-3">
-              <item.icon className="h-4 w-4" />
-              {!collapsed && <span>{item.title}</span>}
-            </Link>
-          </SidebarMenuButton>
-        </SidebarMenuItem>
-      ))}
+      {items.map((item) => {
+        const travado = Boolean(item.feature) && !temRecurso(item.feature!);
+        return (
+          <SidebarMenuItem key={item.url}>
+            {travado ? (
+              <SidebarMenuButton
+                tooltip={`${item.title} (plano superior)`}
+                onClick={() => setBloqueado(item.feature!)}
+                className="text-sidebar-foreground/60"
+              >
+                <item.icon className="h-4 w-4" />
+                {!collapsed && (
+                  <span className="flex flex-1 items-center justify-between gap-2">
+                    <span>{item.title}</span>
+                    <Lock className="h-3.5 w-3.5 shrink-0" />
+                  </span>
+                )}
+              </SidebarMenuButton>
+            ) : (
+              <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
+                <Link to={item.url} className="flex items-center gap-3">
+                  <item.icon className="h-4 w-4" />
+                  {!collapsed && <span>{item.title}</span>}
+                </Link>
+              </SidebarMenuButton>
+            )}
+          </SidebarMenuItem>
+        );
+      })}
     </SidebarMenu>
   );
 
@@ -98,7 +126,6 @@ export function AppSidebar() {
           )}
         </div>
       </SidebarHeader>
-
 
       <SidebarContent>
         <SidebarGroup>
@@ -119,8 +146,13 @@ export function AppSidebar() {
             </SidebarGroupContent>
           </SidebarGroup>
         )}
-
       </SidebarContent>
+
+      <RecursoBloqueadoDialog
+        feature={bloqueado}
+        open={bloqueado !== null}
+        onOpenChange={(v) => !v && setBloqueado(null)}
+      />
     </Sidebar>
   );
 }
