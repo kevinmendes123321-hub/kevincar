@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RecursoGate } from "@/components/recurso-gate";
 import { useMemo, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -57,7 +58,11 @@ export const Route = createFileRoute("/estoque")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: EstoquePage,
+  component: () => (
+    <RecursoGate feature="estoque">
+      <EstoquePage />
+    </RecursoGate>
+  ),
 });
 
 function EstoquePage() {

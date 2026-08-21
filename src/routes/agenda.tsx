@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { RecursoGate } from "@/components/recurso-gate";
 
 import { EmBreve } from "@/components/em-breve";
 
@@ -11,5 +12,9 @@ export const Route = createFileRoute("/agenda")({
       { property: "og:description", content: "Agendamento de serviços e distribuição por mecânico." },
     ],
   }),
-  component: () => <EmBreve title="Agenda" subtitle="Agendamento de serviços e distribuição por mecânico" />,
+  component: () => (
+    <RecursoGate feature="agenda">
+      <EmBreve title="Agenda" subtitle="Agendamento de serviços e distribuição por mecânico" />
+    </RecursoGate>
+  ),
 });
