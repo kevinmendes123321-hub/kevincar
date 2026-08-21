@@ -17,20 +17,23 @@ function ipDaRequisicao(): string {
 }
 
 /**
- * Consome uma tentativa para a sessão + tipo de campo, combinada com o IP da requisição.
+ * Consome uma tentativa para o escopo informado, combinado com o IP da requisição.
  * Nunca recebe nem armazena o valor consultado.
- * Limites: 10 por minuto e 60 por hora.
+ * Limites padrão: 10 por minuto e 60 por hora.
  */
-export async function consumirTentativa(escopo: string): Promise<boolean> {
+export async function consumirTentativa(
+  escopo: string,
+  limites?: { minuto?: number; hora?: number },
+): Promise<boolean> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const chave = hash(`${ipDaRequisicao()}|${escopo}`);
   const agora = Date.now();
 
-
   const janelas: Array<{ ms: number; limite: number }> = [
-    { ms: 60_000, limite: 10 },
-    { ms: 3_600_000, limite: 60 },
+    { ms: 60_000, limite: limites?.minuto ?? 10 },
+    { ms: 3_600_000, limite: limites?.hora ?? 60 },
   ];
+
 
   for (const j of janelas) {
     const janela = new Date(Math.floor(agora / j.ms) * j.ms).toISOString();
