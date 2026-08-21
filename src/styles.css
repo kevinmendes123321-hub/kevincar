@@ -131,14 +131,14 @@
   --card-foreground: oklch(0.984 0.003 247.858);
   --popover: oklch(0.208 0.042 265.755);
   --popover-foreground: oklch(0.984 0.003 247.858);
-  --primary: oklch(0.546 0.215 262.9);
-  --primary-foreground: oklch(0.984 0.003 247.858);
-  --primary-dark: oklch(0.488 0.217 264.4);
+  --primary: oklch(0.68 0.175 149.4);
+  --primary-foreground: oklch(0.16 0.03 160);
+  --primary-dark: oklch(0.6 0.165 149.4);
   --navy: oklch(0.129 0.042 264.695);
-  --info: oklch(0.754 0.139 232.7);
-  --info-foreground: oklch(0.208 0.04 265.8);
-  --success: oklch(0.627 0.17 149.2);
-  --success-foreground: oklch(0.99 0 0);
+  --info: oklch(0.777 0.152 163.2);
+  --info-foreground: oklch(0.16 0.03 160);
+  --success: oklch(0.723 0.192 149.6);
+  --success-foreground: oklch(0.16 0.03 160);
   --warning: oklch(0.666 0.157 58.3);
   --warning-foreground: oklch(0.99 0 0);
   /* Escala de elevação acima do card (0.208) para não sumir dentro de cards */
@@ -152,20 +152,20 @@
   --destructive-foreground: oklch(0.984 0.003 247.858);
   --border: oklch(1 0 0 / 22%);
   --input: oklch(1 0 0 / 28%);
-  --ring: oklch(0.62 0.16 262.9);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
+  --ring: oklch(0.68 0.175 149.4);
+  --chart-1: oklch(0.68 0.175 149.4);
+  --chart-2: oklch(0.777 0.152 163.2);
   --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
+  --chart-4: oklch(0.6 0.165 149.4);
+  --chart-5: oklch(0.711 0.035 256.8);
   --sidebar: oklch(0.208 0.042 265.755);
   --sidebar-foreground: oklch(0.984 0.003 247.858);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.68 0.175 149.4);
+  --sidebar-primary-foreground: oklch(0.16 0.03 160);
   --sidebar-accent: oklch(0.279 0.041 260.031);
   --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.551 0.027 264.364);
+  --sidebar-ring: oklch(0.68 0.175 149.4);
 }
 
 /* O tema é aplicado diretamente na raiz para alcançar também componentes
