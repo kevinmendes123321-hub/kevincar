@@ -39,9 +39,28 @@ export function agendaStatusDef(status?: string | null): Def {
   );
 }
 
-/** Status que ainda ocupam a agenda (usados depois na checagem de conflito). */
+/** Status que ainda ocupam a agenda (usados na checagem de conflito). */
 export const STATUS_OCUPA_AGENDA: AgendaStatus[] = [
   "agendado",
   "confirmado",
   "em_atendimento",
 ];
+
+/** Fluxo permitido: cada status indica para onde pode avançar. */
+export const TRANSICOES: Record<AgendaStatus, AgendaStatus[]> = {
+  agendado: ["confirmado", "em_atendimento", "cancelado", "nao_compareceu"],
+  confirmado: ["em_atendimento", "cancelado", "nao_compareceu"],
+  em_atendimento: ["concluido", "cancelado"],
+  concluido: [],
+  cancelado: ["agendado"],
+  nao_compareceu: ["agendado"],
+};
+
+export function proximosStatus(status?: string | null): Def[] {
+  const atual = (status ?? AGENDA_STATUS_PADRAO) as AgendaStatus;
+  return (TRANSICOES[atual] ?? []).map((s) => agendaStatusDef(s));
+}
+
+/** Status finalizados não voltam a ocupar horário nem podem ser reagendados. */
+export const STATUS_ENCERRADO: AgendaStatus[] = ["concluido", "cancelado", "nao_compareceu"];
+
