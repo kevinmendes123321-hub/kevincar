@@ -59,15 +59,19 @@ export function Demonstracao() {
         <div className="space-y-4">
           <div className="grid items-stretch gap-3 sm:grid-cols-3 sm:gap-4">
             {KPIS.map((kpi) => (
-              <Card key={kpi.rotulo} className="flex h-full min-w-0 border-border/70">
-                <CardContent className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
+              <Card
+                key={kpi.rotulo}
+                className="flex h-full min-w-0 overflow-hidden border-border/70"
+                style={{ containerType: "inline-size" }}
+              >
+                <CardContent className="flex min-w-0 flex-1 flex-col overflow-hidden p-3 sm:p-4">
                   <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-tight text-muted-foreground sm:min-h-[2.05rem]">
                     <kpi.icone className="mt-px h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
                     <span className="min-w-0 break-words">{kpi.rotulo}</span>
                   </div>
                   <p
-                    className="mt-auto whitespace-nowrap pt-1 font-bold leading-tight tracking-tight text-foreground"
-                    style={{ fontSize: "clamp(0.75rem, 0.7vw + 0.35rem, 1.05rem)" }}
+                    className="mt-auto min-w-0 overflow-hidden whitespace-nowrap pt-1 font-bold leading-tight tracking-tight text-foreground"
+                    style={{ fontSize: "clamp(0.62rem, 10.5cqi, 1.05rem)" }}
                   >
                     {brl(kpi.valor)}
                   </p>
