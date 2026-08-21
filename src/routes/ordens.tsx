@@ -854,7 +854,30 @@ function ServicosPage() {
                         }
                       />
                     </div>
+
+                    {!item.servico_id &&
+                      item.nome.trim().length > 1 &&
+                      !catalogo.some(
+                        (s) => chaveServico(s.nome) === chaveServico(item.nome),
+                      ) && (
+                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Checkbox
+                            checked={item.salvarNoCatalogo}
+                            onCheckedChange={(v) =>
+                              setItens((l) =>
+                                l.map((x) =>
+                                  x.key === item.key
+                                    ? { ...x, salvarNoCatalogo: v === true }
+                                    : x,
+                                ),
+                              )
+                            }
+                          />
+                          Salvar este serviço no meu catálogo
+                        </label>
+                      )}
                   </div>
+
                 ))}
               </div>
 
