@@ -49,7 +49,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
     const { data: admin } = await ctx.supabase.rpc("is_super_admin", { _user_id: ctx.userId });
     const { data: membro } = await ctx.supabase
       .from("organization_members")
-      .select("organization_id, role, organizations(nome, tipo_negocio, tipo_negocio_outro)")
+      .select("organization_id, role, ativo, organizations(nome, tipo_negocio, tipo_negocio_outro)")
       .eq("user_id", ctx.userId)
       .maybeSingle();
 
