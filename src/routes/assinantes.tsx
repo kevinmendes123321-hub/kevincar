@@ -130,7 +130,16 @@ type Assinante = {
   } | null;
 };
 
+/** Em teste válido o plano efetivo é Premium, mesmo que o plano gravado seja outro. */
+function rotuloPlano(a: Assinante["assinatura"]) {
+  if (!a) return "—";
+  const testeValido =
+    a.status === "teste" && (!a.teste_fim || new Date(`${a.teste_fim}T23:59:59`) >= new Date());
+  return testeValido ? "Teste Premium" : planoLabel[a.plano];
+}
+
 function StatusPill({ status }: { status: StatusAssinatura | null }) {
+
   if (!status) return <span className="text-xs text-muted-foreground">—</span>;
   return (
     <span
@@ -455,7 +464,7 @@ function Painel() {
                           <TableCell>{o.responsavel ?? "—"}</TableCell>
                           <TableCell>{o.telefone ?? "—"}</TableCell>
                           <TableCell>
-                            {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}
+                            {rotuloPlano(o.assinatura)}
                           </TableCell>
                           <TableCell>
                             <StatusPill status={o.assinatura?.status ?? null} />
@@ -521,7 +530,7 @@ function Painel() {
                         <StatusPill status={o.assinatura?.status ?? null} />
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                        <span>Plano: {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}</span>
+                        <span>Plano: {rotuloPlano(o.assinatura)}</span>
                         <span className="text-right">
                           {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
                         </span>
