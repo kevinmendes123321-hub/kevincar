@@ -1123,7 +1123,7 @@ function ServicosPage() {
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={6} className="font-semibold">
+                      <TableCell colSpan={7} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
