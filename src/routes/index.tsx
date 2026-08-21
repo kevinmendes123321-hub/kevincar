@@ -381,7 +381,9 @@ function Dashboard() {
       mesAtualResumo,
       mesPassado,
       varFaturamento,
+      cfgItem,
     ],
+
   );
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
