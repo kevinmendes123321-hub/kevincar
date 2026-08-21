@@ -10,6 +10,11 @@ import {
 export const consultarAgendamento = createServerFn({ method: "POST" })
   .inputValidator(parseTokenAgenda)
   .handler(async ({ data }): Promise<AgendaPublica | null> => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    if (!(await consumirTentativa("portal-agenda", { minuto: 20, hora: 120 }))) {
+      throw new Error(RATE_LIMIT_MSG);
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: ag } = await supabaseAdmin
@@ -103,6 +108,11 @@ export const consultarAgendamento = createServerFn({ method: "POST" })
 export const responderAgendamento = createServerFn({ method: "POST" })
   .inputValidator(parseRespostaAgenda)
   .handler(async ({ data }) => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    if (!(await consumirTentativa(`agenda-resposta|${data.token}`, { minuto: 5, hora: 20 }))) {
+      throw new Error(RATE_LIMIT_MSG);
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     // Toda a validação (link, status e prazo) acontece dentro do banco.

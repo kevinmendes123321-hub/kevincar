@@ -14,6 +14,11 @@ const VALIDADE_URL_SEGUNDOS = 300;
 export const consultarOS = createServerFn({ method: "POST" })
   .inputValidator(parseTokenOS)
   .handler(async ({ data }): Promise<OSPublica | null> => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    if (!(await consumirTentativa("portal-os", { minuto: 20, hora: 120 }))) {
+      throw new Error(RATE_LIMIT_MSG);
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: os } = await supabaseAdmin
@@ -102,6 +107,11 @@ export const consultarOS = createServerFn({ method: "POST" })
 export const decidirOrcamento = createServerFn({ method: "POST" })
   .inputValidator(parseDecisao)
   .handler(async ({ data }) => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    if (!(await consumirTentativa(`portal-decisao|${data.token}`, { minuto: 5, hora: 20 }))) {
+      throw new Error(RATE_LIMIT_MSG);
+    }
+
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
     const { data: os } = await supabaseAdmin
