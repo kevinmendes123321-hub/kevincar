@@ -486,6 +486,29 @@ function EquipePage() {
         salvando={salvar.isPending}
         onSalvar={(dados) => salvar.mutate(dados)}
       />
+
+      <DarAcessoDialog
+        aberto={acessoAberto}
+        onOpenChange={(v) => {
+          setAcessoAberto(v);
+          if (!v) setAcessoAlvo(null);
+        }}
+        funcionario={
+          acessoAlvo
+            ? {
+                id: acessoAlvo.id,
+                nome: acessoAlvo.nome,
+                email: acessoAlvo.email,
+                funcao: acessoAlvo.funcao,
+              }
+            : null
+        }
+        funcoes={funcoes}
+        enviando={convidar.isPending}
+        limite={limite}
+        ocupacao={ocupacao}
+        onEnviar={(dados) => convidar.mutate(dados)}
+      />
     </div>
   );
 }
