@@ -131,6 +131,18 @@ function ConfiguracoesPage() {
 
       <Card>
         <CardHeader>
+          <CardTitle className="text-base">Aparência</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">
+            Escolha o tema da interface. "Sistema" segue a configuração do seu aparelho.
+          </p>
+          <TemaSeletor />
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
           <CardTitle className="text-base">Taxa por faixa de horário (R$)</CardTitle>
         </CardHeader>
         <CardContent className="grid gap-3 sm:grid-cols-2">
