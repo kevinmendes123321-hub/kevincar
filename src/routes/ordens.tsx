@@ -252,6 +252,30 @@ function ServicosPage() {
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
   const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
 
+  type FuncionarioOpcao = {
+    id: string;
+    nome: string;
+    funcao: string | null;
+    ativo: boolean;
+  };
+
+  const { data: equipe = [] } = useQuery({
+    queryKey: ["funcionarios"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("funcionarios")
+        .select("id, nome, funcao, telefone, email, ativo, user_id, created_at")
+        .order("nome");
+      if (error) throw error;
+      return (data ?? []) as unknown as FuncionarioOpcao[];
+    },
+  });
+
+  const nomesEquipe = useMemo(
+    () => new Map(equipe.map((f) => [f.id, f.nome])),
+    [equipe],
+  );
+
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
