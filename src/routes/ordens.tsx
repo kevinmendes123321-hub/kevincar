@@ -234,7 +234,9 @@ function ServicosPage() {
   const hoje = useMemo(() => new Date(), []);
 
   // A Agenda abre a OS vinculada por /ordens?busca=<numero>
-  const [busca, setBusca] = useState(() => Route.useSearch().busca ?? "");
+  const buscaInicial = Route.useSearch();
+  const [busca, setBusca] = useState(buscaInicial.busca ?? "");
+
 
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
