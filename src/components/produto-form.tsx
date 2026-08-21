@@ -136,7 +136,7 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
               placeholder="Ex.: Pastilha de freio dianteira"
             />
             {nomeRepetido && (
-              <p className="text-xs text-amber-600">
+              <p className="text-xs text-warning">
                 Já existe um produto com este nome. Tudo bem — você pode cadastrar variações.
               </p>
             )}

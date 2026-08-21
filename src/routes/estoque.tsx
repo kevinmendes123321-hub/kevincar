@@ -312,7 +312,7 @@ function EstoquePage() {
                     <span className="font-medium">{ROTULO_MOVIMENTACAO[m.tipo]}</span>
                     <span
                       className={
-                        m.tipo === "saida_os" ? "text-destructive" : "text-emerald-600"
+                        m.tipo === "saida_os" ? "text-destructive" : "text-success"
                       }
                     >
                       {m.tipo === "saida_os" ? "-" : "+"}

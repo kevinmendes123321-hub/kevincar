@@ -24,15 +24,15 @@ export const OS_STATUS: Def[] = [
     label: "Aguardando aprovação",
     classe: "bg-warning/25 text-warning-foreground",
   },
-  { value: "aprovado", label: "Aprovado", classe: "bg-primary/15 text-success" },
+  { value: "aprovado", label: "Aprovado", classe: "bg-success/15 text-success" },
   { value: "recusado", label: "Recusado", classe: "bg-destructive/10 text-destructive" },
-  { value: "em_servico", label: "Em serviço", classe: "bg-primary/15 text-success" },
+  { value: "em_servico", label: "Em serviço", classe: "bg-primary/10 text-primary" },
   {
     value: "aguardando_peca",
     label: "Aguardando peça",
     classe: "bg-warning/25 text-warning-foreground",
   },
-  { value: "finalizado", label: "Finalizado", classe: "bg-accent/20 text-accent-foreground" },
+  { value: "finalizado", label: "Finalizado", classe: "bg-success/15 text-success" },
   { value: "entregue", label: "Entregue", classe: "bg-muted text-muted-foreground" },
   { value: "cancelado", label: "Cancelado", classe: "bg-destructive/10 text-destructive" },
   {

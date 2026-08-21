@@ -199,7 +199,7 @@ function AcompanharChamado() {
           {linkWhats ? (
             <Button
               asChild
-              className="mt-4 h-14 w-full bg-[#25D366] text-base font-extrabold text-white hover:bg-[#1FB855]"
+              className="mt-4 h-14 w-full bg-success text-base font-extrabold text-success-foreground hover:bg-success/90"
             >
               <a href={linkWhats} target="_blank" rel="noopener noreferrer">
                 🟢 ENVIAR CHAMADO PELO WHATSAPP
