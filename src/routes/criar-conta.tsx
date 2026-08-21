@@ -81,6 +81,8 @@ function CriarConta() {
     e.preventDefault();
     setErro(null);
     if (!form.segmento) return setErro("Selecione o segmento da empresa.");
+    const cnpjDigitos = somenteDigitos(form.cnpj);
+    if (cnpjDigitos && cnpjDigitos.length !== 14) return setErro(CNPJ_INVALIDO);
     setEnviando(true);
     try {
       await criar({
@@ -89,7 +91,7 @@ function CriarConta() {
           email: form.email.trim(),
           senha: form.senha,
           empresa: form.empresa.trim(),
-          cnpj: form.cnpj.trim() || null,
+          cnpj: cnpjDigitos || null,
           telefone: form.telefone.trim() || null,
           segmento: form.segmento,
           segmento_outro: form.segmento_outro.trim() || null,
