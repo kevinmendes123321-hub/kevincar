@@ -258,7 +258,12 @@ function ServicosPage() {
   const { data: catalogo = [] } = useServicosCatalogo();
   const { data: produtosEstoque = [] } = useProdutos(true);
   const reconciliar = useServerFn(reconciliarEstoqueOS);
-  const { contexto } = useAcesso();
+  const { contexto, temRecurso } = useAcesso();
+  const temEquipe = temRecurso("equipe");
+  const temEstoque = temRecurso("estoque");
+  const temAnexos = temRecurso("anexos_os");
+  const temPortal = temRecurso("portal_cliente");
+  const temPlaca = temRecurso("leitura_placa");
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
   const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
 
@@ -994,14 +999,16 @@ function ServicosPage() {
                       }}
                       onBlur={() => void preencherPorPlaca(form.placa)}
                     />
-                    <Button
-                      type="button"
-                      disabled={lendoPlaca}
-                      onClick={() => inputFoto.current?.click()}
-                    >
-                      {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-                      Foto
-                    </Button>
+                    {temPlaca && (
+                      <Button
+                        type="button"
+                        disabled={lendoPlaca}
+                        onClick={() => inputFoto.current?.click()}
+                      >
+                        {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+                        Foto
+                      </Button>
+                    )}
                   </div>
                   {buscandoPlaca && (
                     <p className="flex items-center gap-1 text-xs text-muted-foreground">
@@ -1235,6 +1242,7 @@ function ServicosPage() {
                     {item.tipo === "peca" && (
                       <div className="space-y-2">
                         <div className="grid gap-2 sm:grid-cols-2">
+                          {temEstoque && (
                           <Select
                             value={item.produto_id ?? "avulso"}
                             onValueChange={(v) =>
@@ -1266,6 +1274,7 @@ function ServicosPage() {
                               ))}
                             </SelectContent>
                           </Select>
+                          )}
                           <Input
                             inputMode="numeric"
                             placeholder="Quantidade"
@@ -1407,6 +1416,7 @@ function ServicosPage() {
                 </Select>
               </div>
 
+              {temEquipe && (
               <div className="space-y-1.5">
                 <Label>Responsável</Label>
                 <Select
@@ -1430,6 +1440,7 @@ function ServicosPage() {
                   </SelectContent>
                 </Select>
               </div>
+              )}
 
               <div className="flex items-center gap-2">
                 <Checkbox
@@ -1440,7 +1451,7 @@ function ServicosPage() {
                 <Label htmlFor="pago">Pago</Label>
               </div>
 
-              {editandoId && (
+              {editandoId && temAnexos && (
                 <div className="space-y-2">
                   <Label>Fotos da OS</Label>
                   <OsAnexos lancamentoId={editandoId} />
@@ -1826,6 +1837,7 @@ function ServicosPage() {
                                     ))}
                                   </DropdownMenuContent>
                                 </DropdownMenu>
+                                {temPortal && (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
                                     <Button size="icon" variant="ghost" aria-label="Link do cliente">
@@ -1855,6 +1867,7 @@ function ServicosPage() {
                                     </DropdownMenuItem>
                                   </DropdownMenuContent>
                                 </DropdownMenu>
+                                )}
                                 <Button
                                   size="icon"
                                   variant="ghost"
