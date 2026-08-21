@@ -183,6 +183,47 @@ export type Database = {
           },
         ]
       }
+      despesas: {
+        Row: {
+          categoria: string | null
+          created_at: string
+          data: string
+          descricao: string
+          id: string
+          observacao: string | null
+          organization_id: string
+          valor: number
+        }
+        Insert: {
+          categoria?: string | null
+          created_at?: string
+          data?: string
+          descricao: string
+          id?: string
+          observacao?: string | null
+          organization_id?: string
+          valor?: number
+        }
+        Update: {
+          categoria?: string | null
+          created_at?: string
+          data?: string
+          descricao?: string
+          id?: string
+          observacao?: string | null
+          organization_id?: string
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "despesas_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       emergencia_config: {
         Row: {
           ativo: boolean
@@ -319,6 +360,7 @@ export type Database = {
           data: string
           desconto: number
           descricao: string
+          forma_pagamento: string | null
           id: string
           link_ativo: boolean
           numero: number | null
@@ -345,6 +387,7 @@ export type Database = {
           data?: string
           desconto?: number
           descricao: string
+          forma_pagamento?: string | null
           id?: string
           link_ativo?: boolean
           numero?: number | null
@@ -371,6 +414,7 @@ export type Database = {
           data?: string
           desconto?: number
           descricao?: string
+          forma_pagamento?: string | null
           id?: string
           link_ativo?: boolean
           numero?: number | null
@@ -454,6 +498,7 @@ export type Database = {
           documento_tipo: string | null
           email: string | null
           id: string
+          meta_faturamento_mensal: number | null
           nome: string
           responsavel: string | null
           telefone: string | null
@@ -470,6 +515,7 @@ export type Database = {
           documento_tipo?: string | null
           email?: string | null
           id?: string
+          meta_faturamento_mensal?: number | null
           nome: string
           responsavel?: string | null
           telefone?: string | null
@@ -486,6 +532,7 @@ export type Database = {
           documento_tipo?: string | null
           email?: string | null
           id?: string
+          meta_faturamento_mensal?: number | null
           nome?: string
           responsavel?: string | null
           telefone?: string | null

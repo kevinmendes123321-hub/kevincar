@@ -43,6 +43,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
+import { useOrganizacao } from "@/lib/servicos-catalogo";
+import {
+  calcularResumo,
+  variacao,
+  type Despesa,
+  type ItemFinanceiro,
+} from "@/lib/financeiro";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
@@ -103,6 +110,28 @@ function Dashboard() {
       return data ?? [];
     },
   });
+
+  const { data: itensFin = [] } = useQuery({
+    queryKey: ["lancamento-itens-todos"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamento_itens")
+        .select("lancamento_id, nome, tipo, valor, quantidade, custo_unitario");
+      if (error) throw error;
+      return (data ?? []) as unknown as ItemFinanceiro[];
+    },
+  });
+
+  const { data: despesasTodas = [] } = useQuery({
+    queryKey: ["despesas"],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("despesas").select("*");
+      if (error) throw error;
+      return (data ?? []) as unknown as Despesa[];
+    },
+  });
+
+  const { data: organizacao } = useOrganizacao();
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
@@ -186,6 +215,49 @@ function Dashboard() {
   }, [lancamentos, hoje]);
 
 
+  const despesasFiltradas = useMemo(() => {
+    if (!range) return despesasTodas;
+    return despesasTodas.filter((d) => {
+      const date = parseISODate(d.data);
+      return !!date && isWithinInterval(date, range);
+    });
+  }, [despesasTodas, range]);
+
+  const resumo = useMemo(
+    () => calcularResumo(dbFiltrados, itensFin, despesasFiltradas),
+    [dbFiltrados, itensFin, despesasFiltradas],
+  );
+
+  const mesPassado = useMemo(() => {
+    const ref = subMonths(hoje, 1);
+    const faixa = { start: startOfMonth(ref), end: endOfMonth(ref) };
+    const os = lancamentos.filter((l) => {
+      const d = parseISODate(l.data);
+      return !!d && isWithinInterval(d, faixa);
+    });
+    const desp = despesasTodas.filter((d) => {
+      const date = parseISODate(d.data);
+      return !!date && isWithinInterval(date, faixa);
+    });
+    return calcularResumo(os, itensFin, desp);
+  }, [lancamentos, itensFin, despesasTodas, hoje]);
+
+  const mesAtualResumo = useMemo(() => {
+    const faixa = { start: startOfMonth(hoje), end: endOfMonth(hoje) };
+    const os = lancamentos.filter((l) => {
+      const d = parseISODate(l.data);
+      return !!d && isWithinInterval(d, faixa);
+    });
+    const desp = despesasTodas.filter((d) => {
+      const date = parseISODate(d.data);
+      return !!date && isWithinInterval(date, faixa);
+    });
+    return calcularResumo(os, itensFin, desp);
+  }, [lancamentos, itensFin, despesasTodas, hoje]);
+
+  const meta = Number(organizacao?.meta_faturamento_mensal ?? 0);
+  const varFaturamento = variacao(mesAtualResumo.faturamento, mesPassado.faturamento);
+
   const kpis = useMemo(
     () =>
       [
@@ -233,8 +305,68 @@ function Dashboard() {
           tone: "accent",
         },
         { id: "veiculos", label: "Veículos em andamento", valor: "0", sub: "Na oficina hoje", icon: Car, tone: "primary" },
+        {
+          id: "despesas",
+          label: "Despesas",
+          valor: brl(resumo.despesas),
+          sub: "No período",
+          icon: AlertTriangle,
+          tone: "accent",
+        },
+        {
+          id: "resultado",
+          label: "Resultado estimado",
+          valor: brl(resumo.resultado),
+          sub: "Faturamento - custo de peças - despesas",
+          icon: DollarSign,
+          tone: "primary",
+        },
+        {
+          id: "ticket",
+          label: "Ticket médio",
+          valor: brl(resumo.ticketMedio),
+          sub: `${resumo.quantidade} OS no período`,
+          icon: Wrench,
+          tone: "warning",
+        },
+        {
+          id: "meta",
+          label: "Meta do mês",
+          valor: meta > 0 ? brl(meta) : "Não definida",
+          sub:
+            meta > 0
+              ? `${Math.round((mesAtualResumo.faturamento / meta) * 100)}% atingido`
+              : "Defina em Configurações",
+          icon: LayoutGrid,
+          tone: "accent",
+        },
+        {
+          id: "comparacao",
+          label: "Faturamento x mês anterior",
+          valor:
+            varFaturamento == null
+              ? "Sem base"
+              : `${varFaturamento >= 0 ? "+" : ""}${varFaturamento.toFixed(1)}%`,
+          sub: `Mês anterior: ${brl(mesPassado.faturamento)}`,
+          icon: varFaturamento != null && varFaturamento < 0 ? ArrowDown : ArrowUp,
+          tone: "primary",
+        },
       ] as const,
-    [faturadoHoje, hoje, totalGeral, range, recebido, totalServicos, pendente, totalScanner],
+    [
+      faturadoHoje,
+      hoje,
+      totalGeral,
+      range,
+      recebido,
+      totalServicos,
+      pendente,
+      totalScanner,
+      resumo,
+      meta,
+      mesAtualResumo,
+      mesPassado,
+      varFaturamento,
+    ],
   );
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
