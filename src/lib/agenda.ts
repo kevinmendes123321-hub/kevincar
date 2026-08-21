@@ -16,10 +16,20 @@ export type Agendamento = {
   origem: string;
   observacao: string | null;
   created_at: string;
+  lancamento_id: string | null;
+  token_publico: string;
+  confirmado_em: string | null;
+  cancelado_em: string | null;
+  cancelado_por: string | null;
+  lembrete_enviado_em: string | null;
+  sinal_solicitado: boolean;
+  sinal_valor: number;
+  sinal_status: string;
 };
 
 const CAMPOS =
-  "id, cliente_id, veiculo_id, servico_id, responsavel_id, titulo, inicio, fim, status, origem, observacao, created_at";
+  "id, cliente_id, veiculo_id, servico_id, responsavel_id, titulo, inicio, fim, status, origem, observacao, created_at, lancamento_id, token_publico, confirmado_em, cancelado_em, cancelado_por, lembrete_enviado_em, sinal_solicitado, sinal_valor, sinal_status";
+
 
 /** Data no formato YYYY-MM-DD, no fuso do navegador. */
 export function diaISO(d: Date) {
