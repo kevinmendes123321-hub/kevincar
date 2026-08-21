@@ -731,6 +731,38 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
+                <Label htmlFor="cliente-os">Cliente</Label>
+                <div className="flex gap-2">
+                  <select
+                    id="cliente-os"
+                    className="h-10 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
+                    value={clienteId ?? ""}
+                    onChange={(e) => {
+                      const id = e.target.value || null;
+                      setClienteId(id);
+                      const c = clientes.find((x) => x.id === id);
+                      setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
+                    }}
+                  >
+                    <option value="">Sem cliente vinculado</option>
+                    {clientes.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.nome}
+                        {c.telefone ? ` · ${c.telefone}` : ""}
+                      </option>
+                    ))}
+                  </select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setClienteDialogAberto(true)}
+                  >
+                    <Plus className="h-4 w-4" /> Novo
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2">
                 <Label htmlFor="veiculo">🚗 Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
                 <Input
                   id="veiculo"
@@ -742,6 +774,7 @@ function ServicosPage() {
 
             </div>
           ) : (
+
             <div className="space-y-4">
               <div className="rounded-xl bg-muted p-3 text-sm">
                 <p className="font-semibold">
