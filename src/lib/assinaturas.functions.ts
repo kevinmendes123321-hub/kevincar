@@ -4,13 +4,16 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
   parseAcao,
+  parseArquivar,
   parseEditarAssinatura,
   parseNovoAssinante,
   parseOrgId,
+  parsePagamento,
   somarMeses,
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
 
@@ -163,7 +166,7 @@ export const listarAssinantes = createServerFn({ method: "GET" })
 
     const { data: orgs, error } = await ctx.supabase
       .from("organizations")
-      .select("id, nome, responsavel, telefone, email, created_at")
+      .select("id, nome, responsavel, telefone, email, created_at, arquivada_em")
       .order("created_at", { ascending: false });
     if (error) throw new Error("Não foi possível carregar as oficinas.");
 
@@ -178,6 +181,86 @@ export const listarAssinantes = createServerFn({ method: "GET" })
       usuarios: (membros ?? []).filter((m: any) => m.organization_id === o.id).length,
     }));
   });
+
+/**
+ * Indicadores globais do painel. Receita é apenas dinheiro realmente registrado
+ * em assinatura_pagamentos; previsão usa somente assinaturas ativas.
+ */
+export const resumoAssinaturas = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const ctx = context as unknown as Ctx;
+    await exigirAdminGeral(ctx);
+
+    const hoje = new Date();
+    const iso = (d: Date) => d.toISOString().slice(0, 10);
+    const inicioMes = iso(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+    const inicioProximo = iso(new Date(hoje.getFullYear(), hoje.getMonth() + 1, 1));
+    const inicioSeguinte = iso(new Date(hoje.getFullYear(), hoje.getMonth() + 2, 1));
+    const hojeIso = iso(hoje);
+
+    const { data: subs } = await ctx.supabase
+      .from("subscriptions")
+      .select("organization_id, plano, status, valor_mensal, proxima_cobranca, teste_fim");
+    const { data: orgs } = await ctx.supabase
+      .from("organizations")
+      .select("id, arquivada_em");
+    const { data: pagamentos } = await ctx.supabase
+      .from("assinatura_pagamentos")
+      .select("valor, data_pagamento")
+      .gte("data_pagamento", inicioMes)
+      .lt("data_pagamento", inicioProximo);
+
+    const arquivadas = new Set(
+      (orgs ?? []).filter((o: any) => o.arquivada_em).map((o: any) => o.id as string),
+    );
+    const lista = (subs ?? []).filter((s: any) => !arquivadas.has(s.organization_id));
+
+    const conta = (status: string) => lista.filter((s: any) => s.status === status).length;
+    const testeValido = (s: any) =>
+      s.status === "teste" && (!s.teste_fim || s.teste_fim >= hojeIso);
+
+    const ativas = lista.filter((s: any) => s.status === "ativa");
+    const previsao = ativas
+      .filter(
+        (s: any) =>
+          !s.proxima_cobranca ||
+          (s.proxima_cobranca >= inicioProximo && s.proxima_cobranca < inicioSeguinte),
+      )
+      .reduce((soma: number, s: any) => soma + Number(s.valor_mensal ?? 0), 0);
+
+    const vencidas = lista.filter((s: any) => s.status === "vencida");
+
+    const porPlano = (["basico", "profissional", "premium"] as const).map((plano) => ({
+      plano,
+      ativos: lista.filter((s: any) => s.plano === plano && s.status === "ativa").length,
+      teste: lista.filter((s: any) => s.plano === plano && testeValido(s)).length,
+    }));
+
+    return {
+      total: lista.length,
+      ativas: ativas.length,
+      teste: lista.filter(testeValido).length,
+      teste_expirado: lista.filter((s: any) => s.status === "teste" && !testeValido(s)).length,
+      vencidas: vencidas.length,
+      suspensas: conta("suspensa"),
+      canceladas: conta("cancelada"),
+      arquivados: arquivadas.size,
+      receita_mes: (pagamentos ?? []).reduce(
+        (soma: number, p: any) => soma + Number(p.valor ?? 0),
+        0,
+      ),
+      pagamentos_mes: (pagamentos ?? []).length,
+      previsao_proximo_mes: previsao,
+      em_atraso_valor: vencidas.reduce(
+        (soma: number, s: any) => soma + Number(s.valor_mensal ?? 0),
+        0,
+      ),
+      em_atraso_qtd: vencidas.length,
+      por_plano: porPlano,
+    };
+  });
+
 
 export const detalharAssinante = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -205,9 +288,22 @@ export const detalharAssinante = createServerFn({ method: "POST" })
       .from("organization_members")
       .select("id", { count: "exact", head: true })
       .eq("organization_id", data.organization_id);
+    const { data: pagamentos } = await ctx.supabase
+      .from("assinatura_pagamentos")
+      .select("*")
+      .eq("organization_id", data.organization_id)
+      .order("data_pagamento", { ascending: false })
+      .limit(12);
 
-    return { org, assinatura, historico: historico ?? [], usuarios: count ?? 0 };
+    return {
+      org,
+      assinatura,
+      historico: historico ?? [],
+      usuarios: count ?? 0,
+      pagamentos: pagamentos ?? [],
+    };
   });
+
 
 export const criarAssinante = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -381,16 +477,93 @@ export const acaoAssinatura = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const excluirAssinante = createServerFn({ method: "POST" })
+/**
+ * Arquiva (ou restaura) um assinante. Nada é apagado: a assinatura é cancelada,
+ * os acessos são suspensos e a organização sai da listagem padrão.
+ */
+export const arquivarAssinante = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(parseOrgId)
+  .inputValidator(parseArquivar)
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
-    await exigirAdminGeral(ctx);
-    const { error } = await ctx.supabase
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+
+    const { error: erroOrg } = await ctx.supabase
       .from("organizations")
-      .delete()
+      .update({ arquivada_em: data.arquivar ? new Date().toISOString() : null })
       .eq("id", data.organization_id);
-    if (error) throw new Error("Não foi possível excluir a oficina.");
+    if (erroOrg) throw new Error("Não foi possível arquivar o assinante.");
+
+    if (data.arquivar) {
+      await ctx.supabase
+        .from("subscriptions")
+        .update({ status: "cancelada" })
+        .eq("organization_id", data.organization_id);
+      await ctx.supabase
+        .from("organization_members")
+        .update({ ativo: false })
+        .eq("organization_id", data.organization_id)
+        .neq("role", "owner");
+    }
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: data.arquivar ? "arquivar" : "restaurar",
+      plano_anterior: atual?.plano ?? null,
+      plano_novo: atual?.plano ?? null,
+      status_anterior: atual?.status ?? null,
+      status_novo: data.arquivar ? "cancelada" : (atual?.status ?? null),
+      detalhes: data.arquivar
+        ? "Assinante arquivado: acesso bloqueado, nenhum dado apagado."
+        : "Assinante restaurado na listagem.",
+    });
+
     return { ok: true };
   });
+
+/** Registra um pagamento realmente recebido (base da receita do mês). */
+export const registrarPagamento = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parsePagamento)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+
+    const competencia = `${data.data_pagamento.slice(0, 7)}-01`;
+    const { error } = await ctx.supabase.from("assinatura_pagamentos").insert({
+      organization_id: data.organization_id,
+      valor: data.valor,
+      data_pagamento: data.data_pagamento,
+      competencia,
+      plano: atual?.plano ?? null,
+      forma: data.forma || null,
+      observacao: data.observacao || null,
+      registrado_por: ctx.userId,
+    });
+    if (error) throw new Error("Não foi possível registrar o pagamento.");
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: "pagamento",
+      plano_anterior: atual?.plano ?? null,
+      plano_novo: atual?.plano ?? null,
+      status_anterior: atual?.status ?? null,
+      status_novo: atual?.status ?? null,
+      detalhes: `Pagamento de R$ ${data.valor.toFixed(2)} em ${data.data_pagamento}.`,
+    });
+
+    return { ok: true };
+  });
+

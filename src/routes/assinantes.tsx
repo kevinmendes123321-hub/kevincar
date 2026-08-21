@@ -2,7 +2,17 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Building2, Loader2, Plus, Search, ShieldAlert } from "lucide-react";
+import {
+  ArchiveRestore,
+  Building2,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  ShieldAlert,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
@@ -11,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -44,14 +55,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ConfirmDialog, EmptyState, IconButton, ResponsiveTable } from "@/components/ui-padrao";
 import { cn } from "@/lib/utils";
 import { useAcesso } from "@/hooks/use-acesso";
 import {
   acaoAssinatura,
+  arquivarAssinante,
   criarAssinante,
   detalharAssinante,
   editarAssinante,
   listarAssinantes,
+  registrarPagamento,
+  resumoAssinaturas,
 } from "@/lib/assinaturas.functions";
 import {
   PLANOS,
@@ -63,6 +78,7 @@ import {
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+
 
 export const Route = createFileRoute("/assinantes")({
   head: () => ({
@@ -99,7 +115,9 @@ type Assinante = {
   telefone: string | null;
   email: string | null;
   created_at: string;
+  arquivada_em: string | null;
   usuarios: number;
+
   assinatura: {
     plano: Plano;
     status: StatusAssinatura;
@@ -159,12 +177,18 @@ function Painel() {
   const editar = useServerFn(editarAssinante);
   const executarAcao = useServerFn(acaoAssinatura);
   const detalhar = useServerFn(detalharAssinante);
+  const arquivar = useServerFn(arquivarAssinante);
+  const pagar = useServerFn(registrarPagamento);
+  const resumir = useServerFn(resumoAssinaturas);
 
   const [busca, setBusca] = useState("");
   const [filtroPlano, setFiltroPlano] = useState<"todos" | Plano>("todos");
   const [filtroStatus, setFiltroStatus] = useState<"todos" | StatusAssinatura>("todos");
+  const [verArquivados, setVerArquivados] = useState(false);
   const [novoAberto, setNovoAberto] = useState(false);
   const [detalheId, setDetalheId] = useState<string | null>(null);
+  const [pagamentoOrg, setPagamentoOrg] = useState<Assinante | null>(null);
+  const [arquivarAlvo, setArquivarAlvo] = useState<Assinante | null>(null);
   const [confirmacao, setConfirmacao] = useState<{
     org: string;
     acao: "ativar" | "suspender" | "cancelar" | "renovar";
@@ -176,11 +200,18 @@ function Painel() {
     queryFn: () => listar() as Promise<Assinante[]>,
   });
 
+  const resumoQuery = useQuery({
+    queryKey: ["assinantes-resumo"],
+    queryFn: () => resumir() as Promise<any>,
+  });
+  const resumo = resumoQuery.data;
+
   const lista = data ?? [];
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return lista.filter((o) => {
+      if (verArquivados ? !o.arquivada_em : Boolean(o.arquivada_em)) return false;
       const plano = o.assinatura?.plano ?? null;
       const status = o.assinatura?.status ?? null;
       if (filtroPlano !== "todos" && plano !== filtroPlano) return false;
@@ -190,25 +221,11 @@ function Painel() {
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(termo));
     });
-  }, [lista, busca, filtroPlano, filtroStatus]);
-
-  const totais = useMemo(() => {
-    const conta = (s: StatusAssinatura) =>
-      lista.filter((o) => o.assinatura?.status === s).length;
-    return {
-      total: lista.length,
-      ativas: conta("ativa"),
-      teste: conta("teste"),
-      vencidas: conta("vencida"),
-      suspensas: conta("suspensa"),
-      receita: lista
-        .filter((o) => o.assinatura?.status === "ativa")
-        .reduce((s, o) => s + Number(o.assinatura?.valor_mensal ?? 0), 0),
-    };
-  }, [lista]);
+  }, [lista, busca, filtroPlano, filtroStatus, verArquivados]);
 
   const invalidar = () => {
     qc.invalidateQueries({ queryKey: ["assinantes"] });
+    qc.invalidateQueries({ queryKey: ["assinantes-resumo"] });
     qc.invalidateQueries({ queryKey: ["assinante-detalhe"] });
   };
 
@@ -222,6 +239,16 @@ function Painel() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const mArquivar = useMutation({
+    mutationFn: (v: { organization_id: string; arquivar: boolean }) =>
+      arquivar({ data: v as never }),
+    onSuccess: (_r, v) => {
+      toast.success(v.arquivar ? "Assinante arquivado." : "Assinante restaurado.");
+      invalidar();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const detalheQuery = useQuery({
     queryKey: ["assinante-detalhe", detalheId],
     enabled: Boolean(detalheId),
@@ -229,13 +256,13 @@ function Painel() {
   });
 
   const cards = [
-    { titulo: "Total de assinantes", valor: String(totais.total) },
-    { titulo: "Assinaturas ativas", valor: String(totais.ativas) },
-    { titulo: "Em teste", valor: String(totais.teste) },
-    { titulo: "Vencidas", valor: String(totais.vencidas) },
-    { titulo: "Suspensas", valor: String(totais.suspensas) },
-    { titulo: "Receita mensal", valor: moeda(totais.receita) },
+    { titulo: "Total de assinantes", valor: String(resumo?.total ?? 0) },
+    { titulo: "Ativos", valor: String(resumo?.ativas ?? 0), cor: "text-success" },
+    { titulo: "Em teste", valor: String(resumo?.teste ?? 0), cor: "text-primary" },
+    { titulo: "Vencidos", valor: String(resumo?.vencidas ?? 0), cor: "text-destructive" },
+    { titulo: "Suspensos", valor: String(resumo?.suspensas ?? 0), cor: "text-warning" },
   ];
+
 
   return (
     <div className="space-y-6">
@@ -249,20 +276,83 @@ function Painel() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-6">
-        {cards.map((c) => (
-          <Card key={c.titulo}>
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {cards.map((c) => (
+            <Card key={c.titulo}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xs font-medium text-muted-foreground">
+                  {c.titulo}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className={cn("text-2xl font-bold tracking-tight", c.cor)}>{c.valor}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Card>
             <CardHeader className="pb-2">
-              <CardTitle className="text-xs font-medium text-muted-foreground">
-                {c.titulo}
-              </CardTitle>
+              <CardTitle className="text-sm font-medium">Receita deste mês</CardTitle>
             </CardHeader>
-            <CardContent>
-              <p className="text-2xl font-bold tracking-tight">{c.valor}</p>
+            <CardContent className="space-y-1">
+              <p className="text-3xl font-bold tracking-tight text-success">
+                {moeda(Number(resumo?.receita_mes ?? 0))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {resumo?.pagamentos_mes
+                  ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
+                  : "Nenhum pagamento registrado neste mês."}
+              </p>
             </CardContent>
           </Card>
-        ))}
-      </div>
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">
+                Previsão próximo mês (faturamento)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-1">
+              <p className="text-3xl font-bold tracking-tight text-primary">
+                {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                Só assinaturas ativas. Em atraso:{" "}
+                <span className="font-medium text-destructive">
+                  {moeda(Number(resumo?.em_atraso_valor ?? 0))}
+                </span>{" "}
+                ({resumo?.em_atraso_qtd ?? 0} assinante(s)).
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold text-muted-foreground">Assinantes por plano</h2>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          {(resumo?.por_plano ?? []).map((p: any) => (
+            <Card key={p.plano}>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm font-medium">
+                  {planoLabel[p.plano as Plano]}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-2xl font-bold tracking-tight">{p.ativos} ativos</p>
+                <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </section>
+
 
       <Card>
         <CardHeader className="gap-3">
@@ -308,6 +398,14 @@ function Painel() {
                 ))}
               </SelectContent>
             </Select>
+            <label className="flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm">
+              <Switch
+                checked={verArquivados}
+                onCheckedChange={setVerArquivados}
+                aria-label="Mostrar assinantes arquivados"
+              />
+              Arquivados {resumo?.arquivados ? `(${resumo.arquivados})` : ""}
+            </label>
           </div>
         </CardHeader>
 
@@ -317,95 +415,179 @@ function Painel() {
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
             </div>
           ) : filtrados.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-10 text-center">
-              <Building2 className="h-8 w-8 text-muted-foreground" />
-              <p className="text-sm text-muted-foreground">Nenhuma oficina encontrada.</p>
-            </div>
+            <EmptyState
+              icon={Building2}
+              titulo="Nenhuma oficina encontrada"
+              descricao={
+                verArquivados
+                  ? "Nenhum assinante arquivado até o momento."
+                  : "Ajuste a busca ou os filtros para ver os assinantes."
+              }
+            />
           ) : (
             <>
               {/* Desktop */}
-              <div className="hidden overflow-x-auto md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Oficina</TableHead>
-                      <TableHead>Responsável</TableHead>
-                      <TableHead>Telefone</TableHead>
-                      <TableHead>Plano</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead className="text-right">Valor</TableHead>
-                      <TableHead>Vencimento</TableHead>
-                      <TableHead>Cadastro</TableHead>
-                      <TableHead className="text-right">Ações</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {filtrados.map((o) => (
-                      <TableRow key={o.id} className="cursor-pointer">
-                        <TableCell
-                          className="font-medium"
-                          onClick={() => setDetalheId(o.id)}
-                        >
-                          {o.nome}
-                        </TableCell>
-                        <TableCell onClick={() => setDetalheId(o.id)}>
-                          {o.responsavel ?? "—"}
-                        </TableCell>
-                        <TableCell>{o.telefone ?? "—"}</TableCell>
-                        <TableCell>
-                          {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}
-                        </TableCell>
-                        <TableCell>
-                          <StatusPill status={o.assinatura?.status ?? null} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
-                        </TableCell>
-                        <TableCell>{dataBr(o.assinatura?.data_vencimento)}</TableCell>
-                        <TableCell>{dataBr(o.created_at)}</TableCell>
-                        <TableCell className="text-right">
-                          <Button variant="outline" size="sm" onClick={() => setDetalheId(o.id)}>
-                            Gerenciar
-                          </Button>
-                        </TableCell>
+              <div className="hidden md:block">
+                <ResponsiveTable>
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Oficina</TableHead>
+                        <TableHead>Responsável</TableHead>
+                        <TableHead>Telefone</TableHead>
+                        <TableHead>Plano</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Valor</TableHead>
+                        <TableHead>Vencimento</TableHead>
+                        <TableHead>Cadastro</TableHead>
+                        <TableHead className="text-right">Ações</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
+                    </TableHeader>
+                    <TableBody>
+                      {filtrados.map((o) => (
+                        <TableRow key={o.id}>
+                          <TableCell
+                            className="cursor-pointer font-medium"
+                            onClick={() => setDetalheId(o.id)}
+                          >
+                            {o.nome}
+                          </TableCell>
+                          <TableCell>{o.responsavel ?? "—"}</TableCell>
+                          <TableCell>{o.telefone ?? "—"}</TableCell>
+                          <TableCell>
+                            {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}
+                          </TableCell>
+                          <TableCell>
+                            <StatusPill status={o.assinatura?.status ?? null} />
+                          </TableCell>
+                          <TableCell className="text-right">
+                            {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
+                          </TableCell>
+                          <TableCell>{dataBr(o.assinatura?.data_vencimento)}</TableCell>
+                          <TableCell>{dataBr(o.created_at)}</TableCell>
+                          <TableCell>
+                            <div className="flex items-center justify-end gap-1">
+                              <IconButton
+                                label="Registrar pagamento"
+                                onClick={() => setPagamentoOrg(o)}
+                              >
+                                <Wallet className="h-4 w-4" />
+                              </IconButton>
+                              <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
+                                <Pencil className="h-4 w-4" />
+                              </IconButton>
+                              <IconButton
+                                label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
+                                className={o.arquivada_em ? "" : "text-destructive"}
+                                onClick={() =>
+                                  o.arquivada_em
+                                    ? mArquivar.mutate({
+                                        organization_id: o.id,
+                                        arquivar: false,
+                                      })
+                                    : setArquivarAlvo(o)
+                                }
+                              >
+                                {o.arquivada_em ? (
+                                  <ArchiveRestore className="h-4 w-4" />
+                                ) : (
+                                  <Trash2 className="h-4 w-4" />
+                                )}
+                              </IconButton>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </ResponsiveTable>
               </div>
 
               {/* Mobile */}
               <div className="space-y-3 md:hidden">
                 {filtrados.map((o) => (
-                  <button
+                  <div
                     key={o.id}
-                    onClick={() => setDetalheId(o.id)}
                     className="w-full rounded-xl border border-border bg-card p-4 text-left"
                   >
-                    <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="font-semibold">{o.nome}</p>
-                        <p className="text-xs text-muted-foreground">
-                          {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
-                        </p>
+                    <button className="w-full text-left" onClick={() => setDetalheId(o.id)}>
+                      <div className="flex items-start justify-between gap-3">
+                        <div>
+                          <p className="font-semibold">{o.nome}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
+                          </p>
+                        </div>
+                        <StatusPill status={o.assinatura?.status ?? null} />
                       </div>
-                      <StatusPill status={o.assinatura?.status ?? null} />
+                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
+                        <span>Plano: {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}</span>
+                        <span className="text-right">
+                          {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
+                        </span>
+                        <span>Vence: {dataBr(o.assinatura?.data_vencimento)}</span>
+                        <span className="text-right">Desde {dataBr(o.created_at)}</span>
+                      </div>
+                    </button>
+                    <div className="mt-2 flex justify-end gap-1 border-t border-border pt-2">
+                      <IconButton
+                        label="Registrar pagamento"
+                        onClick={() => setPagamentoOrg(o)}
+                      >
+                        <Wallet className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
+                        <Pencil className="h-4 w-4" />
+                      </IconButton>
+                      <IconButton
+                        label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
+                        className={o.arquivada_em ? "" : "text-destructive"}
+                        onClick={() =>
+                          o.arquivada_em
+                            ? mArquivar.mutate({ organization_id: o.id, arquivar: false })
+                            : setArquivarAlvo(o)
+                        }
+                      >
+                        {o.arquivada_em ? (
+                          <ArchiveRestore className="h-4 w-4" />
+                        ) : (
+                          <Trash2 className="h-4 w-4" />
+                        )}
+                      </IconButton>
                     </div>
-                    <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                      <span>Plano: {o.assinatura ? planoLabel[o.assinatura.plano] : "—"}</span>
-                      <span className="text-right">
-                        {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
-                      </span>
-                      <span>Vence: {dataBr(o.assinatura?.data_vencimento)}</span>
-                      <span className="text-right">Desde {dataBr(o.created_at)}</span>
-                    </div>
-                  </button>
+                  </div>
                 ))}
               </div>
             </>
           )}
         </CardContent>
       </Card>
+
+      <ConfirmDialog
+        open={Boolean(arquivarAlvo)}
+        onOpenChange={(v) => !v && setArquivarAlvo(null)}
+        titulo="Remover assinante"
+        descricao="Tem certeza que deseja remover este assinante? Esta ação pode afetar o acesso da empresa ao Gestor Pro. Nenhum dado é apagado — o cadastro fica arquivado e pode ser restaurado."
+        confirmar="Remover"
+        onConfirm={() => {
+          if (arquivarAlvo) {
+            mArquivar.mutate({ organization_id: arquivarAlvo.id, arquivar: true });
+          }
+          setArquivarAlvo(null);
+        }}
+      />
+
+      <PagamentoDialog
+        assinante={pagamentoOrg}
+        onFechar={() => setPagamentoOrg(null)}
+        onSalvar={async (valores) => {
+          await pagar({ data: valores as never });
+          toast.success("Pagamento registrado.");
+          invalidar();
+          setPagamentoOrg(null);
+        }}
+      />
+
 
       <NovoAssinanteDialog
         aberto={novoAberto}
@@ -779,6 +961,102 @@ function NovoAssinanteDialog({
             }}
           >
             {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cadastrar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function PagamentoDialog({
+  assinante,
+  onFechar,
+  onSalvar,
+}: {
+  assinante: Assinante | null;
+  onFechar: () => void;
+  onSalvar: (v: Record<string, unknown>) => Promise<void>;
+}) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const [valor, setValor] = useState("");
+  const [data, setData] = useState(hoje);
+  const [forma, setForma] = useState("");
+  const [observacao, setObservacao] = useState("");
+  const [salvando, setSalvando] = useState(false);
+
+  return (
+    <Dialog
+      open={Boolean(assinante)}
+      onOpenChange={(v) => {
+        if (!v) onFechar();
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Registrar pagamento</DialogTitle>
+          <DialogDescription>
+            {assinante?.nome} · o valor entra na receita do mês do pagamento.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Valor recebido (R$)</Label>
+            <Input
+              inputMode="decimal"
+              value={valor}
+              placeholder={String(assinante?.assinatura?.valor_mensal ?? "0")}
+              onChange={(e) => setValor(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Data do pagamento</Label>
+            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Forma (opcional)</Label>
+            <Input
+              value={forma}
+              placeholder="Pix, cartão, boleto…"
+              onChange={(e) => setForma(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Observação (opcional)</Label>
+            <Textarea
+              rows={2}
+              value={observacao}
+              onChange={(e) => setObservacao(e.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onFechar}>
+            Cancelar
+          </Button>
+          <Button
+            disabled={salvando || !assinante || !valor.trim() || !data}
+            onClick={async () => {
+              setSalvando(true);
+              try {
+                await onSalvar({
+                  organization_id: assinante!.id,
+                  valor: Number(valor.replace(".", "").replace(",", ".")) || 0,
+                  data_pagamento: data,
+                  forma: forma.trim() || null,
+                  observacao: observacao.trim() || null,
+                });
+                setValor("");
+                setForma("");
+                setObservacao("");
+                setData(hoje);
+              } catch (e) {
+                toast.error((e as Error).message);
+              } finally {
+                setSalvando(false);
+              }
+            }}
+          >
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar"}
           </Button>
         </DialogFooter>
       </DialogContent>

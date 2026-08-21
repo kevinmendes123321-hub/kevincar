@@ -84,6 +84,22 @@ export const acaoSchema = z.object({
 
 export const orgIdSchema = z.object({ organization_id: z.string().uuid() });
 
+export const arquivarSchema = z.object({
+  organization_id: z.string().uuid(),
+  arquivar: z.boolean().default(true),
+});
+
+export const pagamentoSchema = z.object({
+  organization_id: z.string().uuid(),
+  valor: z.coerce.number().min(0.01, "Informe o valor recebido"),
+  data_pagamento: z
+    .string()
+    .trim()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Data inválida"),
+  forma: z.string().trim().max(40).nullish(),
+  observacao: z.string().trim().max(500).nullish(),
+});
+
 export type NovoAssinante = z.infer<typeof novoAssinanteSchema>;
 export type EditarAssinatura = z.infer<typeof editarAssinaturaSchema>;
 export type AcaoAssinatura = z.infer<typeof acaoSchema>;
@@ -92,6 +108,9 @@ export const parseNovoAssinante = (d: unknown) => novoAssinanteSchema.parse(d);
 export const parseEditarAssinatura = (d: unknown) => editarAssinaturaSchema.parse(d);
 export const parseAcao = (d: unknown) => acaoSchema.parse(d);
 export const parseOrgId = (d: unknown) => orgIdSchema.parse(d);
+export const parseArquivar = (d: unknown) => arquivarSchema.parse(d);
+export const parsePagamento = (d: unknown) => pagamentoSchema.parse(d);
+
 
 export function somarMeses(base: Date, meses: number) {
   const d = new Date(base.getTime());
@@ -106,4 +125,8 @@ export const acaoLabel: Record<string, string> = {
   cancelar: "Assinatura cancelada",
   renovar: "Assinatura renovada",
   editar: "Assinatura editada",
+  arquivar: "Assinante arquivado",
+  restaurar: "Assinante restaurado",
+  pagamento: "Pagamento registrado",
 };
+
