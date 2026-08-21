@@ -247,6 +247,9 @@ function ServicosCatalogoPage() {
                       <TableCell className="text-right tabular-nums">
                         {s.valor_padrao ? brl(Number(s.valor_padrao)) : "—"}
                       </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {s.tempo_estimado_min ? `${s.tempo_estimado_min} min` : "—"}
+                      </TableCell>
                       <TableCell>
                         <Switch checked={s.ativo} onCheckedChange={() => alternar.mutate(s)} />
                       </TableCell>
