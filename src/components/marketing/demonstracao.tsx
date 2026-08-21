@@ -84,7 +84,7 @@ export function Demonstracao() {
               {ORDENS.map((os) => (
                 <div
                   key={os.numero}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/70 px-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
@@ -92,11 +92,13 @@ export function Demonstracao() {
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{os.item}</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="text-[11px]">
+                  <div className="flex min-w-0 shrink-0 items-center gap-2">
+                    <Badge variant="secondary" className="max-w-[9rem] truncate text-[11px]">
                       {os.status}
                     </Badge>
-                    <span className="text-sm font-semibold text-foreground">{brl(os.valor)}</span>
+                    <span className="whitespace-nowrap text-sm font-semibold text-foreground">
+                      {brl(os.valor)}
+                    </span>
                   </div>
                 </div>
               ))}
