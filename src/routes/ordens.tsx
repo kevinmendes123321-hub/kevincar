@@ -1080,9 +1080,27 @@ function ServicosPage() {
                       </p>
                     )}
 
+                    <div className="flex gap-2">
+                      {(["servico", "peca"] as const).map((t) => (
+                        <Button
+                          key={t}
+                          type="button"
+                          size="sm"
+                          variant={item.tipo === t ? "default" : "outline"}
+                          onClick={() =>
+                            setItens((l) =>
+                              l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
+                            )
+                          }
+                        >
+                          {t === "servico" ? "Mão de obra" : "Peça / produto"}
+                        </Button>
+                      ))}
+                    </div>
+
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
-                        placeholder="Nome do serviço"
+                        placeholder={item.tipo === "peca" ? "Nome da peça" : "Nome do serviço"}
                         value={item.nome}
 
                         onChange={(e) =>
@@ -1095,7 +1113,7 @@ function ServicosPage() {
                       />
                       <Input
                         inputMode="decimal"
-                        placeholder="Valor (R$)"
+                        placeholder="Valor cobrado (R$)"
                         value={item.valor}
                         onChange={(e) =>
                           setItens((l) =>
@@ -1106,6 +1124,26 @@ function ServicosPage() {
                         }
                       />
                     </div>
+
+                    {item.tipo === "peca" && (
+                      <div className="space-y-1">
+                        <Input
+                          inputMode="decimal"
+                          placeholder="Custo da peça (R$) — uso interno"
+                          value={item.custo}
+                          onChange={(e) =>
+                            setItens((l) =>
+                              l.map((x) =>
+                                x.key === item.key ? { ...x, custo: e.target.value } : x,
+                              ),
+                            )
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          O custo não aparece para o cliente.
+                        </p>
+                      </div>
+                    )}
 
                     {!item.servico_id &&
                       item.nome.trim().length > 1 &&
