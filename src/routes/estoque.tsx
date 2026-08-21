@@ -67,9 +67,12 @@ export const Route = createFileRoute("/estoque")({
 
 function EstoquePage() {
   const qc = useQueryClient();
+  const { pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   const { data: produtos = [], isLoading } = useProdutos(false);
   const { data: org } = useOrganizacao();
   const excluir = useServerFn(excluirOuInativarProduto);
+
 
   const [busca, setBusca] = useState("");
   const [soBaixo, setSoBaixo] = useState(false);
@@ -135,7 +138,7 @@ function EstoquePage() {
         }
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className={`grid gap-3 ${podeFinanceiro ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm text-muted-foreground">Produtos ativos</CardTitle>
@@ -148,13 +151,18 @@ function EstoquePage() {
           </CardHeader>
           <CardContent className="text-2xl font-semibold">{totais.baixo}</CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-sm text-muted-foreground">Valor em estoque (custo)</CardTitle>
-          </CardHeader>
-          <CardContent className="text-2xl font-semibold">{brl(totais.valor)}</CardContent>
-        </Card>
+        {podeFinanceiro && (
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm text-muted-foreground">
+                Valor em estoque (custo)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="text-2xl font-semibold">{brl(totais.valor)}</CardContent>
+          </Card>
+        )}
       </div>
+
 
       <Card>
         <CardHeader className="gap-3">
@@ -197,8 +205,9 @@ function EstoquePage() {
                   <TableHead>Categoria</TableHead>
                   <TableHead className="text-right">Saldo</TableHead>
                   <TableHead className="text-right">Mínimo</TableHead>
-                  <TableHead className="text-right">Custo</TableHead>
-                  <TableHead className="text-right">Venda</TableHead>
+                  {podeFinanceiro && <TableHead className="text-right">Custo</TableHead>}
+                  {podeFinanceiro && <TableHead className="text-right">Venda</TableHead>}
+
                   <TableHead className="text-right">Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -225,8 +234,13 @@ function EstoquePage() {
                     <TableCell className="text-right text-muted-foreground">
                       {qtdFmt(p.estoque_minimo)}
                     </TableCell>
-                    <TableCell className="text-right">{brl(p.preco_custo)}</TableCell>
-                    <TableCell className="text-right">{brl(p.preco_venda)}</TableCell>
+                    {podeFinanceiro && (
+                      <TableCell className="text-right">{brl(p.preco_custo)}</TableCell>
+                    )}
+                    {podeFinanceiro && (
+                      <TableCell className="text-right">{brl(p.preco_venda)}</TableCell>
+                    )}
+
                     <TableCell>
                       <div className="flex justify-end gap-1">
                         <Button
