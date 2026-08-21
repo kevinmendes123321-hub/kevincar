@@ -145,6 +145,11 @@ type LancamentoRow = {
   observacoes: string | null;
   veiculo_id?: string | null;
   cliente_id?: string | null;
+  desconto?: number | null;
+  status: string;
+  aprovacao_status?: string | null;
+  aprovacao_em?: string | null;
+  aprovacao_motivo?: string | null;
 };
 
 
@@ -154,6 +159,8 @@ type ItemForm = {
   servico_id: string | null;
   nome: string;
   valor: string;
+  tipo: "servico" | "peca";
+  custo: string;
   salvarNoCatalogo: boolean;
 };
 
@@ -162,6 +169,8 @@ const novoItem = (): ItemForm => ({
   servico_id: null,
   nome: "",
   valor: "",
+  tipo: "servico",
+  custo: "",
   salvarNoCatalogo: false,
 });
 
@@ -186,6 +195,7 @@ const formVazio = {
   valorScanner: "",
   observacoes: "",
   pago: true,
+  status: STATUS_PADRAO as string,
 };
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
