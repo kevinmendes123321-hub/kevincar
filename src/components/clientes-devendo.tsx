@@ -20,7 +20,13 @@ function dataBR(valor: string) {
   return isValid(d) ? format(d, "dd/MM/yyyy") : valor;
 }
 
-export function ClientesDevendo({ devedores }: { devedores: Devedor[] }) {
+export function ClientesDevendo({
+  devedores,
+  empresa,
+}: {
+  devedores: Devedor[];
+  empresa: string;
+}) {
   const total = devedores.reduce((a, d) => a + d.total, 0);
 
   return (
@@ -53,8 +59,9 @@ export function ClientesDevendo({ devedores }: { devedores: Devedor[] }) {
                       href={linkWhatsapp(
                         d.telefone,
                         mensagemOS("cobranca", {
+                          empresa,
                           cliente: d.cliente,
-                          numero: d.numero,
+                          numero: d.numero ? String(d.numero) : "—",
                           total: d.total,
                         }),
                       )}
