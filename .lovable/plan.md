@@ -88,7 +88,7 @@ Consequências diretas:
 
 Criados:
 - `src/lib/estoque.ts` — tipos, categorias sugeridas por segmento, rótulos genéricos, regra de estoque baixo.
-- `src/lib/estoque.functions.ts` — entrada, ajuste, e a reconciliação de baixa/estorno por OS.
+- `src/lib/estoque.functions.ts` — entrada, ajuste, inativação/exclusão e a chamada da reconciliação transacional (RPC `reconciliar_estoque_os`).
 - `src/components/produto-form.tsx` — cadastro/edição de produto.
 - `src/components/estoque-movimento-dialog.tsx` — entrada e ajuste com motivo.
 - `src/routes/estoque.tsx` — substitui o placeholder.
