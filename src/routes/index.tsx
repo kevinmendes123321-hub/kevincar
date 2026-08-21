@@ -81,7 +81,7 @@ export const Route = createFileRoute("/")({
 
 const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-const ORDEM_KEY = "kevincar:dashboard-kpi-order";
+const ORDEM_PREF = "dashboard-kpi-order";
 
 
 const valorTotal = (l: { valor?: number | null; valor_scanner?: number | null }) =>
@@ -381,7 +381,7 @@ function Dashboard() {
 
   useEffect(() => {
     try {
-      const salvo = localStorage.getItem(ORDEM_KEY);
+      const salvo = lerPreferencia(ORDEM_PREF);
       if (salvo) {
         const ids = JSON.parse(salvo) as string[];
         if (Array.isArray(ids)) setOrdem(ids.filter((id) => typeof id === "string"));
@@ -394,7 +394,7 @@ function Dashboard() {
   function salvarOrdem(nova: string[]) {
     setOrdem(nova);
     try {
-      localStorage.setItem(ORDEM_KEY, JSON.stringify(nova));
+      gravarPreferencia(ORDEM_PREF, JSON.stringify(nova));
     } catch {
       /* ignore */
     }
