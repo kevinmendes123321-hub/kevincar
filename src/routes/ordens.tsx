@@ -54,9 +54,8 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
-import { brl, servicosAgosto, servicosJunho, servicosJulho, type ServicoAgosto } from "@/lib/mock-data";
 import { useServicosCatalogo } from "@/lib/servicos-catalogo";
-import { cn } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 
 
 
@@ -80,22 +79,21 @@ export const Route = createFileRoute("/ordens")({
 });
 
 type Filtro = "todos" | "pagos" | "pendentes";
-type Mes = "junho/2026" | "julho/2026" | "agosto/2026";
 
-const meses: { value: Mes; label: string; mesNum: number; ano: number; dados: ServicoAgosto[] }[] = [
-  { value: "junho/2026", label: "Junho/2026", mesNum: 6, ano: 2026, dados: servicosJunho },
-  { value: "julho/2026", label: "Julho/2026", mesNum: 7, ano: 2026, dados: servicosJulho },
-  { value: "agosto/2026", label: "Agosto/2026", mesNum: 8, ano: 2026, dados: servicosAgosto },
-];
-
-function parseMockDate(value: string, ano: number): Date | null {
+function parseDiaMes(value: string, ano: number): Date | null {
   const [dia, mes] = value.split("/");
   if (!dia || !mes || dia === "00") return null;
   const date = parse(`${dia}/${mes}/${ano}`, "dd/MM/yyyy", new Date());
   return isValid(date) ? date : null;
 }
 
-type Item = ServicoAgosto & {
+type Item = {
+  id: string;
+  data: string;
+  descricao: string;
+  tipo: "Serviço" | "Scanner" | "Peça" | "Custo";
+  valor: number;
+  pago: boolean;
   dbId?: string;
   veiculo?: string;
   servico?: string;
