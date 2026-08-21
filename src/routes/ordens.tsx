@@ -794,6 +794,7 @@ function ServicosPage() {
         valor: Number(l.valor) + scanner,
         pago: l.pago,
         status: l.status,
+        responsavel: l.responsavel_id ? (nomesEquipe.get(l.responsavel_id) ?? "") : "",
       };
     });
 
