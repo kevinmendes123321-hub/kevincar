@@ -142,6 +142,7 @@ function RootComponent() {
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const publico =
     pathname.startsWith("/emergencia") ||
+    pathname.startsWith("/acompanhar") ||
     pathname.startsWith("/criar-conta") ||
     pathname.startsWith("/recuperar-senha") ||
     pathname.startsWith("/nova-senha");
