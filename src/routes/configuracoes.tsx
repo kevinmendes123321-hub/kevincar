@@ -4,6 +4,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
+import { useServerFn } from "@tanstack/react-start";
+
+import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
 import { useAcesso } from "@/hooks/use-acesso";
 
 import { PageHeader } from "@/components/page-header";
@@ -216,6 +219,7 @@ function MetaMensalCard() {
   const qc = useQueryClient();
   const { temRecurso } = useAcesso();
   const { data: org } = useOrganizacao();
+  const salvarMetaFn = useServerFn(salvarMetaFaturamento);
   const [meta, setMeta] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
@@ -224,17 +228,15 @@ function MetaMensalCard() {
   async function salvarMeta() {
     if (!org?.id) return;
     setSalvando(true);
-    const { error } = await supabase
-      .from("organizations")
-      .update({ meta_faturamento_mensal: valor === "" ? null : Number(valor) })
-      .eq("id", org.id);
-    setSalvando(false);
-    if (error) {
+    try {
+      await salvarMetaFn({ data: { meta: valor === "" ? null : Number(valor) } });
+      toast.success("Meta mensal salva.");
+      qc.invalidateQueries({ queryKey: ["organizacao-atual"] });
+    } catch {
       toast.error("Não foi possível salvar a meta.");
-      return;
+    } finally {
+      setSalvando(false);
     }
-    toast.success("Meta mensal salva.");
-    qc.invalidateQueries({ queryKey: ["organizacao-atual"] });
   }
 
   if (!temRecurso("financeiro_avancado")) return null;
