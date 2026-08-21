@@ -208,6 +208,8 @@ function ServicosPage() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
     setVeiculoId(null);
+    setClienteId(null);
+
     setEditandoId(null);
     setEtapa(1);
     setAberto(true);
