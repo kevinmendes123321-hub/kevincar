@@ -309,6 +309,7 @@ function ServicosPage() {
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
       formaPagamento: l.forma_pagamento ?? "",
+      responsavelId: l.responsavel_id ?? "",
     });
     setItens([
       {
