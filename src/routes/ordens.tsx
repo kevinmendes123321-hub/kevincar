@@ -334,23 +334,53 @@ function ServicosPage() {
   const criar = useMutation({
     mutationFn: async () => {
       const placa = normalizarPlaca(form.placa);
-      const descricao = [form.veiculo.trim(), form.servico].filter(Boolean).join(" - ") || "Lançamento";
+      const descricao =
+        [form.veiculo.trim(), form.servico].filter(Boolean).join(" - ") || "Lançamento";
 
-      if (placa.length === 7) {
-        await supabase.from("veiculos").upsert(
-          {
-            placa,
-            marca: form.marca.trim() || null,
-            modelo: form.modelo.trim() || form.veiculo.trim() || null,
-            ano: form.ano ? Number(form.ano) || null : null,
-            cor: form.cor.trim() || null,
-            combustivel: form.combustivel.trim() || null,
-            categoria: form.categoria.trim() || null,
-            uf: form.uf.trim().toUpperCase() || null,
-            cliente: form.cliente.trim() || null,
-          },
-          { onConflict: "placa" },
-        );
+      const dadosItem = {
+        placa: placa || null,
+        tipo_item: cfg.tipoPadrao,
+        nome_item: form.veiculo.trim() || null,
+        marca: form.marca.trim() || null,
+        modelo: form.modelo.trim() || form.veiculo.trim() || null,
+        ano: form.ano ? Number(form.ano) || null : null,
+        cor: form.cor.trim() || null,
+        combustivel: form.combustivel.trim() || null,
+        categoria: form.categoria.trim() || null,
+        uf: form.uf.trim().toUpperCase() || null,
+        cliente: form.cliente.trim() || null,
+      };
+
+      let itemId = veiculoId;
+
+      if (!itemId && placa.length === 7) {
+        const { data: existente } = await supabase
+          .from("veiculos")
+          .select("id")
+          .eq("placa", placa)
+          .maybeSingle();
+        itemId = existente?.id ?? null;
+      }
+
+      if (itemId) {
+        await supabase.from("veiculos").update(dadosItem).eq("id", itemId);
+      } else if (placa.length === 7 || form.veiculo.trim() || form.modelo.trim()) {
+        const { data: novoItemCadastro } = await supabase
+          .from("veiculos")
+          .insert(dadosItem)
+          .select("id")
+          .single();
+        itemId = novoItemCadastro?.id ?? null;
+      }
+
+      let clienteId: string | null = null;
+      if (itemId) {
+        const { data: itemAtual } = await supabase
+          .from("veiculos")
+          .select("cliente_id")
+          .eq("id", itemId)
+          .maybeSingle();
+        clienteId = itemAtual?.cliente_id ?? null;
       }
 
       const usados = itens.filter((i) => i.nome.trim());
@@ -359,6 +389,8 @@ function ServicosPage() {
         descricao,
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
         placa: placa || null,
+        veiculo_id: itemId,
+        cliente_id: clienteId,
         servico: usados.map((i) => i.nome.trim()).join(" + ") || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
@@ -366,6 +398,7 @@ function ServicosPage() {
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
       };
+
 
       let lancamentoId = editandoId;
       if (editandoId) {
