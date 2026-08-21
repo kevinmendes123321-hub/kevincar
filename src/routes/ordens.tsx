@@ -750,9 +750,14 @@ function ServicosPage() {
       const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
         filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
-      return okBusca && okFiltro;
+      const okStatus =
+        filtroStatus === "todos" ||
+        (filtroStatus === "orcamento"
+          ? STATUS_ORCAMENTO.includes((i.status ?? "") as never)
+          : i.status === filtroStatus);
+      return okBusca && okFiltro && okStatus;
     });
-  }, [busca, filtro, dados]);
+  }, [busca, filtro, filtroStatus, dados]);
 
 
   const grupos = useMemo(() => {
