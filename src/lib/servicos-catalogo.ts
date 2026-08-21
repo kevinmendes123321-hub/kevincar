@@ -8,6 +8,7 @@ export type ServicoCatalogo = {
   categoria: string | null;
   descricao: string | null;
   valor_padrao: number;
+  tempo_estimado_min: number | null;
   ativo: boolean;
 };
 
