@@ -8,6 +8,9 @@ export const TEMA_STORAGE_KEY = chaveStorage("tema");
 
 const TEMAS: Tema[] = ["claro", "escuro", "sistema"];
 
+/** Escuro é o tema principal do Gestor Pro. */
+export const TEMA_PADRAO: Tema = "escuro";
+
 export function lerTema(): Tema {
   const valor = lerPreferencia("tema");
   return TEMAS.includes(valor as Tema) ? (valor as Tema) : TEMA_PADRAO;
