@@ -584,11 +584,14 @@ function ServicosPage() {
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
-              {editandoId ? "Editar lançamento" : "Novo lançamento"} — {etapa === 1 ? "1. Veículo" : "2. Serviço"}
+              {editandoId ? "Editar lançamento" : "Novo lançamento"} —{" "}
+              {etapa === 1 ? `1. ${cfg.rotulo}` : "2. Serviço"}
             </DialogTitle>
             <DialogDescription>
               {etapa === 1
-                ? "Informe a placa digitando ou por foto. Os dados do veículo são preenchidos automaticamente."
+                ? cfg.usaPlaca
+                  ? "A placa é opcional: informe digitando ou por foto, ou identifique pelo nome do item."
+                  : "Identifique o item atendido pelo nome, marca ou modelo."
                 : "Registre o serviço realizado, o scanner e o valor."}
             </DialogDescription>
           </DialogHeader>
@@ -607,32 +610,38 @@ function ServicosPage() {
 
           {etapa === 1 ? (
             <div className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="placa">🔢 Placa</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="placa"
-                    placeholder="ABC1D23"
-                    className="font-bold uppercase tracking-widest"
-                    value={form.placa}
-                    onChange={(e) => {
-                      const placa = normalizarPlaca(e.target.value);
-                      setForm((f) => ({ ...f, placa }));
-                      if (placa.length === 7) void preencherPorPlaca(placa);
-                    }}
-                    onBlur={() => void preencherPorPlaca(form.placa)}
-                  />
-                  <Button type="button" disabled={lendoPlaca} onClick={() => inputFoto.current?.click()}>
-                    {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-                    Foto
-                  </Button>
+              {cfg.usaPlaca && (
+                <div className="space-y-2">
+                  <Label htmlFor="placa">🔢 Placa (opcional)</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="placa"
+                      placeholder="ABC1D23"
+                      className="font-bold uppercase tracking-widest"
+                      value={form.placa}
+                      onChange={(e) => {
+                        const placa = normalizarPlaca(e.target.value);
+                        setForm((f) => ({ ...f, placa }));
+                        if (placa.length === 7) void preencherPorPlaca(placa);
+                      }}
+                      onBlur={() => void preencherPorPlaca(form.placa)}
+                    />
+                    <Button
+                      type="button"
+                      disabled={lendoPlaca}
+                      onClick={() => inputFoto.current?.click()}
+                    >
+                      {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
+                      Foto
+                    </Button>
+                  </div>
+                  {buscandoPlaca && (
+                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
+                      <Loader2 className="h-3 w-3 animate-spin" /> Buscando cadastro...
+                    </p>
+                  )}
                 </div>
-                {buscandoPlaca && (
-                  <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                    <Loader2 className="h-3 w-3 animate-spin" /> Buscando veículo...
-                  </p>
-                )}
-              </div>
+              )}
 
               <div className="grid gap-3 sm:grid-cols-2">
                 {(
@@ -641,9 +650,13 @@ function ServicosPage() {
                     ["modelo", "Modelo"],
                     ["ano", "Ano"],
                     ["cor", "Cor"],
-                    ["combustivel", "Combustível"],
-                    ["categoria", "Categoria"],
-                    ["uf", "UF"],
+                    ...(cfg.usaPlaca
+                      ? ([
+                          ["combustivel", "Combustível"],
+                          ["categoria", "Categoria"],
+                          ["uf", "UF"],
+                        ] as const)
+                      : []),
                     ["cliente", "Cliente"],
                   ] as const
                 ).map(([key, label]) => (
@@ -659,14 +672,15 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="veiculo">🚗 Nome do veículo no lançamento</Label>
+                <Label htmlFor="veiculo">🚗 Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
                 <Input
                   id="veiculo"
-                  placeholder="Ex.: Onix"
+                  placeholder="Ex.: Onix, CG 160, Caloi Elite..."
                   value={form.veiculo}
                   onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                 />
               </div>
+
             </div>
           ) : (
             <div className="space-y-4">
