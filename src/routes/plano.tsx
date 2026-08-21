@@ -46,6 +46,13 @@ function PlanoPage() {
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
   const ehDono = papel === "owner" || isSuperAdmin;
+  const pagamentoVencido = Boolean((contexto as any)?.pagamento_vencido);
+  const diasCarencia: number | null = (contexto as any)?.dias_carencia ?? null;
+  const dataBr = (v: string | null | undefined) =>
+    v ? new Date(`${String(v).slice(0, 10)}T00:00:00`).toLocaleDateString("pt-BR") : null;
+  const ultimoPagamento = dataBr(assinatura?.ultimo_pagamento_em);
+  const proximaCobranca = dataBr(assinatura?.proxima_cobranca);
+
 
   async function assinar(plano: Plano) {
     setCarregando(plano);
