@@ -289,6 +289,77 @@ export type Database = {
           },
         ]
       }
+      estoque_movimentacoes: {
+        Row: {
+          created_at: string
+          created_by: string | null
+          id: string
+          lancamento_id: string | null
+          lancamento_item_id: string | null
+          motivo: string | null
+          organization_id: string
+          produto_id: string
+          quantidade: number
+          saldo_apos: number
+          tipo: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lancamento_id?: string | null
+          lancamento_item_id?: string | null
+          motivo?: string | null
+          organization_id: string
+          produto_id: string
+          quantidade: number
+          saldo_apos: number
+          tipo: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          lancamento_id?: string | null
+          lancamento_item_id?: string | null
+          motivo?: string | null
+          organization_id?: string
+          produto_id?: string
+          quantidade?: number
+          saldo_apos?: number
+          tipo?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "estoque_movimentacoes_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_lancamento_item_id_fkey"
+            columns: ["lancamento_item_id"]
+            isOneToOne: false
+            referencedRelation: "lancamento_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       funcionarios: {
         Row: {
           ativo: boolean
@@ -344,6 +415,7 @@ export type Database = {
           lancamento_id: string
           nome: string
           organization_id: string
+          produto_id: string | null
           quantidade: number
           servico_id: string | null
           tipo: string
@@ -356,6 +428,7 @@ export type Database = {
           lancamento_id: string
           nome: string
           organization_id?: string
+          produto_id?: string | null
           quantidade?: number
           servico_id?: string | null
           tipo?: string
@@ -368,6 +441,7 @@ export type Database = {
           lancamento_id?: string
           nome?: string
           organization_id?: string
+          produto_id?: string | null
           quantidade?: number
           servico_id?: string | null
           tipo?: string
@@ -386,6 +460,13 @@ export type Database = {
             columns: ["organization_id"]
             isOneToOne: false
             referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
           {
@@ -682,6 +763,62 @@ export type Database = {
           plano?: Database["public"]["Enums"]["plan_tier"]
         }
         Relationships: []
+      }
+      produtos: {
+        Row: {
+          ativo: boolean
+          categoria: string | null
+          created_at: string
+          estoque_minimo: number
+          id: string
+          nome: string
+          observacao: string | null
+          organization_id: string
+          preco_custo: number
+          preco_venda: number
+          quantidade: number
+          sku: string | null
+          updated_at: string
+        }
+        Insert: {
+          ativo?: boolean
+          categoria?: string | null
+          created_at?: string
+          estoque_minimo?: number
+          id?: string
+          nome: string
+          observacao?: string | null
+          organization_id: string
+          preco_custo?: number
+          preco_venda?: number
+          quantidade?: number
+          sku?: string | null
+          updated_at?: string
+        }
+        Update: {
+          ativo?: boolean
+          categoria?: string | null
+          created_at?: string
+          estoque_minimo?: number
+          id?: string
+          nome?: string
+          observacao?: string | null
+          organization_id?: string
+          preco_custo?: number
+          preco_venda?: number
+          quantidade?: number
+          sku?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       push_subscriptions: {
         Row: {
@@ -1092,6 +1229,19 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
+      movimentar_estoque: {
+        Args: {
+          _motivo?: string
+          _produto_id: string
+          _quantidade: number
+          _tipo: string
+        }
+        Returns: number
+      }
+      reconciliar_estoque_os: {
+        Args: { _forcar_zero?: boolean; _lancamento_id: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "super_admin"
