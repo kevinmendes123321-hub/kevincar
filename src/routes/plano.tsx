@@ -32,9 +32,8 @@ export const Route = createFileRoute("/plano")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  validateSearch: (busca: Record<string, unknown>) => ({
-    checkout: typeof busca["checkout"] === "string" ? (busca["checkout"] as string) : undefined,
-  }),
+  validateSearch: (busca: Record<string, unknown>): { checkout?: string } =>
+    typeof busca["checkout"] === "string" ? { checkout: busca["checkout"] as string } : {},
   component: PlanoPage,
 });
 
