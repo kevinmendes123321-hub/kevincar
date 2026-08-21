@@ -133,6 +133,9 @@ Ponto de atenção honesto: se o usuário editar uma OS antiga e vincular uma pe
 11. Estoque abaixo do mínimo e zerado aparecem no filtro "Estoque baixo".
 12. Alterar preço do produto e reabrir OS antiga → custo histórico inalterado.
 13. OS históricas continuam com valor, número e status originais.
+14. Saída maior que o saldo → bloqueada, com mensagem citando produto, disponível e necessário; nenhuma movimentação parcial gravada.
+15. **Concorrência:** duas reconciliações simultâneas disputando o mesmo saldo (ex.: saldo 5, duas OS pedindo 4 ao mesmo tempo) → uma conclui, a outra é rejeitada por saldo insuficiente; saldo final coerente, sem movimentação órfã.
+16. Excluir produto com movimentações → bloqueado, com opção de inativar; histórico intacto.
 
 ## 12. Complexidade estimada
 
