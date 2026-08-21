@@ -26,12 +26,11 @@ export function sistemaPrefereEscuro(): boolean {
 export function aplicarTema(tema: Tema) {
   if (typeof document === "undefined") return;
   const escuro = tema === "escuro" || (tema === "sistema" && sistemaPrefereEscuro());
-  document.documentElement.classList.toggle("dark", escuro);
-  document.documentElement.style.colorScheme = escuro ? "dark" : "light";
+  document.body?.classList.toggle("dark", escuro);
 }
 
 /** Script inline aplicado antes da hidratação para evitar piscar. */
-export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||"sistema";var d=v==="escuro"||(v!=="claro"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.classList.toggle("dark",d);document.documentElement.style.colorScheme=d?"dark":"light";}catch(e){}})();`;
+export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||"sistema";var d=v==="escuro"||(v!=="claro"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",d);}catch(e){}})();`;
 
 export function useTema() {
   const [tema, setTemaState] = useState<Tema>("sistema");
