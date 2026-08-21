@@ -6,9 +6,10 @@
  */
 
 import { LIMITE_USUARIOS, PLANO_LABEL, type Plano } from "@/lib/planos";
-import { DIAS_TESTE } from "@/lib/onboarding.server";
 
-export const TESTE_DIAS = DIAS_TESTE;
+/** Dias do teste grátis (espelha DIAS_TESTE do cadastro, que é server-only). */
+export const TESTE_DIAS = 3;
+
 
 export const CTA_PRIMARIO = `Testar grátis por ${TESTE_DIAS} dias`;
 export const CTA_SECUNDARIO = "Ver planos";
