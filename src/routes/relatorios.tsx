@@ -218,6 +218,23 @@ function RelatoriosPage() {
   const diasRestantes = Math.max(diasNoMes - hoje.getDate() + 1, 1);
   const faltaMeta = Math.max(meta - atual.faturamento, 0);
 
+  if (!podeFinanceiro) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+            <p className="text-sm font-semibold text-foreground">Acesso restrito</p>
+            <p className="text-sm text-muted-foreground">
+              Seu perfil não tem permissão para ver dados financeiros. Peça ao responsável pela
+              empresa para liberar o acesso.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
