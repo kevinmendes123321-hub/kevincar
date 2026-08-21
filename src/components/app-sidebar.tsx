@@ -2,6 +2,7 @@ import { Link, useRouterState } from "@tanstack/react-router";
 import logoAsset from "@/assets/kevincar.png.asset.json";
 import { useAcesso } from "@/hooks/use-acesso";
 import { SEGMENTOS } from "@/lib/onboarding.server";
+import { rotuloEquipe } from "@/lib/equipe";
 
 import {
   LayoutDashboard,
@@ -42,11 +43,11 @@ const operacao = [
   { title: "Emergências", url: "/emergencias", icon: Siren },
 ];
 
-const gestao = [
+const gestaoBase = [
   { title: "Catálogo de serviços", url: "/servicos", icon: ListChecks },
   { title: "Orçamentos", url: "/orcamentos", icon: Receipt },
   { title: "Estoque", url: "/estoque", icon: Package },
-  { title: "Mecânicos", url: "/mecanicos", icon: HardHat },
+  { title: "Equipe", url: "/mecanicos", icon: HardHat },
   { title: "Relatórios", url: "/relatorios", icon: BarChart3 },
   { title: "Configurações", url: "/configuracoes", icon: Settings },
 ];
@@ -60,6 +61,12 @@ export function AppSidebar() {
   const segmento = (contexto as any)?.organizacao_segmento as string | null | undefined;
   const rotulo = SEGMENTOS.find((s) => s.value === segmento)?.label ?? segmento ?? "Gestão de serviços";
 
+
+  const gestao = gestaoBase.map((item) =>
+    item.url === "/mecanicos"
+      ? { ...item, title: rotuloEquipe(segmento).menu }
+      : item,
+  );
 
   const renderItems = (items: typeof operacao) => (
     <SidebarMenu>
