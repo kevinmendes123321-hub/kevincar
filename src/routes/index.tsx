@@ -20,6 +20,7 @@ import {
   Check,
   RotateCcw,
   Sun,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   format,
@@ -45,6 +46,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import {
@@ -516,119 +523,192 @@ function Dashboard() {
     },
   ];
 
+  const conteudoCalendario = (
+    <PopoverContent className="w-auto max-w-[92vw] p-0" align="end">
+      <div className="grid grid-cols-2 gap-2 border-b p-3">
+        {atalhos.map((a) => (
+          <Button
+            key={a.label}
+            size="sm"
+            variant="outline"
+            onClick={() => aplicarPeriodo(a.de, a.ate)}
+          >
+            {a.label}
+          </Button>
+        ))}
+      </div>
+      <div className="grid grid-cols-2 gap-2 px-3 pt-3">
+        <Button
+          type="button"
+          variant={campoData === "inicio" ? "default" : "outline"}
+          className="h-auto flex-col items-start gap-0.5 py-2"
+          onClick={() => setCampoData("inicio")}
+        >
+          <span className="text-xs opacity-75">Data inicial</span>
+          <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
+        </Button>
+        <Button
+          type="button"
+          variant={campoData === "fim" ? "default" : "outline"}
+          className="h-auto flex-col items-start gap-0.5 py-2"
+          onClick={() => setCampoData("fim")}
+        >
+          <span className="text-xs opacity-75">Data final</span>
+          <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
+        </Button>
+      </div>
+      <Calendar
+        mode="single"
+        defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
+        selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
+        onSelect={selecionarData}
+        numberOfMonths={1}
+        locale={ptBR}
+        className="pointer-events-auto"
+      />
+      <div className="flex items-center justify-between gap-2 border-t p-3">
+        <Button size="sm" variant="ghost" onClick={limparFiltro}>
+          Todo o período
+        </Button>
+        <Button
+          size="sm"
+          disabled={!selecionado?.from}
+          onClick={() => {
+            if (!selecionado?.from) return;
+            aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
+          }}
+        >
+          Aplicar
+        </Button>
+      </div>
+    </PopoverContent>
+  );
+
+  function abrirCalendario() {
+    setCampoData("inicio");
+    setRascunho(undefined);
+    setCalendarOpen(true);
+  }
+
   return (
     <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Dashboard"
         subtitle={
-          range
-            ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
-            : "Visão geral do negócio — todo o período"
+          <span className="hidden sm:inline">
+            {range
+              ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+              : "Visão geral do negócio — todo o período"}
+          </span>
         }
         actions={
           <>
-            <Popover
-              open={calendarOpen}
-              onOpenChange={(aberto) => {
-                setCalendarOpen(aberto);
-                if (aberto) setCampoData("inicio");
-                else setRascunho(undefined);
-              }}
-            >
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <CalendarIcon className="h-4 w-4" />
-                  <span className="hidden sm:inline">{labelFiltro}</span>
-                  <span className="sm:hidden">Período</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto max-w-[92vw] p-0" align="end">
-                <div className="grid grid-cols-2 gap-2 border-b p-3">
-                  {atalhos.map((a) => (
-                    <Button
-                      key={a.label}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => aplicarPeriodo(a.de, a.ate)}
-                    >
-                      {a.label}
-                    </Button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-2 px-3 pt-3">
-                  <Button
-                    type="button"
-                    variant={campoData === "inicio" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("inicio")}
-                  >
-                    <span className="text-xs opacity-75">Data inicial</span>
-                    <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={campoData === "fim" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("fim")}
-                  >
-                    <span className="text-xs opacity-75">Data final</span>
-                    <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                </div>
-                <Calendar
-                  mode="single"
-                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
-                  selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
-                  onSelect={selecionarData}
-                  numberOfMonths={1}
-                  locale={ptBR}
-                  className="pointer-events-auto"
-                />
-                <div className="flex items-center justify-between gap-2 border-t p-3">
-                  <Button size="sm" variant="ghost" onClick={limparFiltro}>
-                    Todo o período
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={!selecionado?.from}
-                    onClick={() => {
-                      if (!selecionado?.from) return;
-                      aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
-                    }}
-                  >
-                    Aplicar
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-
-            {range && (
-              <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
-                <X className="h-4 w-4" />
+            {/* Mobile: dois botões de ícone + menu */}
+            <div className="flex items-center gap-2 sm:hidden">
+              <Button asChild size="icon" aria-label="Nova ordem">
+                <Link to="/ordens">
+                  <Plus className="h-4 w-4" />
+                </Link>
               </Button>
-            )}
-            <Button
-              variant={editando ? "default" : "outline"}
-              onClick={() => setEditando((v) => !v)}
-            >
-              {editando ? <Check /> : <LayoutGrid />}
-              {editando ? "Salvar layout" : "Editar layout"}
-            </Button>
-            {editando && (
-              <Button variant="outline" onClick={restaurarPadrao}>
-                <RotateCcw /> Padrão
-              </Button>
-            )}
-
-            <div className="flex w-full flex-1 flex-wrap gap-2 sm:w-auto">
               <Button
                 variant="warning"
-                className="flex-1 min-w-[140px]"
+                size="icon"
+                aria-label="Avisar prontos"
+                onClick={() => toast.info("Notificações por WhatsApp em breve")}
+              >
+                <Bell className="h-4 w-4" />
+              </Button>
+
+              <Popover
+                open={calendarOpen}
+                onOpenChange={(aberto) => {
+                  setCalendarOpen(aberto);
+                  if (!aberto) setRascunho(undefined);
+                }}
+              >
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="outline" size="icon" aria-label="Mais opções">
+                      <MoreHorizontal className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="w-56">
+                    <DropdownMenuItem onSelect={(e: Event) => { e.preventDefault(); abrirCalendario(); }}>
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      Período · {labelFiltro}
+                    </DropdownMenuItem>
+                    {range && (
+                      <DropdownMenuItem onSelect={() => limparFiltro()}>
+                        <X className="mr-2 h-4 w-4" />
+                        Limpar período
+                      </DropdownMenuItem>
+                    )}
+                    <DropdownMenuItem onSelect={() => setEditando((v) => !v)}>
+                      {editando ? (
+                        <Check className="mr-2 h-4 w-4" />
+                      ) : (
+                        <LayoutGrid className="mr-2 h-4 w-4" />
+                      )}
+                      {editando ? "Salvar layout" : "Editar layout"}
+                    </DropdownMenuItem>
+                    {editando && (
+                      <DropdownMenuItem onSelect={() => restaurarPadrao()}>
+                        <RotateCcw className="mr-2 h-4 w-4" />
+                        Layout padrão
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+                <PopoverTrigger asChild>
+                  <span className="block h-0 w-0" aria-hidden="true" />
+                </PopoverTrigger>
+                {conteudoCalendario}
+              </Popover>
+            </div>
+
+            {/* Desktop */}
+            <div className="hidden flex-wrap gap-2 sm:flex">
+              <Popover
+                open={calendarOpen}
+                onOpenChange={(aberto) => {
+                  setCalendarOpen(aberto);
+                  if (aberto) setCampoData("inicio");
+                  else setRascunho(undefined);
+                }}
+              >
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="gap-2">
+                    <CalendarIcon className="h-4 w-4" />
+                    {labelFiltro}
+                  </Button>
+                </PopoverTrigger>
+                {conteudoCalendario}
+              </Popover>
+
+              {range && (
+                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                  <X className="h-4 w-4" />
+                </Button>
+              )}
+              <Button
+                variant={editando ? "default" : "outline"}
+                onClick={() => setEditando((v) => !v)}
+              >
+                {editando ? <Check /> : <LayoutGrid />}
+                {editando ? "Salvar layout" : "Editar layout"}
+              </Button>
+              {editando && (
+                <Button variant="outline" onClick={restaurarPadrao}>
+                  <RotateCcw /> Padrão
+                </Button>
+              )}
+              <Button
+                variant="warning"
                 onClick={() => toast.info("Notificações por WhatsApp em breve")}
               >
                 <Bell /> Avisar prontos
               </Button>
-              <Button asChild className="flex-1 min-w-[140px]">
+              <Button asChild>
                 <Link to="/ordens">
                   <Plus /> Nova ordem
                 </Link>
@@ -637,6 +717,7 @@ function Dashboard() {
           </>
         }
       />
+
 
       {editando && (
         <p className="text-xs text-muted-foreground">
