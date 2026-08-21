@@ -25,22 +25,24 @@
 - **Inativar cliente**: não existe campo aproveitável em `clientes` (não há `ativo`, `status` nem `deleted_at`). Precisa de uma coluna booleana `ativo` com default `true`; cliente inativo some das listas e dos seletores por padrão, mas continua no histórico e nas OS antigas. A exclusão atual continua existindo, mas passa a ser a exceção.
 - **Busca global (opcional)**: não existe. Recomendo NÃO criar agora — as buscas por tela já cobrem o que você descreveu com custo zero. Se quiser depois, a forma barata é uma barra única no topo que reaproveita as mesmas consultas.
 
-## 4. MELHOR SOLUÇÃO COM MENOR NÚMERO DE ALTERAÇÕES
+## 4. MELHOR SOLUÇÃO COM MENOR NÚMERO DE ALTERAÇÕES (com os seus ajustes)
 
 Ordem sugerida, tudo reaproveitando o que já existe:
 
-1. Uma única migration com três coisas: `lancamentos.numero` + índice único por oficina + trigger de numeração, e `clientes.ativo`.
+1. Uma única migration com: `lancamentos.numero`, numeração retroativa das OS existentes (separada por oficina, na ordem de criação e usando o identificador interno como desempate, sem alterar nenhum outro dado), índice único `(organization_id, numero)` e trigger de numeração com trava transacional por oficina (`pg_advisory_xact_lock`), impedindo número repetido em cadastros simultâneos. Na mesma migration, `clientes.ativo` com padrão "ativo".
 2. Extrair o diálogo de cliente para um componente compartilhado e usá-lo tanto em Clientes quanto no passo 1 da OS.
 3. Reaproveitar o painel de histórico dos Veículos para o histórico do cliente.
 4. Ampliar o filtro já existente das Ordens em vez de criar busca global.
+5. Exclusão definitiva de cliente passa a ser bloqueada quando houver itens/veículos, OS ou históricos vinculados — nesse caso o sistema orienta a usar "Inativar cliente". Clientes sem nenhum vínculo continuam podendo ser excluídos.
 
 Isso resolve os 8 pontos com 1 migration e 4 arquivos tocados.
 
 ## Tabelas e arquivos que seriam alterados na Etapa 2B
 
 Banco (1 migration):
-- `public.lancamentos` — nova coluna `numero`, índice único `(organization_id, numero)`, trigger de numeração
+- `public.lancamentos` — nova coluna `numero`, numeração retroativa por oficina, índice único `(organization_id, numero)`, trigger com trava por oficina
 - `public.clientes` — nova coluna `ativo`
+
 
 Arquivos:
 - `src/routes/clientes.tsx` — botão de histórico, alerta de duplicado, inativar/reativar, filtro de inativos
