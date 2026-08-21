@@ -2,7 +2,17 @@ import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Building2, Loader2, Plus, Search, ShieldAlert } from "lucide-react";
+import {
+  ArchiveRestore,
+  Building2,
+  Loader2,
+  Pencil,
+  Plus,
+  Search,
+  ShieldAlert,
+  Trash2,
+  Wallet,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { PageHeader } from "@/components/page-header";
@@ -11,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 import {
   Dialog,
   DialogContent,
@@ -44,14 +55,18 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { ConfirmDialog, EmptyState, IconButton, ResponsiveTable } from "@/components/ui-padrao";
 import { cn } from "@/lib/utils";
 import { useAcesso } from "@/hooks/use-acesso";
 import {
   acaoAssinatura,
+  arquivarAssinante,
   criarAssinante,
   detalharAssinante,
   editarAssinante,
   listarAssinantes,
+  registrarPagamento,
+  resumoAssinaturas,
 } from "@/lib/assinaturas.functions";
 import {
   PLANOS,
@@ -63,6 +78,7 @@ import {
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+
 
 export const Route = createFileRoute("/assinantes")({
   head: () => ({
