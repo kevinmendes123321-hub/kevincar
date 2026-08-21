@@ -115,7 +115,10 @@ type LancamentoRow = {
   usou_scanner: boolean;
   valor_scanner: number;
   observacoes: string | null;
+  veiculo_id?: string | null;
+  cliente_id?: string | null;
 };
+
 
 type ItemForm = { key: string; servico_id: string | null; nome: string; valor: string };
 
