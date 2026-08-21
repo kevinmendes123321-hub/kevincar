@@ -58,4 +58,5 @@ Alterar: `src/lib/marca.ts` (site, WhatsApp de suporte), `src/lib/seo.ts` (usar 
 
 ## Pendência conhecida
 
-O número de WhatsApp de suporte hoje é um placeholder (`5500000000000`). Assim que você informar o número oficial, basta trocá-lo em `marca.ts`. O mesmo vale para o domínio definitivo.
+`src/lib/marca.ts` passa a ser o único lugar com `whatsappSuporte` e `siteUrl`, ambos com valores temporários seguros. Página de vendas, SEO, rodapé, botões de suporte e links usam esses valores; trocar o número oficial ou o domínio definitivo exige editar apenas esse arquivo. Nenhuma referência ao domínio antigo Kevin Car permanece no projeto.
+
