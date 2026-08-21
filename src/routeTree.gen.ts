@@ -17,13 +17,16 @@ import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
 import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
+import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
 import { Route as NovaSenhaRouteImport } from './routes/nova-senha'
 import { Route as OrcamentosRouteImport } from './routes/orcamentos'
 import { Route as OrdensRouteImport } from './routes/ordens'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
 import { Route as RecuperarSenhaRouteImport } from './routes/recuperar-senha'
 import { Route as RelatoriosRouteImport } from './routes/relatorios'
 import { Route as ServicosRouteImport } from './routes/servicos'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VeiculosRouteImport } from './routes/veiculos'
 import { Route as AcompanharTokenRouteImport } from './routes/acompanhar.$token'
 import { Route as EmergenciaIndexRouteImport } from './routes/emergencia.index'
@@ -69,6 +72,11 @@ const EstoqueRoute = EstoqueRouteImport.update({
   path: '/estoque',
   getParentRoute: () => rootRouteImport,
 } as any)
+const InicioRoute = InicioRouteImport.update({
+  id: '/inicio',
+  path: '/inicio',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MecanicosRoute = MecanicosRouteImport.update({
   id: '/mecanicos',
   path: '/mecanicos',
@@ -89,6 +97,11 @@ const OrdensRoute = OrdensRouteImport.update({
   path: '/ordens',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RecuperarSenhaRoute = RecuperarSenhaRouteImport.update({
   id: '/recuperar-senha',
   path: '/recuperar-senha',
@@ -102,6 +115,11 @@ const RelatoriosRoute = RelatoriosRouteImport.update({
 const ServicosRoute = ServicosRouteImport.update({
   id: '/servicos',
   path: '/servicos',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VeiculosRoute = VeiculosRouteImport.update({
@@ -134,13 +152,16 @@ export interface FileRoutesByFullPath {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
+  '/termos': typeof TermosRoute
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/emergencia/$token': typeof EmergenciaTokenRoute
@@ -155,13 +176,16 @@ export interface FileRoutesByTo {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
+  '/termos': typeof TermosRoute
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/emergencia/$token': typeof EmergenciaTokenRoute
@@ -177,13 +201,16 @@ export interface FileRoutesById {
   '/criar-conta': typeof CriarContaRoute
   '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
+  '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
+  '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
   '/servicos': typeof ServicosRoute
+  '/termos': typeof TermosRoute
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/emergencia/$token': typeof EmergenciaTokenRoute
@@ -200,13 +227,16 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/privacidade'
     | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
+    | '/termos'
     | '/veiculos'
     | '/acompanhar/$token'
     | '/emergencia/$token'
@@ -221,13 +251,16 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/privacidade'
     | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
+    | '/termos'
     | '/veiculos'
     | '/acompanhar/$token'
     | '/emergencia/$token'
@@ -242,13 +275,16 @@ export interface FileRouteTypes {
     | '/criar-conta'
     | '/emergencias'
     | '/estoque'
+    | '/inicio'
     | '/mecanicos'
     | '/nova-senha'
     | '/orcamentos'
     | '/ordens'
+    | '/privacidade'
     | '/recuperar-senha'
     | '/relatorios'
     | '/servicos'
+    | '/termos'
     | '/veiculos'
     | '/acompanhar/$token'
     | '/emergencia/$token'
@@ -264,13 +300,16 @@ export interface RootRouteChildren {
   CriarContaRoute: typeof CriarContaRoute
   EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
+  InicioRoute: typeof InicioRoute
   MecanicosRoute: typeof MecanicosRoute
   NovaSenhaRoute: typeof NovaSenhaRoute
   OrcamentosRoute: typeof OrcamentosRoute
   OrdensRoute: typeof OrdensRoute
+  PrivacidadeRoute: typeof PrivacidadeRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RelatoriosRoute: typeof RelatoriosRoute
   ServicosRoute: typeof ServicosRoute
+  TermosRoute: typeof TermosRoute
   VeiculosRoute: typeof VeiculosRoute
   AcompanharTokenRoute: typeof AcompanharTokenRoute
   EmergenciaTokenRoute: typeof EmergenciaTokenRoute
@@ -335,6 +374,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstoqueRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/inicio': {
+      id: '/inicio'
+      path: '/inicio'
+      fullPath: '/inicio'
+      preLoaderRoute: typeof InicioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/mecanicos': {
       id: '/mecanicos'
       path: '/mecanicos'
@@ -363,6 +409,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OrdensRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/recuperar-senha': {
       id: '/recuperar-senha'
       path: '/recuperar-senha'
@@ -382,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/servicos'
       fullPath: '/servicos'
       preLoaderRoute: typeof ServicosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/veiculos': {
@@ -424,13 +484,16 @@ const rootRouteChildren: RootRouteChildren = {
   CriarContaRoute: CriarContaRoute,
   EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
+  InicioRoute: InicioRoute,
   MecanicosRoute: MecanicosRoute,
   NovaSenhaRoute: NovaSenhaRoute,
   OrcamentosRoute: OrcamentosRoute,
   OrdensRoute: OrdensRoute,
+  PrivacidadeRoute: PrivacidadeRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RelatoriosRoute: RelatoriosRoute,
   ServicosRoute: ServicosRoute,
+  TermosRoute: TermosRoute,
   VeiculosRoute: VeiculosRoute,
   AcompanharTokenRoute: AcompanharTokenRoute,
   EmergenciaTokenRoute: EmergenciaTokenRoute,

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -9,13 +9,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
-import { MARCA, lerPreferencia, gravarPreferencia, removerPreferencia } from "@/lib/marca";
+import { MARCA, lerPreferencia, gravarPreferencia, removerPreferencia, linkSuporte } from "@/lib/marca";
+import { PaginaVendas } from "@/components/marketing/pagina-vendas";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { useAcesso } from "@/hooks/use-acesso";
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
+  const [mostrarLogin, setMostrarLogin] = useState(false);
+  const pathname = useRouterState({ select: (r) => r.location.pathname });
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
@@ -36,7 +39,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  if (!session) return <LoginScreen />;
+  if (!session) {
+    if (pathname === "/" && !mostrarLogin) {
+      return <PaginaVendas aoEntrar={() => setMostrarLogin(true)} />;
+    }
+    return <LoginScreen />;
+  }
 
   return <AssinaturaGate>{children}</AssinaturaGate>;
 }
@@ -80,7 +88,7 @@ function BloqueioScreen({ motivo }: { motivo?: string | null }) {
         <div className="mt-6 space-y-2">
           <Button asChild className="w-full">
             <a
-              href="https://wa.me/5500000000000?text=Quero%20ativar%20minha%20assinatura%20Gestor%20Pro"
+              href={linkSuporte(`Quero ativar minha assinatura ${MARCA.nome}.`)}
               target="_blank"
               rel="noreferrer"
             >

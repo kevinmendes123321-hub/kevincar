@@ -1,0 +1,289 @@
+/**
+ * Conteúdo da página pública de vendas do Gestor Pro.
+ *
+ * Regra: só entra aqui recurso REALMENTE implementado.
+ * Não anunciar Agenda, IA técnica, Emergência ou qualquer item futuro.
+ */
+
+import { LIMITE_USUARIOS, PLANO_LABEL, type Plano } from "@/lib/planos";
+
+/** Dias do teste grátis (espelha DIAS_TESTE do cadastro, que é server-only). */
+export const TESTE_DIAS = 3;
+
+
+export const CTA_PRIMARIO = `Testar grátis por ${TESTE_DIAS} dias`;
+export const CTA_SECUNDARIO = "Ver planos";
+
+export const brlMes = (v: number) =>
+  `${v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês`;
+
+export type Beneficio = { titulo: string; texto: string; icone: string };
+
+export const BENEFICIOS: Beneficio[] = [
+  {
+    icone: "LayoutGrid",
+    titulo: "Tudo organizado em um só lugar",
+    texto:
+      "Clientes, itens atendidos, serviços e histórico deixam de viver em caderno, bloco de notas ou grupo de WhatsApp.",
+  },
+  {
+    icone: "DollarSign",
+    titulo: "Saiba quanto entrou e quanto falta receber",
+    texto:
+      "Acompanhe faturamento, despesas, ticket médio e quem ainda está devendo, com filtros por período.",
+  },
+  {
+    icone: "Wrench",
+    titulo: "Acompanhe cada serviço",
+    texto:
+      "Do orçamento à entrega, cada ordem tem status, itens, valores e responsável — sem depender da memória.",
+  },
+  {
+    icone: "Package",
+    titulo: "Controle peças e produtos",
+    texto:
+      "Saldo, custo e estoque mínimo atualizados automaticamente pela ordem de serviço, com histórico de movimentação.",
+  },
+  {
+    icone: "Sparkles",
+    titulo: "Profissionalize o atendimento",
+    texto:
+      "Orçamento aprovado pelo cliente por link, documento pronto para imprimir e mensagens de WhatsApp já preenchidas.",
+  },
+  {
+    icone: "Users",
+    titulo: "Gerencie sua equipe",
+    texto:
+      "Cadastre quem trabalha com você, defina o responsável por cada serviço e libere acesso ao sistema quando quiser.",
+  },
+];
+
+export type Recurso = { nome: string; texto: string; icone: string };
+
+/** Somente recursos existentes hoje no produto. */
+export const RECURSOS_VITRINE: Recurso[] = [
+  {
+    icone: "LayoutGrid",
+    nome: "Painel de indicadores",
+    texto: "Faturamento, serviços em andamento e atendimentos do período em uma tela.",
+  },
+  {
+    icone: "Users",
+    nome: "Clientes",
+    texto: "Cadastro com CPF/CNPJ, contato e histórico completo de atendimentos.",
+  },
+  {
+    icone: "Car",
+    nome: "Veículos e itens",
+    texto: "Cada cliente com seus veículos, equipamentos ou itens atendidos.",
+  },
+  {
+    icone: "ClipboardList",
+    nome: "Ordens de serviço",
+    texto: "Numeração automática, status operacional, serviços e peças com valor e custo.",
+  },
+  {
+    icone: "CheckCircle2",
+    nome: "Orçamento e aprovação",
+    texto: "Envie o orçamento e registre a aprovação ou recusa do cliente.",
+  },
+  {
+    icone: "Printer",
+    nome: "Impressão e recibo",
+    texto: "Documento da ordem pronto para imprimir ou salvar em PDF pelo navegador.",
+  },
+  {
+    icone: "MessageCircle",
+    nome: "WhatsApp",
+    texto: "Mensagens prontas de orçamento, serviço pronto e acompanhamento.",
+  },
+  {
+    icone: "ListChecks",
+    nome: "Catálogo de serviços",
+    texto: "Serviços e preços salvos para lançar em segundos na ordem.",
+  },
+  {
+    icone: "DollarSign",
+    nome: "Financeiro",
+    texto: "Recebido, a receber, despesas, ticket médio, resultado estimado e metas do mês.",
+  },
+  {
+    icone: "BarChart3",
+    nome: "Relatórios",
+    texto: "Comparativos por período para enxergar a evolução do negócio.",
+  },
+  {
+    icone: "UserCog",
+    nome: "Equipe",
+    texto: "Funcionários, responsável pela ordem e acesso ao sistema por convite.",
+  },
+  {
+    icone: "Package",
+    nome: "Estoque",
+    texto: "Produtos, estoque mínimo, baixa automática pela ordem e histórico de movimentações.",
+  },
+  {
+    icone: "Camera",
+    nome: "Fotos na ordem",
+    texto: "Registre entrada, diagnóstico e conclusão com fotos anexadas ao serviço.",
+  },
+  {
+    icone: "Link2",
+    nome: "Portal do cliente",
+    texto: "Link seguro para o cliente acompanhar e aprovar o serviço pelo celular.",
+  },
+  {
+    icone: "ScanLine",
+    nome: "Leitura de placa por foto",
+    texto: "Aponte a câmera para a placa e os dados do veículo são preenchidos.",
+  },
+  {
+    icone: "Smartphone",
+    nome: "Funciona no celular",
+    texto: "App instalável no telefone, com modo claro e escuro.",
+  },
+];
+
+export type Passo = { numero: number; titulo: string; texto: string };
+
+export const PASSOS: Passo[] = [
+  {
+    numero: 1,
+    titulo: "Crie sua conta",
+    texto: `Cadastro em poucos minutos, sem cartão de crédito. O teste de ${TESTE_DIAS} dias já começa liberado.`,
+  },
+  {
+    numero: 2,
+    titulo: "Configure seu negócio",
+    texto: "Informe o segmento, cadastre seus serviços e, se quiser, sua equipe e produtos.",
+  },
+  {
+    numero: 3,
+    titulo: "Comece a gerenciar",
+    texto: "Lance a primeira ordem de serviço e acompanhe o financeiro desde o primeiro dia.",
+  },
+];
+
+export const SEGMENTOS_VITRINE = [
+  { nome: "Mecânica", icone: "Wrench" },
+  { nome: "Autoelétrica", icone: "Zap" },
+  { nome: "Motos", icone: "Bike" },
+  { nome: "Bicicletas", icone: "Bike" },
+  { nome: "Assistência e técnicos", icone: "Cpu" },
+  { nome: "Outros serviços", icone: "Briefcase" },
+];
+
+export type PlanoVenda = {
+  id: Plano;
+  nome: string;
+  preco: number;
+  resumo: string;
+  usuarios: number;
+  destaque?: boolean;
+  selo?: string;
+  itens: string[];
+};
+
+const BASE_ITENS = [
+  "Clientes, veículos e itens",
+  "Ordens de serviço ilimitadas",
+  "Orçamento, aprovação e impressão",
+  "Mensagens de WhatsApp",
+  "Catálogo de serviços",
+  "Financeiro essencial",
+];
+
+export const PLANOS_VENDA: PlanoVenda[] = [
+  {
+    id: "basico",
+    nome: PLANO_LABEL.basico,
+    preco: 39.9,
+    resumo: "Para quem está começando e quer organizar a operação.",
+    usuarios: LIMITE_USUARIOS.basico,
+    itens: [...BASE_ITENS],
+  },
+  {
+    id: "profissional",
+    nome: PLANO_LABEL.profissional,
+    preco: 69.9,
+    resumo: "Para negócios que precisam de uma gestão mais completa.",
+    usuarios: LIMITE_USUARIOS.profissional,
+    destaque: true,
+    selo: "Recomendado",
+    itens: [
+      "Tudo do Básico",
+      "Equipe e responsável pela ordem",
+      "Portal do cliente por link",
+      "Fotos na ordem de serviço",
+      "Estoque com baixa automática",
+      "Financeiro avançado, despesas e metas",
+      "Leitura de placa por foto",
+    ],
+  },
+  {
+    id: "premium",
+    nome: PLANO_LABEL.premium,
+    preco: 99.9,
+    resumo: "Para quem quer os recursos mais avançados do Gestor Pro.",
+    usuarios: LIMITE_USUARIOS.premium,
+    itens: [
+      "Tudo do Profissional",
+      "Relatórios avançados",
+      "Maior número de usuários com acesso",
+      "Prioridade no suporte",
+    ],
+  },
+];
+
+export type Pergunta = { pergunta: string; resposta: string };
+
+export const FAQ: Pergunta[] = [
+  {
+    pergunta: "O que é o Gestor Pro?",
+    resposta:
+      "É um sistema de gestão para negócios de serviços. Ele reúne clientes, itens atendidos, ordens de serviço, financeiro, equipe e estoque em um só lugar, no computador ou no celular.",
+  },
+  {
+    pergunta: "Preciso instalar alguma coisa?",
+    resposta:
+      "Não. O Gestor Pro funciona direto no navegador. Se quiser, você pode instalá-lo como aplicativo no celular ou no computador com um toque.",
+  },
+  {
+    pergunta: "Funciona no celular?",
+    resposta:
+      "Sim. Todas as telas são feitas para uso no celular, inclusive lançar ordens de serviço e consultar o financeiro fora da oficina.",
+  },
+  {
+    pergunta: "Meus dados ficam separados dos outros clientes?",
+    resposta:
+      "Sim. Cada empresa tem seu próprio espaço e as regras de acesso do banco garantem que ninguém veja os dados de outra empresa.",
+  },
+  {
+    pergunta: "Posso trocar de plano depois?",
+    resposta:
+      "Pode, a qualquer momento. É só falar com o suporte para subir ou descer de plano.",
+  },
+  {
+    pergunta: "O que acontece com meus dados se eu fizer downgrade?",
+    resposta:
+      "Nada é apagado. Os recursos do plano superior deixam de ficar disponíveis, mas todo o histórico continua guardado e volta a aparecer se você subir de plano de novo.",
+  },
+  {
+    pergunta: "Quantos usuários posso ter?",
+    resposta: `Usuários com login: ${LIMITE_USUARIOS.basico} no Básico, ${LIMITE_USUARIOS.profissional} no Profissional e ${LIMITE_USUARIOS.premium} no Premium. Funcionários sem acesso ao sistema podem ser cadastrados sem ocupar essas vagas.`,
+  },
+  {
+    pergunta: "Como funciona o teste grátis?",
+    resposta: `Você cria sua conta e usa o Gestor Pro completo, com recursos Premium, por ${TESTE_DIAS} dias. Não pedimos cartão de crédito e não há cobrança automática ao final.`,
+  },
+  {
+    pergunta: "Serve somente para oficina?",
+    resposta:
+      "Não. Ele atende qualquer negócio que trabalhe com serviços: mecânica, autoelétrica, motos, bicicletas, assistência técnica e outros. Os nomes das telas se adaptam ao segmento escolhido no cadastro.",
+  },
+  {
+    pergunta: "Posso cancelar?",
+    resposta:
+      "Sim, sem multa nem fidelidade. É só avisar o suporte; seus dados permanecem guardados.",
+  },
+];

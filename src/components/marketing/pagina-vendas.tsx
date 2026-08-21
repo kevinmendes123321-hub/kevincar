@@ -1,0 +1,517 @@
+import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  BarChart3,
+  Bike,
+  Briefcase,
+  Camera,
+  Car,
+  Check,
+  CheckCircle2,
+  ClipboardList,
+  Cpu,
+  DollarSign,
+  LayoutGrid,
+  Link2,
+  ListChecks,
+  MessageCircle,
+  Menu,
+  Package,
+  Printer,
+  ScanLine,
+  ShieldCheck,
+  Smartphone,
+  Sparkles,
+  UserCog,
+  Users,
+  Wrench,
+  X,
+  Zap,
+} from "lucide-react";
+
+import { Logo } from "@/components/logo";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Demonstracao } from "@/components/marketing/demonstracao";
+import { MARCA, linkSuporte } from "@/lib/marca";
+import {
+  BENEFICIOS,
+  CTA_PRIMARIO,
+  CTA_SECUNDARIO,
+  FAQ,
+  PASSOS,
+  PLANOS_VENDA,
+  RECURSOS_VITRINE,
+  SEGMENTOS_VITRINE,
+  TESTE_DIAS,
+  brlMes,
+} from "@/lib/vendas";
+
+const ICONES: Record<string, typeof Wrench> = {
+  BarChart3,
+  Bike,
+  Briefcase,
+  Camera,
+  Car,
+  CheckCircle2,
+  ClipboardList,
+  Cpu,
+  DollarSign,
+  LayoutGrid,
+  Link2,
+  ListChecks,
+  MessageCircle,
+  Package,
+  Printer,
+  ScanLine,
+  Smartphone,
+  Sparkles,
+  UserCog,
+  Users,
+  Wrench,
+  Zap,
+};
+
+const Icone = ({ nome, className }: { nome: string; className?: string }) => {
+  const Comp = ICONES[nome] ?? Sparkles;
+  return <Comp className={className} aria-hidden />;
+};
+
+const LINKS_NAV = [
+  { href: "#recursos", texto: "Recursos" },
+  { href: "#planos", texto: "Planos" },
+  { href: "#como-funciona", texto: "Como funciona" },
+  { href: "#duvidas", texto: "Dúvidas" },
+];
+
+function BotaoTeste({ className }: { className?: string }) {
+  return (
+    <Button asChild size="lg" className={className}>
+      <Link to="/criar-conta">
+        {CTA_PRIMARIO}
+        <ArrowRight className="ml-1 h-4 w-4" aria-hidden />
+      </Link>
+    </Button>
+  );
+}
+
+function Header({ aoEntrar }: { aoEntrar?: () => void }) {
+  const [aberto, setAberto] = useState(false);
+
+  const entrar = aoEntrar ? (
+    <Button variant="ghost" onClick={aoEntrar}>
+      Entrar
+    </Button>
+  ) : (
+    <Button variant="ghost" asChild>
+      <a href="/">Entrar</a>
+    </Button>
+  );
+
+  return (
+    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+        <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
+          <Logo variante="completa" className="h-7 w-auto" />
+        </a>
+
+        <nav aria-label="Navegação principal" className="ml-6 hidden items-center gap-1 md:flex">
+          {LINKS_NAV.map((l) => (
+            <a
+              key={l.href}
+              href={l.href}
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+            >
+              {l.texto}
+            </a>
+          ))}
+        </nav>
+
+        <div className="ml-auto hidden items-center gap-2 md:flex">
+          {entrar}
+          <Button asChild>
+            <Link to="/criar-conta">Testar grátis</Link>
+          </Button>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setAberto((v) => !v)}
+          aria-expanded={aberto}
+          aria-label={aberto ? "Fechar menu" : "Abrir menu"}
+          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground md:hidden"
+        >
+          {aberto ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+        </button>
+      </div>
+
+      {aberto && (
+        <div className="border-t border-border bg-background md:hidden">
+          <nav aria-label="Navegação" className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3">
+            {LINKS_NAV.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setAberto(false)}
+                className="rounded-md px-3 py-3 text-sm font-medium text-foreground hover:bg-muted"
+              >
+                {l.texto}
+              </a>
+            ))}
+            <div className="mt-2 flex flex-col gap-2">
+              {entrar}
+              <Button asChild>
+                <Link to="/criar-conta">Testar grátis</Link>
+              </Button>
+            </div>
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+function Secao({
+  id,
+  className,
+  children,
+}: {
+  id?: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section id={id} className={className}>
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">{children}</div>
+    </section>
+  );
+}
+
+export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
+  return (
+    <div id="inicio" className="min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+      <Header {...(aoEntrar ? { aoEntrar } : {})} />
+
+      {/* HERO */}
+      <Secao>
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+          <div>
+            <Badge variant="secondary" className="mb-4">
+              {TESTE_DIAS} dias grátis · sem cartão de crédito
+            </Badge>
+            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+              Gestão simples.
+              <br />
+              <span className="text-primary">Negócio organizado.</span>
+            </h1>
+            <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+              O {MARCA.nome} centraliza clientes, serviços, ordens de serviço, financeiro, equipe e
+              estoque em um só lugar — no computador e no celular.
+            </p>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <BotaoTeste />
+              <Button asChild size="lg" variant="outline">
+                <a href="#planos">{CTA_SECUNDARIO}</a>
+              </Button>
+            </div>
+            <ul className="mt-6 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+              {[
+                `${TESTE_DIAS} dias com o Premium completo`,
+                "Sem cartão de crédito",
+                "Funciona no celular",
+                "Cancelamento quando quiser",
+              ].map((t) => (
+                <li key={t} className="flex items-center gap-2">
+                  <Check className="h-4 w-4 text-success" aria-hidden />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Demonstracao />
+        </div>
+      </Secao>
+
+      {/* BENEFÍCIOS */}
+      <Secao className="bg-muted/40">
+        <h2 className="text-3xl font-bold tracking-tight">O que muda no seu dia a dia</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
+          Menos caderno, menos planilha e menos serviço esquecido no grupo do WhatsApp.
+        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {BENEFICIOS.map((b) => (
+            <Card key={b.titulo} className="h-full">
+              <CardContent className="p-5">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
+                  <Icone nome={b.icone} className="h-5 w-5 text-primary" />
+                </div>
+                <h3 className="mt-4 text-base font-semibold">{b.titulo}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{b.texto}</p>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </Secao>
+
+      {/* RECURSOS */}
+      <Secao id="recursos">
+        <h2 className="text-3xl font-bold tracking-tight">Tudo o que já está pronto para usar</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
+          Recursos disponíveis hoje no {MARCA.nome}, conforme o plano contratado.
+        </p>
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {RECURSOS_VITRINE.map((r) => (
+            <div key={r.nome} className="rounded-xl border border-border bg-card p-4">
+              <Icone nome={r.icone} className="h-5 w-5 text-primary" />
+              <h3 className="mt-3 text-sm font-semibold">{r.nome}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{r.texto}</p>
+            </div>
+          ))}
+        </div>
+      </Secao>
+
+      {/* COMO FUNCIONA */}
+      <Secao id="como-funciona" className="bg-navy text-primary-foreground">
+        <h2 className="text-3xl font-bold tracking-tight">Como funciona</h2>
+        <p className="mt-2 max-w-2xl text-primary-foreground/70">
+          Três passos para colocar o negócio no lugar.
+        </p>
+        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+          {PASSOS.map((p) => (
+            <li key={p.numero} className="rounded-xl border border-primary-foreground/15 p-5">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                {p.numero}
+              </span>
+              <h3 className="mt-4 text-base font-semibold">{p.titulo}</h3>
+              <p className="mt-1 text-sm text-primary-foreground/70">{p.texto}</p>
+            </li>
+          ))}
+        </ol>
+        <div className="mt-8">
+          <BotaoTeste />
+        </div>
+      </Secao>
+
+      {/* SEGMENTOS */}
+      <Secao>
+        <h2 className="text-3xl font-bold tracking-tight">Feito para quem trabalha com serviços</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
+          Os nomes das telas se adaptam ao seu segmento — de veículos a itens e equipamentos.
+        </p>
+        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {SEGMENTOS_VITRINE.map((s) => (
+            <div
+              key={s.nome}
+              className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-4"
+            >
+              <Icone nome={s.icone} className="h-5 w-5 text-primary" />
+              <span className="text-sm font-medium">{s.nome}</span>
+            </div>
+          ))}
+        </div>
+      </Secao>
+
+      {/* PLANOS */}
+      <Secao id="planos" className="bg-muted/40">
+        <h2 className="text-3xl font-bold tracking-tight">Planos</h2>
+        <p className="mt-2 max-w-2xl text-muted-foreground">
+          Comece com {TESTE_DIAS} dias grátis no Premium e escolha depois o plano ideal.
+        </p>
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          {PLANOS_VENDA.map((p) => (
+            <Card
+              key={p.id}
+              className={
+                p.destaque
+                  ? "relative border-2 border-primary shadow-lg lg:-mt-3"
+                  : "relative border-border"
+              }
+            >
+              {p.selo && (
+                <Badge className="absolute -top-3 left-5">{p.selo}</Badge>
+              )}
+              <CardContent className="flex h-full flex-col p-6">
+                <h3 className="text-lg font-bold">{p.nome}</h3>
+                <p className="mt-1 text-sm text-muted-foreground">{p.resumo}</p>
+                <p className="mt-4 text-3xl font-extrabold">
+                  {brlMes(p.preco).replace("/mês", "")}
+                  <span className="text-base font-medium text-muted-foreground">/mês</span>
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Até {p.usuarios} usuários com login · ordens de serviço ilimitadas
+                </p>
+                <ul className="mt-5 flex-1 space-y-2 text-sm">
+                  {p.itens.map((i) => (
+                    <li key={i} className="flex items-start gap-2">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
+                      <span>{i}</span>
+                    </li>
+                  ))}
+                </ul>
+                <Button
+                  asChild
+                  className="mt-6 w-full"
+                  variant={p.destaque ? "default" : "outline"}
+                >
+                  <Link to="/criar-conta">{CTA_PRIMARIO}</Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <p className="mt-4 text-xs text-muted-foreground">
+          Funcionários sem acesso ao sistema podem ser cadastrados sem ocupar vaga de usuário.
+        </p>
+      </Secao>
+
+      {/* TESTE GRÁTIS */}
+      <Secao>
+        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-10">
+          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+            Teste o {MARCA.nome} completo por {TESTE_DIAS} dias
+          </h2>
+          <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-3">
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success" aria-hidden />
+              Acesso Premium liberado
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success" aria-hidden />
+              Sem limitação dos recursos Premium
+            </li>
+            <li className="flex items-center gap-2">
+              <Check className="h-4 w-4 text-success" aria-hidden />
+              Depois você escolhe o plano
+            </li>
+          </ul>
+          <div className="mt-6">
+            <BotaoTeste />
+          </div>
+        </div>
+      </Secao>
+
+      {/* FAQ */}
+      <Secao id="duvidas" className="bg-muted/40">
+        <h2 className="text-3xl font-bold tracking-tight">Dúvidas frequentes</h2>
+        <Accordion type="single" collapsible className="mt-6">
+          {FAQ.map((f) => (
+            <AccordionItem key={f.pergunta} value={f.pergunta}>
+              <AccordionTrigger className="text-left text-base">{f.pergunta}</AccordionTrigger>
+              <AccordionContent className="text-sm text-muted-foreground">
+                {f.resposta}
+              </AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </Secao>
+
+      {/* CTA FINAL */}
+      <Secao className="bg-navy text-primary-foreground">
+        <div className="text-center">
+          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+            Comece a organizar seu negócio hoje.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-primary-foreground/70">
+            Crie sua conta e use o {MARCA.nome} completo por {TESTE_DIAS} dias, sem cartão de
+            crédito.
+          </p>
+          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+            <BotaoTeste />
+            <Button asChild size="lg" variant="outline" className="border-primary-foreground/30 bg-transparent text-primary-foreground hover:bg-primary-foreground/10">
+              <a href="#planos">{CTA_SECUNDARIO}</a>
+            </Button>
+          </div>
+        </div>
+      </Secao>
+
+      <FooterPublico {...(aoEntrar ? { aoEntrar } : {})} />
+    </div>
+  );
+}
+
+export function FooterPublico({ aoEntrar }: { aoEntrar?: () => void }) {
+  return (
+    <footer className="border-t border-border bg-card">
+      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2">
+          <Logo variante="completa" className="h-7 w-auto" />
+          <p className="mt-3 max-w-sm text-sm text-muted-foreground">{MARCA.descricaoCurta}</p>
+          <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
+            <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
+            Dados separados por empresa e acesso protegido.
+          </p>
+        </div>
+
+        <nav aria-label="Institucional">
+          <h2 className="text-sm font-semibold">Gestor Pro</h2>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li>
+              <a href="/inicio#recursos" className="hover:text-foreground">
+                Recursos
+              </a>
+            </li>
+            <li>
+              <a href="/inicio#planos" className="hover:text-foreground">
+                Planos
+              </a>
+            </li>
+            <li>
+              <a href="/inicio#duvidas" className="hover:text-foreground">
+                Dúvidas
+              </a>
+            </li>
+          </ul>
+        </nav>
+
+        <nav aria-label="Suporte e legal">
+          <h2 className="text-sm font-semibold">Ajuda</h2>
+          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+            <li>
+              <a
+                href={linkSuporte()}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1.5 hover:text-foreground"
+              >
+                <MessageCircle className="h-4 w-4" aria-hidden />
+                Suporte no WhatsApp
+              </a>
+            </li>
+            <li>
+              <Link to="/termos" className="hover:text-foreground">
+                Termos de Uso
+              </Link>
+            </li>
+            <li>
+              <Link to="/privacidade" className="hover:text-foreground">
+                Política de Privacidade
+              </Link>
+            </li>
+            <li>
+              {aoEntrar ? (
+                <button type="button" onClick={aoEntrar} className="hover:text-foreground">
+                  Entrar
+                </button>
+              ) : (
+                <a href="/" className="hover:text-foreground">
+                  Entrar
+                </a>
+              )}
+            </li>
+          </ul>
+        </nav>
+      </div>
+      <div className="border-t border-border px-4 py-4 text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} {MARCA.nome}. Todos os direitos reservados.
+      </div>
+    </footer>
+  );
+}
