@@ -53,5 +53,14 @@ export const PAPEIS_ACESSO: Record<string, string> = {
   staff: "Equipe",
 };
 
+/** Papéis que podem ser concedidos por convite — owner nunca entra aqui. */
+export const PAPEIS_CONVITE: Record<string, string> = {
+  gerente: "Gerente",
+  mecanico: "Mecânico",
+  recepcao: "Recepção",
+  financeiro: "Financeiro",
+  staff: "Equipe",
+};
+
 export const rotuloPapel = (papel?: string | null) =>
   papel ? (PAPEIS_ACESSO[papel] ?? papel) : null;
