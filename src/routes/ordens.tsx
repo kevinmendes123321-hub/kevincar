@@ -395,15 +395,20 @@ function ServicosPage() {
         itemId = novoItemCadastro?.id ?? null;
       }
 
-      let clienteId: string | null = null;
+      let clienteIdFinal: string | null = clienteId;
       if (itemId) {
-        const { data: itemAtual } = await supabase
-          .from("veiculos")
-          .select("cliente_id")
-          .eq("id", itemId)
-          .maybeSingle();
-        clienteId = itemAtual?.cliente_id ?? null;
+        if (clienteIdFinal) {
+          await supabase.from("veiculos").update({ cliente_id: clienteIdFinal }).eq("id", itemId);
+        } else {
+          const { data: itemAtual } = await supabase
+            .from("veiculos")
+            .select("cliente_id")
+            .eq("id", itemId)
+            .maybeSingle();
+          clienteIdFinal = itemAtual?.cliente_id ?? null;
+        }
       }
+
 
       const usados = itens.filter((i) => i.nome.trim());
 
