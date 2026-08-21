@@ -61,6 +61,7 @@ import {
   type ItemFinanceiro,
 } from "@/lib/financeiro";
 import { useAcesso } from "@/hooks/use-acesso";
+import { completarOS, origemOS } from "@/lib/os-consulta";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
@@ -113,16 +114,22 @@ function Dashboard() {
   const navigate = useNavigate({ from: "/" });
   const search = useSearch({ from: "/" });
 
+  const { temRecurso, contexto, pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
+
   const { data: lancamentos = [] } = useQuery({
-    queryKey: ["lancamentos"],
+    queryKey: ["lancamentos", podeFinanceiro],
     queryFn: async () => {
-      const { data, error } = await supabase.from("lancamentos").select("*");
+      const { data, error } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
+        .select("*");
       if (error) throw error;
-      return data ?? [];
+      return completarOS((data ?? []) as any[]) as any[];
     },
   });
 
   const { data: itensFin = [] } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["lancamento-itens-todos"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -133,12 +140,11 @@ function Dashboard() {
     },
   });
 
-  const { temRecurso, contexto } = useAcesso();
   const cfgItem = configSegmento((contexto as any)?.organizacao_segmento);
   const financeiroAvancado = temRecurso("financeiro_avancado");
 
   const { data: despesasTodas = [] } = useQuery({
-    enabled: financeiroAvancado,
+    enabled: financeiroAvancado && podeFinanceiro,
     queryKey: ["despesas"],
     queryFn: async () => {
       const { data, error } = await supabase.from("despesas").select("*");
@@ -429,13 +435,27 @@ function Dashboard() {
   // Cards avançados exigem o recurso financeiro_avancado; faturado/recebido/pendente
   // continuam visíveis em qualquer plano.
   const KPIS_AVANCADOS = ["despesas", "resultado", "ticket", "meta", "comparacao"];
+  // Sem "financeiro.ver" o painel mostra apenas indicadores operacionais.
+  const KPIS_FINANCEIROS = [
+    "hoje",
+    "faturamento",
+    "recebido",
+    "pendente",
+    "scanner",
+    "despesas",
+    "resultado",
+    "ticket",
+    "meta",
+    "comparacao",
+  ];
   const kpisOrdenados = useMemo(
     () =>
       idsOrdenados
         .map((id) => kpis.find((k) => k.id === id)!)
         .filter(Boolean)
-        .filter((k) => financeiroAvancado || !KPIS_AVANCADOS.includes(k.id)),
-    [idsOrdenados, kpis, financeiroAvancado],
+        .filter((k) => financeiroAvancado || !KPIS_AVANCADOS.includes(k.id))
+        .filter((k) => podeFinanceiro || !KPIS_FINANCEIROS.includes(k.id)),
+    [idsOrdenados, kpis, financeiroAvancado, podeFinanceiro],
   );
 
   function mover(index: number, delta: number) {
@@ -796,6 +816,7 @@ function Dashboard() {
 
 
       <div className="grid gap-4 lg:grid-cols-3">
+        {podeFinanceiro && (
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">Faturamento por mês</CardTitle>
@@ -817,6 +838,7 @@ function Dashboard() {
             </div>
           </CardContent>
         </Card>
+        )}
 
         <Card>
           <CardHeader className="pb-2">
@@ -842,7 +864,7 @@ function Dashboard() {
                 </div>
                 <p className="mt-1 text-sm text-foreground">{s.descricao}</p>
                 <p className="text-xs text-muted-foreground">
-                  {s.tipo} · {brl(s.valor)}
+                  {podeFinanceiro ? `${s.tipo} · ${brl(s.valor)}` : s.tipo}
                 </p>
               </div>
             ))}
