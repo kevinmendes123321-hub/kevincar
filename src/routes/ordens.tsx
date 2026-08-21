@@ -204,6 +204,7 @@ const formVazio = {
   pago: true,
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
+  responsavelId: "" as string,
 };
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
