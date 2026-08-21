@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { RecursoGate } from "@/components/recurso-gate";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Phone, Plus, ShieldCheck, ShieldOff, Pencil } from "lucide-react";
@@ -31,7 +32,11 @@ export const Route = createFileRoute("/mecanicos")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: EquipePage,
+  component: () => (
+    <RecursoGate feature="equipe">
+      <EquipePage />
+    </RecursoGate>
+  ),
 });
 
 const brl = (v: number) =>

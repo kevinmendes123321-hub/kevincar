@@ -1238,6 +1238,14 @@ export type Database = {
         }
         Returns: number
       }
+      org_tem_recurso: {
+        Args: { _feature: string; _org?: string }
+        Returns: boolean
+      }
+      plano_efetivo: {
+        Args: { _org: string }
+        Returns: Database["public"]["Enums"]["plan_tier"]
+      }
       reconciliar_estoque_os: {
         Args: { _forcar_zero?: boolean; _lancamento_id: string }
         Returns: undefined

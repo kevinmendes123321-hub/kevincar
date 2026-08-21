@@ -1,5 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
+
+
 export type DadosPlaca = {
   placa: string;
   marca: string;
@@ -24,6 +28,7 @@ Regras:
 - ano, combustivel, municipio e uf só se estiverem visíveis; caso contrário "".`;
 
 export const lerPlaca = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((data: { imagem: string }) => {
     if (typeof data?.imagem !== "string" || !data.imagem.startsWith("data:image/")) {
       throw new Error("Imagem inválida");
@@ -31,9 +36,11 @@ export const lerPlaca = createServerFn({ method: "POST" })
     if (data.imagem.length > 8_000_000) throw new Error("Imagem muito grande (máx. ~6MB)");
     return data;
   })
-  .handler(async ({ data }): Promise<{ ok: boolean; erro?: string; dados?: DadosPlaca }> => {
+  .handler(async ({ data, context }): Promise<{ ok: boolean; erro?: string; dados?: DadosPlaca }> => {
+    await exigirRecurso((context as any).supabase, "leitura_placa");
     const apiKey = process.env["LOVABLE_API_KEY"];
     if (!apiKey) return { ok: false, erro: "IA não configurada" };
+
 
     const res = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",

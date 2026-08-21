@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { RecursoGate } from "@/components/recurso-gate";
 import { useQuery } from "@tanstack/react-query";
 import {
   format,
@@ -50,7 +51,11 @@ export const Route = createFileRoute("/relatorios")({
       },
     ],
   }),
-  component: RelatoriosPage,
+  component: () => (
+    <RecursoGate feature="financeiro_avancado">
+      <RelatoriosPage />
+    </RecursoGate>
+  ),
 });
 
 function parseISODate(value: string | null | undefined): Date | null {

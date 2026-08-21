@@ -24,6 +24,13 @@ export const consultarOS = createServerFn({ method: "POST" })
 
     if (!os || os.link_ativo === false) return null;
 
+    // O portal público é recurso de plano: sem ele, o link deixa de responder.
+    const { orgTemRecurso } = await import("@/lib/plano.server");
+    if (!(await orgTemRecurso(supabaseAdmin as any, "portal_cliente", os.organization_id))) {
+      return null;
+    }
+
+
     const [{ data: linhas }, { data: org }, { data: anexos }] = await Promise.all([
       supabaseAdmin
         .from("lancamento_itens")

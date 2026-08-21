@@ -50,6 +50,7 @@ import {
   type Despesa,
   type ItemFinanceiro,
 } from "@/lib/financeiro";
+import { useAcesso } from "@/hooks/use-acesso";
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
@@ -369,6 +370,9 @@ function Dashboard() {
     ],
   );
 
+  const { temRecurso } = useAcesso();
+  const financeiroAvancado = temRecurso("financeiro_avancado");
+
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
   const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
   const [editando, setEditando] = useState(false);
@@ -401,9 +405,16 @@ function Dashboard() {
     return [...validos, ...faltando];
   }, [ordem, ordemPadrao]);
 
+  // Cards avançados exigem o recurso financeiro_avancado; faturado/recebido/pendente
+  // continuam visíveis em qualquer plano.
+  const KPIS_AVANCADOS = ["despesas", "resultado", "ticket", "meta", "comparacao"];
   const kpisOrdenados = useMemo(
-    () => idsOrdenados.map((id) => kpis.find((k) => k.id === id)!).filter(Boolean),
-    [idsOrdenados, kpis],
+    () =>
+      idsOrdenados
+        .map((id) => kpis.find((k) => k.id === id)!)
+        .filter(Boolean)
+        .filter((k) => financeiroAvancado || !KPIS_AVANCADOS.includes(k.id)),
+    [idsOrdenados, kpis, financeiroAvancado],
   );
 
   function mover(index: number, delta: number) {

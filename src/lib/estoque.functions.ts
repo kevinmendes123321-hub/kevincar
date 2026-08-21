@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
 
 type Ctx = { supabase: any; userId: string };
 
@@ -44,6 +45,7 @@ export const movimentarEstoque = createServerFn({ method: "POST" })
   )
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
+    await exigirRecurso(ctx.supabase, "estoque");
     const { data: saldo, error } = await ctx.supabase.rpc("movimentar_estoque", {
       _produto_id: data.produtoId,
       _tipo: data.tipo,
@@ -66,6 +68,7 @@ export const excluirOuInativarProduto = createServerFn({ method: "POST" })
   })
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
+    await exigirRecurso(ctx.supabase, "estoque");
 
     const { count: movs } = await ctx.supabase
       .from("estoque_movimentacoes")
