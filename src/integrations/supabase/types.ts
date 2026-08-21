@@ -398,7 +398,10 @@ export type Database = {
         Row: {
           cnpj: string | null
           cnpj_digitos: string | null
+          cpf: string | null
+          cpf_digitos: string | null
           created_at: string
+          documento_tipo: string | null
           email: string | null
           id: string
           nome: string
@@ -411,7 +414,10 @@ export type Database = {
         Insert: {
           cnpj?: string | null
           cnpj_digitos?: string | null
+          cpf?: string | null
+          cpf_digitos?: string | null
           created_at?: string
+          documento_tipo?: string | null
           email?: string | null
           id?: string
           nome: string
@@ -424,7 +430,10 @@ export type Database = {
         Update: {
           cnpj?: string | null
           cnpj_digitos?: string | null
+          cpf?: string | null
+          cpf_digitos?: string | null
           created_at?: string
+          documento_tipo?: string | null
           email?: string | null
           id?: string
           nome?: string
@@ -807,18 +816,41 @@ export type Database = {
           },
         ]
       }
+      verificacao_rate_limit: {
+        Row: {
+          chave: string
+          janela: string
+          tentativas: number
+        }
+        Insert: {
+          chave: string
+          janela: string
+          tentativas?: number
+        }
+        Update: {
+          chave?: string
+          janela?: string
+          tentativas?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
       can_access_org: { Args: { _org: string }; Returns: boolean }
+      consumir_tentativa: {
+        Args: { _chave: string; _janela: string; _limite: number }
+        Returns: boolean
+      }
       current_org_id: { Args: never; Returns: string }
       current_org_role: {
         Args: { _user_id?: string }
         Returns: Database["public"]["Enums"]["org_member_role"]
       }
       default_org_id: { Args: never; Returns: string }
+      email_ja_cadastrado: { Args: { _email: string }; Returns: boolean }
       has_permission: {
         Args: { _permission: string; _user_id?: string }
         Returns: boolean

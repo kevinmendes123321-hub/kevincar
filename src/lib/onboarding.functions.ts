@@ -1,14 +1,63 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
-import { DIAS_TESTE, parseRegistro } from "@/lib/onboarding.server";
+import { CNPJ_DUPLICADO, normalizarCnpj, somenteDigitos } from "@/lib/cnpj";
+import { CPF_DUPLICADO, CPF_INVALIDO, cpfValido, normalizarCpf } from "@/lib/cpf";
+import {
+  DIAS_TESTE,
+  parseRegistro,
+  parseVerificarDocumento,
+  parseVerificarEmail,
+} from "@/lib/onboarding.server";
+
+export const verificarDocumento = createServerFn({ method: "POST" })
+  .inputValidator(parseVerificarDocumento)
+  .handler(async ({ data }) => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    const permitido = await consumirTentativa(`${data.sessao}|${data.campo}`);
+    if (!permitido) throw new Error(RATE_LIMIT_MSG);
+
+
+    const digitos = somenteDigitos(data.valor);
+    if (data.campo === "cnpj" && digitos.length !== 14) return { disponivel: true as const };
+    if (data.campo === "cpf" && !cpfValido(digitos)) return { disponivel: true as const };
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const coluna = data.campo === "cnpj" ? "cnpj_digitos" : "cpf_digitos";
+    const { data: existente } = await supabaseAdmin
+      .from("organizations")
+      .select("id")
+      .eq(coluna, digitos)
+      .maybeSingle();
+
+    return { disponivel: !existente };
+  });
+
+export const verificarEmailNoAvanco = createServerFn({ method: "POST" })
+  .inputValidator(parseVerificarEmail)
+  .handler(async ({ data }) => {
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    const permitido = await consumirTentativa(`${data.sessao}|email`);
+
+    if (!permitido) throw new Error(RATE_LIMIT_MSG);
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: existe, error } = await supabaseAdmin.rpc("email_ja_cadastrado", {
+      _email: data.email,
+    });
+    if (error) return { disponivel: true as const };
+
+    return { disponivel: existe !== true };
+  });
 
 export const registrarOficina = createServerFn({ method: "POST" })
   .inputValidator(parseRegistro)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-    const cnpjDigitos = normalizarCnpj(data.cnpj);
+    const tipo = data.documento_tipo ?? null;
+    const cnpjDigitos = tipo === "cnpj" ? normalizarCnpj(data.cnpj) : null;
+    const cpfDigitos = tipo === "cpf" ? normalizarCpf(data.cpf) : null;
+
     if (cnpjDigitos) {
       const { data: existente } = await supabaseAdmin
         .from("organizations")
@@ -18,6 +67,15 @@ export const registrarOficina = createServerFn({ method: "POST" })
       if (existente) throw new Error(CNPJ_DUPLICADO);
     }
 
+    if (cpfDigitos) {
+      if (!cpfValido(cpfDigitos)) throw new Error(CPF_INVALIDO);
+      const { data: existente } = await supabaseAdmin
+        .from("organizations")
+        .select("id")
+        .eq("cpf_digitos", cpfDigitos)
+        .maybeSingle();
+      if (existente) throw new Error(CPF_DUPLICADO);
+    }
 
     const { data: criado, error: erroUsuario } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
@@ -29,7 +87,9 @@ export const registrarOficina = createServerFn({ method: "POST" })
     if (erroUsuario || !criado?.user) {
       const msg = String(erroUsuario?.message ?? "");
       if (msg.toLowerCase().includes("already")) {
-        throw new Error("Já existe uma conta com esse e-mail.");
+        throw new Error(
+          "Este e-mail já possui uma conta. Entre na sua conta ou use 'Esqueci minha senha'.",
+        );
       }
       throw new Error("Não foi possível criar a conta. Tente novamente.");
     }
@@ -45,12 +105,16 @@ export const registrarOficina = createServerFn({ method: "POST" })
           telefone: data.telefone ?? null,
           email: data.email,
           cnpj: cnpjDigitos,
+          cpf: cpfDigitos,
+          documento_tipo: tipo,
           tipo_negocio: data.segmento,
           tipo_negocio_outro: data.segmento_outro ?? null,
         })
         .select("id")
         .single();
-      if (erroOrg?.code === "23505") throw new Error(CNPJ_DUPLICADO);
+      if (erroOrg?.code === "23505") {
+        throw new Error(cpfDigitos ? CPF_DUPLICADO : CNPJ_DUPLICADO);
+      }
       if (erroOrg || !org) throw new Error("Falha ao criar a empresa.");
 
       const { error: erroMembro } = await supabaseAdmin
