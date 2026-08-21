@@ -20,5 +20,10 @@ export function useAcesso() {
     status: ctx?.assinatura?.status ?? null,
     plano: ctx?.assinatura?.plano ?? null,
     temRecurso: (feature: string) => (ctx?.recursos ?? []).includes(feature),
+    papel: ctx?.papel ?? null,
+    permissoes: ctx?.permissoes ?? [],
+    podeSuperAdmin: ctx?.isSuperAdmin ?? false,
+    pode: (permissao: string) =>
+      (ctx?.isSuperAdmin ?? false) || (ctx?.permissoes ?? []).includes(permissao),
   };
 }

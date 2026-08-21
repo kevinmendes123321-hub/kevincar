@@ -73,6 +73,15 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       recursos = (data ?? []).map((r: { feature: string }) => r.feature);
     }
 
+    let permissoes: string[] = [];
+    if (membro?.role) {
+      const { data } = await ctx.supabase
+        .from("role_permissions")
+        .select("permission")
+        .eq("role", membro.role);
+      permissoes = (data ?? []).map((p: { permission: string }) => p.permission);
+    }
+
     const isSuperAdmin = Boolean(admin);
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -112,6 +121,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
         ((membro as any)?.organizations?.tipo_negocio as string | null) ||
         null,
       papel: membro?.role ?? null,
+      permissoes,
       assinatura,
       recursos,
       dias_teste: diasTeste,
