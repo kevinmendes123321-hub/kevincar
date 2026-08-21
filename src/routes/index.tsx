@@ -123,7 +123,11 @@ function Dashboard() {
     },
   });
 
+  const { temRecurso } = useAcesso();
+  const financeiroAvancado = temRecurso("financeiro_avancado");
+
   const { data: despesasTodas = [] } = useQuery({
+    enabled: financeiroAvancado,
     queryKey: ["despesas"],
     queryFn: async () => {
       const { data, error } = await supabase.from("despesas").select("*");
@@ -369,9 +373,6 @@ function Dashboard() {
       varFaturamento,
     ],
   );
-
-  const { temRecurso } = useAcesso();
-  const financeiroAvancado = temRecurso("financeiro_avancado");
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
   const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));

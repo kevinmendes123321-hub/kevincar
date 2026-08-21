@@ -16,7 +16,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+
+import { criarDespesa, excluirDespesa } from "@/lib/despesas.functions";
 import { CATEGORIAS_DESPESA } from "@/lib/despesas";
 import { brl, type Despesa } from "@/lib/financeiro";
 
@@ -31,6 +33,8 @@ function dataBR(valor: string) {
 
 export function DespesasPainel({ despesas }: Props) {
   const qc = useQueryClient();
+  const criarDespesaFn = useServerFn(criarDespesa);
+  const excluirDespesaFn = useServerFn(excluirDespesa);
   const [aberto, setAberto] = useState(false);
   const [descricao, setDescricao] = useState("");
   const [categoria, setCategoria] = useState<string>("");
@@ -40,14 +44,15 @@ export function DespesasPainel({ despesas }: Props) {
 
   const criar = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("despesas").insert({
-        descricao: descricao.trim(),
-        categoria: categoria || null,
-        valor: Number(valor) || 0,
-        data,
-        observacao: observacao.trim() || null,
-      } as never);
-      if (error) throw error;
+      await criarDespesaFn({
+        data: {
+          descricao: descricao.trim(),
+          categoria: categoria || null,
+          valor: Number(valor) || 0,
+          data,
+          observacao: observacao.trim() || null,
+        },
+      });
     },
     onSuccess: () => {
       toast.success("Despesa registrada.");
@@ -64,8 +69,7 @@ export function DespesasPainel({ despesas }: Props) {
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase.from("despesas").delete().eq("id", id);
-      if (error) throw error;
+      await excluirDespesaFn({ data: { id } });
     },
     onSuccess: () => {
       toast.success("Despesa excluída.");

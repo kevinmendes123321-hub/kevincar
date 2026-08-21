@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
 
@@ -19,6 +20,8 @@ export const listarMembrosOrg = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const ctx = context as unknown as Ctx;
+
+    await exigirRecurso(ctx.supabase, "equipe");
 
     const { data: pode } = await ctx.supabase.rpc("has_permission", {
       _permission: "funcionarios.gerenciar",

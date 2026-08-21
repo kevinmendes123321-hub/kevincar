@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { RecursoGate } from "@/components/recurso-gate";
+import { UpsellCard } from "@/components/recurso-gate";
+import { useAcesso } from "@/hooks/use-acesso";
 import { useQuery } from "@tanstack/react-query";
 import {
   format,
@@ -51,11 +52,7 @@ export const Route = createFileRoute("/relatorios")({
       },
     ],
   }),
-  component: () => (
-    <RecursoGate feature="financeiro_avancado">
-      <RelatoriosPage />
-    </RecursoGate>
-  ),
+  component: RelatoriosPage,
 });
 
 function parseISODate(value: string | null | undefined): Date | null {
@@ -76,6 +73,8 @@ function RelatoriosPage() {
   const [fim, setFim] = useState(format(hoje, "yyyy-MM-dd"));
 
   const { data: org } = useOrganizacao();
+  const { temRecurso } = useAcesso();
+  const avancado = temRecurso("financeiro_avancado");
 
   const { data: lancamentos = [] } = useQuery({
     queryKey: ["lancamentos"],
@@ -102,6 +101,7 @@ function RelatoriosPage() {
   });
 
   const { data: despesas = [] } = useQuery({
+    enabled: avancado,
     queryKey: ["despesas"],
     queryFn: async () => {
       const { data, error } = await supabase.from("despesas").select("*").order("data", {
@@ -180,6 +180,13 @@ function RelatoriosPage() {
   const maisRealizados = [...ranking].sort((a, b) => b.quantidade - a.quantidade).slice(0, 5);
   const maiorFaturamento = [...ranking].sort((a, b) => b.valor - a.valor).slice(0, 5);
 
+  const linhasBasicas: { label: string; valor: string; destaque?: boolean }[] = [
+    { label: "Faturado", valor: brl(resumo.faturamento), destaque: true },
+    { label: "Recebido", valor: brl(resumo.recebido) },
+    { label: "Pendente", valor: brl(resumo.pendente) },
+    { label: "Ordens de serviço", valor: String(resumo.quantidade) },
+  ];
+
   const linhas: { label: string; valor: string; destaque?: boolean }[] = [
     { label: "Faturamento", valor: brl(resumo.faturamento), destaque: true },
     { label: "Recebido", valor: brl(resumo.recebido) },
@@ -251,7 +258,7 @@ function RelatoriosPage() {
           </p>
         </CardHeader>
         <CardContent className="grid gap-2 sm:grid-cols-2">
-          {linhas.map((l) => (
+          {(avancado ? linhas : linhasBasicas).map((l) => (
             <div
               key={l.label}
               className={`flex items-center justify-between rounded-md px-3 py-2 ${
@@ -265,7 +272,11 @@ function RelatoriosPage() {
         </CardContent>
       </Card>
 
-      {meta > 0 && (
+      {!avancado && (
+        <UpsellCard feature="financeiro_avancado" titulo="Financeiro avançado" />
+      )}
+
+      {avancado && meta > 0 && (
         <Card>
           <CardHeader>
             <CardTitle className="text-base">Meta do mês</CardTitle>
@@ -295,6 +306,7 @@ function RelatoriosPage() {
         </Card>
       )}
 
+      {avancado && (
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Mês atual x mês anterior</CardTitle>
@@ -324,11 +336,15 @@ function RelatoriosPage() {
           })}
         </CardContent>
       </Card>
+      )}
 
-      <DespesasPainel despesas={despesasPeriodo} />
+      {avancado && <DespesasPainel despesas={despesasPeriodo} />}
 
-      <ClientesDevendo devedores={devedores} empresa={org?.nome ?? "Nossa oficina"} />
+      {avancado && (
+        <ClientesDevendo devedores={devedores} empresa={org?.nome ?? "Nossa oficina"} />
+      )}
 
+      {avancado && (
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
@@ -370,6 +386,7 @@ function RelatoriosPage() {
           </CardContent>
         </Card>
       </div>
+      )}
     </div>
   );
 }
