@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
+
 export const SEGMENTOS = [
   { value: "mecanica", label: "Mecânica de carros" },
   { value: "autoeletrica", label: "Autoelétrica" },
