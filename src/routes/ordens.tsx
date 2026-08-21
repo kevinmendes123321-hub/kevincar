@@ -47,6 +47,8 @@ import {
 } from "@/lib/os-status";
 import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
 import { OsAnexos } from "@/components/os-anexos";
+import { useProdutos, qtdFmt } from "@/lib/estoque";
+import { reconciliarEstoqueOS } from "@/lib/estoque.functions";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -170,6 +172,8 @@ type ItemForm = {
   valor: string;
   tipo: "servico" | "peca";
   custo: string;
+  quantidade: string;
+  produto_id: string | null;
   salvarNoCatalogo: boolean;
 };
 
@@ -180,6 +184,8 @@ const novoItem = (): ItemForm => ({
   valor: "",
   tipo: "servico",
   custo: "",
+  quantidade: "1",
+  produto_id: null,
   salvarNoCatalogo: false,
 });
 
@@ -320,6 +326,8 @@ function ServicosPage() {
         valor: String(l.valor ?? ""),
         tipo: "servico",
         custo: "",
+        quantidade: "1",
+        produto_id: null,
         salvarNoCatalogo: false,
       },
     ]);
@@ -334,7 +342,7 @@ function ServicosPage() {
 
     const { data: linhas } = await supabase
       .from("lancamento_itens")
-      .select("id, servico_id, nome, valor, tipo, custo_unitario")
+      .select("id, servico_id, nome, valor, tipo, custo_unitario, quantidade, produto_id")
       .eq("lancamento_id", l.id)
       .order("created_at");
     if (linhas && linhas.length) {
@@ -346,6 +354,8 @@ function ServicosPage() {
           valor: String(i.valor),
           tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
           custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
+          quantidade: String(i.quantidade ?? 1),
+          produto_id: i.produto_id ?? null,
           salvarNoCatalogo: false,
         })),
       );
@@ -609,10 +619,13 @@ function ServicosPage() {
               valor: num(i.valor),
               tipo: i.tipo,
               custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
+              quantidade: Math.max(1, Math.round(num(i.quantidade) || 1)),
+              produto_id: i.tipo === "peca" ? i.produto_id : null,
             })),
           );
           if (error) throw error;
         }
+        await reconciliar({ data: { lancamentoId: lancamentoId as string } });
       }
     },
     onSuccess: () => {
@@ -631,6 +644,7 @@ function ServicosPage() {
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
+      await reconciliar({ data: { lancamentoId: id, forcarEstorno: true } });
       const { error } = await supabase.from("lancamentos").delete().eq("id", id);
       if (error) throw error;
     },
@@ -663,8 +677,21 @@ function ServicosPage() {
             }
           : {}),
       };
+      const { data: anterior } = await supabase
+        .from("lancamentos")
+        .select("status")
+        .eq("id", id)
+        .single();
       const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
       if (error) throw error;
+      try {
+        await reconciliar({ data: { lancamentoId: id } });
+      } catch (e) {
+        if (anterior?.status) {
+          await supabase.from("lancamentos").update({ status: anterior.status }).eq("id", id);
+        }
+        throw e;
+      }
     },
     onSuccess: () => {
       toast.success("Status atualizado");
