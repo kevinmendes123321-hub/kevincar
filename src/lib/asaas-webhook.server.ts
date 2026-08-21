@@ -254,9 +254,9 @@ async function pagamentoConfirmado(
   if (!assinatura || statusAnterior !== "ativa") patch["data_inicio"] = pagoEm;
 
   if (assinatura) {
-    await db.from("subscriptions").update(patch).eq("id", assinatura.id);
+    await db.from("subscriptions").update(patch as any).eq("id", assinatura.id);
   } else {
-    await db.from("subscriptions").insert({ organization_id: org, ...patch } as any);
+    await db.from("subscriptions").insert({ organization_id: org, ...patch } as any as never);
   }
 
   await historico(db, {
@@ -275,7 +275,7 @@ async function pagamentoVencido(db: Admin, org: string, assinatura: any, pgto: J
   const patch: Json = { status_pagamento: "vencido" };
   if (vencimento) patch["data_vencimento"] = vencimento;
 
-  if (assinatura) await db.from("subscriptions").update(patch).eq("id", assinatura.id);
+  if (assinatura) await db.from("subscriptions").update(patch as any).eq("id", assinatura.id);
 
   await historico(db, {
     organization_id: org,
@@ -374,7 +374,7 @@ async function assinaturaSincronizar(
     statusNovo = "cancelada";
   }
 
-  if (assinatura) await db.from("subscriptions").update(patch).eq("id", assinatura.id);
+  if (assinatura) await db.from("subscriptions").update(patch as any).eq("id", assinatura.id);
 
   await historico(db, {
     organization_id: org,
