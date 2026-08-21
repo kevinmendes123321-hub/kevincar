@@ -2,6 +2,7 @@ import { Printer } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { MARCA } from "@/lib/marca";
 import { statusLabel } from "@/lib/os-status";
 import { brl } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ export type DadosDocumento = {
   cliente?: string | null;
   telefone?: string | null;
   item?: string | null;
+  /** rótulo do item conforme o segmento (Veículo, Bicicleta, Item…) */
+  rotuloItem?: string;
   placa?: string | null;
   observacoes?: string | null;
   itens: ItemDocumento[];
@@ -68,7 +71,7 @@ export function OsDocumento({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="sm:max-w-2xl">
         <DialogHeader className="no-print">
           <DialogTitle>
             {TITULOS[tipo]} — {dados.numero}
@@ -90,7 +93,7 @@ export function OsDocumento({
           <div className="grid gap-1 sm:grid-cols-2">
             <Linha rotulo="Cliente" valor={dados.cliente} />
             <Linha rotulo="Telefone" valor={dados.telefone} />
-            <Linha rotulo="Item" valor={dados.item} />
+            <Linha rotulo={dados.rotuloItem ?? "Item"} valor={dados.item} />
             <Linha rotulo="Placa" valor={dados.placa} />
             <Linha rotulo="Situação" valor={statusLabel(dados.status)} />
           </div>
@@ -172,13 +175,17 @@ export function OsDocumento({
               <p className="mx-auto w-64 border-t pt-1">Assinatura do cliente</p>
             </div>
           )}
+
+          <p className="pt-3 text-center text-[11px] text-muted-foreground">
+            Documento emitido por {MARCA.nome}
+          </p>
         </div>
 
         <DialogFooter className="no-print">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+          <Button variant="outline" className="min-h-11" onClick={() => onOpenChange(false)}>
             Fechar
           </Button>
-          <Button onClick={() => window.print()}>
+          <Button className="min-h-11" onClick={() => window.print()}>
             <Printer className="h-4 w-4" /> Imprimir
           </Button>
         </DialogFooter>
