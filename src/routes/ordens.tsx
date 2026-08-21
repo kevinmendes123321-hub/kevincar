@@ -1001,7 +1001,7 @@ function ServicosPage() {
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por veículo, serviço ou data"
+                placeholder="Buscar por nº da OS, cliente, placa, veículo, serviço ou data"
                 className="pl-9"
               />
             </div>
