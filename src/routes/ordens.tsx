@@ -131,6 +131,7 @@ type Item = {
   valorScanner?: number;
   date?: Date | null;
   status?: string;
+  responsavel?: string;
 };
 
 
