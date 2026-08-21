@@ -37,7 +37,7 @@ const TITULOS: Record<TipoDocumento, string> = {
   recibo: "Recibo",
 };
 
-function Linha({ rotulo, valor }: { rotulo: string; valor?: string | null }) {
+function Linha({ rotulo, valor }: { rotulo: string; valor: string | null | undefined }) {
   if (!valor) return null;
   return (
     <p className="text-sm">
