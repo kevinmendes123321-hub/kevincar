@@ -1502,6 +1502,31 @@ function ServicosPage() {
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
                         </TableCell>
+                        <TableCell>
+                          {item.dbId ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button type="button" aria-label="Alterar situação">
+                                  <StatusBadge status={item.status ?? ""} />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                {OS_STATUS_SELECIONAVEIS.map((s) => (
+                                  <DropdownMenuItem
+                                    key={s.value}
+                                    onClick={() =>
+                                      mudarStatus.mutate({ id: item.dbId!, status: s.value })
+                                    }
+                                  >
+                                    {s.label}
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : (
+                            <StatusBadge status={item.status ?? ""} />
+                          )}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{brl(servicoValor)}</TableCell>
                         <TableCell className="text-muted-foreground">
                           {item.usouScanner ? "Sim" : "Não"}
@@ -1523,6 +1548,73 @@ function ServicosPage() {
                             </span>
                             {item.dbId && (
                               <>
+                                {STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
+                                  <>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      aria-label="Aprovar orçamento"
+                                      onClick={() =>
+                                        mudarStatus.mutate({
+                                          id: item.dbId!,
+                                          status: "aprovado",
+                                          aprovacao: "aprovado",
+                                        })
+                                      }
+                                    >
+                                      <ThumbsUp className="h-4 w-4 text-success" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      aria-label="Recusar orçamento"
+                                      onClick={() => {
+                                        setMotivoRecusa("");
+                                        setRecusando({
+                                          id: item.dbId!,
+                                          numero: numeroOS(item.numero),
+                                        });
+                                      }}
+                                    >
+                                      <ThumbsDown className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </>
+                                )}
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Imprimir documento">
+                                      <Printer className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>
+                                      Orçamento
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>
+                                      Ordem de serviço
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>
+                                      Recibo
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Enviar WhatsApp">
+                                      <MessageCircle className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    {MENSAGENS.map((m) => (
+                                      <DropdownMenuItem
+                                        key={m.tipo}
+                                        onClick={() => abrirWhatsapp(item, m.tipo)}
+                                      >
+                                        {m.label}
+                                      </DropdownMenuItem>
+                                    ))}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                                 <Button
                                   size="icon"
                                   variant="ghost"
@@ -1554,7 +1646,7 @@ function ServicosPage() {
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                       Nenhum lançamento encontrado.
                     </TableCell>
 
