@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -196,13 +196,32 @@ function Secao({
 }
 
 export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
+  const raizRef = useRef<HTMLDivElement>(null);
+
+  // A landing tem tema escuro fixo: mantém o fundo da rolagem escuro sem
+  // alterar o tema das telas internas.
+  useEffect(() => {
+    const el = raizRef.current;
+    if (!el) return;
+    const anterior = document.body.style.backgroundColor;
+    document.body.style.backgroundColor = getComputedStyle(el).backgroundColor;
+    return () => {
+      document.body.style.backgroundColor = anterior;
+    };
+  }, []);
+
   return (
-    <div id="inicio" className="min-h-screen w-full overflow-x-hidden bg-background text-foreground">
+    <div
+      id="inicio"
+      ref={raizRef}
+      style={{ colorScheme: "dark" }}
+      className="dark min-h-screen w-full overflow-x-hidden bg-background text-foreground"
+    >
       <Header {...(aoEntrar ? { aoEntrar } : {})} />
 
       {/* HERO */}
       <Secao>
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
           <div>
             <Badge variant="secondary" className="mb-4">
               {TESTE_DIAS} dias grátis · sem cartão de crédito

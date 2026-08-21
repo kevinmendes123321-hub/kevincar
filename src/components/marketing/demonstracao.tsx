@@ -38,7 +38,7 @@ function Moldura({
   className?: string;
 }) {
   return (
-    <div className={className}>
+    <div className={className ? `min-w-0 ${className}` : "min-w-0"}>
       <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
         <div className="flex items-center gap-1.5 border-b border-border bg-muted/60 px-3 py-2">
           <span className="h-2.5 w-2.5 rounded-full bg-destructive/60" aria-hidden />
@@ -57,15 +57,18 @@ export function Demonstracao() {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
       <Moldura rotulo="Painel do Gestor Pro — dados de demonstração">
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             {KPIS.map((kpi) => (
-              <Card key={kpi.rotulo} className="border-border/70">
-                <CardContent className="p-3">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <kpi.icone className="h-3.5 w-3.5 text-primary" aria-hidden />
-                    {kpi.rotulo}
+              <Card key={kpi.rotulo} className="min-w-0 border-border/70">
+                <CardContent className="min-w-0 p-3 sm:p-4">
+                  <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                    <kpi.icone className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="truncate">{kpi.rotulo}</span>
                   </div>
-                  <p className="mt-1 text-base font-bold tracking-tight text-foreground">
+                  <p
+                    className="mt-1 whitespace-nowrap font-bold leading-tight tracking-tight text-foreground"
+                    style={{ fontSize: "clamp(0.8125rem, 1.25vw + 0.3rem, 1.125rem)" }}
+                  >
                     {brl(kpi.valor)}
                   </p>
                 </CardContent>
@@ -81,7 +84,7 @@ export function Demonstracao() {
               {ORDENS.map((os) => (
                 <div
                   key={os.numero}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/70 px-3 py-2"
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-lg border border-border/70 px-3 py-2"
                 >
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-foreground">
@@ -89,11 +92,13 @@ export function Demonstracao() {
                     </p>
                     <p className="truncate text-xs text-muted-foreground">{os.item}</p>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="secondary" className="text-[11px]">
+                  <div className="flex min-w-0 shrink-0 items-center gap-2">
+                    <Badge variant="secondary" className="max-w-[9rem] truncate text-[11px]">
                       {os.status}
                     </Badge>
-                    <span className="text-sm font-semibold text-foreground">{brl(os.valor)}</span>
+                    <span className="whitespace-nowrap text-sm font-semibold text-foreground">
+                      {brl(os.valor)}
+                    </span>
                   </div>
                 </div>
               ))}
