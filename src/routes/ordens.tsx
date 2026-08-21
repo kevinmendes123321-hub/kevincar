@@ -37,6 +37,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Textarea } from "@/components/ui/textarea";
+import { FORMAS_PAGAMENTO } from "@/lib/despesas";
 import {
   OS_STATUS,
   OS_STATUS_SELECIONAVEIS,
