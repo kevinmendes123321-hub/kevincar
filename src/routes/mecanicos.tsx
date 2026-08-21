@@ -1,15 +1,301 @@
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { Phone, Plus, ShieldCheck, ShieldOff, Pencil } from "lucide-react";
+import { toast } from "sonner";
 
-import { EmBreve } from "@/components/em-breve";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  FuncionarioFormDialog,
+  type FuncionarioForm,
+  type FuncionarioRow,
+} from "@/components/funcionario-form";
+import { useAcesso } from "@/hooks/use-acesso";
+import { supabase } from "@/integrations/supabase/client";
+import { funcoesSugeridas, rotuloEquipe, rotuloPapel } from "@/lib/equipe";
+import { listarMembrosOrg, type MembroOrg } from "@/lib/equipe.functions";
+import { STATUS_RECEITA } from "@/lib/financeiro";
 
 export const Route = createFileRoute("/mecanicos")({
   head: () => ({
     meta: [
-      { title: "Mecânicos | Kevin Car" },
-      { name: "description", content: "Cadastro da equipe e controle de produtividade na Kevin Car." },
-      { property: "og:title", content: "Mecânicos | Kevin Car" },
-      { property: "og:description", content: "Cadastro da equipe e controle de produtividade." },
+      { title: "Equipe | Kevin Car" },
+      { name: "description", content: "Cadastro da equipe, funções e responsáveis pelas ordens de serviço." },
+      { property: "og:title", content: "Equipe | Kevin Car" },
+      { property: "og:description", content: "Cadastro da equipe e responsáveis pelas ordens de serviço." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: () => <EmBreve title="Mecânicos" subtitle="Cadastro da equipe e controle de produtividade" />,
+  component: EquipePage,
 });
+
+const brl = (v: number) =>
+  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+function EquipePage() {
+  const { contexto, pode } = useAcesso();
+  const rotulos = rotuloEquipe(contexto?.organizacao_segmento ?? null);
+  const funcoes = funcoesSugeridas(contexto?.organizacao_segmento ?? null);
+  const podeGerenciar = pode("funcionarios.gerenciar");
+
+  const qc = useQueryClient();
+  const [busca, setBusca] = useState("");
+  const [mostrarInativos, setMostrarInativos] = useState(false);
+  const [aberto, setAberto] = useState(false);
+  const [editando, setEditando] = useState<FuncionarioRow | null>(null);
+
+  const { data: funcionarios = [], isLoading } = useQuery({
+    queryKey: ["funcionarios"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("funcionarios")
+        .select("id, nome, funcao, telefone, email, ativo, user_id, created_at")
+        .order("ativo", { ascending: false })
+        .order("nome");
+      if (error) throw error;
+      return (data ?? []) as FuncionarioRow[];
+    },
+  });
+
+  const carregarMembros = useServerFn(listarMembrosOrg);
+  const { data: membros = [] } = useQuery({
+    queryKey: ["membros-org"],
+    queryFn: () => carregarMembros() as Promise<MembroOrg[]>,
+    enabled: podeGerenciar,
+    retry: false,
+  });
+
+  const { data: osPorResponsavel = new Map<string, { qtd: number; total: number }>() } = useQuery({
+    queryKey: ["os-por-responsavel"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamentos")
+        .select("responsavel_id, valor, valor_scanner, status")
+        .not("responsavel_id", "is", null);
+      if (error) throw error;
+      const mapa = new Map<string, { qtd: number; total: number }>();
+      for (const l of (data ?? []) as {
+        responsavel_id: string;
+        valor: number;
+        valor_scanner: number;
+        status: string;
+      }[]) {
+        if (!STATUS_RECEITA.includes(l.status as never)) continue;
+        const atual = mapa.get(l.responsavel_id) ?? { qtd: 0, total: 0 };
+        atual.qtd += 1;
+        atual.total += Number(l.valor ?? 0) + Number(l.valor_scanner ?? 0);
+        mapa.set(l.responsavel_id, atual);
+      }
+      return mapa;
+    },
+  });
+
+  const papelPorUser = useMemo(
+    () => new Map(membros.map((m) => [m.user_id, m.role])),
+    [membros],
+  );
+
+  const lista = useMemo(() => {
+    const termo = busca.trim().toLowerCase();
+    return funcionarios.filter((f) => {
+      if (!mostrarInativos && !f.ativo) return false;
+      if (!termo) return true;
+      return (
+        f.nome.toLowerCase().includes(termo) ||
+        (f.funcao ?? "").toLowerCase().includes(termo)
+      );
+    });
+  }, [funcionarios, busca, mostrarInativos]);
+
+  const salvar = useMutation({
+    mutationFn: async (dados: FuncionarioForm) => {
+      const payload = {
+        nome: dados.nome.trim(),
+        funcao: dados.funcao.trim() || null,
+        telefone: dados.telefone.trim() || null,
+        email: dados.email.trim() || null,
+        ativo: dados.ativo,
+        user_id: dados.comAcesso ? dados.user_id : null,
+      };
+      if (editando) {
+        const { error } = await supabase
+          .from("funcionarios")
+          .update(payload)
+          .eq("id", editando.id);
+        if (error) throw error;
+      } else {
+        const { error } = await supabase.from("funcionarios").insert(payload);
+        if (error) throw error;
+      }
+    },
+    onSuccess: () => {
+      toast.success(editando ? "Cadastro atualizado." : "Funcionário cadastrado.");
+      setAberto(false);
+      setEditando(null);
+      void qc.invalidateQueries({ queryKey: ["funcionarios"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const alternarAtivo = useMutation({
+    mutationFn: async (f: FuncionarioRow) => {
+      const { error } = await supabase
+        .from("funcionarios")
+        .update({ ativo: !f.ativo })
+        .eq("id", f.id);
+      if (error) throw error;
+      return !f.ativo;
+    },
+    onSuccess: (ativo) => {
+      toast.success(ativo ? "Funcionário reativado." : "Funcionário inativado.");
+      void qc.invalidateQueries({ queryKey: ["funcionarios"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const vinculados = funcionarios
+    .map((f) => f.user_id)
+    .filter((v): v is string => Boolean(v));
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">{rotulos.titulo}</h1>
+          <p className="text-sm text-muted-foreground">
+            Equipe da oficina, funções e responsáveis pelas ordens de serviço.
+          </p>
+        </div>
+        {podeGerenciar && (
+          <Button
+            onClick={() => {
+              setEditando(null);
+              setAberto(true);
+            }}
+          >
+            <Plus className="mr-2 h-4 w-4" />
+            Novo {rotulos.singular.toLowerCase()}
+          </Button>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Input
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar por nome ou função"
+          className="max-w-xs"
+        />
+        <Button
+          variant={mostrarInativos ? "default" : "outline"}
+          size="sm"
+          onClick={() => setMostrarInativos((v) => !v)}
+        >
+          {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <p className="text-sm text-muted-foreground">Carregando...</p>
+      ) : lista.length === 0 ? (
+        <Card>
+          <CardContent className="py-10 text-center text-sm text-muted-foreground">
+            Nenhum funcionário cadastrado ainda.
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {lista.map((f) => {
+            const stats = osPorResponsavel.get(f.id);
+            const papel = f.user_id ? rotuloPapel(papelPorUser.get(f.user_id)) : null;
+            return (
+              <Card key={f.id} className={f.ativo ? "" : "opacity-70"}>
+                <CardContent className="space-y-3 p-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold">{f.nome}</p>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {f.funcao ?? "Sem função definida"}
+                      </p>
+                    </div>
+                    <Badge variant={f.ativo ? "default" : "secondary"}>
+                      {f.ativo ? "Ativo" : "Inativo"}
+                    </Badge>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                    {f.telefone && (
+                      <span className="inline-flex items-center gap-1">
+                        <Phone className="h-3 w-3" /> {f.telefone}
+                      </span>
+                    )}
+                    <span className="inline-flex items-center gap-1">
+                      {f.user_id ? (
+                        <>
+                          <ShieldCheck className="h-3 w-3" /> Com acesso
+                          {papel ? ` (${papel})` : ""}
+                        </>
+                      ) : (
+                        <>
+                          <ShieldOff className="h-3 w-3" /> Sem acesso
+                        </>
+                      )}
+                    </span>
+                  </div>
+
+                  <p className="text-xs text-muted-foreground">
+                    {stats
+                      ? `${stats.qtd} OS · ${brl(stats.total)}`
+                      : "Nenhuma OS atribuída"}
+                  </p>
+
+                  {podeGerenciar && (
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setEditando(f);
+                          setAberto(true);
+                        }}
+                      >
+                        <Pencil className="mr-1 h-3 w-3" /> Editar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant={f.ativo ? "ghost" : "secondary"}
+                        onClick={() => alternarAtivo.mutate(f)}
+                      >
+                        {f.ativo ? "Inativar" : "Reativar"}
+                      </Button>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      )}
+
+      <FuncionarioFormDialog
+        aberto={aberto}
+        onOpenChange={(v) => {
+          setAberto(v);
+          if (!v) setEditando(null);
+        }}
+        editando={editando}
+        funcoes={funcoes}
+        singular={rotulos.singular}
+        membros={membros}
+        membrosJaVinculados={vinculados}
+        salvando={salvar.isPending}
+        onSalvar={(dados) => salvar.mutate(dados)}
+      />
+    </div>
+  );
+}
