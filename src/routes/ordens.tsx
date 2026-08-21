@@ -157,6 +157,7 @@ type LancamentoRow = {
   token_publico?: string | null;
   link_ativo?: boolean | null;
   forma_pagamento?: string | null;
+  responsavel_id?: string | null;
 };
 
 
