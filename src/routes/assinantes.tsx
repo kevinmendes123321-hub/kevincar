@@ -130,7 +130,16 @@ type Assinante = {
   } | null;
 };
 
+/** Em teste válido o plano efetivo é Premium, mesmo que o plano gravado seja outro. */
+function rotuloPlano(a: Assinante["assinatura"]) {
+  if (!a) return "—";
+  const testeValido =
+    a.status === "teste" && (!a.teste_fim || new Date(`${a.teste_fim}T23:59:59`) >= new Date());
+  return testeValido ? "Teste Premium" : planoLabel[a.plano];
+}
+
 function StatusPill({ status }: { status: StatusAssinatura | null }) {
+
   if (!status) return <span className="text-xs text-muted-foreground">—</span>;
   return (
     <span

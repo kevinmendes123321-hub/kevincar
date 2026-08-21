@@ -29,7 +29,9 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { brl } from "@/lib/utils";
+import { useAcesso } from "@/hooks/use-acesso";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
+
 import {
   estoqueBaixo,
   qtdFmt,
