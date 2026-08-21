@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { criarChamado, estimarTaxa } from "@/lib/emergencia.functions";
 
 export const Route = createFileRoute("/emergencia/")({
@@ -159,7 +159,7 @@ function EmergenciaPage() {
     <div className="min-h-screen bg-muted/40 pb-16">
       <header className="bg-sidebar px-4 py-6 text-sidebar-foreground">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <img src={logoAsset.url} alt="Gestor Pro" className="h-12 w-12 rounded-xl object-cover" />
+          <Logo variante="simbolo" className="h-12 w-12" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">
               🚨 Atendimento Emergencial

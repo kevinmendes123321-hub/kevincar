@@ -11,6 +11,8 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { Logo } from "@/components/logo";
+import { MARCA } from "@/lib/marca";
 import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
@@ -166,8 +168,8 @@ function RootComponent() {
             <div className="flex min-w-0 flex-1 flex-col">
               <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4">
                 <SidebarTrigger />
-                <Link to="/" className="text-sm font-semibold text-foreground hover:opacity-80">
-                  Kevin Car
+                <Link to="/" className="flex items-center hover:opacity-80" aria-label={MARCA.nome}>
+                  <Logo variante="completa" className="h-6 w-auto" />
                 </Link>
                 <Link
                   to="/"

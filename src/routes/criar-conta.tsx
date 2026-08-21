@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, Eye, EyeOff, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
 import { CPF_INVALIDO, cpfValido, mascararCnpj, mascararCpf } from "@/lib/cpf";
@@ -244,7 +244,7 @@ function CriarConta() {
             <h1 className="flex-1 text-center text-base font-semibold text-foreground">
               {etapa === 1 ? "Criar conta" : etapa === 2 ? "Sobre sua empresa" : "Segmento da empresa"}
             </h1>
-            <img src={logoAsset.url} alt="Gestor Pro" className="h-7 w-7 rounded-md object-cover" />
+            <Logo variante="simbolo" className="h-7 w-7" />
           </div>
 
           {etapa === 1 && (

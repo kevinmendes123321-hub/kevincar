@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { useAcesso } from "@/hooks/use-acesso";
 import { SEGMENTOS } from "@/lib/onboarding.server";
 import { rotuloEquipe } from "@/lib/equipe";
@@ -116,7 +116,7 @@ export function AppSidebar() {
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-3">
           <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
-            <img src={logoAsset.url} alt="Logo do sistema" className="h-9 w-9 object-cover" />
+            <Logo variante="simbolo" className="h-7 w-7" />
           </span>
           {!collapsed && (
             <div className="min-w-0 leading-tight">

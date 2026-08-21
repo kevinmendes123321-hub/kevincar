@@ -6,7 +6,7 @@ import { Loader2, Upload, CheckCircle2, Copy } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
 import { consultarChamado, enviarComprovante } from "@/lib/emergencia.functions";
 
 export const Route = createFileRoute("/emergencia/$token")({
@@ -176,7 +176,7 @@ function AcompanharChamado() {
     <div className="min-h-screen bg-muted/40 pb-16">
       <header className="bg-sidebar px-4 py-6 text-sidebar-foreground">
         <div className="mx-auto flex max-w-lg items-center gap-3">
-          <img src={logoAsset.url} alt="Gestor Pro" className="h-12 w-12 rounded-xl object-cover" />
+          <Logo variante="simbolo" className="h-12 w-12" />
           <div>
             <h1 className="text-lg font-extrabold leading-tight">Seu chamado</h1>
             <p className="text-xs text-sidebar-foreground/70">Atendimento emergencial</p>
