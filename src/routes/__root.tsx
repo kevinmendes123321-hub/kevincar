@@ -175,11 +175,12 @@ function RootComponent() {
               <header className="sticky top-0 z-10 flex h-14 items-center gap-3 border-b border-border bg-card px-4">
                 <SidebarTrigger />
                 <Link to="/" className="flex items-center hover:opacity-80" aria-label={MARCA.nome}>
-                  <Logo variante="completa" className="h-6 w-auto" />
+                  <Logo variante="simbolo" className="h-6 w-auto sm:hidden" />
+                  <Logo variante="completa" className="hidden h-6 w-auto sm:block" />
                 </Link>
                 <Link
                   to="/"
-                  className="rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted"
+                  className="hidden rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted sm:inline-flex"
                 >
                   Dashboard
                 </Link>
