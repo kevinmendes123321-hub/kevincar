@@ -524,6 +524,7 @@ function ServicosPage() {
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
+        status: form.status,
       };
 
 
@@ -550,6 +551,8 @@ function ServicosPage() {
               servico_id: i.servico_id,
               nome: i.nome.trim(),
               valor: num(i.valor),
+              tipo: i.tipo,
+              custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
             })),
           );
           if (error) throw error;
