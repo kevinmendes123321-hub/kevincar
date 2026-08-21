@@ -1114,7 +1114,7 @@ function ServicosPage() {
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label>🔧 Serviços realizados</Label>
+                  <Label>Serviços realizados</Label>
                   <Button
                     type="button"
                     size="sm"
