@@ -105,7 +105,7 @@ export function useOrganizacao() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("organizations")
-        .select("id, nome, tipo_negocio, tipo_negocio_outro")
+        .select("id, nome, tipo_negocio, tipo_negocio_outro, meta_faturamento_mensal")
         .limit(1)
         .maybeSingle();
       if (error) throw error;
