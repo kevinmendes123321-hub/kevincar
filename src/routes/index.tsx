@@ -123,17 +123,6 @@ function Dashboard() {
   }, [inicio, fim, mostrarTudo, hoje]);
 
 
-  const todosMock = useMemo(() => meses.flatMap((m) => m.dados), []);
-
-  const mockFiltrados = useMemo(() => {
-    if (!range) return todosMock;
-    return todosMock.filter((s) => {
-      const date = parseMockDate(s.data);
-      if (!date) return false;
-      return isWithinInterval(date, range);
-    });
-  }, [todosMock, range]);
-
   const dbFiltrados = useMemo(() => {
     if (!range) return lancamentos;
     return lancamentos.filter((l) => {
