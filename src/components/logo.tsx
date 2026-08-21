@@ -3,6 +3,7 @@ import logoEscuro from "@/assets/gestorpro-logo-dark.png.asset.json";
 import simbolo from "@/assets/gestorpro-symbol.png.asset.json";
 import { MARCA } from "@/lib/marca";
 import { cn } from "@/lib/utils";
+import { useTema } from "@/lib/tema";
 
 export type LogoVariante = "completa" | "completa-escura" | "simbolo";
 
