@@ -288,9 +288,22 @@ export const detalharAssinante = createServerFn({ method: "POST" })
       .from("organization_members")
       .select("id", { count: "exact", head: true })
       .eq("organization_id", data.organization_id);
+    const { data: pagamentos } = await ctx.supabase
+      .from("assinatura_pagamentos")
+      .select("*")
+      .eq("organization_id", data.organization_id)
+      .order("data_pagamento", { ascending: false })
+      .limit(12);
 
-    return { org, assinatura, historico: historico ?? [], usuarios: count ?? 0 };
+    return {
+      org,
+      assinatura,
+      historico: historico ?? [],
+      usuarios: count ?? 0,
+      pagamentos: pagamentos ?? [],
+    };
   });
+
 
 export const criarAssinante = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
