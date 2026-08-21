@@ -8,7 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import logoAsset from "@/assets/kevincar.png.asset.json";
+import { Logo } from "@/components/logo";
+import { MARCA, lerPreferencia, gravarPreferencia, removerPreferencia } from "@/lib/marca";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { useAcesso } from "@/hooks/use-acesso";
 
@@ -68,11 +69,7 @@ function BloqueioScreen({ motivo }: { motivo?: string | null }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-sidebar px-4">
       <div className="w-full max-w-sm rounded-2xl bg-card p-6 text-center shadow-lg">
-        <img
-          src={logoAsset.url}
-          alt="Gestor Pro"
-          className="mx-auto h-14 w-14 rounded-xl object-cover"
-        />
+        <Logo variante="completa" className="mx-auto h-12 w-auto" />
         <h1 className="mt-4 text-lg font-bold text-foreground">
           {motivo ?? "Seu teste terminou"}
         </h1>
@@ -83,7 +80,7 @@ function BloqueioScreen({ motivo }: { motivo?: string | null }) {
         <div className="mt-6 space-y-2">
           <Button asChild className="w-full">
             <a
-              href="https://wa.me/5500000000000?text=Quero%20ativar%20minha%20assinatura%20Kevin%20Car"
+              href="https://wa.me/5500000000000?text=Quero%20ativar%20minha%20assinatura%20Gestor%20Pro"
               target="_blank"
               rel="noreferrer"
             >
@@ -112,7 +109,7 @@ function LoginScreen() {
   const [carregando, setCarregando] = useState(false);
 
   useEffect(() => {
-    const salvo = localStorage.getItem("kevincar:email");
+    const salvo = lerPreferencia("email");
     if (salvo) setEmail(salvo);
   }, []);
 
@@ -120,8 +117,8 @@ function LoginScreen() {
     e.preventDefault();
     setCarregando(true);
     setErro(null);
-    if (lembrar) localStorage.setItem("kevincar:email", email.trim());
-    else localStorage.removeItem("kevincar:email");
+    if (lembrar) gravarPreferencia("email", email.trim());
+    else removerPreferencia("email");
     const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
     if (error) setErro("E-mail ou senha inválidos.");
     setCarregando(false);
@@ -134,9 +131,9 @@ function LoginScreen() {
         className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-lg"
       >
         <div className="flex flex-col items-center gap-2 text-center">
-          <img src={logoAsset.url} alt="Gestor Pro" className="h-16 w-16 rounded-xl object-cover" />
-          <h1 className="text-xl font-bold text-foreground">Kevin Car</h1>
-          <p className="text-sm text-muted-foreground">Acesso restrito à oficina</p>
+          <Logo variante="completa" className="h-12 w-auto" />
+          <h1 className="sr-only">{MARCA.nome}</h1>
+          <p className="text-sm text-muted-foreground">{MARCA.slogan}</p>
         </div>
 
         <div className="mt-6 space-y-4">
@@ -168,7 +165,7 @@ function LoginScreen() {
                 type="button"
                 onClick={() => setVerSenha((v) => !v)}
                 className="absolute inset-y-0 right-2 flex items-center text-muted-foreground"
-                aria-label="Mostrar senha"
+                aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
               >
                 {verSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
