@@ -112,7 +112,7 @@ function ClientesPage() {
         .select("id", { count: "exact", head: true })
         .eq("cliente_id", cliente.id),
       supabase
-        .from("lancamentos")
+        .from("os_operacional" as never)
         .select("id", { count: "exact", head: true })
         .eq("cliente_id", cliente.id),
     ]);

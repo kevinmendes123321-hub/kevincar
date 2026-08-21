@@ -28,17 +28,23 @@ export function HistoricoCliente({
   cliente: { id: string; nome: string } | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   const { data: servicos = [], isLoading } = useQuery({
-    queryKey: ["historico-cliente", cliente?.id],
+    queryKey: ["historico-cliente", cliente?.id, podeFinanceiro],
     enabled: Boolean(cliente),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lancamentos")
-        .select("id, numero, data, descricao, servico, veiculo, placa, valor, valor_scanner, usou_scanner, pago")
+      const { data, error } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
+        .select(
+          podeFinanceiro
+            ? "id, numero, data, descricao, servico, veiculo, placa, valor, valor_scanner, usou_scanner, pago"
+            : "id, numero, data, descricao, servico, veiculo, placa, usou_scanner, pago",
+        )
         .eq("cliente_id", cliente!.id)
         .order("data", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return completarOS((data ?? []) as any[]) as any[];
     },
   });
 

@@ -73,10 +73,12 @@ function RelatoriosPage() {
   const [fim, setFim] = useState(format(hoje, "yyyy-MM-dd"));
 
   const { data: org } = useOrganizacao();
-  const { temRecurso } = useAcesso();
+  const { temRecurso, pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   const avancado = temRecurso("financeiro_avancado");
 
   const { data: lancamentos = [] } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["lancamentos"],
     queryFn: async () => {
       const { data, error } = await supabase.from("lancamentos").select("*");
@@ -90,6 +92,7 @@ function RelatoriosPage() {
   });
 
   const { data: itens = [] } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["lancamento-itens-todos"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -101,7 +104,7 @@ function RelatoriosPage() {
   });
 
   const { data: despesas = [] } = useQuery({
-    enabled: avancado,
+    enabled: avancado && podeFinanceiro,
     queryKey: ["despesas"],
     queryFn: async () => {
       const { data, error } = await supabase.from("despesas").select("*").order("data", {
