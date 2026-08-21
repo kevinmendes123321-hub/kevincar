@@ -8,10 +8,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  FileText,
+  MessageCircle,
   Plus,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+
 
 import { PageHeader } from "@/components/page-header";
 import { RecursoGate } from "@/components/recurso-gate";
@@ -39,10 +42,21 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
-import { cn } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 import { useOrganizacao, useServicosCatalogo } from "@/lib/servicos-catalogo";
 import { dentroDoExpediente, descreverDia, useExpediente } from "@/lib/expediente";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
+import { useAgendaConfig } from "@/lib/agenda-config";
+import { MENSAGENS_AGENDA, mensagemAgenda } from "@/lib/agenda-mensagens";
+import { linkWhatsapp } from "@/lib/os-mensagens";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Link } from "@tanstack/react-router";
+
 import {
   AGENDA_STATUS,
   agendaStatusDef,
@@ -184,6 +198,46 @@ function AgendaPage() {
   const { data: bloqueios = [] } = useBloqueiosPeriodo(periodo.de, periodo.ate);
   const { data: servicos = [] } = useServicosCatalogo();
   const { data: expediente = [] } = useExpediente();
+  const { data: configAgenda } = useAgendaConfig();
+
+  // Histórico de faltas por cliente (protege contra no-show recorrente).
+  const { data: faltas = new Map<string, number>() } = useQuery({
+    queryKey: ["agenda-faltas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("agendamentos")
+        .select("cliente_id")
+        .eq("status", "nao_compareceu")
+        .not("cliente_id", "is", null);
+      if (error) throw error;
+      const mapa = new Map<string, number>();
+      for (const linha of (data ?? []) as { cliente_id: string }[]) {
+        mapa.set(linha.cliente_id, (mapa.get(linha.cliente_id) ?? 0) + 1);
+      }
+      return mapa;
+    },
+  });
+
+  // Números das OS já geradas a partir de agendamentos deste período.
+  const idsOS = useMemo(
+    () => agendamentos.map((a) => a.lancamento_id).filter(Boolean) as string[],
+    [agendamentos],
+  );
+  const { data: numerosOS = new Map<string, number>() } = useQuery({
+    queryKey: ["agenda-os", idsOS.join(",")],
+    enabled: idsOS.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamentos")
+        .select("id, numero")
+        .in("id", idsOS);
+      if (error) throw error;
+      return new Map(
+        ((data ?? []) as { id: string; numero: number | null }[]).map((l) => [l.id, l.numero ?? 0]),
+      );
+    },
+  });
+
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes"],
@@ -287,7 +341,7 @@ function AgendaPage() {
       const checagem = dentroDoExpediente(expediente, diaSemana, dados.hora, minutos);
       if (!checagem.ok) throw new Error(checagem.mensagem ?? "Fora do expediente");
 
-      const { error } = await supabase.rpc("agendar_horario", {
+      const { data: idNovo, error } = await supabase.rpc("agendar_horario", {
         _inicio: montarInstante(dados.dia, dados.hora),
         _fim: montarInstante(dados.dia, somarMinutos(dados.hora, minutos)),
         _id: dados.id,
@@ -300,6 +354,17 @@ function AgendaPage() {
         _observacao: dados.observacao.trim() || null,
       } as never);
       if (error) throw new Error(error.message);
+
+      // Sinal padrão da empresa é aplicado apenas em agendamentos novos.
+      if (!dados.id && configAgenda?.sinal_padrao && idNovo) {
+        await supabase
+          .from("agendamentos")
+          .update({
+            sinal_solicitado: true,
+            sinal_valor: configAgenda.sinal_valor_padrao,
+          })
+          .eq("id", idNovo as unknown as string);
+      }
     },
     onSuccess: (_d, dados) => {
       toast.success(dados.id ? "Agendamento atualizado" : "Agendamento criado");
@@ -308,6 +373,35 @@ function AgendaPage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const criarOS = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.rpc("criar_os_do_agendamento", {
+        _agendamento_id: id,
+      } as never);
+      if (error) throw new Error(error.message);
+      return data as unknown as string;
+    },
+    onSuccess: () => {
+      toast.success("Ordem de serviço criada a partir do agendamento.");
+      qc.invalidateQueries({ queryKey: ["agendamentos"] });
+      qc.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const marcarSinal = useMutation({
+    mutationFn: async ({ id, pago }: { id: string; pago: boolean }) => {
+      const { error } = await supabase
+        .from("agendamentos")
+        .update({ sinal_status: pago ? "pago" : "pendente" })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["agendamentos"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   const mudarStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: AgendaStatus }) => {
@@ -379,6 +473,33 @@ function AgendaPage() {
       return aIni < fim && aFim > ini;
     }).length;
   }, [agendamentos, formBloqueio]);
+
+  const linkConfirmacao = (a: Agendamento) =>
+    typeof window === "undefined" ? "" : `${window.location.origin}/confirmar/${a.token_publico}`;
+
+  function abrirWhatsapp(a: Agendamento, tipo: (typeof MENSAGENS_AGENDA)[number]["tipo"]) {
+    const cliente = a.cliente_id ? clientes.find((c) => c.id === a.cliente_id) : undefined;
+    const texto = mensagemAgenda(tipo, {
+      empresa: org?.nome ?? "nossa equipe",
+      cliente: cliente?.nome ?? null,
+      titulo: descrever(a).titulo,
+      item: a.veiculo_id ? (nomeItem.get(a.veiculo_id) ?? null) : null,
+      inicio: a.inicio,
+      link: tipo === "cancelado" ? null : linkConfirmacao(a),
+      sinalValor: Number(a.sinal_valor),
+    });
+    window.open(linkWhatsapp(cliente?.telefone, texto), "_blank", "noopener");
+  }
+
+  async function copiarLink(a: Agendamento) {
+    try {
+      await navigator.clipboard.writeText(linkConfirmacao(a));
+      toast.success("Link de confirmação copiado.");
+    } catch {
+      toast.error("Não foi possível copiar o link.");
+    }
+  }
+
 
   function abrirNovo(horaSugerida?: string) {
     setForm({ ...formVazio(dia), hora: horaSugerida ?? livresDoDia(dia) });
@@ -550,6 +671,8 @@ function AgendaPage() {
               const def = agendaStatusDef(a.status);
               const info = descrever(a);
               const proximos = proximosStatus(a.status);
+              const faltasCliente = a.cliente_id ? (faltas.get(a.cliente_id) ?? 0) : 0;
+              const numeroOS = a.lancamento_id ? numerosOS.get(a.lancamento_id) : undefined;
               return (
                 <Card key={a.id}>
                   <CardContent className="flex flex-wrap items-center gap-3 p-4">
@@ -567,6 +690,32 @@ function AgendaPage() {
                       {a.observacao && (
                         <p className="mt-1 text-xs text-muted-foreground">{a.observacao}</p>
                       )}
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        {faltasCliente > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+                            <TriangleAlert className="h-3 w-3" />
+                            {faltasCliente} falta{faltasCliente > 1 ? "s" : ""} no histórico
+                          </span>
+                        )}
+                        {a.sinal_solicitado && (
+                          <button
+                            type="button"
+                            disabled={!podeEditar}
+                            onClick={() =>
+                              marcarSinal.mutate({ id: a.id, pago: a.sinal_status !== "pago" })
+                            }
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-xs font-medium",
+                              a.sinal_status === "pago"
+                                ? "bg-primary/10 text-primary"
+                                : "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            Sinal {brl(Number(a.sinal_valor))}
+                            {a.sinal_status === "pago" ? " · recebido" : " · pendente"}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <span
                       className={cn(
@@ -597,6 +746,44 @@ function AgendaPage() {
                             </SelectContent>
                           </Select>
                         )}
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                              <MessageCircle className="h-4 w-4" /> WhatsApp
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {MENSAGENS_AGENDA.map((m) => (
+                              <DropdownMenuItem
+                                key={m.tipo}
+                                onClick={() => abrirWhatsapp(a, m.tipo)}
+                              >
+                                {m.label}
+                              </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuItem onClick={() => copiarLink(a)}>
+                              Copiar link de confirmação
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+
+                        {a.lancamento_id ? (
+                          <Button variant="outline" asChild>
+                            <Link to="/ordens" search={{ busca: String(numeroOS ?? "") }}>
+                              <FileText className="h-4 w-4" /> Ver OS
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            disabled={criarOS.isPending}
+                            onClick={() => criarOS.mutate(a.id)}
+                          >
+                            <FileText className="h-4 w-4" /> Gerar OS
+                          </Button>
+                        )}
+
                         <Button variant="outline" onClick={() => abrirEdicao(a)}>
                           Editar / reagendar
                         </Button>
