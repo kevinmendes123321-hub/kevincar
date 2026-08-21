@@ -320,6 +320,7 @@ export type Database = {
           desconto: number
           descricao: string
           id: string
+          link_ativo: boolean
           numero: number | null
           observacoes: string | null
           organization_id: string
@@ -327,6 +328,7 @@ export type Database = {
           placa: string | null
           servico: string | null
           status: string
+          token_publico: string
           updated_at: string
           usou_scanner: boolean
           valor: number
@@ -344,6 +346,7 @@ export type Database = {
           desconto?: number
           descricao: string
           id?: string
+          link_ativo?: boolean
           numero?: number | null
           observacoes?: string | null
           organization_id?: string
@@ -351,6 +354,7 @@ export type Database = {
           placa?: string | null
           servico?: string | null
           status?: string
+          token_publico?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number
@@ -368,6 +372,7 @@ export type Database = {
           desconto?: number
           descricao?: string
           id?: string
+          link_ativo?: boolean
           numero?: number | null
           observacoes?: string | null
           organization_id?: string
@@ -375,6 +380,7 @@ export type Database = {
           placa?: string | null
           servico?: string | null
           status?: string
+          token_publico?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number
@@ -488,6 +494,63 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      os_anexos: {
+        Row: {
+          created_at: string
+          etapa: string
+          id: string
+          lancamento_id: string
+          legenda: string | null
+          mime_type: string
+          organization_id: string
+          storage_path: string
+          tamanho_bytes: number | null
+          tipo_midia: string
+          visivel_cliente: boolean
+        }
+        Insert: {
+          created_at?: string
+          etapa?: string
+          id?: string
+          lancamento_id: string
+          legenda?: string | null
+          mime_type?: string
+          organization_id?: string
+          storage_path: string
+          tamanho_bytes?: number | null
+          tipo_midia?: string
+          visivel_cliente?: boolean
+        }
+        Update: {
+          created_at?: string
+          etapa?: string
+          id?: string
+          lancamento_id?: string
+          legenda?: string | null
+          mime_type?: string
+          organization_id?: string
+          storage_path?: string
+          tamanho_bytes?: number | null
+          tipo_midia?: string
+          visivel_cliente?: boolean
+        }
+        Relationships: [
+          {
+            foreignKeyName: "os_anexos_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_anexos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       plan_features: {
         Row: {
