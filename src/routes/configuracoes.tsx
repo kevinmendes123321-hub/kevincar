@@ -197,6 +197,10 @@ function ConfiguracoesPage() {
         </CardContent>
       </Card>
 
+      <MetaMensalCard />
+
+
+
       <Button onClick={enviar} disabled={salvando}>
         {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         Salvar configurações
