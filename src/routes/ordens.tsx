@@ -123,14 +123,24 @@ type LancamentoRow = {
 };
 
 
-type ItemForm = { key: string; servico_id: string | null; nome: string; valor: string };
+type ItemForm = {
+  key: string;
+  servico_id: string | null;
+  nome: string;
+  valor: string;
+  salvarNoCatalogo: boolean;
+};
 
 const novoItem = (): ItemForm => ({
   key: Math.random().toString(36).slice(2),
   servico_id: null,
   nome: "",
   valor: "",
+  salvarNoCatalogo: false,
 });
+
+const chaveServico = (nome: string) => nome.trim().toLowerCase().replace(/\s+/g, " ");
+
 
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
@@ -207,7 +217,13 @@ function ServicosPage() {
       pago: l.pago,
     });
     setItens([
-      { key: "atual", servico_id: null, nome: l.servico ?? "", valor: String(l.valor ?? "") },
+      {
+        key: "atual",
+        servico_id: null,
+        nome: l.servico ?? "",
+        valor: String(l.valor ?? ""),
+        salvarNoCatalogo: false,
+      },
     ]);
     setEditandoId(l.id);
     setVeiculoId(l.veiculo_id ?? null);
@@ -228,9 +244,11 @@ function ServicosPage() {
           servico_id: i.servico_id,
           nome: i.nome,
           valor: String(i.valor),
+          salvarNoCatalogo: false,
         })),
       );
     }
+
   }
 
   async function preencherPorPlaca(placaBruta: string, avisar = true) {
@@ -388,6 +406,30 @@ function ServicosPage() {
       }
 
       const usados = itens.filter((i) => i.nome.trim());
+
+      // Salva no catálogo da oficina os serviços digitados que o usuário marcou
+      let criouServicoCatalogo = false;
+      for (const item of usados) {
+        if (item.servico_id || !item.salvarNoCatalogo) continue;
+        const nome = item.nome.trim();
+        const existente = catalogo.find((s) => chaveServico(s.nome) === chaveServico(nome));
+        if (existente) {
+          item.servico_id = existente.id;
+          continue;
+        }
+        const { data: criado, error: erroCatalogo } = await supabase
+          .from("servicos_catalogo")
+          .insert({ nome, valor_padrao: num(item.valor) })
+          .select("id")
+          .single();
+        if (erroCatalogo) throw erroCatalogo;
+        item.servico_id = criado?.id ?? null;
+        criouServicoCatalogo = true;
+      }
+      if (criouServicoCatalogo) {
+        queryClient.invalidateQueries({ queryKey: ["servicos-catalogo"] });
+      }
+
       const payload = {
         data: form.data,
         descricao,
@@ -743,44 +785,54 @@ function ServicosPage() {
                       )}
                     </div>
 
-                    <Select
-                      value={item.servico_id ?? "livre"}
-                      onValueChange={(v) =>
-                        setItens((l) =>
-                          l.map((x) => {
-                            if (x.key !== item.key) return x;
-                            if (v === "livre") return { ...x, servico_id: null };
-                            const s = catalogo.find((c) => c.id === v);
-                            return {
-                              ...x,
-                              servico_id: v,
-                              nome: s?.nome ?? x.nome,
-                              valor:
-                                s && Number(s.valor_padrao) > 0
-                                  ? String(s.valor_padrao)
-                                  : x.valor,
-                            };
-                          }),
-                        )
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o serviço" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {catalogo.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.nome}
-                          </SelectItem>
-                        ))}
-                        <SelectItem value="livre">Outro (digitar)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {catalogo.length > 0 ? (
+                      <Select
+                        value={item.servico_id ?? "livre"}
+                        onValueChange={(v) =>
+                          setItens((l) =>
+                            l.map((x) => {
+                              if (x.key !== item.key) return x;
+                              if (v === "livre")
+                                return { ...x, servico_id: null };
+                              const s = catalogo.find((c) => c.id === v);
+                              return {
+                                ...x,
+                                servico_id: v,
+                                salvarNoCatalogo: false,
+                                nome: s?.nome ?? x.nome,
+                                valor:
+                                  s && Number(s.valor_padrao) > 0
+                                    ? String(s.valor_padrao)
+                                    : x.valor,
+                              };
+                            }),
+                          )
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecionar serviço cadastrado" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {catalogo.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.nome}
+                            </SelectItem>
+                          ))}
+                          <SelectItem value="livre">+ Digitar outro serviço</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Você ainda não tem serviços cadastrados. Escreva qualquer serviço
+                        abaixo e, se quiser, salve no seu catálogo.
+                      </p>
+                    )}
 
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
-                        placeholder="Descrição do serviço"
+                        placeholder="Nome do serviço"
                         value={item.nome}
+
                         onChange={(e) =>
                           setItens((l) =>
                             l.map((x) =>
@@ -802,7 +854,30 @@ function ServicosPage() {
                         }
                       />
                     </div>
+
+                    {!item.servico_id &&
+                      item.nome.trim().length > 1 &&
+                      !catalogo.some(
+                        (s) => chaveServico(s.nome) === chaveServico(item.nome),
+                      ) && (
+                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <Checkbox
+                            checked={item.salvarNoCatalogo}
+                            onCheckedChange={(v) =>
+                              setItens((l) =>
+                                l.map((x) =>
+                                  x.key === item.key
+                                    ? { ...x, salvarNoCatalogo: v === true }
+                                    : x,
+                                ),
+                              )
+                            }
+                          />
+                          Salvar este serviço no meu catálogo
+                        </label>
+                      )}
                   </div>
+
                 ))}
               </div>
 
