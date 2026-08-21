@@ -128,7 +128,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div className="min-w-0 leading-tight">
               <p className="truncate text-sm font-bold tracking-tight">{nomeOficina}</p>
-              <p className="truncate text-xs text-sidebar-foreground/60">{rotulo}</p>
+              <p className="truncate text-xs text-sidebar-foreground/70">{rotulo}</p>
             </div>
           )}
         </div>
