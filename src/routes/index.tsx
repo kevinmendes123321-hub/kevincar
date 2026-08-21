@@ -20,6 +20,7 @@ import {
   Check,
   RotateCcw,
   Sun,
+  MoreHorizontal,
 } from "lucide-react";
 import {
   format,
@@ -45,6 +46,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { supabase } from "@/integrations/supabase/client";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import {
@@ -626,7 +633,7 @@ function Dashboard() {
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem onSelect={(e) => { e.preventDefault(); abrirCalendario(); }}>
+                    <DropdownMenuItem onSelect={(e: Event) => { e.preventDefault(); abrirCalendario(); }}>
                       <CalendarIcon className="mr-2 h-4 w-4" />
                       Período · {labelFiltro}
                     </DropdownMenuItem>
