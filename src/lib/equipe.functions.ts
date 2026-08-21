@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { exigirRecurso } from "@/lib/plano.server";
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
 
