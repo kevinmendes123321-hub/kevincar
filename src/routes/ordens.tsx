@@ -22,12 +22,28 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown } from "lucide-react";
 
 
 import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
 import { numeroOS } from "@/components/historico-cliente";
 import { PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
+import { OsDocumento, type DadosDocumento, type TipoDocumento } from "@/components/os-documento";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  OS_STATUS_SELECIONAVEIS,
+  STATUS_ORCAMENTO,
+  STATUS_PADRAO,
+  statusLabel,
+} from "@/lib/os-status";
+import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
