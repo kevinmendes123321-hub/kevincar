@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import logoAsset from "@/assets/kevincar.png.asset.json";
 import { Button } from "@/components/ui/button";
+import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
