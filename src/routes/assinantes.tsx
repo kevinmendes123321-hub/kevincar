@@ -115,7 +115,9 @@ type Assinante = {
   telefone: string | null;
   email: string | null;
   created_at: string;
+  arquivada_em: string | null;
   usuarios: number;
+
   assinatura: {
     plano: Plano;
     status: StatusAssinatura;
