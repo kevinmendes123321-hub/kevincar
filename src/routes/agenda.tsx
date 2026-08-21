@@ -341,7 +341,7 @@ function AgendaPage() {
       const checagem = dentroDoExpediente(expediente, diaSemana, dados.hora, minutos);
       if (!checagem.ok) throw new Error(checagem.mensagem ?? "Fora do expediente");
 
-      const { error } = await supabase.rpc("agendar_horario", {
+      const { data: idNovo, error } = await supabase.rpc("agendar_horario", {
         _inicio: montarInstante(dados.dia, dados.hora),
         _fim: montarInstante(dados.dia, somarMinutos(dados.hora, minutos)),
         _id: dados.id,
@@ -354,6 +354,17 @@ function AgendaPage() {
         _observacao: dados.observacao.trim() || null,
       } as never);
       if (error) throw new Error(error.message);
+
+      // Sinal padrão da empresa é aplicado apenas em agendamentos novos.
+      if (!dados.id && configAgenda?.sinal_padrao && idNovo) {
+        await supabase
+          .from("agendamentos")
+          .update({
+            sinal_solicitado: true,
+            sinal_valor: configAgenda.sinal_valor_padrao,
+          })
+          .eq("id", idNovo as unknown as string);
+      }
     },
     onSuccess: (_d, dados) => {
       toast.success(dados.id ? "Agendamento atualizado" : "Agendamento criado");
@@ -362,6 +373,35 @@ function AgendaPage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  const criarOS = useMutation({
+    mutationFn: async (id: string) => {
+      const { data, error } = await supabase.rpc("criar_os_do_agendamento", {
+        _agendamento_id: id,
+      } as never);
+      if (error) throw new Error(error.message);
+      return data as unknown as string;
+    },
+    onSuccess: () => {
+      toast.success("Ordem de serviço criada a partir do agendamento.");
+      qc.invalidateQueries({ queryKey: ["agendamentos"] });
+      qc.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const marcarSinal = useMutation({
+    mutationFn: async ({ id, pago }: { id: string; pago: boolean }) => {
+      const { error } = await supabase
+        .from("agendamentos")
+        .update({ sinal_status: pago ? "pago" : "pendente" })
+        .eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["agendamentos"] }),
+    onError: (e: Error) => toast.error(e.message),
+  });
+
 
   const mudarStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: AgendaStatus }) => {
