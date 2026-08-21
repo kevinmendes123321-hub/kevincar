@@ -19,6 +19,16 @@ import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
 import { funcoesSugeridas, rotuloEquipe, rotuloPapel } from "@/lib/equipe";
 import { listarMembrosOrg, type MembroOrg } from "@/lib/equipe.functions";
+import { DarAcessoDialog, type DarAcessoDados } from "@/components/dar-acesso-dialog";
+import {
+  cancelarConvite,
+  convidarFuncionario,
+  definirAcessoMembro,
+  listarAcessos,
+  removerAcesso,
+  reenviarConvite,
+  type PainelAcessos,
+} from "@/lib/convites.functions";
 import { STATUS_RECEITA } from "@/lib/financeiro";
 
 export const Route = createFileRoute("/mecanicos")({
@@ -53,6 +63,8 @@ function EquipePage() {
   const [mostrarInativos, setMostrarInativos] = useState(false);
   const [aberto, setAberto] = useState(false);
   const [editando, setEditando] = useState<FuncionarioRow | null>(null);
+  const [acessoAberto, setAcessoAberto] = useState(false);
+  const [acessoAlvo, setAcessoAlvo] = useState<FuncionarioRow | null>(null);
 
   const { data: funcionarios = [], isLoading } = useQuery({
     queryKey: ["funcionarios"],
@@ -74,6 +86,74 @@ function EquipePage() {
     enabled: podeGerenciar,
     retry: false,
   });
+
+  const carregarAcessos = useServerFn(listarAcessos);
+  const { data: painel } = useQuery({
+    queryKey: ["painel-acessos"],
+    queryFn: () => carregarAcessos() as Promise<PainelAcessos>,
+    enabled: podeGerenciar,
+    retry: false,
+  });
+
+  const limite = painel?.limite ?? 1;
+  const ocupacao = painel?.ocupacao ?? 0;
+  const acimaDoLimite = painel?.acima_do_limite ?? false;
+  const convites = painel?.convites ?? [];
+
+  const atualizarAcessos = () => {
+    void qc.invalidateQueries({ queryKey: ["painel-acessos"] });
+    void qc.invalidateQueries({ queryKey: ["membros-org"] });
+    void qc.invalidateQueries({ queryKey: ["funcionarios"] });
+  };
+
+  const convidar = useMutation({
+    mutationFn: (dados: DarAcessoDados) => convidarFn({ data: dados }),
+    onSuccess: () => {
+      toast.success("Convite enviado por e-mail.");
+      setAcessoAberto(false);
+      setAcessoAlvo(null);
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const convidarFn = useServerFn(convidarFuncionario);
+
+  const alternarAcesso = useMutation({
+    mutationFn: (v: { user_id: string; ativo: boolean }) => definirAcessoFn({ data: v }),
+    onSuccess: () => {
+      toast.success("Acesso atualizado.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const definirAcessoFn = useServerFn(definirAcessoMembro);
+
+  const removerAcessoMut = useMutation({
+    mutationFn: (user_id: string) => removerAcessoFn({ data: { user_id } }),
+    onSuccess: () => {
+      toast.success("Acesso removido. O funcionário e as OS foram preservados.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const removerAcessoFn = useServerFn(removerAcesso);
+
+  const reenviar = useMutation({
+    mutationFn: (convite_id: string) => reenviarFn({ data: { convite_id } }),
+    onSuccess: () => toast.success("Convite reenviado."),
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const reenviarFn = useServerFn(reenviarConvite);
+
+  const cancelar = useMutation({
+    mutationFn: (convite_id: string) => cancelarFn({ data: { convite_id } }),
+    onSuccess: () => {
+      toast.success("Convite cancelado.");
+      atualizarAcessos();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const cancelarFn = useServerFn(cancelarConvite);
 
   const { data: osPorResponsavel = new Map<string, { qtd: number; total: number }>() } = useQuery({
     queryKey: ["os-por-responsavel"],
@@ -178,17 +258,108 @@ function EquipePage() {
           </p>
         </div>
         {podeGerenciar && (
-          <Button
-            onClick={() => {
-              setEditando(null);
-              setAberto(true);
-            }}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Novo {rotulos.singular.toLowerCase()}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAcessoAlvo(null);
+                setAcessoAberto(true);
+              }}
+            >
+              <ShieldCheck className="mr-2 h-4 w-4" />
+              Novo com acesso
+            </Button>
+            <Button
+              onClick={() => {
+                setEditando(null);
+                setAberto(true);
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Novo {rotulos.singular.toLowerCase()}
+            </Button>
+          </div>
         )}
       </div>
+
+      {podeGerenciar && painel && (
+        <Card className={acimaDoLimite ? "border-destructive" : ""}>
+          <CardContent className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">
+                Acessos ao sistema: {ocupacao} de {limite} do plano
+              </p>
+              <Badge variant={acimaDoLimite ? "destructive" : "secondary"}>
+                {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
+              </Badge>
+            </div>
+            {acimaDoLimite && (
+              <p className="text-xs text-destructive">
+                Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
+                escolha quais acessos permanecem ativos ou faça upgrade do plano.
+              </p>
+            )}
+            <div className="space-y-2">
+              {painel.membros.map((m) => (
+                <div
+                  key={m.user_id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate">{m.email ?? m.user_id.slice(0, 8)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {rotuloPapel(m.role)} · {m.ativo ? "Ativo" : "Suspenso"}
+                    </p>
+                  </div>
+                  {m.role !== "owner" && (
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant={m.ativo ? "ghost" : "secondary"}
+                        disabled={alternarAcesso.isPending}
+                        onClick={() =>
+                          alternarAcesso.mutate({ user_id: m.user_id, ativo: !m.ativo })
+                        }
+                      >
+                        {m.ativo ? "Suspender" : "Reativar"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={removerAcessoMut.isPending}
+                        onClick={() => removerAcessoMut.mutate(m.user_id)}
+                      >
+                        Remover acesso
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {convites.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate">{c.email}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Convite pendente · {rotuloPapel(c.role)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" onClick={() => reenviar.mutate(c.id)}>
+                      Reenviar
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => cancelar.mutate(c.id)}>
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
@@ -205,6 +376,7 @@ function EquipePage() {
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
       </div>
+
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
@@ -279,6 +451,18 @@ function EquipePage() {
                       >
                         {f.ativo ? "Inativar" : "Reativar"}
                       </Button>
+                      {!f.user_id && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            setAcessoAlvo(f);
+                            setAcessoAberto(true);
+                          }}
+                        >
+                          <ShieldCheck className="mr-1 h-3 w-3" /> Dar acesso
+                        </Button>
+                      )}
                     </div>
                   )}
                 </CardContent>
@@ -301,6 +485,29 @@ function EquipePage() {
         membrosJaVinculados={vinculados}
         salvando={salvar.isPending}
         onSalvar={(dados) => salvar.mutate(dados)}
+      />
+
+      <DarAcessoDialog
+        aberto={acessoAberto}
+        onOpenChange={(v) => {
+          setAcessoAberto(v);
+          if (!v) setAcessoAlvo(null);
+        }}
+        funcionario={
+          acessoAlvo
+            ? {
+                id: acessoAlvo.id,
+                nome: acessoAlvo.nome,
+                email: acessoAlvo.email,
+                funcao: acessoAlvo.funcao,
+              }
+            : null
+        }
+        funcoes={funcoes}
+        enviando={convidar.isPending}
+        limite={limite}
+        ocupacao={ocupacao}
+        onEnviar={(dados) => convidar.mutate(dados)}
       />
     </div>
   );

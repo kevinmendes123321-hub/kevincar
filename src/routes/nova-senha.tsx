@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { marcarConviteAceito } from "@/lib/convites.functions";
 
 export const Route = createFileRoute("/nova-senha")({
   head: () => ({
@@ -30,6 +32,7 @@ export const Route = createFileRoute("/nova-senha")({
 
 function NovaSenha() {
   const router = useRouter();
+  const aceitarConvite = useServerFn(marcarConviteAceito);
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [ver, setVer] = useState(false);
@@ -43,11 +46,17 @@ function NovaSenha() {
     if (senha !== confirmar) return setErro("As senhas não conferem.");
     setCarregando(true);
     const { error } = await supabase.auth.updateUser({ password: senha });
-    setCarregando(false);
     if (error) {
+      setCarregando(false);
       setErro("Link expirado ou inválido. Peça um novo link de recuperação.");
       return;
     }
+    try {
+      await aceitarConvite();
+    } catch {
+      // convite pode não existir (recuperação de senha comum) — segue o fluxo
+    }
+    setCarregando(false);
     toast.success("Senha redefinida com sucesso.");
     await router.navigate({ to: "/" });
   }
