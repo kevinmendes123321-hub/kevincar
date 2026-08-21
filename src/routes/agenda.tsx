@@ -474,6 +474,33 @@ function AgendaPage() {
     }).length;
   }, [agendamentos, formBloqueio]);
 
+  const linkConfirmacao = (a: Agendamento) =>
+    typeof window === "undefined" ? "" : `${window.location.origin}/confirmar/${a.token_publico}`;
+
+  function abrirWhatsapp(a: Agendamento, tipo: (typeof MENSAGENS_AGENDA)[number]["tipo"]) {
+    const cliente = a.cliente_id ? clientes.find((c) => c.id === a.cliente_id) : undefined;
+    const texto = mensagemAgenda(tipo, {
+      empresa: org?.nome ?? "nossa equipe",
+      cliente: cliente?.nome ?? null,
+      titulo: descrever(a).titulo,
+      item: a.veiculo_id ? (nomeItem.get(a.veiculo_id) ?? null) : null,
+      inicio: a.inicio,
+      link: tipo === "cancelado" ? null : linkConfirmacao(a),
+      sinalValor: Number(a.sinal_valor),
+    });
+    window.open(linkWhatsapp(cliente?.telefone, texto), "_blank", "noopener");
+  }
+
+  async function copiarLink(a: Agendamento) {
+    try {
+      await navigator.clipboard.writeText(linkConfirmacao(a));
+      toast.success("Link de confirmação copiado.");
+    } catch {
+      toast.error("Não foi possível copiar o link.");
+    }
+  }
+
+
   function abrirNovo(horaSugerida?: string) {
     setForm({ ...formVazio(dia), hora: horaSugerida ?? livresDoDia(dia) });
     setAberto(true);
