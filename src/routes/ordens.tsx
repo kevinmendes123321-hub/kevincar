@@ -256,6 +256,8 @@ function ServicosPage() {
   const [motivoRecusa, setMotivoRecusa] = useState("");
 
   const { data: catalogo = [] } = useServicosCatalogo();
+  const { data: produtosEstoque = [] } = useProdutos(true);
+  const reconciliar = useServerFn(reconciliarEstoqueOS);
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
   const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
@@ -644,7 +646,7 @@ function ServicosPage() {
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
-      await reconciliar({ data: { lancamentoId: id, forcarEstorno: true } });
+      await reconciliar({ data: { lancamentoId: id, forcarZero: true } });
       const { error } = await supabase.from("lancamentos").delete().eq("id", id);
       if (error) throw error;
     },
