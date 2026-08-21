@@ -33,11 +33,11 @@ export function aplicarTema(tema: Tema) {
 }
 
 /** Script inline aplicado antes da hidratação para evitar piscar. */
-export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||"sistema";var d=v==="escuro"||(v!=="claro"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",d);}catch(e){}})();`;
+export const TEMA_INLINE_SCRIPT = `(function(){try{var k=${JSON.stringify(TEMA_STORAGE_KEY)};var v=localStorage.getItem(k)||localStorage.getItem("kevincar:tema")||${JSON.stringify(TEMA_PADRAO)};var d=v==="escuro"||(v==="sistema"&&window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches);document.body.classList.toggle("dark",d);}catch(e){document.body.classList.add("dark");}})();`;
 
 export function useTema() {
-  const [tema, setTemaState] = useState<Tema>("sistema");
-  const [escuro, setEscuro] = useState(false);
+  const [tema, setTemaState] = useState<Tema>(TEMA_PADRAO);
+  const [escuro, setEscuro] = useState(TEMA_PADRAO === "escuro");
 
   const sincronizar = useCallback((t: Tema) => {
     aplicarTema(t);
