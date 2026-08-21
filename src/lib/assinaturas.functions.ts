@@ -58,6 +58,11 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
 
     let assinatura: any = null;
     if (membro?.organization_id) {
+      // Sem pg_cron: a carência de 3 dias é aplicada na leitura, antes de decidir
+      // qualquer bloqueio. A função é SECURITY DEFINER e só afeta a própria empresa.
+      await ctx.supabase.rpc("sincronizar_vencimento_assinatura", {
+        _org: membro.organization_id,
+      });
       const { data } = await ctx.supabase
         .from("subscriptions")
         .select("*")
@@ -65,6 +70,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
         .maybeSingle();
       assinatura = data ?? null;
     }
+
 
     let permissoes: string[] = [];
     if (membro?.role) {
