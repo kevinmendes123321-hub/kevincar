@@ -516,7 +516,7 @@ function Dashboard() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <PageHeader
         title="Dashboard"
         subtitle={
@@ -619,17 +619,20 @@ function Dashboard() {
               </Button>
             )}
 
-            <Button
-              variant="warning"
-              onClick={() => toast.info("Notificações por WhatsApp em breve")}
-            >
-              <Bell /> Avisar prontos
-            </Button>
-            <Button asChild>
-              <Link to="/ordens">
-                <Plus /> Nova ordem
-              </Link>
-            </Button>
+            <div className="flex w-full flex-1 flex-wrap gap-2 sm:w-auto">
+              <Button
+                variant="warning"
+                className="flex-1 min-w-[140px]"
+                onClick={() => toast.info("Notificações por WhatsApp em breve")}
+              >
+                <Bell /> Avisar prontos
+              </Button>
+              <Button asChild className="flex-1 min-w-[140px]">
+                <Link to="/ordens">
+                  <Plus /> Nova ordem
+                </Link>
+              </Button>
+            </div>
           </>
         }
       />
