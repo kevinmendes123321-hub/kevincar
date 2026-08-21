@@ -204,6 +204,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "agendamentos_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "os_operacional"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "agendamentos_organization_id_fkey"
             columns: ["organization_id"]
             isOneToOne: false
@@ -661,10 +668,24 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "estoque_movimentacoes_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "os_operacional"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "estoque_movimentacoes_lancamento_item_id_fkey"
             columns: ["lancamento_item_id"]
             isOneToOne: false
             referencedRelation: "lancamento_itens"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "estoque_movimentacoes_lancamento_item_id_fkey"
+            columns: ["lancamento_item_id"]
+            isOneToOne: false
+            referencedRelation: "os_itens_operacional"
             referencedColumns: ["id"]
           },
           {
@@ -817,6 +838,13 @@ export type Database = {
             columns: ["lancamento_id"]
             isOneToOne: false
             referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "os_operacional"
             referencedColumns: ["id"]
           },
           {
@@ -1096,6 +1124,13 @@ export type Database = {
             columns: ["lancamento_id"]
             isOneToOne: false
             referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "os_anexos_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "os_operacional"
             referencedColumns: ["id"]
           },
           {
@@ -1579,7 +1614,182 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      os_itens_operacional: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          lancamento_id: string | null
+          nome: string | null
+          organization_id: string | null
+          produto_id: string | null
+          quantidade: number | null
+          servico_id: string | null
+          tipo: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          lancamento_id?: string | null
+          nome?: string | null
+          organization_id?: string | null
+          produto_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          tipo?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          lancamento_id?: string | null
+          nome?: string | null
+          organization_id?: string | null
+          produto_id?: string | null
+          quantidade?: number | null
+          servico_id?: string | null
+          tipo?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamento_itens_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "lancamentos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_lancamento_id_fkey"
+            columns: ["lancamento_id"]
+            isOneToOne: false
+            referencedRelation: "os_operacional"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_servico_id_fkey"
+            columns: ["servico_id"]
+            isOneToOne: false
+            referencedRelation: "servicos_catalogo"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      os_operacional: {
+        Row: {
+          aprovacao_em: string | null
+          aprovacao_motivo: string | null
+          aprovacao_status: string | null
+          cliente_id: string | null
+          created_at: string | null
+          data: string | null
+          descricao: string | null
+          id: string | null
+          link_ativo: boolean | null
+          numero: number | null
+          observacoes: string | null
+          organization_id: string | null
+          pago: boolean | null
+          placa: string | null
+          responsavel_id: string | null
+          servico: string | null
+          status: string | null
+          token_publico: string | null
+          updated_at: string | null
+          usou_scanner: boolean | null
+          veiculo: string | null
+          veiculo_id: string | null
+        }
+        Insert: {
+          aprovacao_em?: string | null
+          aprovacao_motivo?: string | null
+          aprovacao_status?: string | null
+          cliente_id?: string | null
+          created_at?: string | null
+          data?: string | null
+          descricao?: string | null
+          id?: string | null
+          link_ativo?: boolean | null
+          numero?: number | null
+          observacoes?: string | null
+          organization_id?: string | null
+          pago?: boolean | null
+          placa?: string | null
+          responsavel_id?: string | null
+          servico?: string | null
+          status?: string | null
+          token_publico?: string | null
+          updated_at?: string | null
+          usou_scanner?: boolean | null
+          veiculo?: string | null
+          veiculo_id?: string | null
+        }
+        Update: {
+          aprovacao_em?: string | null
+          aprovacao_motivo?: string | null
+          aprovacao_status?: string | null
+          cliente_id?: string | null
+          created_at?: string | null
+          data?: string | null
+          descricao?: string | null
+          id?: string | null
+          link_ativo?: boolean | null
+          numero?: number | null
+          observacoes?: string | null
+          organization_id?: string | null
+          pago?: boolean | null
+          placa?: string | null
+          responsavel_id?: string | null
+          servico?: string | null
+          status?: string | null
+          token_publico?: string | null
+          updated_at?: string | null
+          usou_scanner?: boolean | null
+          veiculo?: string | null
+          veiculo_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lancamentos_cliente_id_fkey"
+            columns: ["cliente_id"]
+            isOneToOne: false
+            referencedRelation: "clientes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_responsavel_id_fkey"
+            columns: ["responsavel_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamentos_veiculo_id_fkey"
+            columns: ["veiculo_id"]
+            isOneToOne: false
+            referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       agendamentos_no_periodo: {
