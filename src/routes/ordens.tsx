@@ -353,6 +353,24 @@ function ServicosPage() {
     },
   });
 
+  const { data: clientes = [], refetch: recarregarClientes } = useQuery({
+    queryKey: ["clientes"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("clientes")
+        .select("id, nome, telefone, email, cidade, observacoes, ativo")
+        .order("nome", { ascending: true });
+      if (error) throw error;
+      return (data ?? []) as (ClienteBasico & { ativo: boolean })[];
+    },
+  });
+
+  const nomesClientes = useMemo(
+    () => new Map(clientes.map((c) => [c.id, c.nome])),
+    [clientes],
+  );
+
+
   const criar = useMutation({
     mutationFn: async () => {
       const placa = normalizarPlaca(form.placa);
