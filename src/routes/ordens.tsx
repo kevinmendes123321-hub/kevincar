@@ -1194,7 +1194,7 @@ function ServicosPage() {
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
                       Nenhum lançamento encontrado.
                     </TableCell>
 
