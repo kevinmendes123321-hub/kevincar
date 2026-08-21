@@ -13,7 +13,27 @@ export const MARCA = {
   storagePrefix: "gestorpro:",
   /** prefixo dos caches do PWA */
   cachePrefix: "gestorpro-",
+  /**
+   * Domínio público oficial. ÚNICO lugar a alterar quando o domínio
+   * definitivo do Gestor Pro for configurado (sem barra no final).
+   */
+  siteUrl: "https://kevincar.lovable.app",
+  /**
+   * WhatsApp oficial de SUPORTE DA PLATAFORMA (somente dígitos, com DDI).
+   * Nunca usar o telefone de uma organização cliente.
+   * Valor temporário até o número oficial ser definido.
+   */
+  whatsappSuporte: "5500000000000",
 } as const;
+
+/** Link de WhatsApp do suporte da plataforma, com mensagem pronta. */
+export const linkSuporte = (mensagem = `Olá! Preciso de ajuda com o ${MARCA.nome}.`) =>
+  `https://wa.me/${MARCA.whatsappSuporte}?text=${encodeURIComponent(mensagem)}`;
+
+/** URL absoluta do site público a partir de um caminho. */
+export const urlSite = (caminho = "/") =>
+  `${MARCA.siteUrl}${caminho === "/" ? "" : caminho.startsWith("/") ? caminho : `/${caminho}`}`;
+
 
 /** prefixos antigos, mantidos apenas para migração/limpeza segura */
 export const PREFIXOS_ANTIGOS = {
