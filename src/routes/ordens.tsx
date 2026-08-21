@@ -244,11 +244,13 @@ function ServicosPage() {
       .maybeSingle();
     setBuscandoPlaca(false);
     if (!v) {
-      if (avisar) toast.info("Veículo não cadastrado. Preencha os dados abaixo.");
+      if (avisar) toast.info("Item não cadastrado. Preencha os dados abaixo.");
       return;
     }
+    setVeiculoId(v.id);
     setForm((f) => ({
       ...f,
+
       placa,
       marca: v.marca ?? "",
       modelo: v.modelo ?? "",
