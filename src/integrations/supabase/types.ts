@@ -702,6 +702,13 @@ export type Database = {
             referencedRelation: "produtos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "estoque_movimentacoes_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_operacional"
+            referencedColumns: ["id"]
+          },
         ]
       }
       expediente: {
@@ -859,6 +866,13 @@ export type Database = {
             columns: ["produto_id"]
             isOneToOne: false
             referencedRelation: "produtos"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "lancamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_operacional"
             referencedColumns: ["id"]
           },
           {
@@ -1678,6 +1692,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "lancamento_itens_produto_id_fkey"
+            columns: ["produto_id"]
+            isOneToOne: false
+            referencedRelation: "produtos_operacional"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "lancamento_itens_servico_id_fkey"
             columns: ["servico_id"]
             isOneToOne: false
@@ -1786,6 +1807,56 @@ export type Database = {
             columns: ["veiculo_id"]
             isOneToOne: false
             referencedRelation: "veiculos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      produtos_operacional: {
+        Row: {
+          ativo: boolean | null
+          categoria: string | null
+          created_at: string | null
+          estoque_minimo: number | null
+          id: string | null
+          nome: string | null
+          observacao: string | null
+          organization_id: string | null
+          quantidade: number | null
+          sku: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          ativo?: boolean | null
+          categoria?: string | null
+          created_at?: string | null
+          estoque_minimo?: number | null
+          id?: string | null
+          nome?: string | null
+          observacao?: string | null
+          organization_id?: string | null
+          quantidade?: number | null
+          sku?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          ativo?: boolean | null
+          categoria?: string | null
+          created_at?: string | null
+          estoque_minimo?: number | null
+          id?: string | null
+          nome?: string | null
+          observacao?: string | null
+          organization_id?: string | null
+          quantidade?: number | null
+          sku?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "produtos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
         ]
