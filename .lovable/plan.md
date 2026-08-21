@@ -42,7 +42,7 @@ Criados:
 
 ## Risco para os dados existentes
 
-Todas as colunas entram com `DEFAULT` e sem reescrever dados: as 153 OS atuais recebem `status = 'finalizado'` e todos os itens atuais viram `tipo = 'servico'` com custo 0 — exatamente o comportamento de hoje. Nada é apagado, renumerado ou migrado; `numero`, `pago`, `desconto`, scanner e vínculos permanecem iguais.
+Todas as colunas entram com `DEFAULT` e sem reescrever dados. As 153 OS históricas recebem o status neutro `concluido` — nenhuma tentativa de inferir se foram orçamento, em serviço ou canceladas — e os itens atuais viram `tipo = 'servico'` com custo 0, exatamente o comportamento de hoje. Nada é apagado, renumerado ou migrado; `numero`, `pago`, `desconto`, scanner e vínculos permanecem iguais.
 
 ## Testes
 
