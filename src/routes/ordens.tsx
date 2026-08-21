@@ -597,6 +597,102 @@ function ServicosPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const mudarStatus = useMutation({
+    mutationFn: async ({
+      id,
+      status,
+      aprovacao,
+      motivo,
+    }: {
+      id: string;
+      status: string;
+      aprovacao?: "aprovado" | "recusado";
+      motivo?: string | null;
+    }) => {
+      const payload: Record<string, unknown> = { status };
+      if (aprovacao) {
+        payload['aprovacao_status'] = aprovacao;
+        payload['aprovacao_em'] = new Date().toISOString();
+        payload['aprovacao_motivo'] = motivo ?? null;
+      }
+      const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Status atualizado");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const dadosCliente = useMemo(
+    () => new Map(clientes.map((c) => [c.id, c])),
+    [clientes],
+  );
+
+  async function abrirDocumento(item: Item, tipo: TipoDocumento) {
+    const row = lancamentos.find((l) => l.id === item.dbId);
+    if (!row) return;
+    const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
+    const { data: linhas } = await supabase
+      .from("lancamento_itens")
+      .select("nome, valor, quantidade, tipo")
+      .eq("lancamento_id", row.id)
+      .order("created_at");
+
+    const listaItens = (linhas ?? []).length
+      ? (linhas ?? []).map((i) => ({
+          nome: i.nome,
+          tipo: String(i.tipo ?? "servico"),
+          quantidade: Number(i.quantidade ?? 1),
+          valor: Number(i.valor),
+        }))
+      : [
+          {
+            nome: row.servico ?? row.descricao,
+            tipo: "servico",
+            quantidade: 1,
+            valor: Number(row.valor),
+          },
+        ];
+
+    setDocumento({
+      tipo,
+      dados: {
+        empresa: nomeEmpresa,
+        numero: numeroOS(row.numero),
+        data: format(new Date(`${row.data}T00:00:00`), "dd/MM/yyyy"),
+        status: row.status,
+        cliente: cliente?.nome ?? null,
+        telefone: cliente?.telefone ?? null,
+        item: row.veiculo ?? null,
+        placa: row.placa ?? null,
+        observacoes: row.observacoes ?? null,
+        itens: listaItens,
+        scanner: Number(row.valor_scanner ?? 0),
+        desconto: Number(row.desconto ?? 0),
+        total: Number(row.valor) + Number(row.valor_scanner ?? 0),
+        pago: row.pago,
+      },
+    });
+  }
+
+  function abrirWhatsapp(item: Item, tipo: Parameters<typeof mensagemOS>[0]) {
+    const row = lancamentos.find((l) => l.id === item.dbId);
+    if (!row) return;
+    const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
+    const texto = mensagemOS(tipo, {
+      empresa: nomeEmpresa,
+      numero: numeroOS(row.numero),
+      cliente: cliente?.nome ?? null,
+      item: row.veiculo ?? null,
+      placa: row.placa ?? null,
+      total: Number(row.valor) + Number(row.valor_scanner ?? 0),
+    });
+    window.open(linkWhatsapp(cliente?.telefone ?? null, texto), "_blank");
+  }
+
+
   const dados = useMemo<Item[]>(() => {
     const doBanco: Item[] = lancamentos.map((l) => {
       const [ano, m, d] = l.data.split("-");
