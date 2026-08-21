@@ -1,8 +1,6 @@
 import { MSG_RECURSO_BLOQUEADO } from "@/lib/planos";
 
-type SupabaseLike = {
-  rpc: (fn: any, args?: any) => Promise<{ data: any; error: any }>;
-};
+type SupabaseLike = { rpc: (fn: any, args?: any) => PromiseLike<{ data: any; error: any }> };
 
 /**
  * Gate de plano no servidor. Usa a função org_tem_recurso do banco, que já
