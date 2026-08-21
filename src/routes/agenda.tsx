@@ -198,6 +198,46 @@ function AgendaPage() {
   const { data: bloqueios = [] } = useBloqueiosPeriodo(periodo.de, periodo.ate);
   const { data: servicos = [] } = useServicosCatalogo();
   const { data: expediente = [] } = useExpediente();
+  const { data: configAgenda } = useAgendaConfig();
+
+  // Histórico de faltas por cliente (protege contra no-show recorrente).
+  const { data: faltas = new Map<string, number>() } = useQuery({
+    queryKey: ["agenda-faltas"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("agendamentos")
+        .select("cliente_id")
+        .eq("status", "nao_compareceu")
+        .not("cliente_id", "is", null);
+      if (error) throw error;
+      const mapa = new Map<string, number>();
+      for (const linha of (data ?? []) as { cliente_id: string }[]) {
+        mapa.set(linha.cliente_id, (mapa.get(linha.cliente_id) ?? 0) + 1);
+      }
+      return mapa;
+    },
+  });
+
+  // Números das OS já geradas a partir de agendamentos deste período.
+  const idsOS = useMemo(
+    () => agendamentos.map((a) => a.lancamento_id).filter(Boolean) as string[],
+    [agendamentos],
+  );
+  const { data: numerosOS = new Map<string, number>() } = useQuery({
+    queryKey: ["agenda-os", idsOS.join(",")],
+    enabled: idsOS.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("lancamentos")
+        .select("id, numero")
+        .in("id", idsOS);
+      if (error) throw error;
+      return new Map(
+        ((data ?? []) as { id: string; numero: number | null }[]).map((l) => [l.id, l.numero ?? 0]),
+      );
+    },
+  });
+
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes"],
