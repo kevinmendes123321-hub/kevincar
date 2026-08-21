@@ -477,16 +477,93 @@ export const acaoAssinatura = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-export const excluirAssinante = createServerFn({ method: "POST" })
+/**
+ * Arquiva (ou restaura) um assinante. Nada é apagado: a assinatura é cancelada,
+ * os acessos são suspensos e a organização sai da listagem padrão.
+ */
+export const arquivarAssinante = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator(parseOrgId)
+  .inputValidator(parseArquivar)
   .handler(async ({ data, context }) => {
     const ctx = context as unknown as Ctx;
-    await exigirAdminGeral(ctx);
-    const { error } = await ctx.supabase
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+
+    const { error: erroOrg } = await ctx.supabase
       .from("organizations")
-      .delete()
+      .update({ arquivada_em: data.arquivar ? new Date().toISOString() : null })
       .eq("id", data.organization_id);
-    if (error) throw new Error("Não foi possível excluir a oficina.");
+    if (erroOrg) throw new Error("Não foi possível arquivar o assinante.");
+
+    if (data.arquivar) {
+      await ctx.supabase
+        .from("subscriptions")
+        .update({ status: "cancelada" })
+        .eq("organization_id", data.organization_id);
+      await ctx.supabase
+        .from("organization_members")
+        .update({ ativo: false })
+        .eq("organization_id", data.organization_id)
+        .neq("role", "owner");
+    }
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: data.arquivar ? "arquivar" : "restaurar",
+      plano_anterior: atual?.plano ?? null,
+      plano_novo: atual?.plano ?? null,
+      status_anterior: atual?.status ?? null,
+      status_novo: data.arquivar ? "cancelada" : (atual?.status ?? null),
+      detalhes: data.arquivar
+        ? "Assinante arquivado: acesso bloqueado, nenhum dado apagado."
+        : "Assinante restaurado na listagem.",
+    });
+
     return { ok: true };
   });
+
+/** Registra um pagamento realmente recebido (base da receita do mês). */
+export const registrarPagamento = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parsePagamento)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const adminEmail = await exigirAdminGeral(ctx);
+
+    const { data: atual } = await ctx.supabase
+      .from("subscriptions")
+      .select("plano, status")
+      .eq("organization_id", data.organization_id)
+      .maybeSingle();
+
+    const competencia = `${data.data_pagamento.slice(0, 7)}-01`;
+    const { error } = await ctx.supabase.from("assinatura_pagamentos").insert({
+      organization_id: data.organization_id,
+      valor: data.valor,
+      data_pagamento: data.data_pagamento,
+      competencia,
+      plano: atual?.plano ?? null,
+      forma: data.forma || null,
+      observacao: data.observacao || null,
+      registrado_por: ctx.userId,
+    });
+    if (error) throw new Error("Não foi possível registrar o pagamento.");
+
+    await registrar(ctx, adminEmail, {
+      organization_id: data.organization_id,
+      acao: "pagamento",
+      plano_anterior: atual?.plano ?? null,
+      plano_novo: atual?.plano ?? null,
+      status_anterior: atual?.status ?? null,
+      status_novo: atual?.status ?? null,
+      detalhes: `Pagamento de R$ ${data.valor.toFixed(2)} em ${data.data_pagamento}.`,
+    });
+
+    return { ok: true };
+  });
+
