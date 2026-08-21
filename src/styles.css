@@ -71,6 +71,7 @@
 }
 
 :root {
+  color-scheme: light;
   --radius: 0.875rem;
   /* Paleta oficial Gestor Pro */
   --background: oklch(0.984 0.003 247.9); /* #F8FAFC */
