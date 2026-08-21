@@ -1137,8 +1137,20 @@ function ServicosPage() {
                       const servicoValor = item.valor - scanner;
                       return (
                       <TableRow key={item.id}>
+                        <TableCell className="font-mono text-xs text-muted-foreground">
+                          {numeroOS(item.numero)}
+                        </TableCell>
                         <TableCell className="text-muted-foreground">{item.data}</TableCell>
-                        <TableCell className="font-medium">{item.veiculo || item.descricao}</TableCell>
+                        <TableCell className="font-medium">
+                          {item.veiculo || item.descricao}
+                          {item.placa && (
+                            <span className="block text-xs text-muted-foreground">{item.placa}</span>
+                          )}
+                          {item.cliente && (
+                            <span className="block text-xs text-muted-foreground">{item.cliente}</span>
+                          )}
+                        </TableCell>
+
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
                         </TableCell>
