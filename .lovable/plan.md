@@ -30,10 +30,12 @@ Nada foi alterado. Análise feita sobre `/estoque`, `/ordens`, `lancamento_itens
 
 **`public.produtos`**
 `id`, `organization_id`, `nome`, `sku` (opcional), `categoria` (opcional), `quantidade` numeric default 0, `estoque_minimo` numeric default 0, `preco_custo` numeric default 0, `preco_venda` numeric default 0, `observacao`, `ativo` bool default true, `created_at`, `updated_at`.
-Índice único `(organization_id, lower(nome))` e, quando houver SKU, `(organization_id, lower(sku))`.
+**Nome não é único.** Produtos diferentes podem repetir nome (marcas, aplicações, variações). O único índice único é `(organization_id, lower(sku))` **parcial**, aplicado só quando o SKU está preenchido. Nome repetido gera apenas um aviso visual no cadastro, nunca bloqueio.
 
 **`public.estoque_movimentacoes`**
-`id`, `organization_id`, `produto_id` (FK, **ON DELETE RESTRICT** — histórico nunca é apagado junto com o produto), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (nullable), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
+`id`, `organization_id`, `produto_id` (FK, **ON DELETE RESTRICT** — histórico nunca é apagado junto com o produto), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (FK nullable, **ON DELETE SET NULL** — apenas informativo), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
+
+**Chave lógica do histórico: `lancamento_id` + `produto_id`.** A reconciliação e todas as consultas de histórico agrupam por esse par; `lancamento_item_id` é opcional e serve só para referência visual. Como salvar a OS apaga e recria `lancamento_itens`, o item pode desaparecer sem afetar nada: o saldo movimentado por aquela OS para aquele produto continua íntegro.
 
 **`public.lancamento_itens`**: nova coluna `produto_id uuid NULL REFERENCES public.produtos(id) ON DELETE RESTRICT`. Nula em todas as linhas antigas — peça manual continua válida.
 
