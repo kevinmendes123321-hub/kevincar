@@ -64,6 +64,7 @@ const dataBr = (iso: string) => {
 function VeiculosPage() {
   const { contexto, pode } = useAcesso();
   const podeFinanceiro = pode("financeiro.ver");
+  const brl = (v: number) => (podeFinanceiro ? brlBase(v) : "—");
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
 
   const [aberto, setAberto] = useState(false);

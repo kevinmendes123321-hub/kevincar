@@ -32,6 +32,7 @@ export function HistoricoCliente({
 }) {
   const { pode } = useAcesso();
   const podeFinanceiro = pode("financeiro.ver");
+  const brl = (v: number) => (podeFinanceiro ? brlBase(v) : "—");
   const { data: servicos = [], isLoading } = useQuery({
     queryKey: ["historico-cliente", cliente?.id, podeFinanceiro],
     enabled: Boolean(cliente),
