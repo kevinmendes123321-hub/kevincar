@@ -20,6 +20,8 @@ export const listarMembrosOrg = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const ctx = context as unknown as Ctx;
 
+    await exigirRecurso(ctx.supabase, "equipe");
+
     const { data: pode } = await ctx.supabase.rpc("has_permission", {
       _permission: "funcionarios.gerenciar",
       _user_id: ctx.userId,
