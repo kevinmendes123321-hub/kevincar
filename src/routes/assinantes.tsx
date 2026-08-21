@@ -177,12 +177,18 @@ function Painel() {
   const editar = useServerFn(editarAssinante);
   const executarAcao = useServerFn(acaoAssinatura);
   const detalhar = useServerFn(detalharAssinante);
+  const arquivar = useServerFn(arquivarAssinante);
+  const pagar = useServerFn(registrarPagamento);
+  const resumir = useServerFn(resumoAssinaturas);
 
   const [busca, setBusca] = useState("");
   const [filtroPlano, setFiltroPlano] = useState<"todos" | Plano>("todos");
   const [filtroStatus, setFiltroStatus] = useState<"todos" | StatusAssinatura>("todos");
+  const [verArquivados, setVerArquivados] = useState(false);
   const [novoAberto, setNovoAberto] = useState(false);
   const [detalheId, setDetalheId] = useState<string | null>(null);
+  const [pagamentoOrg, setPagamentoOrg] = useState<Assinante | null>(null);
+  const [arquivarAlvo, setArquivarAlvo] = useState<Assinante | null>(null);
   const [confirmacao, setConfirmacao] = useState<{
     org: string;
     acao: "ativar" | "suspender" | "cancelar" | "renovar";
@@ -194,11 +200,18 @@ function Painel() {
     queryFn: () => listar() as Promise<Assinante[]>,
   });
 
+  const resumoQuery = useQuery({
+    queryKey: ["assinantes-resumo"],
+    queryFn: () => resumir() as Promise<any>,
+  });
+  const resumo = resumoQuery.data;
+
   const lista = data ?? [];
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return lista.filter((o) => {
+      if (verArquivados ? !o.arquivada_em : Boolean(o.arquivada_em)) return false;
       const plano = o.assinatura?.plano ?? null;
       const status = o.assinatura?.status ?? null;
       if (filtroPlano !== "todos" && plano !== filtroPlano) return false;
@@ -208,25 +221,11 @@ function Painel() {
         .filter(Boolean)
         .some((v) => String(v).toLowerCase().includes(termo));
     });
-  }, [lista, busca, filtroPlano, filtroStatus]);
-
-  const totais = useMemo(() => {
-    const conta = (s: StatusAssinatura) =>
-      lista.filter((o) => o.assinatura?.status === s).length;
-    return {
-      total: lista.length,
-      ativas: conta("ativa"),
-      teste: conta("teste"),
-      vencidas: conta("vencida"),
-      suspensas: conta("suspensa"),
-      receita: lista
-        .filter((o) => o.assinatura?.status === "ativa")
-        .reduce((s, o) => s + Number(o.assinatura?.valor_mensal ?? 0), 0),
-    };
-  }, [lista]);
+  }, [lista, busca, filtroPlano, filtroStatus, verArquivados]);
 
   const invalidar = () => {
     qc.invalidateQueries({ queryKey: ["assinantes"] });
+    qc.invalidateQueries({ queryKey: ["assinantes-resumo"] });
     qc.invalidateQueries({ queryKey: ["assinante-detalhe"] });
   };
 
@@ -240,6 +239,16 @@ function Painel() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const mArquivar = useMutation({
+    mutationFn: (v: { organization_id: string; arquivar: boolean }) =>
+      arquivar({ data: v as never }),
+    onSuccess: (_r, v) => {
+      toast.success(v.arquivar ? "Assinante arquivado." : "Assinante restaurado.");
+      invalidar();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
   const detalheQuery = useQuery({
     queryKey: ["assinante-detalhe", detalheId],
     enabled: Boolean(detalheId),
@@ -247,13 +256,13 @@ function Painel() {
   });
 
   const cards = [
-    { titulo: "Total de assinantes", valor: String(totais.total) },
-    { titulo: "Assinaturas ativas", valor: String(totais.ativas) },
-    { titulo: "Em teste", valor: String(totais.teste) },
-    { titulo: "Vencidas", valor: String(totais.vencidas) },
-    { titulo: "Suspensas", valor: String(totais.suspensas) },
-    { titulo: "Receita mensal", valor: moeda(totais.receita) },
+    { titulo: "Total de assinantes", valor: String(resumo?.total ?? 0) },
+    { titulo: "Ativos", valor: String(resumo?.ativas ?? 0), cor: "text-success" },
+    { titulo: "Em teste", valor: String(resumo?.teste ?? 0), cor: "text-primary" },
+    { titulo: "Vencidos", valor: String(resumo?.vencidas ?? 0), cor: "text-destructive" },
+    { titulo: "Suspensos", valor: String(resumo?.suspensas ?? 0), cor: "text-warning" },
   ];
+
 
   return (
     <div className="space-y-6">
