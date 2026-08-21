@@ -2,6 +2,9 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Fragment, useMemo, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { lerPlaca } from "@/lib/placa.functions";
+import { useAcesso } from "@/hooks/use-acesso";
+import { configSegmento } from "@/lib/segmento-item";
+
 import type { DateRange } from "react-day-picker";
 import {
   format,
