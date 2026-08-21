@@ -30,8 +30,8 @@ Criados:
 - `src/lib/portal.server.ts` — schemas e lista de campos públicos.
 - `src/lib/portal.functions.ts` — `consultarOS`, `decidirOrcamento` (aprovar/recusar por token).
 - `src/routes/acompanhar.$token.tsx` — portal público.
-- `src/lib/os-fotos.functions.ts` — upload, listagem, remoção e alternância de visibilidade (autenticado).
-- `src/components/os-fotos.tsx` — bloco de fotos dentro da OS.
+- `src/lib/os-anexos.functions.ts` — upload, listagem, remoção e alternância de visibilidade (autenticado).
+- `src/components/os-anexos.tsx` — bloco de fotos dentro da OS.
 
 Alterados:
 - `src/routes/ordens.tsx` — bloco de fotos no detalhe da OS, ação "Enviar acompanhamento", copiar link, revogar/regenerar link.
@@ -43,7 +43,7 @@ Alterados:
 - A server function pública localiza a OS exclusivamente pelo token e ignora qualquer id vindo do frontend.
 - O retorno público usa lista fixa de campos: sem `custo_unitario`, sem lucro, sem `organization_id`, sem ids internos, sem observações internas.
 - Aprovar/recusar só é aceito quando a OS está em orçamento/aguardando aprovação e `aprovacao_status` está vazio; a segunda tentativa é recusada pelo servidor e a tela mostra a decisão já registrada com data e hora.
-- Fotos: bucket privado; o portal recebe apenas URLs assinadas de curta duração das fotos marcadas como visíveis. Fotos privadas não têm URL gerada, então não há como adivinhá-las.
+- Fotos: bucket privado. Nenhuma URL assinada é persistida no banco; o servidor gera URLs assinadas sob demanda, com validade curta (5 minutos), apenas para as fotos marcadas como visíveis. Fotos privadas nunca recebem URL, então não há como adivinhá-las.
 - Link revogado (`link_ativo = false`) responde como token inválido.
 
 ## Testes
