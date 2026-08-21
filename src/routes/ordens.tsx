@@ -419,23 +419,19 @@ function ServicosPage() {
         id: `db-${l.id}`,
         dbId: l.id,
         data: `${d}/${m}`,
-        date: parseMockDate(`${d}/${m}`, Number(ano)),
+        date: parseDiaMes(`${d}/${m}`, Number(ano)),
         descricao: l.descricao,
         veiculo: l.veiculo ?? "",
         servico: l.servico ?? "",
         usouScanner: Boolean(l.usou_scanner),
         valorScanner: scanner,
-        tipo: "Serviço" as ServicoAgosto["tipo"],
+        tipo: "Serviço" as Item["tipo"],
         valor: Number(l.valor) + scanner,
         pago: l.pago,
       };
     });
 
-    const doHistorico: Item[] = meses.flatMap((m) =>
-      m.dados.map((s) => ({ ...s, date: parseMockDate(s.data, m.ano) })),
-    );
-
-    const todos = [...doHistorico, ...doBanco];
+    const todos = doBanco;
     if (!range) return todos;
     return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
   }, [lancamentos, range]);
