@@ -8,7 +8,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
+import { completarOS, origemOS } from "@/lib/os-consulta";
 
 export const numeroOS = (n: number | null | undefined) =>
   n == null ? "—" : `OS #${String(n).padStart(4, "0")}`;
