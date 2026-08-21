@@ -1109,7 +1109,9 @@ function ServicosPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>OS</TableHead>
                   <TableHead>Data</TableHead>
+
                   <TableHead>Veículo</TableHead>
                   <TableHead>Serviço</TableHead>
                   <TableHead className="text-right">Valor serviço</TableHead>
