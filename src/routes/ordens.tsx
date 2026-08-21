@@ -87,8 +87,11 @@ import { brl, cn } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
-  validateSearch: (search: Record<string, unknown>): { status?: string } =>
-    typeof search['status'] === "string" ? { status: search['status'] as string } : {},
+  validateSearch: (search: Record<string, unknown>): { status?: string; busca?: string } => ({
+    ...(typeof search["status"] === "string" ? { status: search["status"] as string } : {}),
+    ...(typeof search["busca"] === "string" ? { busca: search["busca"] as string } : {}),
+  }),
+
   head: () => ({
     meta: [
       { title: "Serviços realizados | Gestor Pro" },
@@ -230,7 +233,11 @@ function ServicosPage() {
   const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
   const hoje = useMemo(() => new Date(), []);
 
-  const [busca, setBusca] = useState("");
+  // A Agenda abre a OS vinculada por /ordens?busca=<numero>
+  const buscaInicial = Route.useSearch();
+  const [busca, setBusca] = useState(buscaInicial.busca ?? "");
+
+
   const [filtro, setFiltro] = useState<Filtro>("todos");
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
