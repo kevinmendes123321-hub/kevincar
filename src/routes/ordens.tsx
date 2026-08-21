@@ -1210,6 +1210,25 @@ function ServicosPage() {
                 />
               </div>
 
+              <div className="space-y-2">
+                <Label>📌 Situação da OS</Label>
+                <Select
+                  value={form.status}
+                  onValueChange={(v) => setForm({ ...form, status: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Situação" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OS_STATUS_SELECIONAVEIS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="pago"
@@ -1221,8 +1240,12 @@ function ServicosPage() {
 
               <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Valor do serviço</span>
-                  <span className="tabular-nums">{brl(valorServico)}</span>
+                  <span className="text-muted-foreground">Mão de obra</span>
+                  <span className="tabular-nums">{brl(valorMaoObra)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Peças / produtos</span>
+                  <span className="tabular-nums">{brl(valorPecas)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Valor do scanner</span>
@@ -1232,6 +1255,12 @@ function ServicosPage() {
                   <span>Total do lançamento</span>
                   <span className="tabular-nums">{brl(totalLancamento)}</span>
                 </div>
+                {custoPecas > 0 && (
+                  <div className="flex justify-between border-t pt-1 text-xs text-muted-foreground">
+                    <span>Lucro estimado (uso interno)</span>
+                    <span className="tabular-nums">{brl(lucroEstimado)}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
