@@ -35,6 +35,53 @@ export type Database = {
         }
         Relationships: []
       }
+      assinatura_pagamentos: {
+        Row: {
+          competencia: string
+          created_at: string
+          data_pagamento: string
+          forma: string | null
+          id: string
+          observacao: string | null
+          organization_id: string
+          plano: Database["public"]["Enums"]["plan_tier"] | null
+          registrado_por: string | null
+          valor: number
+        }
+        Insert: {
+          competencia?: string
+          created_at?: string
+          data_pagamento?: string
+          forma?: string | null
+          id?: string
+          observacao?: string | null
+          organization_id: string
+          plano?: Database["public"]["Enums"]["plan_tier"] | null
+          registrado_por?: string | null
+          valor?: number
+        }
+        Update: {
+          competencia?: string
+          created_at?: string
+          data_pagamento?: string
+          forma?: string | null
+          id?: string
+          observacao?: string | null
+          organization_id?: string
+          plano?: Database["public"]["Enums"]["plan_tier"] | null
+          registrado_por?: string | null
+          valor?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "assinatura_pagamentos_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chamados_emergencia: {
         Row: {
           aceite_termos: boolean
@@ -688,6 +735,7 @@ export type Database = {
       }
       organizations: {
         Row: {
+          arquivada_em: string | null
           cnpj: string | null
           cnpj_digitos: string | null
           cpf: string | null
@@ -705,6 +753,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          arquivada_em?: string | null
           cnpj?: string | null
           cnpj_digitos?: string | null
           cpf?: string | null
@@ -722,6 +771,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          arquivada_em?: string | null
           cnpj?: string | null
           cnpj_digitos?: string | null
           cpf?: string | null
