@@ -46,22 +46,23 @@ function AssinaturaGate({ children }: { children: ReactNode }) {
   if (isLoading || !contexto) return <>{children}</>;
   if (contexto.bloqueado) return <BloqueioScreen motivo={contexto.motivo_bloqueio} />;
 
+  const emTeste = Boolean(contexto.em_teste) && contexto.dias_teste !== null && contexto.dias_teste !== undefined;
+
   return (
     <>
-      {contexto.dias_teste !== null && contexto.dias_teste !== undefined && (
+      {emTeste && (
         <div className="fixed inset-x-0 top-0 z-50 bg-primary px-3 py-1.5 text-center text-xs font-semibold text-primary-foreground">
-          Teste grátis —{" "}
-          {contexto.dias_teste <= 0
+          Teste Premium —{" "}
+          {contexto.dias_teste! <= 0
             ? "último dia"
             : `${contexto.dias_teste} ${contexto.dias_teste === 1 ? "dia restante" : "dias restantes"}`}
         </div>
       )}
-      <div className={contexto.dias_teste !== null && contexto.dias_teste !== undefined ? "pt-7" : ""}>
-        {children}
-      </div>
+      <div className={emTeste ? "pt-7" : ""}>{children}</div>
     </>
   );
 }
+
 
 function BloqueioScreen({ motivo }: { motivo?: string | null }) {
   return (
