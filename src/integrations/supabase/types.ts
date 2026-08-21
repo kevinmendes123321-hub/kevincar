@@ -261,6 +261,36 @@ export type Database = {
         }
         Relationships: []
       }
+      asaas_webhook_eventos: {
+        Row: {
+          erro: string | null
+          event_id: string
+          evento: string
+          id: string
+          payload: Json
+          processado_em: string | null
+          recebido_em: string
+        }
+        Insert: {
+          erro?: string | null
+          event_id: string
+          evento: string
+          id?: string
+          payload?: Json
+          processado_em?: string | null
+          recebido_em?: string
+        }
+        Update: {
+          erro?: string | null
+          event_id?: string
+          evento?: string
+          id?: string
+          payload?: Json
+          processado_em?: string | null
+          recebido_em?: string
+        }
+        Relationships: []
+      }
       assinatura_pagamentos: {
         Row: {
           competencia: string
@@ -271,7 +301,9 @@ export type Database = {
           observacao: string | null
           organization_id: string
           plano: Database["public"]["Enums"]["plan_tier"] | null
+          provedor_pagamento_id: string | null
           registrado_por: string | null
+          status: string | null
           valor: number
         }
         Insert: {
@@ -283,7 +315,9 @@ export type Database = {
           observacao?: string | null
           organization_id: string
           plano?: Database["public"]["Enums"]["plan_tier"] | null
+          provedor_pagamento_id?: string | null
           registrado_por?: string | null
+          status?: string | null
           valor?: number
         }
         Update: {
@@ -295,7 +329,9 @@ export type Database = {
           observacao?: string | null
           organization_id?: string
           plano?: Database["public"]["Enums"]["plan_tier"] | null
+          provedor_pagamento_id?: string | null
           registrado_por?: string | null
+          status?: string | null
           valor?: number
         }
         Relationships: [
@@ -1455,10 +1491,12 @@ export type Database = {
       }
       subscriptions: {
         Row: {
+          cancelada_em: string | null
           created_at: string
           data_inicio: string
           data_vencimento: string | null
           id: string
+          metodo_pagamento: string | null
           observacoes: string | null
           organization_id: string
           plano: Database["public"]["Enums"]["plan_tier"]
@@ -1467,15 +1505,19 @@ export type Database = {
           provedor_cliente_id: string | null
           proxima_cobranca: string | null
           status: Database["public"]["Enums"]["subscription_status"]
+          status_pagamento: string | null
           teste_fim: string | null
+          ultimo_pagamento_em: string | null
           updated_at: string
           valor_mensal: number
         }
         Insert: {
+          cancelada_em?: string | null
           created_at?: string
           data_inicio?: string
           data_vencimento?: string | null
           id?: string
+          metodo_pagamento?: string | null
           observacoes?: string | null
           organization_id: string
           plano?: Database["public"]["Enums"]["plan_tier"]
@@ -1484,15 +1526,19 @@ export type Database = {
           provedor_cliente_id?: string | null
           proxima_cobranca?: string | null
           status?: Database["public"]["Enums"]["subscription_status"]
+          status_pagamento?: string | null
           teste_fim?: string | null
+          ultimo_pagamento_em?: string | null
           updated_at?: string
           valor_mensal?: number
         }
         Update: {
+          cancelada_em?: string | null
           created_at?: string
           data_inicio?: string
           data_vencimento?: string | null
           id?: string
+          metodo_pagamento?: string | null
           observacoes?: string | null
           organization_id?: string
           plano?: Database["public"]["Enums"]["plan_tier"]
@@ -1501,7 +1547,9 @@ export type Database = {
           provedor_cliente_id?: string | null
           proxima_cobranca?: string | null
           status?: Database["public"]["Enums"]["subscription_status"]
+          status_pagamento?: string | null
           teste_fim?: string | null
+          ultimo_pagamento_em?: string | null
           updated_at?: string
           valor_mensal?: number
         }
