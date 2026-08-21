@@ -1,0 +1,159 @@
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  AGENDA_CONFIG_PADRAO,
+  CHAVE_AGENDA_CONFIG,
+  OPCOES_ANTECEDENCIA,
+  OPCOES_HORAS,
+  salvarAgendaConfig,
+  useAgendaConfig,
+  type AgendaConfig,
+} from "@/lib/agenda-config";
+
+export function AgendaConfigCard() {
+  const queryClient = useQueryClient();
+  const { data, isLoading } = useAgendaConfig();
+  const [form, setForm] = useState<AgendaConfig>(AGENDA_CONFIG_PADRAO);
+  const [salvando, setSalvando] = useState(false);
+
+  useEffect(() => {
+    if (data) setForm(data);
+  }, [data]);
+
+  const salvar = async () => {
+    setSalvando(true);
+    try {
+      await salvarAgendaConfig({
+        ...form,
+        sinal_valor_padrao: Math.max(0, Number(form.sinal_valor_padrao) || 0),
+      });
+      await queryClient.invalidateQueries({ queryKey: CHAVE_AGENDA_CONFIG });
+      toast.success("Regras da agenda salvas.");
+    } catch (e) {
+      toast.error((e as Error).message || "Não foi possível salvar.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Regras da agenda</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {isLoading ? (
+          <Loader2 className="size-4 animate-spin text-muted-foreground" />
+        ) : (
+          <>
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <Label htmlFor="exigir-confirmacao">Exigir confirmação do cliente</Label>
+                <p className="text-xs text-muted-foreground">
+                  Novos horários ficam como “Agendado” até o cliente confirmar pelo link.
+                </p>
+              </div>
+              <Switch
+                id="exigir-confirmacao"
+                checked={form.exigir_confirmacao}
+                onCheckedChange={(v) => setForm((f) => ({ ...f, exigir_confirmacao: v }))}
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Antecedência mínima para agendar</Label>
+                <Select
+                  value={String(form.antecedencia_min_horas)}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, antecedencia_min_horas: Number(v) }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OPCOES_ANTECEDENCIA.map((o) => (
+                      <SelectItem key={o.valor} value={String(o.valor)}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Cancelamento pelo cliente até</Label>
+                <Select
+                  value={String(form.cancelamento_limite_horas)}
+                  onValueChange={(v) =>
+                    setForm((f) => ({ ...f, cancelamento_limite_horas: Number(v) }))
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OPCOES_HORAS.map((o) => (
+                      <SelectItem key={o.valor} value={String(o.valor)}>
+                        {o.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="flex items-start justify-between gap-4">
+              <div>
+                <Label htmlFor="sinal-padrao">Pedir sinal por padrão</Label>
+                <p className="text-xs text-muted-foreground">
+                  Controle interno: o sistema não cobra, apenas registra se o sinal foi recebido.
+                </p>
+              </div>
+              <Switch
+                id="sinal-padrao"
+                checked={form.sinal_padrao}
+                onCheckedChange={(v) => setForm((f) => ({ ...f, sinal_padrao: v }))}
+              />
+            </div>
+
+            <div className="space-y-1.5 sm:max-w-56">
+              <Label htmlFor="sinal-valor">Valor sugerido do sinal (R$)</Label>
+              <Input
+                id="sinal-valor"
+                type="number"
+                min={0}
+                step="0.01"
+                value={form.sinal_valor_padrao}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, sinal_valor_padrao: Number(e.target.value) }))
+                }
+              />
+            </div>
+
+            <Button onClick={salvar} disabled={salvando}>
+              {salvando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+              Salvar regras
+            </Button>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
