@@ -148,6 +148,7 @@ function RootComponent() {
   const publico =
     pathname.startsWith("/emergencia") ||
     pathname.startsWith("/acompanhar") ||
+    pathname.startsWith("/confirmar") ||
     pathname.startsWith("/inicio") ||
     pathname.startsWith("/termos") ||
     pathname.startsWith("/privacidade") ||
