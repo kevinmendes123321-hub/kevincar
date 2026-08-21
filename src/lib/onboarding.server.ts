@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
+import { CPF_INVALIDO, cpfValido } from "@/lib/cpf";
 
 export const SEGMENTOS = [
   { value: "mecanica", label: "Mecânica de carros" },
@@ -18,9 +19,10 @@ export const DIAS_TESTE = 3;
 
 export const registroSchema = z.object({
   nome: z.string().trim().min(2, "Informe seu nome completo"),
-  email: z.string().trim().email("E-mail inválido"),
+  email: z.string().trim().email("E-mail inválido").max(255),
   senha: z.string().min(6, "A senha precisa ter ao menos 6 caracteres"),
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
+  documento_tipo: z.enum(["cpf", "cnpj"]).nullish(),
   cnpj: z
     .string()
     .trim()
@@ -30,6 +32,15 @@ export const registroSchema = z.object({
       const d = somenteDigitos(v);
       return d.length === 0 || d.length === 14;
     }, CNPJ_INVALIDO),
+  cpf: z
+    .string()
+    .trim()
+    .max(20)
+    .nullish()
+    .refine((v) => {
+      const d = somenteDigitos(v);
+      return d.length === 0 || cpfValido(d);
+    }, CPF_INVALIDO),
   telefone: z.string().trim().max(30).nullish(),
   segmento: z.string().trim().min(1, "Selecione o segmento"),
   segmento_outro: z.string().trim().max(80).nullish(),
@@ -38,3 +49,18 @@ export const registroSchema = z.object({
 export type RegistroOficina = z.infer<typeof registroSchema>;
 
 export const parseRegistro = (d: unknown) => registroSchema.parse(d);
+
+export const verificarDocumentoSchema = z.object({
+  campo: z.enum(["cnpj", "cpf"]),
+  valor: z.string().trim().max(30),
+  sessao: z.string().trim().min(8).max(80),
+});
+
+export const parseVerificarDocumento = (d: unknown) => verificarDocumentoSchema.parse(d);
+
+export const verificarEmailSchema = z.object({
+  email: z.string().trim().email("E-mail inválido").max(255),
+  sessao: z.string().trim().min(8).max(80),
+});
+
+export const parseVerificarEmail = (d: unknown) => verificarEmailSchema.parse(d);
