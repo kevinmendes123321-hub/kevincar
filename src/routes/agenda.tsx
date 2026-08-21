@@ -774,11 +774,6 @@ function AgendaPage() {
                 </Card>
               );
             })
-
-                  </CardContent>
-                </Card>
-              );
-            })
           )}
         </div>
       )}
