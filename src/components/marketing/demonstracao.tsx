@@ -61,9 +61,9 @@ export function Demonstracao() {
             {KPIS.map((kpi) => (
               <Card key={kpi.rotulo} className="min-w-0 border-border/70">
                 <CardContent className="min-w-0 p-3 sm:p-4">
-                  <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-                    <kpi.icone className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
-                    <span className="truncate">{kpi.rotulo}</span>
+                  <div className="flex min-w-0 items-start gap-1.5 text-[11px] leading-tight text-muted-foreground">
+                    <kpi.icone className="mt-px h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="min-w-0 break-words">{kpi.rotulo}</span>
                   </div>
                   <p
                     className="mt-1 whitespace-nowrap font-bold leading-tight tracking-tight text-foreground"
