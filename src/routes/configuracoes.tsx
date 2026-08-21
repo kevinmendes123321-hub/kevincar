@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save } from "lucide-react";
 import { toast } from "sonner";
+import { useAcesso } from "@/hooks/use-acesso";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -213,6 +214,7 @@ function ConfiguracoesPage() {
 
 function MetaMensalCard() {
   const qc = useQueryClient();
+  const { temRecurso } = useAcesso();
   const { data: org } = useOrganizacao();
   const [meta, setMeta] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
@@ -234,6 +236,8 @@ function MetaMensalCard() {
     toast.success("Meta mensal salva.");
     qc.invalidateQueries({ queryKey: ["organizacao-atual"] });
   }
+
+  if (!temRecurso("financeiro_avancado")) return null;
 
   return (
     <Card>
