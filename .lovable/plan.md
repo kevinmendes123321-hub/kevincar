@@ -1,31 +1,55 @@
-# Link público de acesso ao sistema (sem login)
+# ETAPA 2B — Relatório de auditoria (nada implementado)
 
-Objetivo: gerar um endereço secreto que, ao ser aberto, entra direto no sistema da Kevin Car (Dashboard, Clientes, Veículos, Ordens, etc.) sem pedir e‑mail nem senha.
+## 1. JÁ EXISTE E NÃO PRECISA MEXER
 
-Aviso importante: qualquer pessoa com o link vê os dados reais da oficina. Por isso o link terá um código secreto longo e poderá ser revogado a qualquer momento.
+- **Base para histórico por cliente**: `lancamentos` já tem `cliente_id` e `veiculo_id`, `lancamento_itens` já guarda os serviços de cada OS, e o wizard da OS já resolve o `cliente_id` automaticamente pelo item/veículo escolhido. Os dados para montar o histórico já estão lá.
+- **Tela de histórico reaproveitável**: em `src/routes/veiculos.tsx` já existe o painel "Detalhes" que lista os atendimentos do item (consulta `lancamentos` por `veiculo_id`/`placa`) e soma total e pendente. Essa mesma consulta e layout servem para o histórico do cliente, trocando o filtro para `cliente_id`.
+- **Formulário de cliente**: o diálogo de novo/editar cliente em `src/routes/clientes.tsx` é completo (nome, telefone, cidade, e‑mail, observações) e já grava com RLS por oficina.
+- **Buscas existentes**: Clientes (nome, telefone, cidade, e‑mail), Veículos/Itens (placa, marca, modelo, cliente, nome do item, identificador) e Ordens (descrição e data). Todas são filtros locais em memória sobre dados já carregados da própria oficina.
+- **Segurança multi-tenant**: todas as tabelas envolvidas (`clientes`, `veiculos`, `lancamentos`, `lancamento_itens`, `servicos_catalogo`) têm `organization_id` com default automático, trigger de preenchimento, RLS `can_access_org` e triggers que impedem vincular cliente/item de outra oficina. Nada disso precisa ser refeito na 2B — as novas telas herdam a proteção.
 
-## Como vai funcionar
+## 2. JÁ EXISTE, MAS PRECISA SER ADAPTADO
 
-1. O sistema cria um "usuário convidado" interno ligado à sua oficina.
-2. Você recebe um link do tipo `https://kevincar.lovable.app/acesso/<código-secreto>`.
-3. Quem abrir esse link entra automaticamente no sistema como esse convidado e cai no Dashboard.
-4. Em Configurações aparece um bloco "Link de acesso público" com: link atual, botão Copiar, botão Gerar novo link (invalida o anterior) e botão Desativar.
+- **Cadastro rápido de cliente na OS**: hoje o formulário de cliente vive dentro do arquivo da página Clientes e o wizard da OS só herda o cliente indiretamente (pelo item). Adaptação de menor custo: extrair o diálogo atual para um componente reutilizável (`ClienteDialog`) sem mudar campos nem layout, e abrir esse mesmo componente por um botão "+ Novo cliente" no passo 1 da OS. Não é preciso criar outro CRUD.
+- **Seleção de cliente na OS**: o seletor de clientes já existe dentro do diálogo de item (`leitura-placa-dialog.tsx`). Basta expor esse vínculo também quando a OS é feita sem item/placa.
+- **Busca das Ordens**: hoje só procura em descrição e data. Adaptação: incluir no mesmo filtro já existente os campos `placa`, `veiculo`, `servico`, nome do cliente e o futuro número da OS. É alteração de uma função, sem tela nova.
+- **Detalhe do cliente**: hoje a linha do cliente só tem Editar e Excluir. Adaptação: adicionar a ação "Ver histórico", abrindo um painel igual ao de Veículos.
 
-## Permissões do convidado
+## 3. NÃO EXISTE E PRECISA SER CRIADO
 
-- Padrão: acesso total de leitura e uso normal do sistema (Dashboard, Ordens, Clientes, Veículos, Serviços, Relatórios).
-- Bloqueado sempre: painel de assinantes/super admin, configurações de conta, exclusão de organização.
-- Opção no painel para marcar o link como "somente leitura" (esconde botões de criar/editar/excluir).
+- **Número sequencial da OS**: `lancamentos` não tem nenhum campo de numeração amigável; hoje só existe o `id` interno. Forma mais segura, por oficina e sem risco de número repetido:
+  - coluna `numero integer` em `lancamentos` + índice único `(organization_id, numero)`;
+  - trigger `BEFORE INSERT` que calcula `MAX(numero)+1` daquela oficina dentro da própria transação (com trava por organização), garantindo que cada oficina tenha sua própria sequência 1, 2, 3… independente das outras;
+  - exibição formatada `OS #0001` só na interface.
+- **Alerta de cliente duplicado**: hoje é possível cadastrar o mesmo cliente várias vezes; não existe nenhuma checagem. Solução sem bloquear homônimos: ao salvar, comparar apenas os dígitos do telefone com os clientes da própria oficina e, havendo coincidência, mostrar um aviso com o cliente existente e as opções "Usar o existente" ou "Cadastrar mesmo assim". Nome igual nunca bloqueia.
+- **Inativar cliente**: não existe campo aproveitável em `clientes` (não há `ativo`, `status` nem `deleted_at`). Precisa de uma coluna booleana `ativo` com default `true`; cliente inativo some das listas e dos seletores por padrão, mas continua no histórico e nas OS antigas. A exclusão atual continua existindo, mas passa a ser a exceção.
+- **Busca global (opcional)**: não existe. Recomendo NÃO criar agora — as buscas por tela já cobrem o que você descreveu com custo zero. Se quiser depois, a forma barata é uma barra única no topo que reaproveita as mesmas consultas.
 
-## Detalhes técnicos
+## 4. MELHOR SOLUÇÃO COM MENOR NÚMERO DE ALTERAÇÕES
 
-- Nova tabela `public.acesso_publico`: `id`, `organization_id`, `token_hash`, `somente_leitura`, `ativo`, `criado_em`, `ultimo_acesso`. RLS + GRANTs; leitura apenas por membros da org; validação do token feita em server function (service role), nunca no cliente.
-- Server function `criarLinkPublico` / `revogarLinkPublico` (protegidas por `requireSupabaseAuth` + permissão de dono da oficina). O token é gerado no servidor, exibido uma vez e guardado como hash.
-- Server function pública `entrarComToken`: valida o hash, e devolve uma sessão do usuário convidado da organização (usuário criado sob demanda via Auth Admin, e‑mail interno `convidado+<org>@kevincar.local`, senha aleatória guardada só no servidor). Assim o RLS continua funcionando normalmente por organização.
-- Nova rota pública `src/routes/acesso.$token.tsx`: chama `entrarComToken`, aplica a sessão no cliente com `supabase.auth.setSession` e redireciona para `/`. Em caso de token inválido/revogado mostra "Link expirado".
-- `AuthGate` e `use-acesso` passam a reconhecer o papel `convidado` para esconder Assinantes/Configurações sensíveis e, no modo somente leitura, ocultar ações de escrita.
-- Registro de acesso: atualiza `ultimo_acesso` a cada entrada, para você saber se o link está sendo usado.
+Ordem sugerida, tudo reaproveitando o que já existe:
 
-## Entrega
+1. Uma única migration com três coisas: `lancamentos.numero` + índice único por oficina + trigger de numeração, e `clientes.ativo`.
+2. Extrair o diálogo de cliente para um componente compartilhado e usá-lo tanto em Clientes quanto no passo 1 da OS.
+3. Reaproveitar o painel de histórico dos Veículos para o histórico do cliente.
+4. Ampliar o filtro já existente das Ordens em vez de criar busca global.
 
-Ao final eu te envio o link pronto no chat para você copiar e compartilhar.
+Isso resolve os 8 pontos com 1 migration e 4 arquivos tocados.
+
+## Tabelas e arquivos que seriam alterados na Etapa 2B
+
+Banco (1 migration):
+- `public.lancamentos` — nova coluna `numero`, índice único `(organization_id, numero)`, trigger de numeração
+- `public.clientes` — nova coluna `ativo`
+
+Arquivos:
+- `src/routes/clientes.tsx` — botão de histórico, alerta de duplicado, inativar/reativar, filtro de inativos
+- `src/routes/ordens.tsx` — exibir "OS #0001", cadastro rápido de cliente, busca ampliada
+- `src/components/leitura-placa-dialog.tsx` — usar o novo diálogo de cliente no seletor
+- Novos: `src/components/cliente-dialog.tsx` (formulário extraído) e `src/components/historico-cliente.tsx` (painel reaproveitado)
+
+## Mobile
+
+O histórico entra como painel deslizante (mesmo padrão do detalhe de Veículos, que já funciona bem no celular). O cadastro rápido de cliente é um botão discreto ao lado do seletor, abrindo o diálogo por cima do wizard — nenhum passo novo é adicionado à criação da OS. O número da OS aparece apenas como etiqueta no topo do card, sem ocupar coluna extra na tabela.
+
+Aguardando sua autorização para implementar.
