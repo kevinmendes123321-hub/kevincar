@@ -217,7 +217,13 @@ function ServicosPage() {
       pago: l.pago,
     });
     setItens([
-      { key: "atual", servico_id: null, nome: l.servico ?? "", valor: String(l.valor ?? "") },
+      {
+        key: "atual",
+        servico_id: null,
+        nome: l.servico ?? "",
+        valor: String(l.valor ?? ""),
+        salvarNoCatalogo: false,
+      },
     ]);
     setEditandoId(l.id);
     setVeiculoId(l.veiculo_id ?? null);
@@ -238,9 +244,11 @@ function ServicosPage() {
           servico_id: i.servico_id,
           nome: i.nome,
           valor: String(i.valor),
+          salvarNoCatalogo: false,
         })),
       );
     }
+
   }
 
   async function preencherPorPlaca(placaBruta: string, avisar = true) {
