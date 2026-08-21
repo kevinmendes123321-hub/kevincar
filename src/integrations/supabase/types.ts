@@ -183,6 +183,63 @@ export type Database = {
           },
         ]
       }
+      convites_acesso: {
+        Row: {
+          aceito_em: string | null
+          convidado_por: string | null
+          created_at: string
+          email: string
+          expira_em: string
+          funcionario_id: string | null
+          id: string
+          organization_id: string
+          role: Database["public"]["Enums"]["org_member_role"]
+          status: string
+          user_id: string | null
+        }
+        Insert: {
+          aceito_em?: string | null
+          convidado_por?: string | null
+          created_at?: string
+          email: string
+          expira_em?: string
+          funcionario_id?: string | null
+          id?: string
+          organization_id: string
+          role: Database["public"]["Enums"]["org_member_role"]
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          aceito_em?: string | null
+          convidado_por?: string | null
+          created_at?: string
+          email?: string
+          expira_em?: string
+          funcionario_id?: string | null
+          id?: string
+          organization_id?: string
+          role?: Database["public"]["Enums"]["org_member_role"]
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convites_acesso_funcionario_id_fkey"
+            columns: ["funcionario_id"]
+            isOneToOne: false
+            referencedRelation: "funcionarios"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "convites_acesso_organization_id_fkey"
+            columns: ["organization_id"]
+            isOneToOne: false
+            referencedRelation: "organizations"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       despesas: {
         Row: {
           categoria: string | null
@@ -596,6 +653,7 @@ export type Database = {
       }
       organization_members: {
         Row: {
+          ativo: boolean
           created_at: string
           id: string
           organization_id: string
@@ -603,6 +661,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          ativo?: boolean
           created_at?: string
           id?: string
           organization_id: string
@@ -610,6 +669,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          ativo?: boolean
           created_at?: string
           id?: string
           organization_id?: string
@@ -1217,18 +1277,31 @@ export type Database = {
         Args: { _chave: string; _janela: string; _limite: number }
         Returns: boolean
       }
+      criar_convite_com_limite: {
+        Args: {
+          _email: string
+          _funcionario_id?: string
+          _role: Database["public"]["Enums"]["org_member_role"]
+        }
+        Returns: string
+      }
       current_org_id: { Args: never; Returns: string }
       current_org_role: {
         Args: { _user_id?: string }
         Returns: Database["public"]["Enums"]["org_member_role"]
       }
       default_org_id: { Args: never; Returns: string }
+      definir_acesso_membro: {
+        Args: { _ativo: boolean; _user_id: string }
+        Returns: undefined
+      }
       email_ja_cadastrado: { Args: { _email: string }; Returns: boolean }
       has_permission: {
         Args: { _permission: string; _user_id?: string }
         Returns: boolean
       }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
+      limite_usuarios: { Args: { _org?: string }; Returns: number }
       movimentar_estoque: {
         Args: {
           _motivo?: string
@@ -1238,6 +1311,7 @@ export type Database = {
         }
         Returns: number
       }
+      ocupacao_acessos: { Args: { _org?: string }; Returns: number }
       org_tem_recurso: {
         Args: { _feature: string; _org?: string }
         Returns: boolean
