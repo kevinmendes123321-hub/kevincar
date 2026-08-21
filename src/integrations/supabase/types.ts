@@ -251,32 +251,38 @@ export type Database = {
       lancamento_itens: {
         Row: {
           created_at: string
+          custo_unitario: number
           id: string
           lancamento_id: string
           nome: string
           organization_id: string
           quantidade: number
           servico_id: string | null
+          tipo: string
           valor: number
         }
         Insert: {
           created_at?: string
+          custo_unitario?: number
           id?: string
           lancamento_id: string
           nome: string
           organization_id?: string
           quantidade?: number
           servico_id?: string | null
+          tipo?: string
           valor?: number
         }
         Update: {
           created_at?: string
+          custo_unitario?: number
           id?: string
           lancamento_id?: string
           nome?: string
           organization_id?: string
           quantidade?: number
           servico_id?: string | null
+          tipo?: string
           valor?: number
         }
         Relationships: [
@@ -305,6 +311,9 @@ export type Database = {
       }
       lancamentos: {
         Row: {
+          aprovacao_em: string | null
+          aprovacao_motivo: string | null
+          aprovacao_status: string | null
           cliente_id: string | null
           created_at: string
           data: string
@@ -317,6 +326,7 @@ export type Database = {
           pago: boolean
           placa: string | null
           servico: string | null
+          status: string
           updated_at: string
           usou_scanner: boolean
           valor: number
@@ -325,6 +335,9 @@ export type Database = {
           veiculo_id: string | null
         }
         Insert: {
+          aprovacao_em?: string | null
+          aprovacao_motivo?: string | null
+          aprovacao_status?: string | null
           cliente_id?: string | null
           created_at?: string
           data?: string
@@ -337,6 +350,7 @@ export type Database = {
           pago?: boolean
           placa?: string | null
           servico?: string | null
+          status?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number
@@ -345,6 +359,9 @@ export type Database = {
           veiculo_id?: string | null
         }
         Update: {
+          aprovacao_em?: string | null
+          aprovacao_motivo?: string | null
+          aprovacao_status?: string | null
           cliente_id?: string | null
           created_at?: string
           data?: string
@@ -357,6 +374,7 @@ export type Database = {
           pago?: boolean
           placa?: string | null
           servico?: string | null
+          status?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number

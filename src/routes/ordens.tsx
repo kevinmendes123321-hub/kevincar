@@ -22,12 +22,29 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown } from "lucide-react";
 
 
 import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
 import { numeroOS } from "@/components/historico-cliente";
 import { PageHeader } from "@/components/page-header";
+import { StatusBadge } from "@/components/status-badge";
+import { OsDocumento, type DadosDocumento, type TipoDocumento } from "@/components/os-documento";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Textarea } from "@/components/ui/textarea";
+import {
+  OS_STATUS,
+  OS_STATUS_SELECIONAVEIS,
+  STATUS_ORCAMENTO,
+  STATUS_PADRAO,
+  
+} from "@/lib/os-status";
+import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -66,6 +83,8 @@ import { brl, cn } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
+  validateSearch: (search: Record<string, unknown>): { status?: string } =>
+    typeof search['status'] === "string" ? { status: search['status'] as string } : {},
   head: () => ({
     meta: [
       { title: "Serviços realizados | Kevin Car" },
@@ -109,6 +128,7 @@ type Item = {
   usouScanner?: boolean;
   valorScanner?: number;
   date?: Date | null;
+  status?: string;
 };
 
 
@@ -127,6 +147,11 @@ type LancamentoRow = {
   observacoes: string | null;
   veiculo_id?: string | null;
   cliente_id?: string | null;
+  desconto?: number | null;
+  status: string;
+  aprovacao_status?: string | null;
+  aprovacao_em?: string | null;
+  aprovacao_motivo?: string | null;
 };
 
 
@@ -136,6 +161,8 @@ type ItemForm = {
   servico_id: string | null;
   nome: string;
   valor: string;
+  tipo: "servico" | "peca";
+  custo: string;
   salvarNoCatalogo: boolean;
 };
 
@@ -144,6 +171,8 @@ const novoItem = (): ItemForm => ({
   servico_id: null,
   nome: "",
   valor: "",
+  tipo: "servico",
+  custo: "",
   salvarNoCatalogo: false,
 });
 
@@ -168,6 +197,7 @@ const formVazio = {
   valorScanner: "",
   observacoes: "",
   pago: true,
+  status: STATUS_PADRAO as string,
 };
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
@@ -200,9 +230,20 @@ function ServicosPage() {
   const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
 
+  const busca_ = Route.useSearch();
+  const [filtroStatus, setFiltroStatus] = useState<string>(
+    busca_.status === "orcamento" ? "orcamento" : "todos",
+  );
+  const [documento, setDocumento] = useState<
+    { tipo: TipoDocumento; dados: DadosDocumento } | null
+  >(null);
+  const [recusando, setRecusando] = useState<{ id: string; numero: string } | null>(null);
+  const [motivoRecusa, setMotivoRecusa] = useState("");
+
   const { data: catalogo = [] } = useServicosCatalogo();
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
+  const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
@@ -228,6 +269,7 @@ function ServicosPage() {
       valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
       pago: l.pago,
+      status: l.status ?? STATUS_PADRAO,
     });
     setItens([
       {
@@ -235,6 +277,8 @@ function ServicosPage() {
         servico_id: null,
         nome: l.servico ?? "",
         valor: String(l.valor ?? ""),
+        tipo: "servico",
+        custo: "",
         salvarNoCatalogo: false,
       },
     ]);
@@ -249,7 +293,7 @@ function ServicosPage() {
 
     const { data: linhas } = await supabase
       .from("lancamento_itens")
-      .select("id, servico_id, nome, valor")
+      .select("id, servico_id, nome, valor, tipo, custo_unitario")
       .eq("lancamento_id", l.id)
       .order("created_at");
     if (linhas && linhas.length) {
@@ -259,6 +303,8 @@ function ServicosPage() {
           servico_id: i.servico_id,
           nome: i.nome,
           valor: String(i.valor),
+          tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
+          custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
           salvarNoCatalogo: false,
         })),
       );
@@ -300,8 +346,18 @@ function ServicosPage() {
 
 
   const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
+  const valorMaoObra = itens
+    .filter((i) => i.tipo !== "peca")
+    .reduce((s, i) => s + num(i.valor), 0);
+  const valorPecas = itens
+    .filter((i) => i.tipo === "peca")
+    .reduce((s, i) => s + num(i.valor), 0);
+  const custoPecas = itens
+    .filter((i) => i.tipo === "peca")
+    .reduce((s, i) => s + num(i.custo), 0);
   const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
+  const lucroEstimado = totalLancamento - custoPecas;
 
   async function aoEscolherFoto(file: File) {
     setLendoPlaca(true);
@@ -481,6 +537,7 @@ function ServicosPage() {
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
+        status: form.status,
       };
 
 
@@ -507,6 +564,8 @@ function ServicosPage() {
               servico_id: i.servico_id,
               nome: i.nome.trim(),
               valor: num(i.valor),
+              tipo: i.tipo,
+              custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
             })),
           );
           if (error) throw error;
@@ -539,6 +598,106 @@ function ServicosPage() {
     onError: (e: Error) => toast.error(e.message),
   });
 
+  const mudarStatus = useMutation({
+    mutationFn: async ({
+      id,
+      status,
+      aprovacao,
+      motivo,
+    }: {
+      id: string;
+      status: string;
+      aprovacao?: "aprovado" | "recusado";
+      motivo?: string | null;
+    }) => {
+      const payload = {
+        status,
+        ...(aprovacao
+          ? {
+              aprovacao_status: aprovacao,
+              aprovacao_em: new Date().toISOString(),
+              aprovacao_motivo: motivo ?? null,
+            }
+          : {}),
+      };
+      const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      toast.success("Status atualizado");
+      queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const dadosCliente = useMemo(
+    () => new Map(clientes.map((c) => [c.id, c])),
+    [clientes],
+  );
+
+  async function abrirDocumento(item: Item, tipo: TipoDocumento) {
+    const row = lancamentos.find((l) => l.id === item.dbId);
+    if (!row) return;
+    const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
+    const { data: linhas } = await supabase
+      .from("lancamento_itens")
+      .select("nome, valor, quantidade, tipo")
+      .eq("lancamento_id", row.id)
+      .order("created_at");
+
+    const listaItens = (linhas ?? []).length
+      ? (linhas ?? []).map((i) => ({
+          nome: i.nome,
+          tipo: String(i.tipo ?? "servico"),
+          quantidade: Number(i.quantidade ?? 1),
+          valor: Number(i.valor),
+        }))
+      : [
+          {
+            nome: row.servico ?? row.descricao,
+            tipo: "servico",
+            quantidade: 1,
+            valor: Number(row.valor),
+          },
+        ];
+
+    setDocumento({
+      tipo,
+      dados: {
+        empresa: nomeEmpresa,
+        numero: numeroOS(row.numero),
+        data: format(new Date(`${row.data}T00:00:00`), "dd/MM/yyyy"),
+        status: row.status,
+        cliente: cliente?.nome ?? null,
+        telefone: cliente?.telefone ?? null,
+        item: row.veiculo ?? null,
+        placa: row.placa ?? null,
+        observacoes: row.observacoes ?? null,
+        itens: listaItens,
+        scanner: Number(row.valor_scanner ?? 0),
+        desconto: Number(row.desconto ?? 0),
+        total: Number(row.valor) + Number(row.valor_scanner ?? 0),
+        pago: row.pago,
+      },
+    });
+  }
+
+  function abrirWhatsapp(item: Item, tipo: Parameters<typeof mensagemOS>[0]) {
+    const row = lancamentos.find((l) => l.id === item.dbId);
+    if (!row) return;
+    const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
+    const texto = mensagemOS(tipo, {
+      empresa: nomeEmpresa,
+      numero: numeroOS(row.numero),
+      cliente: cliente?.nome ?? null,
+      item: row.veiculo ?? null,
+      placa: row.placa ?? null,
+      total: Number(row.valor) + Number(row.valor_scanner ?? 0),
+    });
+    window.open(linkWhatsapp(cliente?.telefone ?? null, texto), "_blank");
+  }
+
+
   const dados = useMemo<Item[]>(() => {
     const doBanco: Item[] = lancamentos.map((l) => {
       const [ano, m, d] = l.data.split("-");
@@ -559,6 +718,7 @@ function ServicosPage() {
         tipo: "Serviço" as Item["tipo"],
         valor: Number(l.valor) + scanner,
         pago: l.pago,
+        status: l.status,
       };
     });
 
@@ -591,9 +751,14 @@ function ServicosPage() {
       const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
         filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
-      return okBusca && okFiltro;
+      const okStatus =
+        filtroStatus === "todos" ||
+        (filtroStatus === "orcamento"
+          ? STATUS_ORCAMENTO.includes((i.status ?? "") as never)
+          : i.status === filtroStatus);
+      return okBusca && okFiltro && okStatus;
     });
-  }, [busca, filtro, dados]);
+  }, [busca, filtro, filtroStatus, dados]);
 
 
   const grupos = useMemo(() => {
@@ -916,9 +1081,27 @@ function ServicosPage() {
                       </p>
                     )}
 
+                    <div className="flex gap-2">
+                      {(["servico", "peca"] as const).map((t) => (
+                        <Button
+                          key={t}
+                          type="button"
+                          size="sm"
+                          variant={item.tipo === t ? "default" : "outline"}
+                          onClick={() =>
+                            setItens((l) =>
+                              l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
+                            )
+                          }
+                        >
+                          {t === "servico" ? "Mão de obra" : "Peça / produto"}
+                        </Button>
+                      ))}
+                    </div>
+
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
-                        placeholder="Nome do serviço"
+                        placeholder={item.tipo === "peca" ? "Nome da peça" : "Nome do serviço"}
                         value={item.nome}
 
                         onChange={(e) =>
@@ -931,7 +1114,7 @@ function ServicosPage() {
                       />
                       <Input
                         inputMode="decimal"
-                        placeholder="Valor (R$)"
+                        placeholder="Valor cobrado (R$)"
                         value={item.valor}
                         onChange={(e) =>
                           setItens((l) =>
@@ -942,6 +1125,26 @@ function ServicosPage() {
                         }
                       />
                     </div>
+
+                    {item.tipo === "peca" && (
+                      <div className="space-y-1">
+                        <Input
+                          inputMode="decimal"
+                          placeholder="Custo da peça (R$) — uso interno"
+                          value={item.custo}
+                          onChange={(e) =>
+                            setItens((l) =>
+                              l.map((x) =>
+                                x.key === item.key ? { ...x, custo: e.target.value } : x,
+                              ),
+                            )
+                          }
+                        />
+                        <p className="text-xs text-muted-foreground">
+                          O custo não aparece para o cliente.
+                        </p>
+                      </div>
+                    )}
 
                     {!item.servico_id &&
                       item.nome.trim().length > 1 &&
@@ -1008,6 +1211,25 @@ function ServicosPage() {
                 />
               </div>
 
+              <div className="space-y-2">
+                <Label>📌 Situação da OS</Label>
+                <Select
+                  value={form.status}
+                  onValueChange={(v) => setForm({ ...form, status: v })}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Situação" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {OS_STATUS_SELECIONAVEIS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
               <div className="flex items-center gap-2">
                 <Checkbox
                   id="pago"
@@ -1019,8 +1241,12 @@ function ServicosPage() {
 
               <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Valor do serviço</span>
-                  <span className="tabular-nums">{brl(valorServico)}</span>
+                  <span className="text-muted-foreground">Mão de obra</span>
+                  <span className="tabular-nums">{brl(valorMaoObra)}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-muted-foreground">Peças / produtos</span>
+                  <span className="tabular-nums">{brl(valorPecas)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Valor do scanner</span>
@@ -1030,6 +1256,12 @@ function ServicosPage() {
                   <span>Total do lançamento</span>
                   <span className="tabular-nums">{brl(totalLancamento)}</span>
                 </div>
+                {custoPecas > 0 && (
+                  <div className="flex justify-between border-t pt-1 text-xs text-muted-foreground">
+                    <span>Lucro estimado (uso interno)</span>
+                    <span className="tabular-nums">{brl(lucroEstimado)}</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -1189,7 +1421,7 @@ function ServicosPage() {
               </Button>
             )}
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(["todos", "pagos", "pendentes"] as const).map((f) => (
                 <Button
                   key={f}
@@ -1201,6 +1433,20 @@ function ServicosPage() {
                   {f}
                 </Button>
               ))}
+              <Select value={filtroStatus} onValueChange={setFiltroStatus}>
+                <SelectTrigger className="h-9 w-[200px]">
+                  <SelectValue placeholder="Situação" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todas as situações</SelectItem>
+                  <SelectItem value="orcamento">Somente orçamentos</SelectItem>
+                  {OS_STATUS.map((s) => (
+                    <SelectItem key={s.value} value={s.value}>
+                      {s.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
           </div>
 
@@ -1213,6 +1459,7 @@ function ServicosPage() {
 
                   <TableHead>Veículo</TableHead>
                   <TableHead>Serviço</TableHead>
+                  <TableHead>Situação</TableHead>
                   <TableHead className="text-right">Valor serviço</TableHead>
                   <TableHead>Scanner</TableHead>
                   <TableHead className="text-right">Valor scanner</TableHead>
@@ -1224,7 +1471,7 @@ function ServicosPage() {
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
                     <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={7} className="font-semibold">
+                      <TableCell colSpan={8} className="font-semibold">
                         {data}
                       </TableCell>
                       <TableCell className="text-right font-semibold">
@@ -1255,6 +1502,31 @@ function ServicosPage() {
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
                         </TableCell>
+                        <TableCell>
+                          {item.dbId ? (
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <button type="button" aria-label="Alterar situação">
+                                  <StatusBadge status={item.status ?? ""} />
+                                </button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                {OS_STATUS_SELECIONAVEIS.map((s) => (
+                                  <DropdownMenuItem
+                                    key={s.value}
+                                    onClick={() =>
+                                      mudarStatus.mutate({ id: item.dbId!, status: s.value })
+                                    }
+                                  >
+                                    {s.label}
+                                  </DropdownMenuItem>
+                                ))}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ) : (
+                            <StatusBadge status={item.status ?? ""} />
+                          )}
+                        </TableCell>
                         <TableCell className="text-right tabular-nums">{brl(servicoValor)}</TableCell>
                         <TableCell className="text-muted-foreground">
                           {item.usouScanner ? "Sim" : "Não"}
@@ -1276,6 +1548,73 @@ function ServicosPage() {
                             </span>
                             {item.dbId && (
                               <>
+                                {STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
+                                  <>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      aria-label="Aprovar orçamento"
+                                      onClick={() =>
+                                        mudarStatus.mutate({
+                                          id: item.dbId!,
+                                          status: "aprovado",
+                                          aprovacao: "aprovado",
+                                        })
+                                      }
+                                    >
+                                      <ThumbsUp className="h-4 w-4 text-success" />
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      aria-label="Recusar orçamento"
+                                      onClick={() => {
+                                        setMotivoRecusa("");
+                                        setRecusando({
+                                          id: item.dbId!,
+                                          numero: numeroOS(item.numero),
+                                        });
+                                      }}
+                                    >
+                                      <ThumbsDown className="h-4 w-4 text-destructive" />
+                                    </Button>
+                                  </>
+                                )}
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Imprimir documento">
+                                      <Printer className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>
+                                      Orçamento
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>
+                                      Ordem de serviço
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>
+                                      Recibo
+                                    </DropdownMenuItem>
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button size="icon" variant="ghost" aria-label="Enviar WhatsApp">
+                                      <MessageCircle className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    {MENSAGENS.map((m) => (
+                                      <DropdownMenuItem
+                                        key={m.tipo}
+                                        onClick={() => abrirWhatsapp(item, m.tipo)}
+                                      >
+                                        {m.label}
+                                      </DropdownMenuItem>
+                                    ))}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                                 <Button
                                   size="icon"
                                   variant="ghost"
@@ -1307,7 +1646,7 @@ function ServicosPage() {
                 ))}
                 {grupos.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={9} className="py-10 text-center text-muted-foreground">
+                    <TableCell colSpan={10} className="py-10 text-center text-muted-foreground">
                       Nenhum lançamento encontrado.
                     </TableCell>
 
@@ -1318,6 +1657,50 @@ function ServicosPage() {
           </div>
         </CardContent>
       </Card>
+
+      <OsDocumento
+        open={documento !== null}
+        onOpenChange={(v) => !v && setDocumento(null)}
+        tipo={documento?.tipo ?? "os"}
+        dados={documento?.dados ?? null}
+      />
+
+      <Dialog open={recusando !== null} onOpenChange={(v) => !v && setRecusando(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Recusar orçamento {recusando?.numero}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="motivo">Motivo da recusa (opcional)</Label>
+            <Textarea
+              id="motivo"
+              placeholder="Ex.: cliente achou o valor alto"
+              value={motivoRecusa}
+              onChange={(e) => setMotivoRecusa(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRecusando(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (!recusando) return;
+                mudarStatus.mutate({
+                  id: recusando.id,
+                  status: "recusado",
+                  aprovacao: "recusado",
+                  motivo: motivoRecusa.trim() || null,
+                });
+                setRecusando(null);
+              }}
+            >
+              Confirmar recusa
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
