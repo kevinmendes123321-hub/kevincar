@@ -1,7 +1,7 @@
 import { MSG_RECURSO_BLOQUEADO } from "@/lib/planos";
 
 type SupabaseLike = {
-  rpc: (fn: string, args?: Record<string, unknown>) => Promise<{ data: any; error: any }>;
+  rpc: (fn: any, args?: any) => Promise<{ data: any; error: any }>;
 };
 
 /**
