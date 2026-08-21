@@ -51,7 +51,7 @@ export const RECURSOS: Record<Recurso, Info> = {
   },
   leitura_placa: {
     nome: "Leitura de placa por foto",
-    plano: "profissional",
+    plano: "basico",
     beneficio: "A IA lê a placa e preenche os dados do veículo automaticamente.",
   },
   agenda: {
