@@ -198,17 +198,24 @@ export const convidarFuncionario = createServerFn({ method: "POST" })
         data.email,
         { redirectTo, data: { organization_id: org, convite_id: conviteId } },
       );
-      if (error || !convidado?.user) {
+      const usuarioCriado = convidado?.user ?? null;
+      if (error || !usuarioCriado) {
         await cancelar(error?.message ?? "Não foi possível enviar o convite por e-mail.");
+        throw new Error("Não foi possível enviar o convite por e-mail.");
       }
-      userId = convidado!.user.id;
+      userId = usuarioCriado.id;
       criadoAgora = true;
     }
 
     try {
       const { error: erroMembro } = await supabaseAdmin
         .from("organization_members")
-        .insert({ organization_id: org, user_id: userId, role: data.role, ativo: true });
+        .insert({
+          organization_id: org,
+          user_id: userId,
+          role: data.role as "gerente" | "mecanico" | "recepcao" | "financeiro" | "staff",
+          ativo: true,
+        });
       if (erroMembro) throw new Error("Falha ao vincular o acesso à oficina.");
 
       let funcionarioId = data.funcionario_id ?? null;
@@ -225,7 +232,7 @@ export const convidarFuncionario = createServerFn({ method: "POST" })
           .insert({
             organization_id: org,
             nome: data.nome ?? data.email,
-            funcao: data.funcao,
+            funcao: data.funcao ?? null,
             email: data.email,
             user_id: userId,
             ativo: true,
