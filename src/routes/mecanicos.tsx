@@ -451,6 +451,18 @@ function EquipePage() {
                       >
                         {f.ativo ? "Inativar" : "Reativar"}
                       </Button>
+                      {!f.user_id && (
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          onClick={() => {
+                            setAcessoAlvo(f);
+                            setAcessoAberto(true);
+                          }}
+                        >
+                          <ShieldCheck className="mr-1 h-3 w-3" /> Dar acesso
+                        </Button>
+                      )}
                     </div>
                   )}
                 </CardContent>
