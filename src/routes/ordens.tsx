@@ -609,12 +609,16 @@ function ServicosPage() {
       aprovacao?: "aprovado" | "recusado";
       motivo?: string | null;
     }) => {
-      const payload: Record<string, unknown> = { status };
-      if (aprovacao) {
-        payload['aprovacao_status'] = aprovacao;
-        payload['aprovacao_em'] = new Date().toISOString();
-        payload['aprovacao_motivo'] = motivo ?? null;
-      }
+      const payload = {
+        status,
+        ...(aprovacao
+          ? {
+              aprovacao_status: aprovacao,
+              aprovacao_em: new Date().toISOString(),
+              aprovacao_motivo: motivo ?? null,
+            }
+          : {}),
+      };
       const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
       if (error) throw error;
     },
