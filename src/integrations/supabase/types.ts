@@ -397,6 +397,7 @@ export type Database = {
       organizations: {
         Row: {
           cnpj: string | null
+          cnpj_digitos: string | null
           created_at: string
           email: string | null
           id: string
@@ -409,6 +410,7 @@ export type Database = {
         }
         Insert: {
           cnpj?: string | null
+          cnpj_digitos?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -421,6 +423,7 @@ export type Database = {
         }
         Update: {
           cnpj?: string | null
+          cnpj_digitos?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -795,7 +798,13 @@ export type Database = {
     }
     Enums: {
       app_role: "super_admin"
-      org_member_role: "owner" | "staff"
+      org_member_role:
+        | "owner"
+        | "staff"
+        | "gerente"
+        | "mecanico"
+        | "recepcao"
+        | "financeiro"
       plan_tier: "basico" | "profissional" | "premium"
       subscription_status:
         | "teste"
@@ -931,7 +940,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["super_admin"],
-      org_member_role: ["owner", "staff"],
+      org_member_role: [
+        "owner",
+        "staff",
+        "gerente",
+        "mecanico",
+        "recepcao",
+        "financeiro",
+      ],
       plan_tier: ["basico", "profissional", "premium"],
       subscription_status: [
         "teste",
