@@ -20,6 +20,7 @@ import {
   Siren,
   Settings,
   Building2,
+  CreditCard,
   ListChecks,
   Lock,
 } from "lucide-react";
