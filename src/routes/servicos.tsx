@@ -316,6 +316,21 @@ function ServicosCatalogoPage() {
               />
             </div>
             <div className="space-y-1.5">
+              <Label htmlFor="duracao">Duração estimada (min)</Label>
+              <Input
+                id="duracao"
+                type="number"
+                min={5}
+                step={5}
+                placeholder="30, 45, 60, 90, 120..."
+                value={form.tempo_estimado_min}
+                onChange={(e) => setForm({ ...form, tempo_estimado_min: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Usada na Agenda para calcular o horário final. Opcional.
+              </p>
+            </div>
+            <div className="space-y-1.5">
               <Label htmlFor="valor">Valor padrão (R$)</Label>
               <Input
                 id="valor"
