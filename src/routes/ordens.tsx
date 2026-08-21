@@ -47,6 +47,8 @@ import {
 } from "@/lib/os-status";
 import { MENSAGENS, linkWhatsapp, mensagemOS } from "@/lib/os-mensagens";
 import { OsAnexos } from "@/components/os-anexos";
+import { useProdutos, qtdFmt } from "@/lib/estoque";
+import { reconciliarEstoqueOS } from "@/lib/estoque.functions";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -170,6 +172,8 @@ type ItemForm = {
   valor: string;
   tipo: "servico" | "peca";
   custo: string;
+  quantidade: string;
+  produto_id: string | null;
   salvarNoCatalogo: boolean;
 };
 
@@ -180,6 +184,8 @@ const novoItem = (): ItemForm => ({
   valor: "",
   tipo: "servico",
   custo: "",
+  quantidade: "1",
+  produto_id: null,
   salvarNoCatalogo: false,
 });
 
@@ -250,6 +256,8 @@ function ServicosPage() {
   const [motivoRecusa, setMotivoRecusa] = useState("");
 
   const { data: catalogo = [] } = useServicosCatalogo();
+  const { data: produtosEstoque = [] } = useProdutos(true);
+  const reconciliar = useServerFn(reconciliarEstoqueOS);
   const { contexto } = useAcesso();
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
   const nomeEmpresa = contexto?.organizacao_nome ?? "Nossa oficina";
@@ -320,6 +328,8 @@ function ServicosPage() {
         valor: String(l.valor ?? ""),
         tipo: "servico",
         custo: "",
+        quantidade: "1",
+        produto_id: null,
         salvarNoCatalogo: false,
       },
     ]);
@@ -334,7 +344,7 @@ function ServicosPage() {
 
     const { data: linhas } = await supabase
       .from("lancamento_itens")
-      .select("id, servico_id, nome, valor, tipo, custo_unitario")
+      .select("id, servico_id, nome, valor, tipo, custo_unitario, quantidade, produto_id")
       .eq("lancamento_id", l.id)
       .order("created_at");
     if (linhas && linhas.length) {
@@ -346,6 +356,8 @@ function ServicosPage() {
           valor: String(i.valor),
           tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
           custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
+          quantidade: String(i.quantidade ?? 1),
+          produto_id: i.produto_id ?? null,
           salvarNoCatalogo: false,
         })),
       );
@@ -609,10 +621,13 @@ function ServicosPage() {
               valor: num(i.valor),
               tipo: i.tipo,
               custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
+              quantidade: Math.max(1, Math.round(num(i.quantidade) || 1)),
+              produto_id: i.tipo === "peca" ? i.produto_id : null,
             })),
           );
           if (error) throw error;
         }
+        await reconciliar({ data: { lancamentoId: lancamentoId as string } });
       }
     },
     onSuccess: () => {
@@ -631,6 +646,7 @@ function ServicosPage() {
 
   const remover = useMutation({
     mutationFn: async (id: string) => {
+      await reconciliar({ data: { lancamentoId: id, forcarZero: true } });
       const { error } = await supabase.from("lancamentos").delete().eq("id", id);
       if (error) throw error;
     },
@@ -663,8 +679,21 @@ function ServicosPage() {
             }
           : {}),
       };
+      const { data: anterior } = await supabase
+        .from("lancamentos")
+        .select("status")
+        .eq("id", id)
+        .single();
       const { error } = await supabase.from("lancamentos").update(payload).eq("id", id);
       if (error) throw error;
+      try {
+        await reconciliar({ data: { lancamentoId: id } });
+      } catch (e) {
+        if (anterior?.status) {
+          await supabase.from("lancamentos").update({ status: anterior.status }).eq("id", id);
+        }
+        throw e;
+      }
     },
     onSuccess: () => {
       toast.success("Status atualizado");
@@ -1204,7 +1233,52 @@ function ServicosPage() {
                     </div>
 
                     {item.tipo === "peca" && (
-                      <div className="space-y-1">
+                      <div className="space-y-2">
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <Select
+                            value={item.produto_id ?? "avulso"}
+                            onValueChange={(v) =>
+                              setItens((l) =>
+                                l.map((x) => {
+                                  if (x.key !== item.key) return x;
+                                  if (v === "avulso") return { ...x, produto_id: null };
+                                  const p = produtosEstoque.find((pr) => pr.id === v);
+                                  return {
+                                    ...x,
+                                    produto_id: v,
+                                    nome: x.nome.trim() || (p?.nome ?? ""),
+                                    valor: x.valor || (p ? String(p.preco_venda) : ""),
+                                    custo: x.custo || (p ? String(p.preco_custo) : ""),
+                                  };
+                                }),
+                              )
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Produto do estoque (opcional)" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="avulso">Peça avulsa (sem estoque)</SelectItem>
+                              {produtosEstoque.map((p) => (
+                                <SelectItem key={p.id} value={p.id}>
+                                  {p.nome} — saldo {qtdFmt(p.quantidade)}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            inputMode="numeric"
+                            placeholder="Quantidade"
+                            value={item.quantidade}
+                            onChange={(e) =>
+                              setItens((l) =>
+                                l.map((x) =>
+                                  x.key === item.key ? { ...x, quantidade: e.target.value } : x,
+                                ),
+                              )
+                            }
+                          />
+                        </div>
                         <Input
                           inputMode="decimal"
                           placeholder="Custo da peça (R$) — uso interno"
@@ -1219,9 +1293,13 @@ function ServicosPage() {
                         />
                         <p className="text-xs text-muted-foreground">
                           O custo não aparece para o cliente.
+                          {item.produto_id
+                            ? " Esta peça dá baixa no estoque quando a OS sai de orçamento."
+                            : " Peça avulsa não movimenta o estoque."}
                         </p>
                       </div>
                     )}
+
 
                     {!item.servico_id &&
                       item.nome.trim().length > 1 &&

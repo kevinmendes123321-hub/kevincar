@@ -1,0 +1,108 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { supabase } from "@/integrations/supabase/client";
+import type { TipoNegocio } from "@/lib/servicos-catalogo";
+
+export type Produto = {
+  id: string;
+  nome: string;
+  sku: string | null;
+  categoria: string | null;
+  quantidade: number;
+  estoque_minimo: number;
+  preco_custo: number;
+  preco_venda: number;
+  observacao: string | null;
+  ativo: boolean;
+  created_at: string;
+};
+
+export type TipoMovimentacao = "entrada" | "saida_os" | "ajuste" | "estorno";
+
+export type Movimentacao = {
+  id: string;
+  produto_id: string;
+  lancamento_id: string | null;
+  tipo: TipoMovimentacao;
+  quantidade: number;
+  motivo: string | null;
+  saldo_apos: number;
+  created_at: string;
+};
+
+export const ROTULO_MOVIMENTACAO: Record<TipoMovimentacao, string> = {
+  entrada: "Entrada",
+  saida_os: "Saída (OS)",
+  ajuste: "Ajuste",
+  estorno: "Estorno",
+};
+
+/** Status de OS que efetivamente consomem estoque (espelha reconciliar_estoque_os no banco). */
+export const STATUS_CONSOME_ESTOQUE = [
+  "aprovado",
+  "em_servico",
+  "aguardando_peca",
+  "finalizado",
+  "entregue",
+  "concluido",
+] as const;
+
+export function consomeEstoque(status?: string | null) {
+  return STATUS_CONSOME_ESTOQUE.includes((status ?? "") as (typeof STATUS_CONSOME_ESTOQUE)[number]);
+}
+
+export const CATEGORIAS_PRODUTO: Record<TipoNegocio, string[]> = {
+  mecanica: ["Filtros", "Óleos e fluidos", "Freios", "Suspensão", "Motor", "Correias", "Outros"],
+  autoeletrica: ["Baterias", "Lâmpadas", "Fusíveis e relés", "Sensores", "Chicotes", "Outros"],
+  funilaria: ["Tintas", "Lixas e abrasivos", "Massas", "Peças de lataria", "Outros"],
+  borracharia: ["Pneus", "Câmaras", "Válvulas", "Contrapesos", "Outros"],
+  lavajato: ["Shampoos", "Ceras", "Panos e aplicadores", "Higienização", "Outros"],
+  moto: ["Pneus", "Óleos", "Freios", "Transmissão", "Elétrica", "Outros"],
+  outro: ["Peças", "Materiais", "Consumíveis", "Outros"],
+};
+
+export function categoriasPara(tipo?: string | null) {
+  return CATEGORIAS_PRODUTO[(tipo ?? "outro") as TipoNegocio] ?? CATEGORIAS_PRODUTO.outro;
+}
+
+export function estoqueBaixo(p: Pick<Produto, "quantidade" | "estoque_minimo">) {
+  return Number(p.quantidade) <= Number(p.estoque_minimo);
+}
+
+export function useProdutos(apenasAtivos = false) {
+  return useQuery({
+    queryKey: ["produtos", apenasAtivos],
+    queryFn: async () => {
+      let q = supabase
+        .from("produtos")
+        .select(
+          "id, nome, sku, categoria, quantidade, estoque_minimo, preco_custo, preco_venda, observacao, ativo, created_at",
+        )
+        .order("nome");
+      if (apenasAtivos) q = q.eq("ativo", true);
+      const { data, error } = await q;
+      if (error) throw error;
+      return (data ?? []) as Produto[];
+    },
+  });
+}
+
+export function useMovimentacoes(produtoId: string | null) {
+  return useQuery({
+    queryKey: ["estoque-movimentacoes", produtoId],
+    enabled: Boolean(produtoId),
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("estoque_movimentacoes")
+        .select("id, produto_id, lancamento_id, tipo, quantidade, motivo, saldo_apos, created_at")
+        .eq("produto_id", produtoId as string)
+        .order("created_at", { ascending: false })
+        .limit(100);
+      if (error) throw error;
+      return (data ?? []) as Movimentacao[];
+    },
+  });
+}
+
+export const qtdFmt = (n: number) =>
+  Number(n).toLocaleString("pt-BR", { maximumFractionDigits: 2 });
