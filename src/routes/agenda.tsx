@@ -174,6 +174,9 @@ function AgendaPage() {
   const salvar = useMutation({
     mutationFn: async (dados: FormState) => {
       const minutos = Math.max(5, Number(dados.duracao) || 60);
+      const diaSemana = new Date(`${dados.dia}T12:00:00`).getDay();
+      const checagem = dentroDoExpediente(expediente, diaSemana, dados.hora, minutos);
+      if (!checagem.ok) throw new Error(checagem.mensagem ?? "Fora do expediente");
       const registro = {
         cliente_id: dados.clienteId === SEM ? null : dados.clienteId,
         veiculo_id: dados.itemId === SEM ? null : dados.itemId,
