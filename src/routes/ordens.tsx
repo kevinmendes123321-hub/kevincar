@@ -1630,6 +1630,9 @@ function ServicosPage() {
 
                         <TableCell className="text-muted-foreground">
                           {item.servico || item.tipo}
+                          {item.responsavel && (
+                            <span className="block text-xs">Resp.: {item.responsavel}</span>
+                          )}
                         </TableCell>
                         <TableCell>
                           {item.dbId ? (
