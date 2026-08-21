@@ -644,6 +644,8 @@ function AgendaPage() {
               const def = agendaStatusDef(a.status);
               const info = descrever(a);
               const proximos = proximosStatus(a.status);
+              const faltasCliente = a.cliente_id ? (faltas.get(a.cliente_id) ?? 0) : 0;
+              const numeroOS = a.lancamento_id ? numerosOS.get(a.lancamento_id) : undefined;
               return (
                 <Card key={a.id}>
                   <CardContent className="flex flex-wrap items-center gap-3 p-4">
@@ -661,6 +663,32 @@ function AgendaPage() {
                       {a.observacao && (
                         <p className="mt-1 text-xs text-muted-foreground">{a.observacao}</p>
                       )}
+                      <div className="mt-1 flex flex-wrap items-center gap-2">
+                        {faltasCliente > 0 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-destructive/10 px-2 py-0.5 text-xs font-medium text-destructive">
+                            <TriangleAlert className="h-3 w-3" />
+                            {faltasCliente} falta{faltasCliente > 1 ? "s" : ""} no histórico
+                          </span>
+                        )}
+                        {a.sinal_solicitado && (
+                          <button
+                            type="button"
+                            disabled={!podeEditar}
+                            onClick={() =>
+                              marcarSinal.mutate({ id: a.id, pago: a.sinal_status !== "pago" })
+                            }
+                            className={cn(
+                              "rounded-full px-2 py-0.5 text-xs font-medium",
+                              a.sinal_status === "pago"
+                                ? "bg-primary/10 text-primary"
+                                : "bg-muted text-muted-foreground",
+                            )}
+                          >
+                            Sinal {brl(Number(a.sinal_valor))}
+                            {a.sinal_status === "pago" ? " · recebido" : " · pendente"}
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <span
                       className={cn(
@@ -691,6 +719,44 @@ function AgendaPage() {
                             </SelectContent>
                           </Select>
                         )}
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline">
+                              <MessageCircle className="h-4 w-4" /> WhatsApp
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            {MENSAGENS_AGENDA.map((m) => (
+                              <DropdownMenuItem
+                                key={m.tipo}
+                                onClick={() => abrirWhatsapp(a, m.tipo)}
+                              >
+                                {m.label}
+                              </DropdownMenuItem>
+                            ))}
+                            <DropdownMenuItem onClick={() => copiarLink(a)}>
+                              Copiar link de confirmação
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+
+                        {a.lancamento_id ? (
+                          <Button variant="outline" asChild>
+                            <Link to="/ordens" search={{ busca: String(numeroOS ?? "") }}>
+                              <FileText className="h-4 w-4" /> Ver OS
+                            </Link>
+                          </Button>
+                        ) : (
+                          <Button
+                            variant="outline"
+                            disabled={criarOS.isPending}
+                            onClick={() => criarOS.mutate(a.id)}
+                          >
+                            <FileText className="h-4 w-4" /> Gerar OS
+                          </Button>
+                        )}
+
                         <Button variant="outline" onClick={() => abrirEdicao(a)}>
                           Editar / reagendar
                         </Button>
@@ -704,6 +770,11 @@ function AgendaPage() {
                         </Button>
                       </div>
                     )}
+                  </CardContent>
+                </Card>
+              );
+            })
+
                   </CardContent>
                 </Card>
               );
