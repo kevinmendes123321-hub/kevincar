@@ -221,7 +221,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
 
       {/* HERO */}
       <Secao>
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-center">
           <div>
             <Badge variant="secondary" className="mb-4">
               {TESTE_DIAS} dias grátis · sem cartão de crédito
