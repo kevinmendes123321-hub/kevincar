@@ -48,13 +48,17 @@ E-mail existente, e-mail livre, CNPJ existente, CNPJ livre, CPF existente, CPF l
 
 **Banco (migração aditiva)**
 - `public.organizations`: nova coluna `cpf text`, coluna gerada `cpf_digitos` (somente números) e índice único parcial em `cpf_digitos` quando não nulo. Nova coluna `documento_tipo text` (`cpf` | `cnpj` | null).
-- Nova função `public.email_ja_cadastrado(_email text) returns boolean`, `security definer`, lendo `auth.users` por e-mail normalizado; `revoke execute` de `anon`/`authenticated` — só o service role a chama.
+- Nova função `public.email_ja_cadastrado(_email text) returns boolean`, `security definer`, lendo `auth.users` por e-mail normalizado; `revoke execute` de `public`/`anon`/`authenticated` — só o service role a chama.
+- Nova tabela `public.verificacao_rate_limit` (`chave text`, `janela timestamptz`, `tentativas int`, PK composta), sem grants para `anon`/`authenticated` (só service role), RLS habilitada sem policies. `chave` guarda hash SHA-256 de IP + id de sessão do navegador + tipo de campo — nunca o valor consultado. Índice para limpeza de janelas antigas.
 
 **Backend**
 - `src/lib/cpf.ts`: `normalizarCpf`, validação dos dígitos verificadores, constantes `CPF_INVALIDO` / `CPF_DUPLICADO` (espelha `src/lib/cnpj.ts`).
-- `src/lib/onboarding.functions.ts`: nova server function pública `verificarDisponibilidade` recebendo `{ campo: 'email' | 'cnpj' | 'cpf', valor: string }` e retornando apenas `{ disponivel: boolean }`. Valida com Zod, normaliza, usa `supabaseAdmin` carregado dentro do handler (RPC para e-mail; `select id` em `organizations` por `cnpj_digitos`/`cpf_digitos` para documentos). Nada além do booleano é retornado.
+- `src/lib/rate-limit.server.ts`: `consumirTentativa(chaveBruta)` — upsert atômico na tabela acima, janelas de 1 min (10 tentativas) e 1 h (60). Retorna `{ permitido: boolean }`; ao bloquear, o chamador lança um erro genérico "Muitas tentativas. Tente novamente em instantes." IP vem de `getRequestHeader('cf-connecting-ip' | 'x-forwarded-for')`.
+- `src/lib/onboarding.functions.ts`: nova server function `verificarDocumento` recebendo `{ campo: 'cnpj' | 'cpf', valor: string, sessao: string }` e retornando apenas `{ disponivel: boolean }`; aplica rate limit antes de qualquer consulta, valida com Zod, normaliza e faz `select id` em `organizations` por `cnpj_digitos`/`cpf_digitos` com `supabaseAdmin` carregado dentro do handler. Nenhum outro campo é retornado.
+- Nova server function `verificarEmailNoAvanco` com o mesmo rate limit, chamada **apenas** no clique de Continuar da etapa 1 (não em blur nem em debounce); usa a RPC `email_ja_cadastrado` e retorna só `{ disponivel: boolean }`. Sem esse gatilho não existe endpoint de sondagem contínua.
 - `registrarOficina`: passa a aceitar `documento_tipo` e `cpf`; repete no servidor a checagem de e-mail, CNPJ e CPF e trata o erro `23505` do índice único do CPF como "Este CPF já está cadastrado".
-- `src/lib/onboarding.server.ts`: schema Zod ganha `documento_tipo` e `cpf` (opcional, 11 dígitos válidos).
+- `src/lib/onboarding.server.ts`: schema Zod ganha `documento_tipo` e `cpf` (opcional, 11 dígitos válidos) e os schemas das funções de verificação.
+
 
 **Frontend**
 - `src/routes/criar-conta.tsx`: estado de verificação por campo (`idle | checando | livre | ocupado`), debounce de 600 ms + verificação no blur, mensagens sob os campos, `aria-invalid` no input em conflito, botão Continuar desabilitado enquanto houver conflito ou verificação em andamento. Seletor de tipo de documento e máscaras de CPF/CNPJ enquanto digita.
