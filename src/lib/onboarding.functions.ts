@@ -44,7 +44,7 @@ export const registrarOficina = createServerFn({ method: "POST" })
           responsavel: data.nome,
           telefone: data.telefone ?? null,
           email: data.email,
-          cnpj: data.cnpj ?? null,
+          cnpj: cnpjDigitos,
           tipo_negocio: data.segmento,
           tipo_negocio_outro: data.segmento_outro ?? null,
         })
