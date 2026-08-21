@@ -441,7 +441,7 @@ function ServicosPage() {
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
         placa: placa || null,
         veiculo_id: itemId,
-        cliente_id: clienteId,
+        cliente_id: clienteIdFinal,
         servico: usados.map((i) => i.nome.trim()).join(" + ") || null,
         valor: valorServico,
         usou_scanner: form.usouScanner,
