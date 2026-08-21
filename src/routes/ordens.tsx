@@ -201,6 +201,7 @@ const formVazio = {
   observacoes: "",
   pago: true,
   status: STATUS_PADRAO as string,
+  formaPagamento: "" as string,
 };
 
 const num = (v: string) => Number(String(v).replace(",", ".")) || 0;
@@ -273,6 +274,7 @@ function ServicosPage() {
       observacoes: l.observacoes ?? "",
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
+      formaPagamento: l.forma_pagamento ?? "",
     });
     setItens([
       {
@@ -541,6 +543,7 @@ function ServicosPage() {
         observacoes: form.observacoes.trim() || null,
         pago: form.pago,
         status: form.status,
+        forma_pagamento: form.formaPagamento || null,
       };
 
 
@@ -1260,6 +1263,28 @@ function ServicosPage() {
                     {OS_STATUS_SELECIONAVEIS.map((s) => (
                       <SelectItem key={s.value} value={s.value}>
                         {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label>Forma de pagamento</Label>
+                <Select
+                  value={form.formaPagamento || "nao_informado"}
+                  onValueChange={(v) =>
+                    setForm({ ...form, formaPagamento: v === "nao_informado" ? "" : v })
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Não informado" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="nao_informado">Não informado</SelectItem>
+                    {FORMAS_PAGAMENTO.map((f) => (
+                      <SelectItem key={f.value} value={f.value}>
+                        {f.label}
                       </SelectItem>
                     ))}
                   </SelectContent>
