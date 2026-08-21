@@ -25,7 +25,10 @@ import { toast } from "sonner";
 import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X } from "lucide-react";
 
 
+import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
+import { numeroOS } from "@/components/historico-cliente";
 import { PageHeader } from "@/components/page-header";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
