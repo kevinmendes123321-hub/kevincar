@@ -18,6 +18,7 @@ Analisei o projeto e o banco antes de planejar. Boa parte da Etapa 1 **já está
 ### 1. CNPJ duplicado (hoje sem bloqueio)
 A coluna `cnpj` existe mas não tem normalização nem restrição de unicidade — dá para cadastrar o mesmo CNPJ duas vezes.
 - Nova coluna gerada `cnpj_digitos` (só números, derivada de `cnpj`) com índice único parcial (ignora nulos e vazios).
+- Quando preenchido, o CNPJ precisa ter 14 dígitos; se não tiver, mensagem amigável "CNPJ inválido: informe os 14 dígitos.". Campo vazio continua permitido.
 - Validação no cadastro público e no cadastro manual do painel: se já existir, mensagem amigável "Já existe uma oficina cadastrada com este CNPJ.".
 - Campo CNPJ passa a ser aceito também no cadastro manual do painel (hoje só o público envia).
 - Nenhum dado atual é afetado: os três registros existentes estão com CNPJ vazio.
@@ -33,7 +34,7 @@ Hoje só há `owner` e `staff`, sem permissões.
 A rota `/assinantes` já esconde o menu e mostra "acesso restrito" no frontend, e todas as funções de servidor do painel já exigem `is_super_admin`. Vou apenas confirmar por teste que acessar a URL direto com usuário comum não devolve dado nenhum (a proteção real está no servidor).
 
 ### 4. Diferenciar oficinas de mesmo nome no painel
-Na listagem, mostrar responsável, telefone e e-mail junto do nome (dados já retornados hoje), sem mudar o layout.
+Sem alterar o layout: responsável, telefone e e-mail já aparecem em colunas. Apenas confirmo que essas informações identificam corretamente cada oficina homônima.
 
 ## Testes que farei ao final
 
