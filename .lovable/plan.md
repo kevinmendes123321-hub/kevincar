@@ -12,11 +12,11 @@ Verificação feita agora: não existe nenhuma tabela `despesas`, nenhuma coluna
 
 ## ALTERAÇÕES NECESSÁRIAS
 
-1. **Despesas**: cadastro simples (lista + formulário) dentro de `/relatorios`.
-2. **Forma de pagamento**: seletor na OS (dinheiro, pix, débito, crédito, transferência, outro), vazio = "Não informado" para as OS antigas.
+1. **Despesas**: cadastro simples (lista + formulário) dentro de `/relatorios`, rotulado como **despesas operacionais adicionais**. A categoria "Peças" continua existindo, mas sem qualquer vínculo automático com o `custo_unitario` da OS — aviso na interface para não relançar ali um custo já informado no item da OS (evita dupla contagem).
+2. **Forma de pagamento**: uma única forma por OS (sem pagamento parcial ou múltiplas formas nesta etapa) — seletor na OS (dinheiro, pix, débito, crédito, transferência, outro), vazio = "Não informado" para as OS antigas.
 3. **Fechamento do dia/período** em `/relatorios`: faturamento, recebido, pendente, mão de obra, peças vendidas, custo das peças, despesas, resultado estimado, nº de OS, ticket médio.
 4. **Comparação mês atual x mês anterior**: faturamento, recebido, ticket médio, nº de OS — variação só quando o mês anterior tiver base > 0.
-5. **Clientes devendo**: lista com cliente, OS, data, total, telefone e botão de WhatsApp.
+5. **Clientes devendo**: apenas OS efetivamente aprovadas/realizadas e ainda não pagas — nunca orçamento, aguardando aprovação, recusado ou cancelado. Mostra cliente, OS, data, total, telefone e botão de WhatsApp.
 6. **Meta mensal**: campo em Configurações; se vazia, nada é exibido.
 7. **Dashboard**: acrescentar poucos cards (despesas, resultado estimado, ticket médio, meta mensal, comparação com mês anterior), mantendo o layout reordenável atual.
 8. **Rankings**: serviços mais realizados e de maior faturamento, derivados de `lancamento_itens`.
@@ -44,20 +44,23 @@ Alterados:
 
 ## CÁLCULOS
 
-- **Faturamento**: soma de `valor + valor_scanner` das OS no período (mesma fórmula já usada no dashboard).
+**Filtro base de receita** — só entram OS com status `aprovado`, `em_servico`, `aguardando_peca`, `finalizado`, `entregue` e `concluido` (histórico, preservado como faturamento válido). Ficam de fora de todo cálculo financeiro os status `orcamento`, `aguardando_aprovacao`, `recusado` e `cancelado`; eles aparecem apenas num indicador separado "Em orçamento" (valor e quantidade), nunca como faturamento realizado.
+
+- **Faturamento**: soma de `valor + valor_scanner` das OS do período que passam no filtro base.
 - **Recebido**: mesma soma restrita a `pago = true`.
 - **Pendente**: mesma soma com `pago = false`.
-- **Peças vendidas**: `lancamento_itens` com `tipo = 'peca'` → soma `valor × quantidade`.
-- **Mão de obra**: itens com `tipo = 'servico'` → soma `valor × quantidade`.
-- **Custo das peças**: itens com `tipo = 'peca'` → soma `custo_unitario × quantidade`.
-- **Despesas**: soma de `despesas.valor` no período.
+- **Peças vendidas**: `lancamento_itens` com `tipo = 'peca'` das OS do filtro base → soma `valor × quantidade`.
+- **Mão de obra**: itens com `tipo = 'servico'` das mesmas OS → soma `valor × quantidade`.
+- **Custo das peças**: itens com `tipo = 'peca'` das mesmas OS → soma `custo_unitario × quantidade`.
+- **Despesas**: soma de `despesas.valor` no período — despesas operacionais adicionais, sem nenhum vínculo automático com o custo das peças da OS (o custo da peça é descontado uma única vez, pelo item da OS).
 - **Resultado estimado**: faturamento − custo das peças − despesas.
-- **Ticket médio**: faturamento ÷ nº de OS (0 quando não houver OS).
+- **Ticket médio**: faturamento ÷ nº de OS do filtro base (0 quando não houver OS).
+- **Rankings**: também restritos ao filtro base.
 - **Meta**: faturamento do mês ÷ meta; falta, dias restantes e média/dia derivados da data atual.
 
 ## TESTES
 
-Cadastro de despesa; isolamento por oficina; forma de pagamento salva e recarrega; fechamento do dia conferido contra as OS do dia; custo de peça entrando no resultado; resultado estimado correto; cliente devendo listado; comparação mensal com e sem base no mês anterior; meta configurada e não configurada; dashboard abrindo sem erro; layout no celular; OS antigas (sem forma de pagamento e sem custo) continuam funcionando.
+Orçamento de R$ 1.000 não aumenta o faturamento; orçamento recusado não aparece como cliente devendo; OS cancelada não entra no faturamento; OS histórica `concluido` continua entrando normalmente nos relatórios; OS realizada e não paga entra como pendente; OS paga entra como recebido; cadastro de despesa; isolamento por oficina; forma de pagamento salva e recarrega; fechamento do dia conferido contra as OS do dia; custo de peça entrando no resultado uma única vez; resultado estimado correto; comparação mensal com e sem base no mês anterior; meta configurada e não configurada; dashboard abrindo sem erro; layout no celular; OS antigas (sem forma de pagamento e sem custo) continuam funcionando.
 
 ## CUSTO DE ALTERAÇÃO
 
