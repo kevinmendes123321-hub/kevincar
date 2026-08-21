@@ -63,7 +63,14 @@ export const Route = createFileRoute("/servicos")({
   component: ServicosCatalogoPage,
 });
 
-const vazio = { nome: "", categoria: "", valor_padrao: "", descricao: "", ativo: true };
+const vazio = {
+  nome: "",
+  categoria: "",
+  valor_padrao: "",
+  descricao: "",
+  tempo_estimado_min: "",
+  ativo: true,
+};
 
 function ServicosCatalogoPage() {
   const qc = useQueryClient();
