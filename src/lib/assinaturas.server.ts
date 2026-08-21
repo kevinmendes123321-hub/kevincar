@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
+
+const cnpjOpcional = z
+  .string()
+  .trim()
+  .max(30)
+  .nullish()
+  .refine((v) => {
+    const d = somenteDigitos(v);
+    return d.length === 0 || d.length === 14;
+  }, CNPJ_INVALIDO);
+
 export const PLANOS = ["basico", "profissional", "premium"] as const;
 export const STATUS = ["teste", "ativa", "vencida", "suspensa", "cancelada"] as const;
 
