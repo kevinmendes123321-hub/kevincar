@@ -73,10 +73,12 @@ function RelatoriosPage() {
   const [fim, setFim] = useState(format(hoje, "yyyy-MM-dd"));
 
   const { data: org } = useOrganizacao();
-  const { temRecurso } = useAcesso();
+  const { temRecurso, pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
   const avancado = temRecurso("financeiro_avancado");
 
   const { data: lancamentos = [] } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["lancamentos"],
     queryFn: async () => {
       const { data, error } = await supabase.from("lancamentos").select("*");
@@ -90,6 +92,7 @@ function RelatoriosPage() {
   });
 
   const { data: itens = [] } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["lancamento-itens-todos"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -101,7 +104,7 @@ function RelatoriosPage() {
   });
 
   const { data: despesas = [] } = useQuery({
-    enabled: avancado,
+    enabled: avancado && podeFinanceiro,
     queryKey: ["despesas"],
     queryFn: async () => {
       const { data, error } = await supabase.from("despesas").select("*").order("data", {
@@ -214,6 +217,23 @@ function RelatoriosPage() {
   const diasNoMes = endOfMonth(hoje).getDate();
   const diasRestantes = Math.max(diasNoMes - hoje.getDate() + 1, 1);
   const faltaMeta = Math.max(meta - atual.faturamento, 0);
+
+  if (!podeFinanceiro) {
+    return (
+      <div className="space-y-4">
+        <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
+        <Card>
+          <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+            <p className="text-sm font-semibold text-foreground">Acesso restrito</p>
+            <p className="text-sm text-muted-foreground">
+              Seu perfil não tem permissão para ver dados financeiros. Peça ao responsável pela
+              empresa para liberar o acesso.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4">

@@ -28,6 +28,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { useAcesso } from "@/hooks/use-acesso";
+import { completarOS, origemOS } from "@/lib/os-consulta";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/veiculos")({
   component: VeiculosPage,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brlBase = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const dataBr = (iso: string) => {
   const [a, m, d] = iso.slice(0, 10).split("-");
@@ -61,7 +62,9 @@ const dataBr = (iso: string) => {
 };
 
 function VeiculosPage() {
-  const { contexto } = useAcesso();
+  const { contexto, pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
+  const brl = (v: number) => (podeFinanceiro ? brlBase(v) : "—");
   const cfg = configSegmento(contexto?.organizacao_segmento ?? null);
 
   const [aberto, setAberto] = useState(false);
@@ -83,18 +86,22 @@ function VeiculosPage() {
   });
 
   const { data: servicos = [] } = useQuery({
-    queryKey: ["servicos-veiculo", detalhe?.id, detalhe?.placa],
+    queryKey: ["servicos-veiculo", detalhe?.id, detalhe?.placa, podeFinanceiro],
     enabled: Boolean(detalhe),
     queryFn: async () => {
       const filtros = [`veiculo_id.eq.${detalhe!.id}`];
       if (detalhe!.placa) filtros.push(`placa.eq.${detalhe!.placa}`);
-      const { data, error } = await supabase
-        .from("lancamentos")
-        .select("id, data, descricao, servico, valor, valor_scanner, usou_scanner, pago")
+      const { data, error } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
+        .select(
+          podeFinanceiro
+            ? "id, data, descricao, servico, valor, valor_scanner, usou_scanner, pago"
+            : "id, data, descricao, servico, usou_scanner, pago",
+        )
         .or(filtros.join(","))
         .order("data", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return completarOS((data ?? []) as any[]) as any[];
     },
   });
 

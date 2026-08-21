@@ -155,7 +155,9 @@ function EquipePage() {
   });
   const cancelarFn = useServerFn(cancelarConvite);
 
+  const podeFinanceiro = pode("financeiro.ver");
   const { data: osPorResponsavel = new Map<string, { qtd: number; total: number }>() } = useQuery({
+    enabled: podeFinanceiro,
     queryKey: ["os-por-responsavel"],
     queryFn: async () => {
       const { data, error } = await supabase

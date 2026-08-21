@@ -59,8 +59,8 @@ export const enviarAnexo = createServerFn({ method: "POST" })
   .inputValidator(parseEnviar)
   .handler(async ({ data, context }) => {
     await exigirRecurso(context.supabase, "anexos_os");
-    const { data: os } = await context.supabase
-      .from("lancamentos")
+    const { data: os } = await (context.supabase as any)
+      .from("os_operacional")
       .select("id")
       .eq("id", data.lancamento_id)
       .maybeSingle();

@@ -227,8 +227,8 @@ function AgendaPage() {
     queryKey: ["agenda-os", idsOS.join(",")],
     enabled: idsOS.length > 0,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lancamentos")
+      const { data, error } = await (supabase as any)
+        .from("os_operacional")
         .select("id, numero")
         .in("id", idsOS);
       if (error) throw error;

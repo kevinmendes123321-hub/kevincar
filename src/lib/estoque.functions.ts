@@ -75,8 +75,8 @@ export const excluirOuInativarProduto = createServerFn({ method: "POST" })
       .select("id", { count: "exact", head: true })
       .eq("produto_id", data.produtoId);
 
-    const { count: itens } = await ctx.supabase
-      .from("lancamento_itens")
+    const { count: itens } = await (ctx.supabase as any)
+      .from("os_itens_operacional")
       .select("id", { count: "exact", head: true })
       .eq("produto_id", data.produtoId);
 

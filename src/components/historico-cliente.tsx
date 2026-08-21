@@ -8,12 +8,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
+import { completarOS, origemOS } from "@/lib/os-consulta";
 
 export const numeroOS = (n: number | null | undefined) =>
   n == null ? "—" : `OS #${String(n).padStart(4, "0")}`;
 
-const brl = (v: number) =>
+const brlBase = (v: number) =>
   v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const dataBR = (iso: string) => {
@@ -28,17 +30,24 @@ export function HistoricoCliente({
   cliente: { id: string; nome: string } | null;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { pode } = useAcesso();
+  const podeFinanceiro = pode("financeiro.ver");
+  const brl = (v: number) => (podeFinanceiro ? brlBase(v) : "—");
   const { data: servicos = [], isLoading } = useQuery({
-    queryKey: ["historico-cliente", cliente?.id],
+    queryKey: ["historico-cliente", cliente?.id, podeFinanceiro],
     enabled: Boolean(cliente),
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("lancamentos")
-        .select("id, numero, data, descricao, servico, veiculo, placa, valor, valor_scanner, usou_scanner, pago")
+      const { data, error } = await (supabase as any)
+        .from(origemOS(podeFinanceiro))
+        .select(
+          podeFinanceiro
+            ? "id, numero, data, descricao, servico, veiculo, placa, valor, valor_scanner, usou_scanner, pago"
+            : "id, numero, data, descricao, servico, veiculo, placa, usou_scanner, pago",
+        )
         .eq("cliente_id", cliente!.id)
         .order("data", { ascending: false });
       if (error) throw error;
-      return data ?? [];
+      return completarOS((data ?? []) as any[]) as any[];
     },
   });
 
