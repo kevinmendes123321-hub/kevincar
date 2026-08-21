@@ -967,3 +967,99 @@ function NovoAssinanteDialog({
     </Dialog>
   );
 }
+
+function PagamentoDialog({
+  assinante,
+  onFechar,
+  onSalvar,
+}: {
+  assinante: Assinante | null;
+  onFechar: () => void;
+  onSalvar: (v: Record<string, unknown>) => Promise<void>;
+}) {
+  const hoje = new Date().toISOString().slice(0, 10);
+  const [valor, setValor] = useState("");
+  const [data, setData] = useState(hoje);
+  const [forma, setForma] = useState("");
+  const [observacao, setObservacao] = useState("");
+  const [salvando, setSalvando] = useState(false);
+
+  return (
+    <Dialog
+      open={Boolean(assinante)}
+      onOpenChange={(v) => {
+        if (!v) onFechar();
+      }}
+    >
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>Registrar pagamento</DialogTitle>
+          <DialogDescription>
+            {assinante?.nome} · o valor entra na receita do mês do pagamento.
+          </DialogDescription>
+        </DialogHeader>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label>Valor recebido (R$)</Label>
+            <Input
+              inputMode="decimal"
+              value={valor}
+              placeholder={String(assinante?.assinatura?.valor_mensal ?? "0")}
+              onChange={(e) => setValor(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label>Data do pagamento</Label>
+            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Forma (opcional)</Label>
+            <Input
+              value={forma}
+              placeholder="Pix, cartão, boleto…"
+              onChange={(e) => setForma(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2 sm:col-span-2">
+            <Label>Observação (opcional)</Label>
+            <Textarea
+              rows={2}
+              value={observacao}
+              onChange={(e) => setObservacao(e.target.value)}
+            />
+          </div>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onFechar}>
+            Cancelar
+          </Button>
+          <Button
+            disabled={salvando || !assinante || !valor.trim() || !data}
+            onClick={async () => {
+              setSalvando(true);
+              try {
+                await onSalvar({
+                  organization_id: assinante!.id,
+                  valor: Number(valor.replace(".", "").replace(",", ".")) || 0,
+                  data_pagamento: data,
+                  forma: forma.trim() || null,
+                  observacao: observacao.trim() || null,
+                });
+                setValor("");
+                setForma("");
+                setObservacao("");
+                setData(hoje);
+              } catch (e) {
+                toast.error((e as Error).message);
+              } finally {
+                setSalvando(false);
+              }
+            }}
+          >
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
