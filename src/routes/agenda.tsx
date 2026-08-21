@@ -42,10 +42,21 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
-import { cn } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 import { useOrganizacao, useServicosCatalogo } from "@/lib/servicos-catalogo";
 import { dentroDoExpediente, descreverDia, useExpediente } from "@/lib/expediente";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
+import { useAgendaConfig } from "@/lib/agenda-config";
+import { MENSAGENS_AGENDA, mensagemAgenda } from "@/lib/agenda-mensagens";
+import { linkWhatsapp } from "@/lib/os-mensagens";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Link } from "@tanstack/react-router";
+
 import {
   AGENDA_STATUS,
   agendaStatusDef,
