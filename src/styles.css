@@ -168,10 +168,9 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
-/* O tema escuro é aplicado no <body>; propagamos o color-scheme para a raiz
-   para que autofill, seletores nativos de data/hora, spinners numéricos e
-   scrollbars sigam o tema escuro. */
-html:has(body.dark) {
+/* O tema é aplicado diretamente na raiz para alcançar também componentes
+   portados, autofill, seletores nativos, spinners e scrollbars. */
+html.dark {
   color-scheme: dark;
 }
 
