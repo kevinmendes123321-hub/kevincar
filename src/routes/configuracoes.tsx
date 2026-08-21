@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TemaSeletor } from "@/components/tema-toggle";
+import { ExpedienteCard } from "@/components/expediente-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
@@ -141,6 +142,8 @@ function ConfiguracoesPage() {
           <TemaSeletor />
         </CardContent>
       </Card>
+
+      <ExpedienteCard />
 
       <Card>
         <CardHeader>

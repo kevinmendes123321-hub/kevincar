@@ -63,7 +63,14 @@ export const Route = createFileRoute("/servicos")({
   component: ServicosCatalogoPage,
 });
 
-const vazio = { nome: "", categoria: "", valor_padrao: "", descricao: "", ativo: true };
+const vazio = {
+  nome: "",
+  categoria: "",
+  valor_padrao: "",
+  descricao: "",
+  tempo_estimado_min: "",
+  ativo: true,
+};
 
 function ServicosCatalogoPage() {
   const qc = useQueryClient();
@@ -80,11 +87,13 @@ function ServicosCatalogoPage() {
 
   const salvar = useMutation({
     mutationFn: async () => {
+      const minutos = Number(String(form.tempo_estimado_min).replace(",", "."));
       const payload = {
         nome: form.nome.trim(),
         categoria: form.categoria.trim() || null,
         descricao: form.descricao.trim() || null,
         valor_padrao: Number(String(form.valor_padrao).replace(",", ".")) || 0,
+        tempo_estimado_min: Number.isFinite(minutos) && minutos > 0 ? Math.round(minutos) : null,
         ativo: form.ativo,
       };
       if (!payload.nome) throw new Error("Informe o nome do serviço");
@@ -225,6 +234,7 @@ function ServicosCatalogoPage() {
                     <TableHead>Serviço</TableHead>
                     <TableHead>Categoria</TableHead>
                     <TableHead className="text-right">Valor padrão</TableHead>
+                    <TableHead className="text-right">Duração</TableHead>
                     <TableHead>Ativo</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
@@ -236,6 +246,9 @@ function ServicosCatalogoPage() {
                       <TableCell className="text-muted-foreground">{s.categoria ?? "—"}</TableCell>
                       <TableCell className="text-right tabular-nums">
                         {s.valor_padrao ? brl(Number(s.valor_padrao)) : "—"}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums text-muted-foreground">
+                        {s.tempo_estimado_min ? `${s.tempo_estimado_min} min` : "—"}
                       </TableCell>
                       <TableCell>
                         <Switch checked={s.ativo} onCheckedChange={() => alternar.mutate(s)} />
@@ -251,6 +264,9 @@ function ServicosCatalogoPage() {
                               categoria: s.categoria ?? "",
                               valor_padrao: s.valor_padrao ? String(s.valor_padrao) : "",
                               descricao: s.descricao ?? "",
+                              tempo_estimado_min: s.tempo_estimado_min
+                                ? String(s.tempo_estimado_min)
+                                : "",
                               ativo: s.ativo,
                             });
                             setEditandoId(s.id);
@@ -302,6 +318,21 @@ function ServicosCatalogoPage() {
                 value={form.categoria}
                 onChange={(e) => setForm({ ...form, categoria: e.target.value })}
               />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="duracao">Duração estimada (min)</Label>
+              <Input
+                id="duracao"
+                type="number"
+                min={5}
+                step={5}
+                placeholder="30, 45, 60, 90, 120..."
+                value={form.tempo_estimado_min}
+                onChange={(e) => setForm({ ...form, tempo_estimado_min: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Usada na Agenda para calcular o horário final. Opcional.
+              </p>
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="valor">Valor padrão (R$)</Label>

@@ -8,6 +8,7 @@ export type ServicoCatalogo = {
   categoria: string | null;
   descricao: string | null;
   valor_padrao: number;
+  tempo_estimado_min: number | null;
   ativo: boolean;
 };
 
@@ -90,7 +91,7 @@ export function useServicosCatalogo(apenasAtivos = true) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("servicos_catalogo")
-        .select("id, nome, categoria, descricao, valor_padrao, ativo")
+        .select("id, nome, categoria, descricao, valor_padrao, tempo_estimado_min, ativo")
         .order("nome");
       if (error) throw error;
       return (data ?? []) as ServicoCatalogo[];

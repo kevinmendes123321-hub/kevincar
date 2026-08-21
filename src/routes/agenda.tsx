@@ -30,6 +30,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
 import { cn } from "@/lib/utils";
 import { useOrganizacao, useServicosCatalogo } from "@/lib/servicos-catalogo";
+import { dentroDoExpediente, descreverDia, useExpediente } from "@/lib/expediente";
 import { configSegmento, rotuloItem } from "@/lib/segmento-item";
 import { AGENDA_STATUS, agendaStatusDef, type AgendaStatus } from "@/lib/agenda-status";
 import {
@@ -114,6 +115,7 @@ function AgendaPage() {
 
   const { data: agendamentos = [], isLoading } = useAgendamentosDoDia(dia);
   const { data: servicos = [] } = useServicosCatalogo();
+  const { data: expediente = [] } = useExpediente();
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes"],
@@ -174,6 +176,9 @@ function AgendaPage() {
   const salvar = useMutation({
     mutationFn: async (dados: FormState) => {
       const minutos = Math.max(5, Number(dados.duracao) || 60);
+      const diaSemana = new Date(`${dados.dia}T12:00:00`).getDay();
+      const checagem = dentroDoExpediente(expediente, diaSemana, dados.hora, minutos);
+      if (!checagem.ok) throw new Error(checagem.mensagem ?? "Fora do expediente");
       const registro = {
         cliente_id: dados.clienteId === SEM ? null : dados.clienteId,
         veiculo_id: dados.itemId === SEM ? null : dados.itemId,
@@ -443,6 +448,13 @@ function AgendaPage() {
                 />
               </div>
             </div>
+
+            {expediente.length > 0 && (
+              <p className="text-xs text-muted-foreground">
+                Expediente deste dia:{" "}
+                {descreverDia(expediente, new Date(`${form.dia}T12:00:00`).getDay())}.
+              </p>
+            )}
 
             <div className="space-y-1.5">
               <Label>Cliente</Label>
