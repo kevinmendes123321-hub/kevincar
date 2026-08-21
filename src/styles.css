@@ -168,6 +168,13 @@
   --sidebar-ring: oklch(0.551 0.027 264.364);
 }
 
+/* O tema escuro é aplicado no <body>; propagamos o color-scheme para a raiz
+   para que autofill, seletores nativos de data/hora, spinners numéricos e
+   scrollbars sigam o tema escuro. */
+html:has(body.dark) {
+  color-scheme: dark;
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -176,6 +183,37 @@
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+  }
+
+  ::selection {
+    background-color: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-foreground);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: var(--color-muted-foreground);
+    opacity: 1;
+  }
+
+  /* Autofill do navegador: mantém o texto legível e não pinta fundo claro. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  select:-webkit-autofill {
+    -webkit-text-fill-color: var(--color-foreground);
+    caret-color: var(--color-foreground);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-color 100000s ease-in-out 0s;
   }
 }
 
