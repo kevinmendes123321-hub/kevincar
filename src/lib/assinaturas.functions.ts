@@ -138,9 +138,12 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       permissoes,
       assinatura,
       recursos,
+      plano_efetivo: planoEfetivo,
+      em_teste: emTeste,
       dias_teste: diasTeste,
       bloqueado,
       motivo_bloqueio: motivo,
+
     };
 
   });
