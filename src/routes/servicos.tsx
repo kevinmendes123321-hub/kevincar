@@ -87,11 +87,13 @@ function ServicosCatalogoPage() {
 
   const salvar = useMutation({
     mutationFn: async () => {
+      const minutos = Number(String(form.tempo_estimado_min).replace(",", "."));
       const payload = {
         nome: form.nome.trim(),
         categoria: form.categoria.trim() || null,
         descricao: form.descricao.trim() || null,
         valor_padrao: Number(String(form.valor_padrao).replace(",", ".")) || 0,
+        tempo_estimado_min: Number.isFinite(minutos) && minutos > 0 ? Math.round(minutos) : null,
         ativo: form.ativo,
       };
       if (!payload.nome) throw new Error("Informe o nome do serviço");
