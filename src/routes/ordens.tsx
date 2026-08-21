@@ -256,6 +256,7 @@ function ServicosPage() {
       valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
       pago: l.pago,
+      status: l.status ?? STATUS_PADRAO,
     });
     setItens([
       {
@@ -263,6 +264,8 @@ function ServicosPage() {
         servico_id: null,
         nome: l.servico ?? "",
         valor: String(l.valor ?? ""),
+        tipo: "servico",
+        custo: "",
         salvarNoCatalogo: false,
       },
     ]);
@@ -277,7 +280,7 @@ function ServicosPage() {
 
     const { data: linhas } = await supabase
       .from("lancamento_itens")
-      .select("id, servico_id, nome, valor")
+      .select("id, servico_id, nome, valor, tipo, custo_unitario")
       .eq("lancamento_id", l.id)
       .order("created_at");
     if (linhas && linhas.length) {
@@ -287,6 +290,8 @@ function ServicosPage() {
           servico_id: i.servico_id,
           nome: i.nome,
           valor: String(i.valor),
+          tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
+          custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
           salvarNoCatalogo: false,
         })),
       );
