@@ -115,6 +115,7 @@ function AgendaPage() {
 
   const { data: agendamentos = [], isLoading } = useAgendamentosDoDia(dia);
   const { data: servicos = [] } = useServicosCatalogo();
+  const { data: expediente = [] } = useExpediente();
 
   const { data: clientes = [] } = useQuery({
     queryKey: ["clientes"],
