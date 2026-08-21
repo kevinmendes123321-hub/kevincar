@@ -21,7 +21,15 @@ export const registroSchema = z.object({
   email: z.string().trim().email("E-mail inválido"),
   senha: z.string().min(6, "A senha precisa ter ao menos 6 caracteres"),
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
-  cnpj: z.string().trim().max(30).nullish(),
+  cnpj: z
+    .string()
+    .trim()
+    .max(30)
+    .nullish()
+    .refine((v) => {
+      const d = somenteDigitos(v);
+      return d.length === 0 || d.length === 14;
+    }, CNPJ_INVALIDO),
   telefone: z.string().trim().max(30).nullish(),
   segmento: z.string().trim().min(1, "Selecione o segmento"),
   segmento_outro: z.string().trim().max(80).nullish(),
