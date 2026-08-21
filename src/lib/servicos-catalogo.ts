@@ -91,7 +91,7 @@ export function useServicosCatalogo(apenasAtivos = true) {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("servicos_catalogo")
-        .select("id, nome, categoria, descricao, valor_padrao, ativo")
+        .select("id, nome, categoria, descricao, valor_padrao, tempo_estimado_min, ativo")
         .order("nome");
       if (error) throw error;
       return (data ?? []) as ServicoCatalogo[];
