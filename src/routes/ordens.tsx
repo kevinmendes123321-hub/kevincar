@@ -1657,6 +1657,50 @@ function ServicosPage() {
           </div>
         </CardContent>
       </Card>
+
+      <OsDocumento
+        open={documento !== null}
+        onOpenChange={(v) => !v && setDocumento(null)}
+        tipo={documento?.tipo ?? "os"}
+        dados={documento?.dados ?? null}
+      />
+
+      <Dialog open={recusando !== null} onOpenChange={(v) => !v && setRecusando(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Recusar orçamento {recusando?.numero}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="motivo">Motivo da recusa (opcional)</Label>
+            <Textarea
+              id="motivo"
+              placeholder="Ex.: cliente achou o valor alto"
+              value={motivoRecusa}
+              onChange={(e) => setMotivoRecusa(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setRecusando(null)}>
+              Cancelar
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => {
+                if (!recusando) return;
+                mudarStatus.mutate({
+                  id: recusando.id,
+                  status: "recusado",
+                  aprovacao: "recusado",
+                  motivo: motivoRecusa.trim() || null,
+                });
+                setRecusando(null);
+              }}
+            >
+              Confirmar recusa
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
