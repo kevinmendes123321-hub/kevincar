@@ -61,5 +61,5 @@ E-mail existente, e-mail livre, CNPJ existente, CNPJ livre, CPF existente, CPF l
 
 
 **Frontend**
-- `src/routes/criar-conta.tsx`: estado de verificação por campo (`idle | checando | livre | ocupado`), debounce de 600 ms + verificação no blur, mensagens sob os campos, `aria-invalid` no input em conflito, botão Continuar desabilitado enquanto houver conflito ou verificação em andamento. Seletor de tipo de documento e máscaras de CPF/CNPJ enquanto digita.
+- `src/routes/criar-conta.tsx`: estado de verificação por campo (`idle | checando | livre | ocupado | limitado`), mensagens sob os campos, `aria-invalid` no input em conflito. E-mail: validação de formato local + checagem de existência só no submit da etapa 1. CPF/CNPJ: debounce de 600 ms disparado apenas quando o documento está completo e válido localmente, com uma consulta por valor (memoizada) e cancelamento da anterior. Seletor de tipo de documento e máscaras de CPF/CNPJ enquanto digita. Id de sessão anônimo gerado por `crypto.randomUUID()` em `sessionStorage`, enviado só para o rate limit.
 - Painel de assinantes: sem mudança de layout; apenas o CPF passa a ser exibido quando existir, se já houver coluna de documento.
