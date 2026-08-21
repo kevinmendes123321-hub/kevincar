@@ -191,6 +191,7 @@ const BASE_ITENS = [
   "Mensagens de WhatsApp",
   "Catálogo de serviços",
   "Financeiro essencial",
+  "Leitura de placa por foto",
 ];
 
 export const PLANOS_VENDA: PlanoVenda[] = [
