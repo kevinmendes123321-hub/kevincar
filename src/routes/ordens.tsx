@@ -276,6 +276,12 @@ function ServicosPage() {
     [equipe],
   );
 
+  /** Inativos não podem ser escolhidos, exceto quando já são o responsável da OS editada. */
+  const equipeSelecionavel = useMemo(
+    () => equipe.filter((f) => f.ativo || f.id === form.responsavelId),
+    [equipe, form.responsavelId],
+  );
+
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
     setItens([novoItem()]);
