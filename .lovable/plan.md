@@ -33,11 +33,13 @@ Nada foi alterado. Análise feita sobre `/estoque`, `/ordens`, `lancamento_itens
 Índice único `(organization_id, lower(nome))` e, quando houver SKU, `(organization_id, lower(sku))`.
 
 **`public.estoque_movimentacoes`**
-`id`, `organization_id`, `produto_id` (FK, ON DELETE CASCADE), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (nullable), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
+`id`, `organization_id`, `produto_id` (FK, **ON DELETE RESTRICT** — histórico nunca é apagado junto com o produto), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (nullable), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
 
-**`public.lancamento_itens`**: nova coluna `produto_id uuid NULL REFERENCES public.produtos(id) ON DELETE SET NULL`. Nula em todas as linhas antigas — peça manual continua válida.
+**`public.lancamento_itens`**: nova coluna `produto_id uuid NULL REFERENCES public.produtos(id) ON DELETE RESTRICT`. Nula em todas as linhas antigas — peça manual continua válida.
 
-Constraints simples: `quantidade >= 0` em produtos, `preco_custo >= 0`, `preco_venda >= 0`, `estoque_minimo >= 0`, `tipo` restrito aos 4 valores.
+**Exclusão de produto:** produto com qualquer movimentação ou vinculado a item de OS **não é excluído** — a tela oferece apenas **inativar**. Exclusão definitiva só é aceita para produto sem nenhum histórico. Todo o `estoque_movimentacoes` é preservado.
+
+Constraints simples: `quantidade >= 0` em produtos (garante no próprio banco que o saldo nunca fica negativo), `preco_custo >= 0`, `preco_venda >= 0`, `estoque_minimo >= 0`, `tipo` restrito aos 4 valores.
 
 ## 5. Recomendação sobre `estoque_movimentacoes`
 
@@ -77,15 +79,16 @@ Consequências diretas:
 - **OS cancelada/recusada**: alvo vira zero em tudo e o estoque volta integralmente.
 - **OS reaberta**: baixa novamente, pois o alvo volta a ser positivo.
 - **OS excluída**: estorno total antes do delete.
-- Estoque pode ficar negativo? Por padrão a baixa é **permitida com aviso** (a peça foi usada de fato); a tela mostra o produto zerado/negativo em destaque. Bloquear travaria o trabalho da oficina.
+- **Estoque negativo é proibido nesta versão.** Antes de efetivar qualquer saída, o saldo é validado. Faltando quantidade, a operação inteira é abortada (nenhuma movimentação parcial) e o erro nomeia o produto, o disponível e o necessário — ex.: "Pastilha de freio: disponível 2, necessário 5". Não haverá configuração para liberar negativo.
 
-Tudo isso roda numa função de servidor (`createServerFn` autenticado) e não no cliente, para que o cálculo não dependa do navegador.
+**Transação e concorrência.** A reconciliação roda inteira dentro de uma função de banco `SECURITY DEFINER` (`public.reconciliar_estoque_os`), chamada por RPC a partir de uma função de servidor autenticada. Dentro dela, na mesma transação e nesta ordem: `SELECT ... FOR UPDATE` nas linhas de `produtos` envolvidas (ordenadas por `id`, para evitar deadlock), cálculo de alvo/atual/diff, validação de saldo, `INSERT` nas movimentações e `UPDATE` do saldo. Duas operações simultâneas sobre o mesmo produto são serializadas pelo lock: a segunda só lê o saldo depois da primeira concluir, então ou passa com o saldo já atualizado ou é rejeitada por falta de estoque. Nada de consistência dependendo do frontend — o cliente só chama e trata o erro.
+
 
 ## 7. Arquivos criados/alterados
 
 Criados:
 - `src/lib/estoque.ts` — tipos, categorias sugeridas por segmento, rótulos genéricos, regra de estoque baixo.
-- `src/lib/estoque.functions.ts` — entrada, ajuste, e a reconciliação de baixa/estorno por OS.
+- `src/lib/estoque.functions.ts` — entrada, ajuste, inativação/exclusão e a chamada da reconciliação transacional (RPC `reconciliar_estoque_os`).
 - `src/components/produto-form.tsx` — cadastro/edição de produto.
 - `src/components/estoque-movimento-dialog.tsx` — entrada e ajuste com motivo.
 - `src/routes/estoque.tsx` — substitui o placeholder.
@@ -130,6 +133,9 @@ Ponto de atenção honesto: se o usuário editar uma OS antiga e vincular uma pe
 11. Estoque abaixo do mínimo e zerado aparecem no filtro "Estoque baixo".
 12. Alterar preço do produto e reabrir OS antiga → custo histórico inalterado.
 13. OS históricas continuam com valor, número e status originais.
+14. Saída maior que o saldo → bloqueada, com mensagem citando produto, disponível e necessário; nenhuma movimentação parcial gravada.
+15. **Concorrência:** duas reconciliações simultâneas disputando o mesmo saldo (ex.: saldo 5, duas OS pedindo 4 ao mesmo tempo) → uma conclui, a outra é rejeitada por saldo insuficiente; saldo final coerente, sem movimentação órfã.
+16. Excluir produto com movimentações → bloqueado, com opção de inativar; histórico intacto.
 
 ## 12. Complexidade estimada
 
