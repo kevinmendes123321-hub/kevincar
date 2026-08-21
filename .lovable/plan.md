@@ -2,13 +2,15 @@
 
 Somente a tela de criar conta e o que ela precisa. Login, recuperação de senha, painel de assinantes, planos, permissões e RLS ficam como estão.
 
-## 1. E-mail já cadastrado
+## 1. E-mail já cadastrado (sem endpoint de sondagem)
 
-Ao sair do campo de e-mail (ou após ~600 ms parado digitando), o sistema pergunta ao servidor apenas "existe conta com este e-mail?" e recebe sim/não — nenhum dado da conta existente é devolvido.
+Nada de checagem livre enquanto digita: um endpoint chamado a cada tecla vira uma forma de descobrir quais e-mails existem. A verificação acontece ao clicar em **Continuar** na etapa 1 — ainda bem antes do fim do cadastro — e é protegida por limite de tentativas.
 
-- Se existir: campo em vermelho e mensagem abaixo dele — "Este e-mail já possui uma conta. Entre na sua conta ou use 'Esqueci minha senha'." O botão Continuar da etapa 1 fica bloqueado enquanto o conflito existir.
-- Se estiver livre: segue normalmente.
-- A verificação final continua no servidor, no momento do cadastro.
+- Se o e-mail já tiver conta: campo em vermelho e mensagem abaixo dele — "Este e-mail já possui uma conta. Entre na sua conta ou use 'Esqueci minha senha'." Não avança para a etapa 2 enquanto o conflito existir.
+- Se estiver livre: avança normalmente.
+- Formato de e-mail inválido continua sinalizado na hora, no próprio campo (isso não consulta o servidor).
+- A verificação definitiva continua no servidor, no momento de criar a conta.
+
 
 ## 2. Documento: CPF, CNPJ ou nenhum
 
