@@ -78,6 +78,28 @@ export function RecursoBloqueadoDialog({
   );
 }
 
+/** Cartão compacto de upsell, para bloquear apenas uma seção da página. */
+export function UpsellCard({ feature, titulo }: { feature: string; titulo?: string }) {
+  const info = infoRecurso(feature);
+  return (
+    <div className="rounded-xl border border-dashed border-border bg-card p-5 text-center">
+      <span className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg bg-muted">
+        <Lock className="h-4 w-4 text-muted-foreground" />
+      </span>
+      <p className="mt-3 text-sm font-semibold text-foreground">{titulo ?? info.nome}</p>
+      <p className="mt-1 text-xs font-medium text-primary">
+        Disponível no plano {PLANO_LABEL[info.plano]}.
+      </p>
+      <p className="mt-2 text-xs text-muted-foreground">{info.beneficio}</p>
+      <Button asChild size="sm" variant="outline" className="mt-4">
+        <a href={WHATSAPP_UPGRADE} target="_blank" rel="noreferrer">
+          <Sparkles className="h-4 w-4" /> Fazer upgrade
+        </a>
+      </Button>
+    </div>
+  );
+}
+
 /** Protege uma rota inteira: URL direta também cai aqui. */
 export function RecursoGate({ feature, children }: { feature: string; children: ReactNode }) {
   const { temRecurso, isLoading, contexto } = useAcesso();
