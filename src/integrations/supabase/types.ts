@@ -840,6 +840,10 @@ export type Database = {
     }
     Functions: {
       can_access_org: { Args: { _org: string }; Returns: boolean }
+      consumir_tentativa: {
+        Args: { _chave: string; _janela: string; _limite: number }
+        Returns: boolean
+      }
       current_org_id: { Args: never; Returns: string }
       current_org_role: {
         Args: { _user_id?: string }
