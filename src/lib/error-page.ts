@@ -38,7 +38,7 @@ export function renderErrorPage(): string {
           }
           if ('caches' in window) {
             const names = await caches.keys();
-            await Promise.all(names.filter((name) => name.startsWith('kevincar-')).map((name) => caches.delete(name)));
+            await Promise.all(names.filter((name) => name.startsWith('kevincar-') || name.startsWith('gestorpro-')).map((name) => caches.delete(name)));
           }
         } finally {
           const url = new URL(location.href);
