@@ -57,15 +57,18 @@ export function Demonstracao() {
     <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr] lg:items-start">
       <Moldura rotulo="Painel do Gestor Pro — dados de demonstração">
         <div className="space-y-4">
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-3 sm:gap-4">
             {KPIS.map((kpi) => (
-              <Card key={kpi.rotulo} className="border-border/70">
-                <CardContent className="p-3">
-                  <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                    <kpi.icone className="h-3.5 w-3.5 text-primary" aria-hidden />
-                    {kpi.rotulo}
+              <Card key={kpi.rotulo} className="min-w-0 border-border/70">
+                <CardContent className="min-w-0 p-3 sm:p-4">
+                  <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
+                    <kpi.icone className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+                    <span className="truncate">{kpi.rotulo}</span>
                   </div>
-                  <p className="mt-1 text-base font-bold tracking-tight text-foreground">
+                  <p
+                    className="mt-1 whitespace-nowrap font-bold leading-tight tracking-tight text-foreground"
+                    style={{ fontSize: "clamp(0.8125rem, 1.25vw + 0.3rem, 1.125rem)" }}
+                  >
                     {brl(kpi.valor)}
                   </p>
                 </CardContent>
