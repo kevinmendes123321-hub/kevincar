@@ -665,6 +665,7 @@ function NovoAssinanteDialog({
   const [responsavel, setResponsavel] = useState("");
   const [telefone, setTelefone] = useState("");
   const [email, setEmail] = useState("");
+  const [cnpj, setCnpj] = useState("");
   const [plano, setPlano] = useState<Plano>("basico");
   const [status, setStatus] = useState<StatusAssinatura>("teste");
   const [valor, setValor] = useState("0");
@@ -691,9 +692,18 @@ function NovoAssinanteDialog({
             <Label>Telefone</Label>
             <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
           </div>
-          <div className="space-y-2 sm:col-span-2">
+          <div className="space-y-2">
             <Label>E-mail</Label>
             <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>CNPJ (opcional)</Label>
+            <Input
+              inputMode="numeric"
+              placeholder="00.000.000/0000-00"
+              value={cnpj}
+              onChange={(e) => setCnpj(e.target.value)}
+            />
           </div>
           <div className="space-y-2">
             <Label>Plano</Label>
@@ -748,6 +758,7 @@ function NovoAssinanteDialog({
                   responsavel: responsavel.trim() || null,
                   telefone: telefone.trim() || null,
                   email: email.trim() || null,
+                  cnpj: cnpj.trim() || null,
                   plano,
                   status,
                   valor_mensal: Number(valor.replace(",", ".")) || 0,
@@ -757,6 +768,7 @@ function NovoAssinanteDialog({
                 setResponsavel("");
                 setTelefone("");
                 setEmail("");
+                setCnpj("");
                 setValor("0");
                 setVencimento("");
               } catch (e) {

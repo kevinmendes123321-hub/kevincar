@@ -1,5 +1,17 @@
 import { z } from "zod";
 
+import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
+
+const cnpjOpcional = z
+  .string()
+  .trim()
+  .max(30)
+  .nullish()
+  .refine((v) => {
+    const d = somenteDigitos(v);
+    return d.length === 0 || d.length === 14;
+  }, CNPJ_INVALIDO);
+
 export const PLANOS = ["basico", "profissional", "premium"] as const;
 export const STATUS = ["teste", "ativa", "vencida", "suspensa", "cancelada"] as const;
 
@@ -40,6 +52,7 @@ export const novoAssinanteSchema = z.object({
   responsavel: z.string().trim().nullish(),
   telefone: z.string().trim().nullish(),
   email: z.string().trim().email("E-mail inválido").nullish().or(z.literal("")),
+  cnpj: cnpjOpcional,
   plano: z.enum(PLANOS).default("basico"),
   status: z.enum(STATUS).default("teste"),
   valor_mensal: z.coerce.number().min(0).default(0),
@@ -53,6 +66,7 @@ export const editarAssinaturaSchema = z.object({
   responsavel: z.string().trim().nullish(),
   telefone: z.string().trim().nullish(),
   email: z.string().trim().nullish(),
+  cnpj: cnpjOpcional,
   plano: z.enum(PLANOS).optional(),
   status: z.enum(STATUS).optional(),
   valor_mensal: z.coerce.number().min(0).optional(),

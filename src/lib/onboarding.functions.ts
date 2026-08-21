@@ -1,11 +1,23 @@
 import { createServerFn } from "@tanstack/react-start";
 
+import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import { DIAS_TESTE, parseRegistro } from "@/lib/onboarding.server";
 
 export const registrarOficina = createServerFn({ method: "POST" })
   .inputValidator(parseRegistro)
   .handler(async ({ data }) => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+
+    const cnpjDigitos = normalizarCnpj(data.cnpj);
+    if (cnpjDigitos) {
+      const { data: existente } = await supabaseAdmin
+        .from("organizations")
+        .select("id")
+        .eq("cnpj_digitos", cnpjDigitos)
+        .maybeSingle();
+      if (existente) throw new Error(CNPJ_DUPLICADO);
+    }
+
 
     const { data: criado, error: erroUsuario } = await supabaseAdmin.auth.admin.createUser({
       email: data.email,
@@ -32,12 +44,13 @@ export const registrarOficina = createServerFn({ method: "POST" })
           responsavel: data.nome,
           telefone: data.telefone ?? null,
           email: data.email,
-          cnpj: data.cnpj ?? null,
+          cnpj: cnpjDigitos,
           tipo_negocio: data.segmento,
           tipo_negocio_outro: data.segmento_outro ?? null,
         })
         .select("id")
         .single();
+      if (erroOrg?.code === "23505") throw new Error(CNPJ_DUPLICADO);
       if (erroOrg || !org) throw new Error("Falha ao criar a empresa.");
 
       const { error: erroMembro } = await supabaseAdmin

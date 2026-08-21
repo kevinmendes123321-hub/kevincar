@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
   parseAcao,
   parseEditarAssinatura,
@@ -72,6 +73,15 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       recursos = (data ?? []).map((r: { feature: string }) => r.feature);
     }
 
+    let permissoes: string[] = [];
+    if (membro?.role) {
+      const { data } = await ctx.supabase
+        .from("role_permissions")
+        .select("permission")
+        .eq("role", membro.role);
+      permissoes = (data ?? []).map((p: { permission: string }) => p.permission);
+    }
+
     const isSuperAdmin = Boolean(admin);
     const hoje = new Date();
     hoje.setHours(0, 0, 0, 0);
@@ -111,6 +121,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
         ((membro as any)?.organizations?.tipo_negocio as string | null) ||
         null,
       papel: membro?.role ?? null,
+      permissoes,
       assinatura,
       recursos,
       dias_teste: diasTeste,
@@ -181,6 +192,16 @@ export const criarAssinante = createServerFn({ method: "POST" })
     const ctx = context as unknown as Ctx;
     const adminEmail = await exigirAdminGeral(ctx);
 
+    const cnpjDigitos = normalizarCnpj(data.cnpj);
+    if (cnpjDigitos) {
+      const { data: existente } = await ctx.supabase
+        .from("organizations")
+        .select("id")
+        .eq("cnpj_digitos", cnpjDigitos)
+        .maybeSingle();
+      if (existente) throw new Error(CNPJ_DUPLICADO);
+    }
+
     const { data: org, error } = await ctx.supabase
       .from("organizations")
       .insert({
@@ -188,9 +209,11 @@ export const criarAssinante = createServerFn({ method: "POST" })
         responsavel: data.responsavel || null,
         telefone: data.telefone || null,
         email: data.email || null,
+        cnpj: cnpjDigitos,
       })
       .select("id")
       .single();
+    if (error?.code === "23505") throw new Error(CNPJ_DUPLICADO);
     if (error || !org) throw new Error("Não foi possível criar a oficina.");
 
     const vencimento = data.data_vencimento || somarMeses(new Date(), 1);
@@ -234,11 +257,25 @@ export const editarAssinante = createServerFn({ method: "POST" })
     if (data.responsavel !== undefined) orgPatch["responsavel"] = data.responsavel || null;
     if (data.telefone !== undefined) orgPatch["telefone"] = data.telefone || null;
     if (data.email !== undefined) orgPatch["email"] = data.email || null;
+    if (data.cnpj !== undefined) {
+      const cnpjDigitos = normalizarCnpj(data.cnpj);
+      if (cnpjDigitos) {
+        const { data: existente } = await ctx.supabase
+          .from("organizations")
+          .select("id")
+          .eq("cnpj_digitos", cnpjDigitos)
+          .neq("id", data.organization_id)
+          .maybeSingle();
+        if (existente) throw new Error(CNPJ_DUPLICADO);
+      }
+      orgPatch["cnpj"] = cnpjDigitos;
+    }
     if (Object.keys(orgPatch).length) {
       const { error } = await ctx.supabase
         .from("organizations")
         .update(orgPatch)
         .eq("id", data.organization_id);
+      if (error?.code === "23505") throw new Error(CNPJ_DUPLICADO);
       if (error) throw new Error("Não foi possível salvar a oficina.");
     }
 

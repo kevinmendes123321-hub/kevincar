@@ -397,6 +397,7 @@ export type Database = {
       organizations: {
         Row: {
           cnpj: string | null
+          cnpj_digitos: string | null
           created_at: string
           email: string | null
           id: string
@@ -409,6 +410,7 @@ export type Database = {
         }
         Insert: {
           cnpj?: string | null
+          cnpj_digitos?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -421,6 +423,7 @@ export type Database = {
         }
         Update: {
           cnpj?: string | null
+          cnpj_digitos?: string | null
           created_at?: string
           email?: string | null
           id?: string
@@ -497,6 +500,27 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          permission: string
+          role: Database["public"]["Enums"]["org_member_role"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          permission: string
+          role: Database["public"]["Enums"]["org_member_role"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          permission?: string
+          role?: Database["public"]["Enums"]["org_member_role"]
+        }
+        Relationships: []
       }
       servicos_catalogo: {
         Row: {
@@ -790,12 +814,26 @@ export type Database = {
     Functions: {
       can_access_org: { Args: { _org: string }; Returns: boolean }
       current_org_id: { Args: never; Returns: string }
+      current_org_role: {
+        Args: { _user_id?: string }
+        Returns: Database["public"]["Enums"]["org_member_role"]
+      }
       default_org_id: { Args: never; Returns: string }
+      has_permission: {
+        Args: { _permission: string; _user_id?: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
     }
     Enums: {
       app_role: "super_admin"
-      org_member_role: "owner" | "staff"
+      org_member_role:
+        | "owner"
+        | "staff"
+        | "gerente"
+        | "mecanico"
+        | "recepcao"
+        | "financeiro"
       plan_tier: "basico" | "profissional" | "premium"
       subscription_status:
         | "teste"
@@ -931,7 +969,14 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["super_admin"],
-      org_member_role: ["owner", "staff"],
+      org_member_role: [
+        "owner",
+        "staff",
+        "gerente",
+        "mecanico",
+        "recepcao",
+        "financeiro",
+      ],
       plan_tier: ["basico", "profissional", "premium"],
       subscription_status: [
         "teste",
