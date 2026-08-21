@@ -35,11 +35,9 @@ export const verificarDocumento = createServerFn({ method: "POST" })
 export const verificarEmailNoAvanco = createServerFn({ method: "POST" })
   .inputValidator(parseVerificarEmail)
   .handler(async ({ data }) => {
-    const { consumirTentativa, ipDaRequisicao, RATE_LIMIT_MSG } = await import(
-      "@/lib/rate-limit.server"
-    );
-    const ip = ipDaRequisicao(getRequest().headers);
-    const permitido = await consumirTentativa(`${ip}|${data.sessao}|email`);
+    const { consumirTentativa, RATE_LIMIT_MSG } = await import("@/lib/rate-limit.server");
+    const permitido = await consumirTentativa(`${data.sessao}|email`);
+
     if (!permitido) throw new Error(RATE_LIMIT_MSG);
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
