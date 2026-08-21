@@ -234,6 +234,7 @@ function ServicosCatalogoPage() {
                     <TableHead>Serviço</TableHead>
                     <TableHead>Categoria</TableHead>
                     <TableHead className="text-right">Valor padrão</TableHead>
+                    <TableHead className="text-right">Duração</TableHead>
                     <TableHead>Ativo</TableHead>
                     <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
