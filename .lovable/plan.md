@@ -33,11 +33,13 @@ Nada foi alterado. Análise feita sobre `/estoque`, `/ordens`, `lancamento_itens
 Índice único `(organization_id, lower(nome))` e, quando houver SKU, `(organization_id, lower(sku))`.
 
 **`public.estoque_movimentacoes`**
-`id`, `organization_id`, `produto_id` (FK, ON DELETE CASCADE), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (nullable), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
+`id`, `organization_id`, `produto_id` (FK, **ON DELETE RESTRICT** — histórico nunca é apagado junto com o produto), `lancamento_id` (FK nullable, ON DELETE SET NULL), `lancamento_item_id` (nullable), `tipo` (`entrada`|`saida_os`|`ajuste`|`estorno`), `quantidade` numeric (sempre positiva), `sinal` derivado do tipo, `motivo` text, `saldo_apos` numeric, `created_at`, `created_by`.
 
-**`public.lancamento_itens`**: nova coluna `produto_id uuid NULL REFERENCES public.produtos(id) ON DELETE SET NULL`. Nula em todas as linhas antigas — peça manual continua válida.
+**`public.lancamento_itens`**: nova coluna `produto_id uuid NULL REFERENCES public.produtos(id) ON DELETE RESTRICT`. Nula em todas as linhas antigas — peça manual continua válida.
 
-Constraints simples: `quantidade >= 0` em produtos, `preco_custo >= 0`, `preco_venda >= 0`, `estoque_minimo >= 0`, `tipo` restrito aos 4 valores.
+**Exclusão de produto:** produto com qualquer movimentação ou vinculado a item de OS **não é excluído** — a tela oferece apenas **inativar**. Exclusão definitiva só é aceita para produto sem nenhum histórico. Todo o `estoque_movimentacoes` é preservado.
+
+Constraints simples: `quantidade >= 0` em produtos (garante no próprio banco que o saldo nunca fica negativo), `preco_custo >= 0`, `preco_venda >= 0`, `estoque_minimo >= 0`, `tipo` restrito aos 4 valores.
 
 ## 5. Recomendação sobre `estoque_movimentacoes`
 
