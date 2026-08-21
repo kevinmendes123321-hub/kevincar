@@ -50,6 +50,7 @@ export const registrarOficina = createServerFn({ method: "POST" })
         })
         .select("id")
         .single();
+      if (erroOrg?.code === "23505") throw new Error(CNPJ_DUPLICADO);
       if (erroOrg || !org) throw new Error("Falha ao criar a empresa.");
 
       const { error: erroMembro } = await supabaseAdmin
