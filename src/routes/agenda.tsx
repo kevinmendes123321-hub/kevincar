@@ -8,10 +8,13 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  FileText,
+  MessageCircle,
   Plus,
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+
 
 import { PageHeader } from "@/components/page-header";
 import { RecursoGate } from "@/components/recurso-gate";
