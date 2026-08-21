@@ -1,6 +1,7 @@
-import { MARCA } from "@/lib/marca";
+import { MARCA, urlSite } from "@/lib/marca";
 
-export const SITE_URL = "https://kevincar.lovable.app";
+/** Domínio público da plataforma — centralizado em marca.ts. */
+export const SITE_URL = MARCA.siteUrl;
 
 type MetaTag = Record<string, string>;
 
@@ -19,10 +20,8 @@ export function metaPagina(titulo: string, descricao: string, caminho?: string):
     { name: "twitter:title", content: completo },
     { name: "twitter:description", content: descricao },
   ];
-  if (caminho) tags.push({ property: "og:url", content: `${SITE_URL}${caminho}` });
+  if (caminho) tags.push({ property: "og:url", content: urlSite(caminho) });
   return tags;
 }
 
-export const linkCanonico = (caminho: string) => [
-  { rel: "canonical", href: `${SITE_URL}${caminho}` },
-];
+export const linkCanonico = (caminho: string) => [{ rel: "canonical", href: urlSite(caminho) }];
