@@ -644,7 +644,7 @@ function Dashboard() {
         </p>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {kpisOrdenados.map((kpi, index) => (
           <Card
             key={kpi.id}
@@ -656,15 +656,31 @@ function Dashboard() {
             }}
             onDrop={() => soltarEm(kpi.id)}
           >
-            <CardContent className="flex items-start justify-between gap-3 p-5">
-              <div>
-                <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+            <CardContent className="flex items-center gap-3 p-3 sm:items-start sm:p-5">
+              {!editando && (
+                <span
+                  className={cn(
+                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10",
+                    kpi.tone === "primary"
+                      ? "bg-primary/15 text-success"
+                      : kpi.tone === "warning"
+                        ? "bg-warning/25 text-warning-foreground"
+                        : "bg-accent/20 text-accent-foreground",
+                  )}
+                >
+                  <kpi.icon className="h-4 w-4 sm:h-5 sm:w-5" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
                   {kpi.label}
                 </p>
-                <p className="mt-2 text-2xl font-bold text-foreground">{kpi.valor}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{kpi.sub}</p>
+                <p className="truncate text-lg font-bold text-foreground sm:mt-2 sm:text-2xl">
+                  {kpi.valor}
+                </p>
+                <p className="truncate text-xs text-muted-foreground sm:mt-1">{kpi.sub}</p>
                 {editando && (
-                  <div className="mt-3 flex gap-1">
+                  <div className="mt-2 flex gap-1 sm:mt-3">
                     <Button
                       size="icon"
                       variant="outline"
@@ -689,17 +705,7 @@ function Dashboard() {
               {editando ? (
                 <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
               ) : (
-                <span
-                  className={
-                    kpi.tone === "primary"
-                      ? "flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success"
-                      : kpi.tone === "warning"
-                        ? "flex h-10 w-10 items-center justify-center rounded-xl bg-warning/25 text-warning-foreground"
-                        : "flex h-10 w-10 items-center justify-center rounded-xl bg-accent/20 text-accent-foreground"
-                  }
-                >
-                  <kpi.icon className="h-5 w-5" />
-                </span>
+                <span className="hidden sm:flex" aria-hidden="true" />
               )}
             </CardContent>
           </Card>
