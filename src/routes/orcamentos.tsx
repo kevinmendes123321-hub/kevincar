@@ -9,7 +9,7 @@ export const Route = createFileRoute("/orcamentos")({
   head: () => ({
     meta: [
       { title: "Orçamentos | Gestor Pro" },
-      { name: "description", content: "Propostas de serviço e aprovação do cliente no Gestor Pro." },
+      { name: "description", content: "Propostas de serviço e aprovação do cliente." },
       { property: "og:title", content: "Orçamentos | Gestor Pro" },
       { property: "og:description", content: "Propostas de serviço e aprovação do cliente." },
     ],

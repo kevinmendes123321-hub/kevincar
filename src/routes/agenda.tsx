@@ -7,7 +7,7 @@ export const Route = createFileRoute("/agenda")({
   head: () => ({
     meta: [
       { title: "Agenda | Gestor Pro" },
-      { name: "description", content: "Agendamento de serviços e distribuição por mecânico no Gestor Pro." },
+      { name: "description", content: "Agendamento de serviços e distribuição pela equipe." },
       { property: "og:title", content: "Agenda | Gestor Pro" },
       { property: "og:description", content: "Agendamento de serviços e distribuição por mecânico." },
     ],

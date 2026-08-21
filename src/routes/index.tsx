@@ -67,7 +67,7 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Painel de gestão do Gestor Pro: faturamento do dia, serviços em andamento e veículos na oficina.",
+          "Painel de gestão do seu negócio: faturamento do dia, serviços em andamento e itens em atendimento.",
       },
       { property: "og:title", content: "Dashboard | Gestor Pro" },
       {

@@ -95,7 +95,7 @@ export const Route = createFileRoute("/ordens")({
       {
         name: "description",
         content:
-          "Controle dos serviços realizados no Gestor Pro, com valores recebidos e pendentes.",
+          "Controle dos serviços realizados, com valores recebidos e pendentes.",
       },
       { property: "og:title", content: "Serviços realizados | Gestor Pro" },
       {

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/clientes")({
       { title: "Clientes | Gestor Pro" },
       {
         name: "description",
-        content: "Cadastro de clientes do Gestor Pro com contatos, cidade e veículos vinculados.",
+        content: "Cadastro de clientes com contatos, cidade e itens vinculados.",
       },
       { property: "og:title", content: "Clientes | Gestor Pro" },
       {
