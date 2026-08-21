@@ -46,6 +46,13 @@ function PlanoPage() {
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
   const ehDono = papel === "owner" || isSuperAdmin;
+  const pagamentoVencido = Boolean((contexto as any)?.pagamento_vencido);
+  const diasCarencia: number | null = (contexto as any)?.dias_carencia ?? null;
+  const dataBr = (v: string | null | undefined) =>
+    v ? new Date(`${String(v).slice(0, 10)}T00:00:00`).toLocaleDateString("pt-BR") : null;
+  const ultimoPagamento = dataBr(assinatura?.ultimo_pagamento_em);
+  const proximaCobranca = dataBr(assinatura?.proxima_cobranca);
+
 
   async function assinar(plano: Plano) {
     setCarregando(plano);
@@ -105,8 +112,27 @@ function PlanoPage() {
           ) : status === "ativa" && planoEfetivo ? (
             <>
               <Badge className="mb-1">Plano {PLANO_LABEL[planoEfetivo]}</Badge>
-              <p className="text-sm text-muted-foreground">Assinatura ativa.</p>
+              {pagamentoVencido ? (
+                <p className="text-sm text-destructive">
+                  Encontramos um pagamento em aberto.{" "}
+                  {diasCarencia !== null && diasCarencia > 0
+                    ? `Você tem ${diasCarencia} ${diasCarencia === 1 ? "dia" : "dias"} para regularizar antes do bloqueio.`
+                    : "Regularize hoje para não perder o acesso."}{" "}
+                  Nenhum dado é apagado.
+                </p>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  Assinatura ativa.
+                  {ultimoPagamento ? ` Último pagamento em ${ultimoPagamento}.` : ""}
+                </p>
+              )}
+              {proximaCobranca && !pagamentoVencido && (
+                <p className="text-sm text-muted-foreground">
+                  Próxima cobrança em {proximaCobranca}.
+                </p>
+              )}
             </>
+
           ) : (
             <p className="text-sm text-muted-foreground">
               {status === "vencida"

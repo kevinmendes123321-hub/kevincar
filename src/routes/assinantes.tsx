@@ -707,7 +707,30 @@ function DetalheAssinante({
           <p className="text-muted-foreground">Próxima cobrança</p>
           <p className="font-medium">{dataBr(sub.proxima_cobranca)}</p>
         </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">Pagamento</p>
+          <p className="font-medium">
+            {(sub as any).status_pagamento === "confirmado"
+              ? "Confirmado"
+              : (sub as any).status_pagamento === "vencido"
+                ? "Vencido (carência de 3 dias)"
+                : (sub as any).status_pagamento === "estornado"
+                  ? "Estornado"
+                  : "Pendente"}
+            {(sub as any).ultimo_pagamento_em
+              ? ` · último em ${dataBr((sub as any).ultimo_pagamento_em)}`
+              : ""}
+          </p>
+        </div>
+        <div className="space-y-1 text-sm">
+          <p className="text-muted-foreground">Cobrança</p>
+          <p className="font-medium">
+            {(sub as any).provedor === "asaas" ? "Asaas (automática)" : "Manual"}
+            {(sub as any).metodo_pagamento ? ` · ${(sub as any).metodo_pagamento}` : ""}
+          </p>
+        </div>
       </div>
+
 
       <div className="grid gap-3 sm:grid-cols-2">
         <div className="space-y-2">

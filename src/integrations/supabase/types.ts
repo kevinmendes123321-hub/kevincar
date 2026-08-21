@@ -1991,6 +1991,10 @@ export type Database = {
         Args: { _acao: string; _token: string }
         Returns: string
       }
+      sincronizar_vencimento_assinatura: {
+        Args: { _org?: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "super_admin"
