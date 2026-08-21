@@ -258,17 +258,108 @@ function EquipePage() {
           </p>
         </div>
         {podeGerenciar && (
-          <Button
-            onClick={() => {
-              setEditando(null);
-              setAberto(true);
-            }}
-          >
-            <Plus className="mr-2 h-4 w-4" />
-            Novo {rotulos.singular.toLowerCase()}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              onClick={() => {
+                setAcessoAlvo(null);
+                setAcessoAberto(true);
+              }}
+            >
+              <ShieldCheck className="mr-2 h-4 w-4" />
+              Novo com acesso
+            </Button>
+            <Button
+              onClick={() => {
+                setEditando(null);
+                setAberto(true);
+              }}
+            >
+              <Plus className="mr-2 h-4 w-4" />
+              Novo {rotulos.singular.toLowerCase()}
+            </Button>
+          </div>
         )}
       </div>
+
+      {podeGerenciar && painel && (
+        <Card className={acimaDoLimite ? "border-destructive" : ""}>
+          <CardContent className="space-y-3 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-sm font-medium">
+                Acessos ao sistema: {ocupacao} de {limite} do plano
+              </p>
+              <Badge variant={acimaDoLimite ? "destructive" : "secondary"}>
+                {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
+              </Badge>
+            </div>
+            {acimaDoLimite && (
+              <p className="text-xs text-destructive">
+                Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
+                escolha quais acessos permanecem ativos ou faça upgrade do plano.
+              </p>
+            )}
+            <div className="space-y-2">
+              {painel.membros.map((m) => (
+                <div
+                  key={m.user_id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate">{m.email ?? m.user_id.slice(0, 8)}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {rotuloPapel(m.role)} · {m.ativo ? "Ativo" : "Suspenso"}
+                    </p>
+                  </div>
+                  {m.role !== "owner" && (
+                    <div className="flex gap-2">
+                      <Button
+                        size="sm"
+                        variant={m.ativo ? "ghost" : "secondary"}
+                        disabled={alternarAcesso.isPending}
+                        onClick={() =>
+                          alternarAcesso.mutate({ user_id: m.user_id, ativo: !m.ativo })
+                        }
+                      >
+                        {m.ativo ? "Suspender" : "Reativar"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={removerAcessoMut.isPending}
+                        onClick={() => removerAcessoMut.mutate(m.user_id)}
+                      >
+                        Remover acesso
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {convites.map((c) => (
+                <div
+                  key={c.id}
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-2 text-sm"
+                >
+                  <div className="min-w-0">
+                    <p className="truncate">{c.email}</p>
+                    <p className="text-xs text-muted-foreground">
+                      Convite pendente · {rotuloPapel(c.role)}
+                    </p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="ghost" onClick={() => reenviar.mutate(c.id)}>
+                      Reenviar
+                    </Button>
+                    <Button size="sm" variant="ghost" onClick={() => cancelar.mutate(c.id)}>
+                      Cancelar
+                    </Button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <Input
@@ -285,6 +376,7 @@ function EquipePage() {
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
       </div>
+
 
       {isLoading ? (
         <p className="text-sm text-muted-foreground">Carregando...</p>
