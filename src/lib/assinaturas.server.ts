@@ -34,7 +34,7 @@ export const statusLabel: Record<StatusAssinatura, string> = {
 
 export const statusClasse: Record<StatusAssinatura, string> = {
   ativa: "bg-success/15 text-success",
-  teste: "bg-info/15 text-info",
+  teste: "bg-primary/15 text-primary-dark dark:text-primary",
   vencida: "bg-destructive/15 text-destructive",
   suspensa: "bg-warning/15 text-warning",
   cancelada: "bg-muted text-muted-foreground",
