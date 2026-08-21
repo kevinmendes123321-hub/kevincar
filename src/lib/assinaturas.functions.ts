@@ -63,16 +63,6 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       assinatura = data ?? null;
     }
 
-    let recursos: string[] = [];
-    if (assinatura?.plano) {
-      const { data } = await ctx.supabase
-        .from("plan_features")
-        .select("feature")
-        .eq("plano", assinatura.plano)
-        .eq("habilitado", true);
-      recursos = (data ?? []).map((r: { feature: string }) => r.feature);
-    }
-
     let permissoes: string[] = [];
     if (membro?.role) {
       const { data } = await ctx.supabase
@@ -89,6 +79,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
     let diasTeste: number | null = null;
     let bloqueado = false;
     let motivo: string | null = null;
+    let testeExpirado = false;
 
     if (!isSuperAdmin && assinatura) {
       if (assinatura.status === "teste") {
@@ -97,6 +88,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
           diasTeste = Math.ceil((fim.getTime() - hoje.getTime()) / 86_400_000);
           if (diasTeste < 0) {
             bloqueado = true;
+            testeExpirado = true;
             motivo = "Seu teste terminou";
             diasTeste = null;
           }
@@ -111,6 +103,28 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
               : "Sua assinatura foi cancelada";
       }
     }
+
+    // Plano efetivo: teste válido vale como Premium; assinatura ativa usa o plano
+    // contratado; qualquer outro status não libera recurso nenhum.
+    const emTeste = assinatura?.status === "teste" && !testeExpirado;
+    const planoEfetivo: string | null = isSuperAdmin
+      ? "premium"
+      : emTeste
+        ? "premium"
+        : assinatura?.status === "ativa"
+          ? (assinatura.plano ?? null)
+          : null;
+
+    let recursos: string[] = [];
+    if (planoEfetivo) {
+      const { data } = await ctx.supabase
+        .from("plan_features")
+        .select("feature")
+        .eq("plano", planoEfetivo)
+        .eq("habilitado", true);
+      recursos = (data ?? []).map((r: { feature: string }) => r.feature);
+    }
+
 
     return {
       isSuperAdmin,
