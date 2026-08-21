@@ -1071,6 +1071,17 @@ function ServicosPage() {
         </DialogContent>
       </Dialog>
 
+      <ClienteDialog
+        open={clienteDialogAberto}
+        onOpenChange={setClienteDialogAberto}
+        onSaved={(c) => {
+          void recarregarClientes();
+          setClienteId(c.id);
+          setForm((f) => ({ ...f, cliente: c.nome }));
+        }}
+      />
+
+
 
 
 
