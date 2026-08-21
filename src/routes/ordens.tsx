@@ -82,6 +82,9 @@ import { brl, cn } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    status: typeof search['status'] === "string" ? (search['status'] as string) : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Serviços realizados | Kevin Car" },
