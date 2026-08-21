@@ -127,6 +127,7 @@ type Item = {
   usouScanner?: boolean;
   valorScanner?: number;
   date?: Date | null;
+  status?: string;
 };
 
 
