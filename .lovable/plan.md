@@ -23,7 +23,7 @@ Verificação rápida feita: `src/routes/ordens.tsx`, `status-badge.tsx`, `segme
 
 ## Banco (1 migration)
 
-- `ALTER TABLE public.lancamentos ADD COLUMN status text NOT NULL DEFAULT 'finalizado'`, `aprovacao_em timestamptz`, `aprovacao_status text`, `aprovacao_motivo text`.
+- `ALTER TABLE public.lancamentos ADD COLUMN status text NOT NULL DEFAULT 'concluido'`, `aprovacao_status text`, `aprovacao_em timestamptz`, `aprovacao_motivo text`.
 - `ALTER TABLE public.lancamento_itens ADD COLUMN tipo text NOT NULL DEFAULT 'servico'`, `custo_unitario numeric NOT NULL DEFAULT 0`.
 - Nenhuma tabela nova, nenhuma alteração de RLS, grants ou triggers (as políticas por organização já cobrem as colunas novas).
 
