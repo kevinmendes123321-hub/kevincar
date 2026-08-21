@@ -605,6 +605,7 @@ function ServicosPage() {
         tipo: "Serviço" as Item["tipo"],
         valor: Number(l.valor) + scanner,
         pago: l.pago,
+        status: l.status,
       };
     });
 
