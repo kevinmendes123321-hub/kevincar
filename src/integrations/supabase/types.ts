@@ -1645,6 +1645,7 @@ export type Database = {
         Returns: number
       }
       ocupacao_acessos: { Args: { _org?: string }; Returns: number }
+      org_ativa: { Args: { _org?: string }; Returns: boolean }
       org_tem_recurso: {
         Args: { _feature: string; _org?: string }
         Returns: boolean
