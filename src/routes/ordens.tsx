@@ -87,8 +87,11 @@ import { brl, cn } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
-  validateSearch: (search: Record<string, unknown>): { status?: string } =>
-    typeof search['status'] === "string" ? { status: search['status'] as string } : {},
+  validateSearch: (search: Record<string, unknown>): { status?: string; busca?: string } => ({
+    ...(typeof search["status"] === "string" ? { status: search["status"] as string } : {}),
+    ...(typeof search["busca"] === "string" ? { busca: search["busca"] as string } : {}),
+  }),
+
   head: () => ({
     meta: [
       { title: "Serviços realizados | Gestor Pro" },
