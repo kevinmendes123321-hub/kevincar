@@ -501,6 +501,27 @@ export type Database = {
           },
         ]
       }
+      role_permissions: {
+        Row: {
+          created_at: string
+          id: string
+          permission: string
+          role: Database["public"]["Enums"]["org_member_role"]
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          permission: string
+          role: Database["public"]["Enums"]["org_member_role"]
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          permission?: string
+          role?: Database["public"]["Enums"]["org_member_role"]
+        }
+        Relationships: []
+      }
       servicos_catalogo: {
         Row: {
           ativo: boolean
@@ -793,7 +814,15 @@ export type Database = {
     Functions: {
       can_access_org: { Args: { _org: string }; Returns: boolean }
       current_org_id: { Args: never; Returns: string }
+      current_org_role: {
+        Args: { _user_id?: string }
+        Returns: Database["public"]["Enums"]["org_member_role"]
+      }
       default_org_id: { Args: never; Returns: string }
+      has_permission: {
+        Args: { _permission: string; _user_id?: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: { _user_id?: string }; Returns: boolean }
     }
     Enums: {
