@@ -190,12 +190,11 @@ function AcompanharChamado() {
             ✅ Solicitação preenchida com sucesso
           </h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da
-            Kevin Car.
+            Para solicitar seu atendimento, envie agora os dados do chamado para o WhatsApp da oficina.
           </p>
           <p className="mt-3 rounded-lg bg-muted p-3 text-xs font-medium text-foreground">
             Seu atendimento ainda não está confirmado. Envie esta mensagem pelo WhatsApp e aguarde
-            a confirmação do Gestor Pro.
+            a confirmação da oficina.
           </p>
           {linkWhats ? (
             <Button
