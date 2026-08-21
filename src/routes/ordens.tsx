@@ -123,14 +123,24 @@ type LancamentoRow = {
 };
 
 
-type ItemForm = { key: string; servico_id: string | null; nome: string; valor: string };
+type ItemForm = {
+  key: string;
+  servico_id: string | null;
+  nome: string;
+  valor: string;
+  salvarNoCatalogo: boolean;
+};
 
 const novoItem = (): ItemForm => ({
   key: Math.random().toString(36).slice(2),
   servico_id: null,
   nome: "",
   valor: "",
+  salvarNoCatalogo: false,
 });
+
+const chaveServico = (nome: string) => nome.trim().toLowerCase().replace(/\s+/g, " ");
+
 
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
