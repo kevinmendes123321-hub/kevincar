@@ -125,4 +125,8 @@ export const acaoLabel: Record<string, string> = {
   cancelar: "Assinatura cancelada",
   renovar: "Assinatura renovada",
   editar: "Assinatura editada",
+  arquivar: "Assinante arquivado",
+  restaurar: "Assinante restaurado",
+  pagamento: "Pagamento registrado",
 };
+
