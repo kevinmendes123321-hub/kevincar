@@ -785,44 +785,54 @@ function ServicosPage() {
                       )}
                     </div>
 
-                    <Select
-                      value={item.servico_id ?? "livre"}
-                      onValueChange={(v) =>
-                        setItens((l) =>
-                          l.map((x) => {
-                            if (x.key !== item.key) return x;
-                            if (v === "livre") return { ...x, servico_id: null };
-                            const s = catalogo.find((c) => c.id === v);
-                            return {
-                              ...x,
-                              servico_id: v,
-                              nome: s?.nome ?? x.nome,
-                              valor:
-                                s && Number(s.valor_padrao) > 0
-                                  ? String(s.valor_padrao)
-                                  : x.valor,
-                            };
-                          }),
-                        )
-                      }
-                    >
-                      <SelectTrigger>
-                        <SelectValue placeholder="Selecione o serviço" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {catalogo.map((s) => (
-                          <SelectItem key={s.id} value={s.id}>
-                            {s.nome}
-                          </SelectItem>
-                        ))}
-                        <SelectItem value="livre">Outro (digitar)</SelectItem>
-                      </SelectContent>
-                    </Select>
+                    {catalogo.length > 0 ? (
+                      <Select
+                        value={item.servico_id ?? "livre"}
+                        onValueChange={(v) =>
+                          setItens((l) =>
+                            l.map((x) => {
+                              if (x.key !== item.key) return x;
+                              if (v === "livre")
+                                return { ...x, servico_id: null };
+                              const s = catalogo.find((c) => c.id === v);
+                              return {
+                                ...x,
+                                servico_id: v,
+                                salvarNoCatalogo: false,
+                                nome: s?.nome ?? x.nome,
+                                valor:
+                                  s && Number(s.valor_padrao) > 0
+                                    ? String(s.valor_padrao)
+                                    : x.valor,
+                              };
+                            }),
+                          )
+                        }
+                      >
+                        <SelectTrigger>
+                          <SelectValue placeholder="Selecionar serviço cadastrado" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {catalogo.map((s) => (
+                            <SelectItem key={s.id} value={s.id}>
+                              {s.nome}
+                            </SelectItem>
+                          ))}
+                          <SelectItem value="livre">+ Digitar outro serviço</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Você ainda não tem serviços cadastrados. Escreva qualquer serviço
+                        abaixo e, se quiser, salve no seu catálogo.
+                      </p>
+                    )}
 
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
-                        placeholder="Descrição do serviço"
+                        placeholder="Nome do serviço"
                         value={item.nome}
+
                         onChange={(e) =>
                           setItens((l) =>
                             l.map((x) =>
