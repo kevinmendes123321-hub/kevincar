@@ -197,6 +197,16 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
   .inputValidator(parseCobranca)
   .handler(async ({ data, context }) => {
     const { org, supabaseAdmin } = await organizacaoDoDono(context as unknown as Ctx);
+
+    const invalidos = validarCobranca(data) as ErrosCobranca;
+    if (Object.keys(invalidos).length) {
+      return {
+        ok: false as const,
+        mensagem: "Revise os campos destacados.",
+        erros: invalidos,
+      };
+    }
+
     const doc = data.documento;
     const ehCnpj = doc.length === 14;
     const { error } = await supabaseAdmin
