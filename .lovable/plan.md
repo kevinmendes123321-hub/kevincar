@@ -1,46 +1,34 @@
-# Login falha só na Vercel — diagnóstico
+# Plano de Modernização do Dashboard (Gestor Pro)
 
-## Causa provável
+O objetivo é transformar o dashboard atual em uma interface mais profissional, utilizando uma abordagem de "Bento Grid" moderna, tipografia refinada e visualização de dados aprimorada, mantendo a identidade visual do Gestor Pro.
 
-A build da Vercel está apontando para **outro projeto Supabase**, não para o banco do Gestor Pro.
+## Alterações Propostas
 
-O erro do navegador mostra a chamada de login indo para:
+### 1. Reestruturação do Layout (Bento Grid)
+- Substituir o grid uniforme de KPIs por um layout assimétrico e dinâmico.
+- Agrupar métricas relacionadas em seções visualmente distintas (Financeiro, Operacional, Crescimento).
 
-```text
-POST https://bavkxs....supabase.co/auth/v1/token?grant_type=password  → 400
-```
+### 2. Modernização dos Cards
+- Aplicar bordas mais sutis e sombras suaves (efeito glassmorphism leve).
+- Melhorar a hierarquia visual dos números e rótulos.
+- Adicionar mini-gráficos (sparklines) diretamente nos cards de métricas principais para mostrar tendências instantâneas.
 
-O projeto real do Gestor Pro (o que tem seu usuário, a organização Kevin Car, a assinatura Premium e os 159 lançamentos) é outro — o host começa com `dmzlqik...`, como está no `.env` do projeto.
+### 3. Visualização de Dados Avançada
+- Implementar um gráfico de faturamento mais robusto (Area Chart com gradiente) em vez de barras simples.
+- Adicionar indicadores de variação percentual (crescimento/queda) com cores semânticas mais vibrantes.
 
-Logar num projeto Supabase onde o usuário não existe retorna exatamente `invalid_credentials` / 400. Não é senha, não é domínio, não é PWA.
+### 4. Refinamento de Componentes
+- Melhorar a seção "Últimos Serviços" com badges de status mais modernos.
+- Otimizar o cabeçalho da página com um seletor de período mais elegante.
+- Adicionar suporte a "Skeleton Screens" para carregamento suave.
 
-## Evidência encontrada no código
+## Detalhes Técnicos
+- **Bibliotecas**: Utilização de `recharts` para gráficos avançados (se já não estiver presente, será adicionado ou usaremos componentes customizados com SVG).
+- **Styling**: Tailwind CSS v4 com variáveis de tema oklch.
+- **Interatividade**: Manter a funcionalidade de "Editar Layout" (Drag and Drop), mas com animações mais fluidas via `framer-motion` (se disponível) ou transições CSS.
+- **Responsividade**: Layout adaptável que mantém a legibilidade em telas pequenas e maximiza o espaço em desktops 4K.
 
-| Arquivo / linha | O que mostra |
-|---|---|
-| `src/integrations/supabase/client.ts:33-34` | A URL e a chave vêm **só** de `VITE_SUPABASE_URL` / `VITE_SUPABASE_PUBLISHABLE_KEY` (com fallback para as versões de servidor). Nada mais. |
-| `.env:3,6` | O projeto correto é `https://dmzlqikfqlclsrtgovok.supabase.co`. |
-| busca por `bavkxs` em todo o repositório | **zero ocorrências** — esse host não vem do código, só pode vir de variável de ambiente da Vercel. |
-| `src/components/auth-gate.tsx:138` e `src/routes/criar-conta.tsx:217` | O login chama `signInWithPassword` direto com e-mail (com `trim()`) e senha. Não há transformação, reescrita ou credencial alternativa. |
-| busca por lógica de hostname/origin no login | Nenhuma. Não existe nenhum caminho de código que mude o comportamento por domínio. |
-
-Também não há diferença entre o build do Lovable e o da Vercel: o mesmo `vite.config.ts` e o mesmo cliente são usados nos dois. A única diferença é o valor das variáveis.
-
-Sobre redirect URLs do Supabase Auth: elas afetam OAuth, magic link e recuperação de senha — **não** afetam login com e-mail e senha. Não é a causa deste erro.
-
-## O que precisa ser corrigido (na Vercel, não no código)
-
-Nenhuma alteração de código é necessária.
-
-1. Na Vercel → Settings → Environment Variables, abrir `VITE_SUPABASE_URL` e conferir o valor em **Production e Preview**. Ele precisa ser exatamente a URL do projeto atual do Gestor Pro (a que começa com `dmzlqik`), não a `bavkxs...`.
-2. Corrigir também, com os valores do **mesmo** projeto: `SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PUBLISHABLE_KEY` e `SUPABASE_SERVICE_ROLE_KEY`. Chave de um projeto com URL de outro também dá 400.
-3. Redeploy — variável só passa a valer no próximo build (a `VITE_` é embutida no bundle em tempo de build; por isso o site continua chamando o host antigo até rebuildar).
-4. Depois do deploy, abrir gestorpro.com, tentar o login e conferir no navegador que a chamada agora vai para o host `dmzlqik...`.
-
-## O que não será tocado
-
-Banco, tabelas, RLS, subscriptions, organizações, os 159 lançamentos, Asaas, preços, autenticação estrutural e qualquer arquivo do projeto. Nenhuma migration, nenhum commit, nenhum deploy feito por mim.
-
-## Ressalva honesta
-
-Não tenho acesso ao painel da Vercel, então não consigo ler nem corrigir o valor das variáveis lá — esse passo é seu. Posso validar o resultado depois do redeploy.
+## Próximos Passos
+1. Atualizar o componente de Dashboard (`src/routes/index.tsx`).
+2. Adicionar novos componentes de visualização de dados (Sparklines).
+3. Ajustar as variáveis de design no `src/styles.css` se necessário para suporte aos novos efeitos.
