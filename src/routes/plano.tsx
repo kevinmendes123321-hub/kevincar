@@ -255,7 +255,7 @@ function PlanoPage() {
                   </li>
                 </ul>
                 <Button
-                  className="w-full"
+                  className="mt-auto w-full"
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
                   onClick={() => void assinar(p.id)}
