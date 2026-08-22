@@ -227,6 +227,16 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
         uf: data.uf,
       })
       .eq("id", org.id);
-    if (error) throw new Error("Não foi possível salvar os dados de cobrança.");
-    return { ok: true };
+    if (error) {
+      console.error("[cobranca] falha ao atualizar organizations", {
+        organization_id: org.id,
+        code: (error as any).code,
+        message: error.message,
+        details: (error as any).details,
+        hint: (error as any).hint,
+      });
+      const t = traduzirErroBanco(error as any);
+      return { ok: false as const, mensagem: t.mensagem, erros: t.erros };
+    }
+    return { ok: true as const, mensagem: "", erros: {} as ErrosCobranca };
   });
