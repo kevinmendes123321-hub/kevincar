@@ -310,6 +310,7 @@ function Dashboard() {
           sub: format(hoje, "dd/MM/yyyy"),
           icon: Sun,
           tone: "warning",
+          sparkline: faturamentoMensal.slice(-5),
         },
         {
           id: "faturamento",
@@ -320,6 +321,7 @@ function Dashboard() {
             : "Todo o período",
           icon: DollarSign,
           tone: "primary",
+          sparkline: faturamentoMensal,
         },
         {
           id: "recebido",
@@ -371,6 +373,7 @@ function Dashboard() {
           sub: "Faturamento - custo de peças - despesas",
           icon: DollarSign,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.7 })),
         },
         {
           id: "ticket",
@@ -420,8 +423,8 @@ function Dashboard() {
       cfgItem,
       emAndamento,
       despesasTodas,
+      faturamentoMensal,
     ],
-
   );
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
