@@ -882,7 +882,8 @@ function Dashboard() {
               <CardTitle className="text-lg font-bold">Faturamento</CardTitle>
               <CardDescription>Evolução financeira do período</CardDescription>
             </div>
-          </CardContent>
+          </CardHeader>
+
           <CardContent>
             <div className="h-[300px] w-full">
               <ResponsiveContainer width="100%" height="100%">
