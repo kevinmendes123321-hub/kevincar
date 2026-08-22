@@ -33,7 +33,7 @@ import { Route as AcompanharTokenRouteImport } from './routes/acompanhar.$token'
 import { Route as ConfirmarTokenRouteImport } from './routes/confirmar.$token'
 import { Route as EmergenciaIndexRouteImport } from './routes/emergencia.index'
 import { Route as EmergenciaTokenRouteImport } from './routes/emergencia.$token'
-import { Route as PlanoCheckoutRouteImport } from './routes/plano.checkout'
+import { Route as PlanoCheckoutRouteImport } from './routes/plano_.checkout'
 import { Route as ApiPublicAsaasWebhookRouteImport } from './routes/api/public/asaas-webhook'
 
 const IndexRoute = IndexRouteImport.update({
@@ -157,9 +157,9 @@ const EmergenciaTokenRoute = EmergenciaTokenRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const PlanoCheckoutRoute = PlanoCheckoutRouteImport.update({
-  id: '/checkout',
-  path: '/checkout',
-  getParentRoute: () => PlanoRoute,
+  id: '/plano_/checkout',
+  path: '/plano/checkout',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAsaasWebhookRoute = ApiPublicAsaasWebhookRouteImport.update({
   id: '/api/public/asaas-webhook',
@@ -181,7 +181,7 @@ export interface FileRoutesByFullPath {
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
-  '/plano': typeof PlanoRouteWithChildren
+  '/plano': typeof PlanoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
@@ -209,7 +209,7 @@ export interface FileRoutesByTo {
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
-  '/plano': typeof PlanoRouteWithChildren
+  '/plano': typeof PlanoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
@@ -238,7 +238,7 @@ export interface FileRoutesById {
   '/nova-senha': typeof NovaSenhaRoute
   '/orcamentos': typeof OrcamentosRoute
   '/ordens': typeof OrdensRoute
-  '/plano': typeof PlanoRouteWithChildren
+  '/plano': typeof PlanoRoute
   '/privacidade': typeof PrivacidadeRoute
   '/recuperar-senha': typeof RecuperarSenhaRoute
   '/relatorios': typeof RelatoriosRoute
@@ -248,7 +248,7 @@ export interface FileRoutesById {
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/confirmar/$token': typeof ConfirmarTokenRoute
   '/emergencia/$token': typeof EmergenciaTokenRoute
-  '/plano/checkout': typeof PlanoCheckoutRoute
+  '/plano_/checkout': typeof PlanoCheckoutRoute
   '/emergencia/': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
 }
@@ -334,7 +334,7 @@ export interface FileRouteTypes {
     | '/acompanhar/$token'
     | '/confirmar/$token'
     | '/emergencia/$token'
-    | '/plano/checkout'
+    | '/plano_/checkout'
     | '/emergencia/'
     | '/api/public/asaas-webhook'
   fileRoutesById: FileRoutesById
@@ -353,7 +353,7 @@ export interface RootRouteChildren {
   NovaSenhaRoute: typeof NovaSenhaRoute
   OrcamentosRoute: typeof OrcamentosRoute
   OrdensRoute: typeof OrdensRoute
-  PlanoRoute: typeof PlanoRouteWithChildren
+  PlanoRoute: typeof PlanoRoute
   PrivacidadeRoute: typeof PrivacidadeRoute
   RecuperarSenhaRoute: typeof RecuperarSenhaRoute
   RelatoriosRoute: typeof RelatoriosRoute
@@ -363,6 +363,7 @@ export interface RootRouteChildren {
   AcompanharTokenRoute: typeof AcompanharTokenRoute
   ConfirmarTokenRoute: typeof ConfirmarTokenRoute
   EmergenciaTokenRoute: typeof EmergenciaTokenRoute
+  PlanoCheckoutRoute: typeof PlanoCheckoutRoute
   EmergenciaIndexRoute: typeof EmergenciaIndexRoute
   ApiPublicAsaasWebhookRoute: typeof ApiPublicAsaasWebhookRoute
 }
@@ -537,12 +538,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EmergenciaTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/plano/checkout': {
-      id: '/plano/checkout'
-      path: '/checkout'
+    '/plano_/checkout': {
+      id: '/plano_/checkout'
+      path: '/plano/checkout'
       fullPath: '/plano/checkout'
       preLoaderRoute: typeof PlanoCheckoutRouteImport
-      parentRoute: typeof PlanoRoute
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/asaas-webhook': {
       id: '/api/public/asaas-webhook'
@@ -553,16 +554,6 @@ declare module '@tanstack/react-router' {
     }
   }
 }
-
-interface PlanoRouteChildren {
-  PlanoCheckoutRoute: typeof PlanoCheckoutRoute
-}
-
-const PlanoRouteChildren: PlanoRouteChildren = {
-  PlanoCheckoutRoute: PlanoCheckoutRoute,
-}
-
-const PlanoRouteWithChildren = PlanoRoute._addFileChildren(PlanoRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -578,7 +569,7 @@ const rootRouteChildren: RootRouteChildren = {
   NovaSenhaRoute: NovaSenhaRoute,
   OrcamentosRoute: OrcamentosRoute,
   OrdensRoute: OrdensRoute,
-  PlanoRoute: PlanoRouteWithChildren,
+  PlanoRoute: PlanoRoute,
   PrivacidadeRoute: PrivacidadeRoute,
   RecuperarSenhaRoute: RecuperarSenhaRoute,
   RelatoriosRoute: RelatoriosRoute,
@@ -588,6 +579,7 @@ const rootRouteChildren: RootRouteChildren = {
   AcompanharTokenRoute: AcompanharTokenRoute,
   ConfirmarTokenRoute: ConfirmarTokenRoute,
   EmergenciaTokenRoute: EmergenciaTokenRoute,
+  PlanoCheckoutRoute: PlanoCheckoutRoute,
   EmergenciaIndexRoute: EmergenciaIndexRoute,
   ApiPublicAsaasWebhookRoute: ApiPublicAsaasWebhookRoute,
 }

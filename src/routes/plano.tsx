@@ -65,10 +65,8 @@ function PlanoPage() {
     }
     setCarregando(plano);
     try {
-      const { url } = await gerar({ data: { plano, forma } });
-      window.location.href = url;
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      await navigate({ to: "/plano/checkout", search: { plano, forma } });
+    } finally {
       setCarregando(null);
     }
   }
