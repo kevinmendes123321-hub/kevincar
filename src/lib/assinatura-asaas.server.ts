@@ -183,3 +183,56 @@ export async function criarCheckoutRecorrente(entrada: {
   }
   return checkout.link;
 }
+
+type AsaasAssinatura = { id: string };
+type AsaasCobranca = { id: string; invoiceUrl?: string; status?: string };
+
+/**
+ * Assinatura mensal via Pix (POST /subscriptions).
+ *
+ * O Asaas gera automaticamente uma nova cobrança Pix a cada mês, mas NÃO
+ * debita sozinho: o cliente paga cada QR Code. O valor NUNCA vem do frontend.
+ * Retorna o id da assinatura (para conciliação/webhook) e a URL da fatura.
+ */
+export async function criarAssinaturaPix(entrada: {
+  org: OrganizacaoCobranca;
+  plano: Plano;
+  clienteAsaas: string;
+  origem: string;
+}): Promise<{ assinaturaId: string; url: string }> {
+  const { org, plano, clienteAsaas, origem } = entrada;
+  const valor = valorDoPlano(plano);
+  dadosDoPagador(org); // valida os dados de cobrança antes de criar
+
+  const assinatura = await asaasPost<AsaasAssinatura>("/subscriptions", {
+    customer: clienteAsaas,
+    billingType: "PIX",
+    cycle: "MONTHLY",
+    value: valor,
+    nextDueDate: hojeIso(),
+    description: descricaoDoPlano(plano).slice(0, 500),
+    externalReference: `${org.id}:${plano}`,
+    callback: {
+      successUrl: `${origem}/plano?checkout=sucesso`,
+      autoRedirect: true,
+    },
+  });
+
+  if (!assinatura?.id) {
+    throw new Error("Não foi possível criar a assinatura Pix. Tente novamente.");
+  }
+
+  // Primeira cobrança gerada pela assinatura — é nela que fica o QR Code.
+  let url = "";
+  try {
+    const cobrancas = await asaasGet<AsaasLista<AsaasCobranca>>(
+      `/subscriptions/${assinatura.id}/payments`,
+      { limit: 1 },
+    );
+    url = (cobrancas.data ?? []).find((c) => c?.invoiceUrl)?.invoiceUrl ?? "";
+  } catch {
+    url = "";
+  }
+
+  return { assinaturaId: assinatura.id, url };
+}

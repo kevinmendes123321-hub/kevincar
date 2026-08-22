@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, CreditCard, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
@@ -44,6 +44,7 @@ function PlanoPage() {
   const gerar = useServerFn(criarCheckoutAssinatura);
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
+  const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -64,7 +65,7 @@ function PlanoPage() {
     }
     setCarregando(plano);
     try {
-      const { url } = await gerar({ data: { plano } });
+      const { url } = await gerar({ data: { plano, forma } });
       window.location.href = url;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
@@ -163,6 +164,64 @@ function PlanoPage() {
 
       {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
 
+      {ehDono && (
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">Forma de pagamento</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="grid gap-2 sm:grid-cols-2">
+              <button
+                type="button"
+                onClick={() => setForma("cartao")}
+                aria-pressed={forma === "cartao"}
+                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
+                  forma === "cartao" ? "border-primary bg-primary/5" : "border-border"
+                }`}
+              >
+                <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>
+                  <span className="block text-sm font-medium text-foreground">
+                    Cartão de crédito
+                  </span>
+                  <span className="block text-xs text-muted-foreground">
+                    Cobrança mensal automática
+                  </span>
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setForma("pix")}
+                aria-pressed={forma === "pix"}
+                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
+                  forma === "pix" ? "border-primary bg-primary/5" : "border-border"
+                }`}
+              >
+                <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <span>
+                  <span className="block text-sm font-medium text-foreground">Pix</span>
+                  <span className="block text-xs text-muted-foreground">
+                    Renovação manual todo mês
+                  </span>
+                </span>
+              </button>
+            </div>
+
+            {forma === "pix" && (
+              <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+                <p className="text-sm font-medium text-foreground">
+                  Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança para
+                  você pagar.
+                </p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+
+
       <div className="grid gap-4 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
@@ -206,10 +265,16 @@ function PlanoPage() {
                 >
                   {carregando === p.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : forma === "pix" ? (
+                    <QrCode className="h-4 w-4" />
                   ) : (
                     <CreditCard className="h-4 w-4" />
                   )}
-                  {atual ? "Renovar assinatura" : "Assinar"}
+                  {atual
+                    ? "Renovar assinatura"
+                    : forma === "pix"
+                      ? "Assinar com Pix"
+                      : "Assinar"}
                 </Button>
               </CardContent>
             </Card>
@@ -219,8 +284,9 @@ function PlanoPage() {
 
       <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
         <Sparkles className="h-3.5 w-3.5" />
-        Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são
-        digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados.
+        {forma === "pix"
+          ? "O pagamento é feito na página segura do Asaas, por QR Code. A cada mês uma nova cobrança Pix é gerada para você pagar."
+          : "Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados."}
       </p>
     </div>
   );
