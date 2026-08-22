@@ -910,18 +910,19 @@ function Dashboard() {
                   />
                   <RechartsTooltip
                     content={({ active, payload }) => {
-                      if (active && payload && payload.length) {
+                      if (active && payload && payload.length && payload[0]?.payload) {
                         return (
                           <div className="rounded-lg border border-border bg-background p-3 shadow-xl backdrop-blur-md">
                             <p className="mb-1 text-xs font-medium text-muted-foreground">{payload[0].payload.dia}</p>
                             <p className="text-sm font-bold text-primary">
-                              {brl(payload[0].value as number)}
+                              {brl(Number(payload[0].value ?? 0))}
                             </p>
                           </div>
                         );
                       }
                       return null;
                     }}
+
                   />
                   <Area
                     type="monotone"
