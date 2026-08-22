@@ -880,6 +880,12 @@ function Dashboard() {
                 </p>
               </div>
             ))}
+            <Link
+              to="/ordens"
+              className="block pt-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Ver todas as ordens
+            </Link>
           </CardContent>
         </Card>
       </div>
@@ -888,12 +894,33 @@ function Dashboard() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
-        <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
-          <Car className="h-8 w-8 text-muted-foreground/60" />
-          <p className="text-sm font-medium text-muted-foreground">
-            Nenhum registro em atendimento no momento
-          </p>
-        </CardContent>
+        {emAndamento.length === 0 ? (
+          <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
+            <Car className="h-8 w-8 text-muted-foreground/60" />
+            <p className="text-sm font-medium text-muted-foreground">
+              Nenhum registro em atendimento no momento
+            </p>
+          </CardContent>
+        ) : (
+          <CardContent className="space-y-3">
+            {emAndamento.slice(0, 10).map((l) => (
+              <div
+                key={l.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{l.descricao}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {[l.veiculo, l.placa].filter(Boolean).join(" · ") || "Sem item vinculado"}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        )}
       </Card>
     </div>
   );
