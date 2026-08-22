@@ -406,6 +406,8 @@ function Dashboard() {
       mesPassado,
       varFaturamento,
       cfgItem,
+      emAndamento,
+      despesasTodas,
     ],
 
   );
