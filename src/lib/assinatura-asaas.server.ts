@@ -234,11 +234,8 @@ export async function criarAssinaturaPix(entrada: {
     url = "";
   }
 
-  if (!url) {
-    throw new Error(
-      "A assinatura Pix foi criada, mas a cobrança ainda está sendo gerada. Aguarde alguns instantes e atualize a página.",
-    );
-  }
+  return { assinaturaId: assinatura.id, url };
+}
 
   return { assinaturaId: assinatura.id, url };
 }
