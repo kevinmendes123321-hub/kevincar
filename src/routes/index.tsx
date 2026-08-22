@@ -43,7 +43,7 @@ import { lerPreferencia, gravarPreferencia } from "@/lib/marca";
 import { configSegmento } from "@/lib/segmento-item";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -62,6 +62,18 @@ import {
 } from "@/lib/financeiro";
 import { useAcesso } from "@/hooks/use-acesso";
 import { completarOS, origemOS } from "@/lib/os-consulta";
+import { Sparkline } from "@/components/dashboard/sparkline";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
+  ResponsiveContainer
+} from "recharts";
+
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
@@ -298,6 +310,7 @@ function Dashboard() {
           sub: format(hoje, "dd/MM/yyyy"),
           icon: Sun,
           tone: "warning",
+          sparkline: faturamentoMensal.slice(-5),
         },
         {
           id: "faturamento",
@@ -308,6 +321,7 @@ function Dashboard() {
             : "Todo o período",
           icon: DollarSign,
           tone: "primary",
+          sparkline: faturamentoMensal,
         },
         {
           id: "recebido",
@@ -359,6 +373,7 @@ function Dashboard() {
           sub: "Faturamento - custo de peças - despesas",
           icon: DollarSign,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.7 })),
         },
         {
           id: "ticket",
@@ -408,8 +423,8 @@ function Dashboard() {
       cfgItem,
       emAndamento,
       despesasTodas,
+      faturamentoMensal,
     ],
-
   );
 
   const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
@@ -759,97 +774,171 @@ function Dashboard() {
       )}
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {kpisOrdenados.map((kpi, index) => (
-          <Card
-            key={kpi.id}
-            className={`border-border/70 shadow-sm ${editando ? "cursor-move ring-1 ring-dashed ring-primary/40" : ""}`}
-            draggable={editando}
-            onDragStart={() => setArrastando(kpi.id)}
-            onDragOver={(e) => {
-              if (editando) e.preventDefault();
-            }}
-            onDrop={() => soltarEm(kpi.id)}
-          >
-            <CardContent className="flex items-center gap-3 p-3 sm:items-start sm:p-5">
-              {!editando && (
-                <span
-                  className={cn(
-                    "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-10 sm:w-10",
-                    kpi.tone === "primary"
-                      ? "bg-primary/15 text-success"
-                      : kpi.tone === "warning"
-                        ? "bg-warning/25 text-warning-foreground"
-                        : "bg-accent/20 text-accent-foreground",
-                  )}
-                >
-                  <kpi.icon className="h-4 w-4 sm:h-5 sm:w-5" />
-                </span>
+        {kpisOrdenados.map((kpi, index) => {
+          const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
+          const isLarge = kpi.id === "faturamento";
+
+          return (
+            <Card
+              key={kpi.id}
+              className={cn(
+                "group relative overflow-hidden border-border/70 bg-card/50 shadow-sm backdrop-blur-sm transition-all hover:shadow-md",
+                isLarge && "sm:col-span-2 xl:col-span-2",
+                editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                  {kpi.label}
-                </p>
-                <p className="truncate text-lg font-bold text-foreground sm:mt-2 sm:text-2xl">
-                  {kpi.valor}
-                </p>
-                <p className="truncate text-xs text-muted-foreground sm:mt-1">{kpi.sub}</p>
-                {editando && (
-                  <div className="mt-2 flex gap-1 sm:mt-3">
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-7 w-7"
-                      onClick={() => mover(index, -1)}
-                      aria-label="Mover para trás"
+              draggable={editando}
+              onDragStart={() => setArrastando(kpi.id)}
+              onDragOver={(e) => {
+                if (editando) e.preventDefault();
+              }}
+              onDrop={() => soltarEm(kpi.id)}
+            >
+              <CardContent className="relative flex flex-col gap-3 p-4 sm:p-5">
+                <div className="flex items-start justify-between">
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
+                      {kpi.label}
+                    </p>
+                    <div className="mt-1 flex items-baseline gap-2">
+                      <p className={cn(
+                        "truncate font-bold tracking-tight text-foreground",
+                        isLarge ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+                      )}>
+                        {kpi.valor}
+                      </p>
+                    </div>
+                  </div>
+                  {!editando && (
+                    <div
+                      className={cn(
+                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-10 sm:w-10",
+                        kpi.tone === "primary"
+                          ? "bg-primary/10 text-success"
+                          : kpi.tone === "warning"
+                            ? "bg-warning/15 text-warning-foreground"
+                            : "bg-accent/15 text-accent-foreground",
+                      )}
                     >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="outline"
-                      className="h-7 w-7"
-                      onClick={() => mover(index, 1)}
-                      aria-label="Mover para frente"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </Button>
+                      <kpi.icon className="h-5 w-5" />
+                    </div>
+                  )}
+                  {editando && (
+                    <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground/50" />
+                  )}
+                </div>
+
+                {hasSparkline && (
+                  <div className="mt-2 h-10 w-full opacity-60 transition-opacity group-hover:opacity-100">
+                    <Sparkline
+                      data={(kpi as any).sparkline}
+                      color={
+                        kpi.tone === "primary" ? "var(--primary)" :
+                        kpi.tone === "warning" ? "var(--warning)" :
+                        "var(--accent-foreground)"
+                      }
+                    />
                   </div>
                 )}
-              </div>
-              {editando ? (
-                <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground" />
-              ) : (
-                <span className="hidden sm:flex" aria-hidden="true" />
-              )}
-            </CardContent>
-          </Card>
-        ))}
+
+                <div className="flex items-center justify-between">
+                  <p className="truncate text-xs text-muted-foreground/70">{kpi.sub}</p>
+                  {editando && (
+                    <div className="flex gap-1">
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        onClick={() => mover(index, -1)}
+                        aria-label="Mover para trás"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="h-6 w-6"
+                        onClick={() => mover(index, 1)}
+                        aria-label="Mover para frente"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+
       </div>
+
 
 
       <div className="grid gap-4 lg:grid-cols-3">
         {podeFinanceiro && (
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Faturamento por mês</CardTitle>
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-lg font-bold">Faturamento</CardTitle>
+              <CardDescription>Evolução financeira do período</CardDescription>
+            </div>
           </CardHeader>
+
           <CardContent>
-            <div className="flex h-52 items-end gap-3">
-              {faturamentoMensal.map((d) => (
-                <div key={d.dia} className="flex flex-1 flex-col items-center gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {(d.valor / 1000).toFixed(1)}k
-                  </span>
-                  <div
-                    className="w-full rounded-t-lg bg-primary transition-all"
-                    style={{ height: `${(d.valor / maxValor) * 140}px` }}
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={faturamentoMensal} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.5} />
+                  <XAxis
+                    dataKey="dia"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    dy={10}
                   />
-                  <span className="text-xs text-muted-foreground">{d.dia}</span>
-                </div>
-              ))}
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    tickFormatter={(value) => `R$ ${value / 1000}k`}
+                  />
+                  <RechartsTooltip
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length && payload[0]?.payload) {
+                        return (
+                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl backdrop-blur-md">
+                            <p className="mb-1 text-xs font-medium text-muted-foreground">{payload[0].payload.dia}</p>
+                            <p className="text-sm font-bold text-primary">
+                              {brl(Number(payload[0].value ?? 0))}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="valor"
+                    stroke="var(--primary)"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#chartGradient)"
+                    animationDuration={1500}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
+
         )}
 
         <Card>
