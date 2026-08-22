@@ -219,13 +219,13 @@ function PlanoPage() {
 
 
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-4 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
           return (
             <Card
               key={p.id}
-              className={p.destaque ? "border-primary shadow-sm" : undefined}
+              className={`flex h-full flex-col ${p.destaque ? "border-primary shadow-sm" : ""}`}
             >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
