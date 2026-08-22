@@ -211,6 +211,14 @@ function Dashboard() {
   const totalServicos = dbFiltrados.length;
   const totalScanner = dbFiltrados.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
 
+  const emAndamento = useMemo(
+    () =>
+      dbFiltrados.filter((l) =>
+        ["aprovado", "em_servico", "aguardando_peca"].includes(String(l.status ?? "")),
+      ),
+    [dbFiltrados],
+  );
+
   const ultimos = useMemo(() => {
     return dbFiltrados
       .map((l) => ({
@@ -224,7 +232,7 @@ function Dashboard() {
       }))
       .filter((r) => r.date)
       .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
-      .slice(0, 5);
+      .slice(0, 10);
   }, [dbFiltrados]);
 
   const faturadoHoje = useMemo(() => {
