@@ -211,6 +211,14 @@ function Dashboard() {
   const totalServicos = dbFiltrados.length;
   const totalScanner = dbFiltrados.reduce((a, l) => a + Number(l.valor_scanner ?? 0), 0);
 
+  const emAndamento = useMemo(
+    () =>
+      dbFiltrados.filter((l) =>
+        ["aprovado", "em_servico", "aguardando_peca"].includes(String(l.status ?? "")),
+      ),
+    [dbFiltrados],
+  );
+
   const ultimos = useMemo(() => {
     return dbFiltrados
       .map((l) => ({
@@ -224,7 +232,7 @@ function Dashboard() {
       }))
       .filter((r) => r.date)
       .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
-      .slice(0, 5);
+      .slice(0, 10);
   }, [dbFiltrados]);
 
   const faturadoHoje = useMemo(() => {
@@ -314,7 +322,9 @@ function Dashboard() {
           id: "servicos",
           label: "Total de serviços",
           valor: String(totalServicos),
-          sub: "Serviços realizados",
+          sub: range
+            ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Todo o período",
           icon: Wrench,
           tone: "primary",
         },
@@ -329,8 +339,8 @@ function Dashboard() {
         {
           id: "veiculos",
           label: `${cfgItem.rotuloPlural} em andamento`,
-          valor: "0",
-          sub: "Em atendimento hoje",
+          valor: String(emAndamento.length),
+          sub: "Ordens abertas no período",
           icon: Car,
           tone: "primary",
         },
@@ -338,7 +348,7 @@ function Dashboard() {
           id: "despesas",
           label: "Despesas",
           valor: brl(resumo.despesas),
-          sub: "No período",
+          sub: despesasTodas.length === 0 ? "Nenhuma despesa lançada" : "No período",
           icon: AlertTriangle,
           tone: "accent",
         },
@@ -396,6 +406,8 @@ function Dashboard() {
       mesPassado,
       varFaturamento,
       cfgItem,
+      emAndamento,
+      despesasTodas,
     ],
 
   );
@@ -868,6 +880,12 @@ function Dashboard() {
                 </p>
               </div>
             ))}
+            <Link
+              to="/ordens"
+              className="block pt-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+            >
+              Ver todas as ordens
+            </Link>
           </CardContent>
         </Card>
       </div>
@@ -876,12 +894,33 @@ function Dashboard() {
         <CardHeader className="pb-2">
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
-        <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
-          <Car className="h-8 w-8 text-muted-foreground/60" />
-          <p className="text-sm font-medium text-muted-foreground">
-            Nenhum registro em atendimento no momento
-          </p>
-        </CardContent>
+        {emAndamento.length === 0 ? (
+          <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
+            <Car className="h-8 w-8 text-muted-foreground/60" />
+            <p className="text-sm font-medium text-muted-foreground">
+              Nenhum registro em atendimento no momento
+            </p>
+          </CardContent>
+        ) : (
+          <CardContent className="space-y-3">
+            {emAndamento.slice(0, 10).map((l) => (
+              <div
+                key={l.id}
+                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-foreground">{l.descricao}</p>
+                  <p className="text-xs text-muted-foreground">
+                    {[l.veiculo, l.placa].filter(Boolean).join(" · ") || "Sem item vinculado"}
+                  </p>
+                </div>
+                <span className="shrink-0 text-xs text-muted-foreground">
+                  {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
+                </span>
+              </div>
+            ))}
+          </CardContent>
+        )}
       </Card>
     </div>
   );
