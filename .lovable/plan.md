@@ -14,10 +14,15 @@ Trocar a integração do Asaas de Sandbox para Produção, mantendo todo o códi
    - `src/lib/asaas.server.ts`, `src/lib/assinatura-asaas.server.ts`, `src/routes/api/public/asaas-webhook.ts` e `src/routes/plano.tsx` já leem o ambiente dinamicamente.
    - Nenhuma URL, endpoint ou lógica de negócio precisa ser reescrita.
 
-3. **Verificação pós-ativamento**
-   - Acessar `/plano` e confirmar que o checkout recorrente aponta para `https://api.asaas.com/v3`.
-   - Realizar um pagamento de teste de valor mínimo (R$ 1,00 ou o menor permitido) e confirmar recebimento do webhook em `/api/public/asaas-webhook`.
-   - Confirmar no painel `/assinantes` que o status de pagamento e os IDs do Asaas aparecem corretamente.
+3. **Verificação pós-ativação**
+   - Conferir internamente que o cliente HTTP do Asaas está usando `https://api.asaas.com/v3`.
+   - Acessar `/plano` em uma conta de teste/controle e clicar em Assinar no plano Básico.
+   - Confirmar que o checkout hospedado do Asaas abre normalmente em produção.
+   - Fazer uma assinatura real do plano Básico por **R$ 39,90** — sem alterar o preço para R$ 1,00 e sem criar exceção de valor para teste, já que backend e webhook validam o valor oficial do plano.
+   - Após o pagamento, verificar: recebimento do webhook; `status = ativa`; plano Básico aplicado; `status_pagamento = confirmado`; registro em `assinatura_pagamentos`; registro em `subscription_history`; IDs do Asaas visíveis no painel `/assinantes`.
+   - Confirmar que nenhuma migration, RLS ou lógica existente foi alterada.
+   - Reportar o resultado e aguardar aprovação antes de qualquer passo seguinte.
+
 
 ## Riscos e cuidados
 
