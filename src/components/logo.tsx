@@ -1,6 +1,5 @@
 import logoClaro from "@/assets/gestorpro-logo.png.asset.json";
 import logoEscuro from "@/assets/gestorpro-logo-dark.png.asset.json";
-import simbolo from "@/assets/gestorpro-symbol.png.asset.json";
 import { MARCA } from "@/lib/marca";
 import { cn } from "@/lib/utils";
 import { useTema } from "@/lib/tema";
@@ -10,7 +9,8 @@ export type LogoVariante = "completa" | "completa-escura" | "simbolo";
 export const LOGO_URL: Record<LogoVariante, string> = {
   completa: logoClaro.url,
   "completa-escura": logoEscuro.url,
-  simbolo: simbolo.url,
+  // Servido pelo próprio site (public/), para carregar igual em preview e produção.
+  simbolo: "/simbolo-gestorpro.png",
 };
 
 /**
