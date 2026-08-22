@@ -78,6 +78,11 @@ function dataIso(v: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
 }
 
+/** Ambiente configurado no backend (sandbox por padrão). */
+function ambienteAtual(): string {
+  return process.env["ASAAS_ENV"] === "production" ? "production" : "sandbox";
+}
+
 function hoje(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -308,11 +313,16 @@ async function pagamentoConfirmado(
   org: string,
   assinatura: any,
   pgto: Json,
+  referencia: string | null,
 ) {
   const cobrancaId = texto(pgto["id"]);
   if (!cobrancaId) throw new Error("cobranca_sem_id");
 
-  const plano = planoDoEvento(texto(pgto["externalReference"]));
+  // O plano pode vir da referência do pagamento ou da referência resolvida na
+  // cascata (assinatura/cliente); em último caso, do plano já contratado.
+  const plano =
+    planoDoEvento(texto(pgto["externalReference"]), referencia) ??
+    ((assinatura?.plano ?? null) as Plano | null);
   if (!plano) throw new Error("plano_nao_identificado");
 
   const esperado = valorDoPlano(plano);
@@ -579,7 +589,7 @@ export async function processarWebhookAsaas(bruto: unknown): Promise<ResultadoWe
       const outroAmbiente = await ehDeOutroAmbiente(identificacao);
       await finalizar(
         outroAmbiente
-          ? `evento_de_outro_ambiente (backend em ${asaasAmbiente()})`
+          ? `evento_de_outro_ambiente (backend em ${ambienteAtual()})`
           : "organizacao_nao_localizada",
       );
       return { status: 200, corpo: "ok" };
@@ -590,7 +600,7 @@ export async function processarWebhookAsaas(bruto: unknown): Promise<ResultadoWe
     switch (evento) {
       case "PAYMENT_CONFIRMED":
       case "PAYMENT_RECEIVED":
-        await pagamentoConfirmado(db, org, assinatura, pgto);
+        await pagamentoConfirmado(db, org, assinatura, pgto, referencia);
         break;
       case "PAYMENT_OVERDUE":
         await pagamentoVencido(db, org, assinatura, pgto);
