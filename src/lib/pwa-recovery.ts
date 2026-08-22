@@ -3,20 +3,11 @@ import { MARCA, PREFIXOS_ANTIGOS } from "@/lib/marca";
 /** limpa o cache atual e também o prefixo antigo, evitando cache órfão */
 const APP_CACHE_PREFIXES = [MARCA.cachePrefix, PREFIXOS_ANTIGOS.cache];
 
-function registrationUsesAppWorker(registration: ServiceWorkerRegistration) {
-  return [registration.installing, registration.waiting, registration.active].some((worker) =>
-    worker?.scriptURL.endsWith("/sw.js"),
-  );
-}
-
 export async function clearLegacyAppWorker() {
-  if ("serviceWorker" in navigator) {
-    const registrations = await navigator.serviceWorker.getRegistrations();
-    await Promise.all(
-      registrations.filter(registrationUsesAppWorker).map((registration) => registration.unregister()),
-    );
-  }
-
+  // O Vite PWA plugin gerencia o ciclo de vida agora.
+  // Mantemos a função para compatibilidade mas sem forçar unregister do novo worker.
+  
+  // Apenas limpamos caches antigos se necessário
   if ("caches" in window) {
     const cacheNames = await caches.keys();
     await Promise.all(
@@ -29,6 +20,15 @@ export async function clearLegacyAppWorker() {
 
 export async function recoverAndReload() {
   await clearLegacyAppWorker();
+  
+  // Se houver um service worker, tentamos desregistrar apenas em caso crítico de recuperação
+  if ("serviceWorker" in navigator) {
+    const registrations = await navigator.serviceWorker.getRegistrations();
+    for (const registration of registrations) {
+      await registration.unregister();
+    }
+  }
+
   const url = new URL(window.location.href);
   url.searchParams.delete("sw");
   url.searchParams.set("recovered", Date.now().toString());
