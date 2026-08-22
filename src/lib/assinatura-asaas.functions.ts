@@ -145,6 +145,103 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
     return { url };
   });
 
+/**
+ * Pix nativo: prepara (ou recupera) a cobrança Pix atual do plano e devolve o
+ * QR Code oficial do Asaas. Nunca ativa plano — quem ativa é o webhook.
+ */
+export const prepararPagamentoPix = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parsePlano)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const { org, assinatura, supabaseAdmin } = await organizacaoDoDono(ctx);
+
+    const { exigirAsaasConfigurado, garantirClienteAsaas } = await import(
+      "@/lib/assinatura-asaas.server"
+    );
+    const { prepararPix } = await import("@/lib/checkout-pix.server");
+
+    exigirAsaasConfigurado();
+
+    const clienteId = await garantirClienteAsaas(
+      org,
+      assinatura?.provedor_cliente_id ?? null,
+    );
+
+    const pix = await prepararPix({
+      org,
+      plano: data.plano,
+      clienteAsaas: clienteId,
+      assinaturaSalva: assinatura?.provedor_assinatura_id ?? null,
+    });
+
+    // Vincula provedor/cliente/assinatura imediatamente (conciliação e webhook).
+    // Status, plano e datas continuam intocados.
+    if (assinatura) {
+      await supabaseAdmin
+        .from("subscriptions")
+        .update({
+          provedor: "asaas",
+          provedor_cliente_id: clienteId,
+          provedor_assinatura_id: pix.assinaturaId,
+          metodo_pagamento: "PIX",
+        })
+        .eq("id", assinatura.id);
+    }
+
+    return {
+      cobrancaId: pix.cobrancaId,
+      status: pix.status,
+      pago: pix.pago,
+      valor: pix.valor,
+      vencimento: pix.vencimento,
+      qrImagem: pix.qrImagem,
+      qrPayload: pix.qrPayload,
+      invoiceUrl: pix.invoiceUrl,
+    };
+  });
+
+function parseCobrancaId(entrada: unknown): { cobrancaId: string | null } {
+  const v = (entrada as { cobrancaId?: unknown } | null)?.cobrancaId;
+  return { cobrancaId: typeof v === "string" && v.length <= 60 ? v : null };
+}
+
+/**
+ * Situação da assinatura para a tela de checkout. A fonte de verdade da
+ * ativação é o webhook (tabela subscriptions); o status da cobrança no Asaas
+ * entra apenas como reforço visual.
+ */
+export const consultarStatusPagamento = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseCobrancaId)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const { assinatura } = await organizacaoDoDono(ctx);
+
+    let statusCobrancaAsaas: string | null = null;
+    let pagoNoAsaas = false;
+    if (data.cobrancaId) {
+      try {
+        const { statusCobranca } = await import("@/lib/checkout-pix.server");
+        const r = await statusCobranca(data.cobrancaId);
+        statusCobrancaAsaas = r.status;
+        pagoNoAsaas = r.pago;
+      } catch {
+        statusCobrancaAsaas = null;
+      }
+    }
+
+    return {
+      status: (assinatura?.status as string | null) ?? null,
+      plano: (assinatura?.plano as Plano | null) ?? null,
+      ativo: assinatura?.status === "ativa",
+      statusCobranca: statusCobrancaAsaas,
+      pagoNoAsaas,
+    };
+  });
+
+
+
 
 /** Apenas normaliza a entrada. A validação acontece no handler para
  *  conseguirmos devolver erro por campo em vez de uma exceção genérica. */

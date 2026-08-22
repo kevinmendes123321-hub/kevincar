@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useSearch } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
-import { criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
+
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl } from "@/lib/utils";
@@ -40,8 +39,8 @@ export const Route = createFileRoute("/plano")({
 
 function PlanoPage() {
   const { checkout } = useSearch({ from: "/plano" });
+  const navigate = useNavigate();
   const { contexto, planoEfetivo, emTeste, diasTeste, papel, isSuperAdmin } = useAcesso();
-  const gerar = useServerFn(criarCheckoutAssinatura);
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
@@ -65,10 +64,8 @@ function PlanoPage() {
     }
     setCarregando(plano);
     try {
-      const { url } = await gerar({ data: { plano, forma } });
-      window.location.href = url;
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      await navigate({ to: "/plano/checkout", search: { plano, forma } });
+    } finally {
       setCarregando(null);
     }
   }
