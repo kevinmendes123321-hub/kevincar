@@ -39,7 +39,7 @@ export function DadosCobranca({ onStatus }: Props) {
     let vivo = true;
     void (async () => {
       try {
-        const r = await carregar({ data: {} });
+        const r = await carregar({});
         if (!vivo) return;
         setForm(r.dados);
         onStatus?.(cobrancaCompleta(r.dados));
