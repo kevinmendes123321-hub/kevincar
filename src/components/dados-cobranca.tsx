@@ -93,7 +93,12 @@ export function DadosCobranca({ onStatus }: Props) {
     }
     setSalvando(true);
     try {
-      await salvar({ data: { dados: form } });
+      const r = await salvar({ data: { dados: form } });
+      if (!r.ok) {
+        setErros(r.erros ?? {});
+        toast.error(r.mensagem || "Não foi possível salvar.");
+        return;
+      }
       toast.success("Dados de cobrança salvos.");
       onStatus?.(true);
     } catch (err) {
