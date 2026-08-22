@@ -284,8 +284,9 @@ function PlanoPage() {
 
       <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
         <Sparkles className="h-3.5 w-3.5" />
-        Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são
-        digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados.
+        {forma === "pix"
+          ? "O pagamento é feito na página segura do Asaas, por QR Code. A cada mês uma nova cobrança Pix é gerada para você pagar."
+          : "Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados."}
       </p>
     </div>
   );
