@@ -216,8 +216,9 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
         email: data.email,
         telefone: data.telefone,
         documento_tipo: ehCnpj ? "cnpj" : "cpf",
-        cnpj_digitos: ehCnpj ? doc : null,
-        cpf_digitos: ehCnpj ? null : doc,
+        // cnpj_digitos / cpf_digitos sao colunas geradas: gravamos os campos base.
+        cnpj: ehCnpj ? doc : null,
+        cpf: ehCnpj ? null : doc,
         cep: data.cep,
         endereco: data.endereco,
         endereco_numero: data.endereco_numero,
