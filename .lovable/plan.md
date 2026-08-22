@@ -1,143 +1,91 @@
-# Auditoria — Hospedar o frontend do Gestor Pro na Vercel
+# Preparar o Gestor Pro para rodar na Vercel
 
-Somente auditoria e preparação. Nada foi alterado, migrado ou desligado. O site atual continua no ar.
+## Descoberta principal: quase nada precisa mudar no código
 
-## Correção importante sobre a arquitetura pretendida
+Ao inspecionar o pacote de configuração de build (`@lovable.dev/vite-tanstack-config`), o comportamento documentado do Nitro é:
 
-O Gestor Pro **não é um site estático nem uma SPA**. É uma aplicação TanStack Start com renderização no servidor e **13 módulos de Server Functions** mais uma rota de API. A divisão "frontend na Vercel, resto no Lovable" não se aplica como imaginada: ao mover o app para a Vercel, você move junto **todo o código de servidor** — Server Functions, webhook do Asaas, chaves secretas e SSR.
+- Dentro de um build do Lovable, a variável interna `LOVABLE_NITRO_PRESET` fixa o alvo Cloudflare.
+- **Fora** do Lovable, vale a autodetecção do Nitro, que já reconhece Vercel, Netlify e Cloudflare Pages automaticamente.
 
-O que realmente permanece no Lovable Cloud é apenas o **backend de dados**: banco Postgres, Auth, Storage e as funções/triggers/RLS do banco. Isso sim continua intocado, e o app na Vercel se conecta a ele exatamente como hoje.
+Ou seja: ao rodar na Vercel, o build **já gera saída Vercel Serverless/SSR sozinho**. Fixar `preset: "vercel"` no `vite.config.ts` seria redundante e criaria um risco real — se algum dia esse arquivo for usado noutro ambiente, o alvo ficaria errado e travado.
 
-Portanto:
+Recomendação: **não alterar `vite.config.ts`**. A adaptação de runtime é feita por variável de ambiente na Vercel, não por código.
 
-```text
-Vercel   →  site + SSR + Server Functions + webhook Asaas
-Lovable  →  banco, Auth, Storage, RLS, funções e triggers do banco
-```
+## O que será feito
 
-## 1. Estrutura atual do projeto
+### 1. Nenhuma alteração em código de runtime
 
-- Framework: TanStack Start v1 + React 19 + Vite 8, Tailwind v4.
-- Build: `vite build` (`npm run build`). Não há diretório de saída estático simples — o build gera bundle de cliente **e** um servidor.
-- Alvo de servidor atual: Cloudflare Workers, via `nitro` configurado por `@lovable.dev/vite-tanstack-config`.
-- Entrada de servidor customizada: `src/server.ts` (tratamento de erro de SSR).
-- Server Functions: 13 arquivos em `src/lib/*.functions.ts` (agenda, assinaturas Asaas, convites, despesas, emergência, equipe, estoque, financeiro, onboarding, anexos de OS, leitura de placa, portal público).
-- Rota de API pública: `src/routes/api/public/asaas-webhook.ts`.
-- Middleware global em `src/start.ts`: CSRF + anexador de token Supabase.
+`vite.config.ts`, `src/server.ts` e `src/start.ts` ficam como estão. Todos são agnósticos de plataforma:
 
-### GitHub
+- `src/server.ts` só embrulha o handler padrão do TanStack Start para tratar erro de SSR — usa apenas a API `fetch(request)`, que a Vercel suporta.
+- `src/start.ts` registra CSRF e o anexador de token Supabase — puro TanStack, sem dependência de plataforma.
+- `vite.config.ts` delega ao pacote de configuração, que autodetecta o alvo.
 
-O repositório atual **não é GitHub**: o `origin` aponta para o Git gerenciado do Lovable. Conectar o GitHub é a primeira etapa obrigatória, feita pelo botão GitHub dentro do Lovable — a Vercel precisa de um repositório GitHub para o deploy automático.
+SSR, Server Functions, middleware, rotas dinâmicas e `/api/public/asaas-webhook` continuam funcionando pelo mesmo caminho.
 
-## 2. Compatibilidade com Vercel
+### 2. Nenhum `vercel.json`
 
-| Item | Situação |
+Não será criado. O preset Vercel do Nitro já emite o roteamento correto. Qualquer `vercel.json` escrito à mão tem alta chance de sequestrar `/api/*` ou as rotas SSR — exatamente o que você proibiu.
+
+### 3. Verificação de vazamento de segredo no bundle
+
+Auditoria já feita no código atual, e o resultado é limpo:
+
+- `SUPABASE_SERVICE_ROLE_KEY` só existe em `src/integrations/supabase/client.server.ts`, protegido pelo padrão `*.server.*` e importado sempre com `await import(...)` dentro de handlers.
+- `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV` só aparecem em `src/lib/asaas.server.ts`, `src/lib/checkout-pix.server.ts` e na rota de webhook — todos lidos dentro de handlers.
+- `LOVABLE_API_KEY` é lida dentro do handler de `src/lib/placa.functions.ts`.
+- `APP_URL` / `VITE_APP_URL` são lidas dentro de função de servidor em `src/lib/convites.functions.ts`.
+
+Nenhum segredo é lido em escopo de módulo de arquivo alcançável pelo cliente. Nada a corrigir.
+
+Único ajuste documental: `src/lib/convites.functions.ts` aceita `VITE_APP_URL` como alternativa a `APP_URL`. Isso não vaza segredo (é só uma URL), mas na Vercel o correto é cadastrar apenas `APP_URL`.
+
+### 4. Leitura de placa por IA — confirmação
+
+`src/lib/placa.functions.ts` continua intocada e **compila normalmente**. Não há dependência de build com o Lovable: é uma chamada `fetch` comum.
+
+O risco é de execução, não de compilação: `LOVABLE_API_KEY` é provisionada pela plataforma Lovable e o endpoint `ai.gateway.lovable.dev` é serviço do Lovable. Fora dessa infraestrutura, a chave pode não ser aceita ou não ser renovada. O código já trata isso com elegância — retorna `{ ok: false, erro: "IA não configurada" }` em vez de quebrar. Na prática, **este é o único recurso que pode parar de funcionar na Vercel**: a leitura de placa por foto. Todo o resto do sistema é independente.
+
+### 5. GitHub
+
+O repositório hoje aponta para o Git gerenciado do Lovable, **não para o GitHub**. Nenhuma configuração alternativa será criada. Você precisa clicar na integração com GitHub dentro do Lovable antes de importar o projeto na Vercel.
+
+### 6. Testes que serão executados
+
+- `npm install`
+- `npm run build` (build de produção completo)
+- Verificação de tipos TypeScript
+- Conferência de que nenhum `*.server.*` entrou no grafo do cliente
+- Confirmação de que a rota `/api/public/asaas-webhook` está registrada na árvore de rotas
+
+Se o build falhar, o erro será relatado — nenhuma lógica de negócio será alterada para forçar sucesso.
+
+## Configuração exata na Vercel
+
+| Campo | Valor |
 |---|---|
-| Build com Vite | Compatível |
-| SSR do TanStack Start | Precisa de adaptação: trocar o alvo do nitro de Cloudflare para Vercel |
-| Server Functions | Compatível após a troca de alvo (viram funções serverless da Vercel) |
-| Rota `/api/public/asaas-webhook` | Compatível após a troca de alvo |
-| Cliente Supabase (browser e servidor) | Compatível diretamente |
-| Auth Supabase | Compatível, mas exige adicionar a URL da Vercel nas URLs de redirecionamento |
-| Storage (bucket `emergencia`) | Compatível diretamente — continua no Lovable |
-| `vercel.json` para SPA routing | **Não se aplica**: o app tem SSR, um rewrite genérico para `index.html` quebraria todas as rotas de servidor e o webhook |
-| Integração com IA (`LOVABLE_API_KEY`) | Requer atenção especial (ver riscos) |
+| Framework Preset | **Other** |
+| Install Command | `npm install` |
+| Build Command | `npm run build` |
+| Output Directory | **deixar em branco** |
+| Node.js Version | 22.x |
 
-## 3. Configuração de build na Vercel
+Não marcar "Vite" como preset e não preencher Output Directory — qualquer um dos dois transforma o app em site estático e derruba SSR, Server Functions e o webhook.
 
-- Framework Preset: **Other** (não escolher "Vite" — isso trata o projeto como estático e quebra o SSR).
-- Install Command: `npm install` (ou `bun install`).
-- Build Command: `npm run build`.
-- Output Directory: deixar **em branco** — a saída é definida pelo nitro, não é uma pasta estática.
-- É necessário ajustar o alvo do nitro para `vercel` no `vite.config.ts` antes do primeiro deploy. Sem isso o build gera um Worker da Cloudflare, que a Vercel não executa.
+## Variáveis para cadastrar manualmente na Vercel
 
-## 4. Variáveis de ambiente necessárias
-
-Nenhum valor é mostrado aqui. Todos devem ser copiados das configurações atuais.
-
-**Públicas (podem ir para o bundle do navegador, prefixo `VITE_`):**
-
-- `VITE_SUPABASE_URL`
-- `VITE_SUPABASE_PUBLISHABLE_KEY`
-- `VITE_SUPABASE_PROJECT_ID`
-
-Essas três já aparecem no código do cliente hoje e são publicáveis por natureza — a proteção real é a RLS.
+**Públicas (vão para o navegador, é o esperado):**
+`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
 
 **Somente servidor (nunca com prefixo `VITE_`):**
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV`, `LOVABLE_API_KEY`, `APP_URL`
 
-- `SUPABASE_URL`
-- `SUPABASE_PUBLISHABLE_KEY`
-- `SUPABASE_PROJECT_ID`
-- `SUPABASE_SERVICE_ROLE_KEY` — chave administrativa, ignora RLS
-- `ASAAS_API_KEY`
-- `ASAAS_WEBHOOK_TOKEN`
-- `ASAAS_ENV`
-- `LOVABLE_API_KEY`
-- `APP_URL` — precisa passar a valer a URL pública final
+Os valores devem ser copiados das configurações atuais do backend. `APP_URL` recebe a URL da Vercel enquanto estiver em teste.
 
-Na Vercel, marcar todas as de servidor como sensíveis e disponíveis apenas em runtime. Nenhuma delas pode ganhar prefixo `VITE_`, sob risco de vazar a chave de serviço e o token do Asaas no JavaScript do navegador.
+## O que NÃO será tocado
 
-**Atenção ao `APP_URL`**: ele monta os links de convite e de redefinição de senha em `src/lib/convites.functions.ts`. Se ficar apontando para o domínio antigo, os e-mails levarão o usuário para o site errado.
+Banco, RLS, migrations, funções, triggers, usuários, IDs, Storage, conexão do backend, webhook no painel Asaas, domínio e o site publicado hoje. Nenhum deploy será feito.
 
-## 5. Rotas e redirecionamentos
+## Próximo passo manual seu
 
-- Não criar rewrite de SPA. As rotas de servidor precisam continuar sendo servidas pelo runtime.
-- Rotas públicas que precisam continuar acessíveis sem login: `/inicio`, `/acompanhar/$token`, `/confirmar/$token`, `/emergencia`, `/emergencia/$token`, `/criar-conta`, `/recuperar-senha`, `/nova-senha`, `/termos`, `/privacidade`, e `/api/public/asaas-webhook`.
-- Domínio: se `gestorpró.com` for apontado para a Vercel, o DNS precisa ser alterado — e nesse momento o endereço antigo deixa de servir o app.
-
-## 6. Dependências do Lovable Cloud
-
-| Recurso | Continua no Lovable? |
-|---|---|
-| Banco Postgres, RLS, funções, triggers, views | Sim, sem alteração |
-| Supabase Auth e os 11 usuários | Sim, sem alteração |
-| Storage (bucket `emergencia`) | Sim, sem alteração |
-| Gateway de IA (`ai.gateway.lovable.dev`) | Requer atenção — ver riscos |
-| Publicação/hospedagem do site | Passa para a Vercel |
-| Relato de erros do editor (`lovable-error-reporting.ts`) | Fica inativo fora do editor; inofensivo |
-
-## 7. Impacto no Auth
-
-Nada muda no banco nem nos usuários. O que muda é a **origem** das requisições:
-
-- Adicionar a URL da Vercel (e o domínio final) em Site URL e Redirect URLs nas configurações de autenticação.
-- Login e criar conta funcionam sem mudança de código — usam a origem atual do navegador.
-- Recuperar senha usa `window.location.origin`, então se ajusta sozinho, desde que a URL esteja autorizada nas configurações de Auth.
-- Convites e reset disparados pelo servidor usam `APP_URL` — precisa ser atualizada manualmente.
-- IDs de usuário não mudam. Nenhum vínculo se quebra.
-
-## 8. Impacto no Asaas
-
-O webhook **faz parte do próprio app** (`/api/public/asaas-webhook`). Ao trocar de hospedagem, o endereço dele muda junto.
-
-- Enquanto o painel do Asaas apontar para o endereço antigo, os pagamentos confirmados chegam no app antigo.
-- Se o app antigo permanecer no ar durante a transição, nada se perde: ele grava em `asaas_webhook_eventos` com idempotência e atualiza o mesmo banco.
-- Só reconfigure a URL no Asaas **depois** que a Vercel estiver validada. E, ao reconfigurar, confirme que `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` e `ASAAS_ENV` já estão definidas na Vercel — sem elas o endpoint responde 503 e as cobranças param de ser confirmadas.
-
-## 9. Passo a passo para publicar
-
-1. Conectar o projeto ao GitHub pelo próprio Lovable e confirmar que o código subiu.
-2. Ajustar o alvo do nitro de Cloudflare para Vercel no `vite.config.ts` (única alteração de código necessária).
-3. Criar o projeto na Vercel importando o repositório GitHub, com preset **Other** e Output Directory vazio.
-4. Cadastrar todas as variáveis da seção 4 na Vercel, respeitando a separação pública/secreta.
-5. Fazer o primeiro deploy e testar na URL `.vercel.app`, com o site antigo ainda no ar.
-6. Adicionar a URL da Vercel às Redirect URLs do Auth.
-7. Testar de ponta a ponta: login, criar conta, recuperar senha, criação de OS, upload de anexo, link público de acompanhamento, agenda e leitura de placa.
-8. Definir `APP_URL` com a URL definitiva e testar um convite real.
-9. Só então apontar o domínio para a Vercel e reconfigurar o webhook no painel Asaas.
-10. Manter o site antigo funcionando por algumas semanas como rede de segurança.
-
-## 10. Riscos encontrados
-
-1. **`LOVABLE_API_KEY` é provisionada pela plataforma Lovable.** A leitura de placa por foto (`src/lib/placa.functions.ts`) chama `ai.gateway.lovable.dev` com essa chave. Fora do Lovable ela pode não ser válida ou não ser renovada — o recurso passaria a responder "IA não configurada". Precisa ser confirmado antes da troca, e pode exigir uma chave de IA própria.
-2. **Preset errado na Vercel.** Escolher "Vite" ou definir Output Directory transforma o app em site estático: todas as Server Functions e o webhook do Asaas param, e o app fica em tela branca nas rotas com dados.
-3. **`vercel.json` com rewrite de SPA** teria o mesmo efeito destrutivo. Não usar.
-4. **Vazamento de segredo por prefixo.** Qualquer variável secreta cadastrada como `VITE_*` vai parar no JavaScript público. `SUPABASE_SERVICE_ROLE_KEY` exposta permite ler e alterar todos os dados de todas as oficinas, ignorando RLS.
-5. **Janela do webhook Asaas.** Entre trocar o DNS e reconfigurar o Asaas, confirmações de pagamento podem bater em endereço inválido. Manter o app antigo no ar elimina esse risco.
-6. **`APP_URL` desatualizada** gera convites e resets apontando para o domínio errado — falha silenciosa, sem erro visível.
-7. **Diferença de runtime.** Hoje o servidor roda em Cloudflare Workers; na Vercel roda em outro ambiente. Diferenças de comportamento só aparecem em produção, por isso o teste completo na URL `.vercel.app` antes de apontar o domínio é obrigatório.
-8. **Perda das facilidades do editor.** Depois da troca, publicar passa a depender do fluxo GitHub → Vercel; o botão de publicar do Lovable deixa de ser o caminho de produção.
-
-## Ponto a decidir antes de seguir
-
-Vale confirmar o motivo da mudança. Se for **domínio, performance ou controle de deploy**, a Vercel entrega isso. Se for para **separar frontend de backend**, o ganho é menor do que parece: o app é integrado e o servidor vai junto de qualquer forma.
+Conectar o GitHub pelo botão de integração dentro do Lovable. Só depois disso a Vercel consegue importar o projeto.
