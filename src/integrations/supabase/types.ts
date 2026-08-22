@@ -1074,6 +1074,9 @@ export type Database = {
       organizations: {
         Row: {
           arquivada_em: string | null
+          bairro: string | null
+          cep: string | null
+          cidade: string | null
           cnpj: string | null
           cnpj_digitos: string | null
           cpf: string | null
@@ -1081,6 +1084,9 @@ export type Database = {
           created_at: string
           documento_tipo: string | null
           email: string | null
+          endereco: string | null
+          endereco_complemento: string | null
+          endereco_numero: string | null
           id: string
           meta_faturamento_mensal: number | null
           nome: string
@@ -1088,10 +1094,14 @@ export type Database = {
           telefone: string | null
           tipo_negocio: string | null
           tipo_negocio_outro: string | null
+          uf: string | null
           updated_at: string
         }
         Insert: {
           arquivada_em?: string | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
           cnpj?: string | null
           cnpj_digitos?: string | null
           cpf?: string | null
@@ -1099,6 +1109,9 @@ export type Database = {
           created_at?: string
           documento_tipo?: string | null
           email?: string | null
+          endereco?: string | null
+          endereco_complemento?: string | null
+          endereco_numero?: string | null
           id?: string
           meta_faturamento_mensal?: number | null
           nome: string
@@ -1106,10 +1119,14 @@ export type Database = {
           telefone?: string | null
           tipo_negocio?: string | null
           tipo_negocio_outro?: string | null
+          uf?: string | null
           updated_at?: string
         }
         Update: {
           arquivada_em?: string | null
+          bairro?: string | null
+          cep?: string | null
+          cidade?: string | null
           cnpj?: string | null
           cnpj_digitos?: string | null
           cpf?: string | null
@@ -1117,6 +1134,9 @@ export type Database = {
           created_at?: string
           documento_tipo?: string | null
           email?: string | null
+          endereco?: string | null
+          endereco_complemento?: string | null
+          endereco_numero?: string | null
           id?: string
           meta_faturamento_mensal?: number | null
           nome?: string
@@ -1124,6 +1144,7 @@ export type Database = {
           telefone?: string | null
           tipo_negocio?: string | null
           tipo_negocio_outro?: string | null
+          uf?: string | null
           updated_at?: string
         }
         Relationships: []
