@@ -80,6 +80,7 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
     const { org, assinatura, supabaseAdmin } = await organizacaoDoDono(ctx);
 
     const {
+      criarAssinaturaPix,
       criarCheckoutRecorrente,
       exigirAsaasConfigurado,
       garantirClienteAsaas,
@@ -101,6 +102,38 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
         .from("subscriptions")
         .update({ provedor: "asaas", provedor_cliente_id: clienteId })
         .eq("id", assinatura.id);
+    }
+
+    if (data.forma === "pix") {
+      const { assinaturaId, url } = await criarAssinaturaPix({
+        org,
+        plano: data.plano,
+        clienteAsaas: clienteId,
+        origem: origemDaRequisicao(),
+      });
+
+      // Vincula a assinatura do Asaas imediatamente: ajuda a conciliação e o
+      // webhook mesmo que o pagamento demore. Status/plano/datas continuam
+      // intocados — a ativação só acontece pelo webhook.
+      if (assinatura) {
+        await supabaseAdmin
+          .from("subscriptions")
+          .update({
+            provedor: "asaas",
+            provedor_cliente_id: clienteId,
+            provedor_assinatura_id: assinaturaId,
+            metodo_pagamento: "PIX",
+          })
+          .eq("id", assinatura.id);
+      }
+
+      if (!url) {
+        throw new Error(
+          "A assinatura Pix foi criada, mas a cobrança ainda está sendo gerada. Aguarde alguns instantes e tente novamente.",
+        );
+      }
+
+      return { url };
     }
 
     const url = await criarCheckoutRecorrente({
