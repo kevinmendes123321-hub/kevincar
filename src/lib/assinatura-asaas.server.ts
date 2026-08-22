@@ -3,6 +3,7 @@
  * Toda comunicação com o Asaas passa pelo cliente de asaas.server.ts.
  */
 import { AsaasError, asaasConfigurado, asaasGet, asaasPost } from "@/lib/asaas.server";
+import { digitos, validarCobranca, type DadosCobranca } from "@/lib/cobranca";
 import { descricaoDoPlano, valorDoPlano } from "@/lib/precos.server";
 import type { Plano } from "@/lib/planos";
 
@@ -14,6 +15,13 @@ export type OrganizacaoCobranca = {
   telefone: string | null;
   cnpj_digitos: string | null;
   cpf_digitos: string | null;
+  cep: string | null;
+  endereco: string | null;
+  endereco_numero: string | null;
+  endereco_complemento: string | null;
+  bairro: string | null;
+  cidade: string | null;
+  uf: string | null;
 };
 
 type AsaasCustomer = { id: string; name?: string; cpfCnpj?: string; deleted?: boolean };
@@ -26,26 +34,51 @@ export function exigirAsaasConfigurado() {
   }
 }
 
-/** CPF/CNPJ da organização (somente dígitos), obrigatório para cobrar. */
-export function documentoDaOrg(org: OrganizacaoCobranca): string {
-  const doc = (org.cnpj_digitos || org.cpf_digitos || "").replace(/\D/g, "");
-  if (doc.length !== 11 && doc.length !== 14) {
-    throw new Error(
-      "Cadastre um CPF ou CNPJ válido no cadastro da empresa antes de assinar.",
-    );
-  }
-  return doc;
+/** Converte a organização no formato de validação dos dados de cobrança. */
+export function cobrancaDaOrg(org: OrganizacaoCobranca): DadosCobranca {
+  return {
+    responsavel: org.responsavel ?? "",
+    documento: org.cnpj_digitos || org.cpf_digitos || "",
+    email: org.email ?? "",
+    telefone: org.telefone ?? "",
+    cep: org.cep ?? "",
+    endereco: org.endereco ?? "",
+    endereco_numero: org.endereco_numero ?? "",
+    endereco_complemento: org.endereco_complemento ?? "",
+    bairro: org.bairro ?? "",
+    cidade: org.cidade ?? "",
+    uf: org.uf ?? "",
+  };
 }
 
+/**
+ * Dados do pagador exigidos pelo Asaas em produção (nome completo, documento
+ * válido e endereço completo). Erros voltam em português, antes de qualquer
+ * chamada externa.
+ */
 export function dadosDoPagador(org: OrganizacaoCobranca) {
-  const email = (org.email ?? "").trim();
-  if (!email) throw new Error("Cadastre um e-mail no cadastro da empresa antes de assinar.");
-  const telefone = (org.telefone ?? "").replace(/\D/g, "");
+  const d = cobrancaDaOrg(org);
+  const erros = Object.values(validarCobranca(d));
+  if (erros.length) {
+    throw new Error(
+      `Complete os dados de cobrança antes de assinar: ${erros.join(" ")}`,
+    );
+  }
   return {
-    name: (org.responsavel?.trim() || org.nome.trim()).slice(0, 100),
-    cpfCnpj: documentoDaOrg(org),
-    email,
-    ...(telefone ? { phone: telefone } : {}),
+    name: d.responsavel.trim().slice(0, 100),
+    cpfCnpj: digitos(d.documento),
+    email: d.email.trim(),
+    phone: digitos(d.telefone),
+    mobilePhone: digitos(d.telefone),
+    postalCode: digitos(d.cep),
+    address: d.endereco.trim().slice(0, 120),
+    addressNumber: d.endereco_numero.trim().slice(0, 20),
+    ...(d.endereco_complemento.trim()
+      ? { complement: d.endereco_complemento.trim().slice(0, 60) }
+      : {}),
+    province: d.bairro.trim().slice(0, 60),
+    city: d.cidade.trim().slice(0, 60),
+    state: d.uf.trim().toUpperCase(),
   };
 }
 
@@ -64,7 +97,14 @@ export async function garantirClienteAsaas(
   if (clienteSalvo) {
     try {
       const atual = await asaasGet<AsaasCustomer>(`/customers/${clienteSalvo}`);
-      if (atual?.id && !atual.deleted) return atual.id;
+      if (atual?.id && !atual.deleted) {
+        // mantém nome/documento/endereço em dia no Asaas
+        await asaasPost<AsaasCustomer>(`/customers/${atual.id}`, {
+          ...pagador,
+          externalReference: org.id,
+        });
+        return atual.id;
+      }
     } catch (e) {
       // 404 = cliente removido no Asaas; qualquer outro erro deve subir.
       if (!(e instanceof AsaasError) || e.status !== 404) throw e;
@@ -76,7 +116,13 @@ export async function garantirClienteAsaas(
     limit: 1,
   });
   const existente = (busca.data ?? []).find((c) => c?.id && !c.deleted);
-  if (existente) return existente.id;
+  if (existente) {
+    await asaasPost<AsaasCustomer>(`/customers/${existente.id}`, {
+      ...pagador,
+      externalReference: org.id,
+    });
+    return existente.id;
+  }
 
   const criado = await asaasPost<AsaasCustomer>("/customers", {
     ...pagador,

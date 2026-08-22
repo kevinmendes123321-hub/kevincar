@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, CreditCard, Loader2, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
+import { DadosCobranca } from "@/components/dados-cobranca";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +43,7 @@ function PlanoPage() {
   const { contexto, planoEfetivo, emTeste, diasTeste, papel, isSuperAdmin } = useAcesso();
   const gerar = useServerFn(criarCheckoutAssinatura);
   const [carregando, setCarregando] = useState<Plano | null>(null);
+  const [cobrancaOk, setCobrancaOk] = useState(false);
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -55,6 +57,11 @@ function PlanoPage() {
 
 
   async function assinar(plano: Plano) {
+    if (!cobrancaOk) {
+      toast.error("Complete os dados de cobrança antes de assinar.");
+      document.getElementById("cob-responsavel")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
     setCarregando(plano);
     try {
       const { url } = await gerar({ data: { plano } });
@@ -153,6 +160,8 @@ function PlanoPage() {
           Somente o proprietário da empresa pode contratar ou alterar o plano.
         </p>
       )}
+
+      {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
 
       <div className="grid gap-4 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {

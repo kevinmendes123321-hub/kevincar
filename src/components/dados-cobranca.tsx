@@ -1,0 +1,226 @@
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Loader2, Save } from "lucide-react";
+import { toast } from "sonner";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  COBRANCA_VAZIA,
+  cobrancaCompleta,
+  digitos,
+  formatarCep,
+  formatarDocumento,
+  validarCobranca,
+  type DadosCobranca,
+} from "@/lib/cobranca";
+import {
+  obterDadosCobranca,
+  salvarDadosCobranca,
+} from "@/lib/assinatura-asaas.functions";
+
+type Props = {
+  onStatus?: (completo: boolean) => void;
+};
+
+export function DadosCobranca({ onStatus }: Props) {
+  const carregar = useServerFn(obterDadosCobranca);
+  const salvar = useServerFn(salvarDadosCobranca);
+
+  const [form, setForm] = useState<DadosCobranca>(COBRANCA_VAZIA);
+  const [carregando, setCarregando] = useState(true);
+  const [salvando, setSalvando] = useState(false);
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const [erros, setErros] = useState<Partial<Record<keyof DadosCobranca, string>>>({});
+
+  useEffect(() => {
+    let vivo = true;
+    void (async () => {
+      try {
+        const r = await carregar({});
+        if (!vivo) return;
+        setForm(r.dados);
+        onStatus?.(cobrancaCompleta(r.dados));
+      } catch {
+        // sem permissão (não é dono) — o card não é exibido nesse caso
+      } finally {
+        if (vivo) setCarregando(false);
+      }
+    })();
+    return () => {
+      vivo = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const campo = (k: keyof DadosCobranca) => ({
+    value: form[k],
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm((f) => ({ ...f, [k]: e.target.value })),
+  });
+
+  async function buscarCep(valor: string) {
+    const cep = digitos(valor);
+    if (cep.length !== 8) return;
+    setBuscandoCep(true);
+    try {
+      const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`);
+      const d = (await r.json()) as Record<string, string> & { erro?: boolean };
+      if (d?.erro) return;
+      setForm((f) => ({
+        ...f,
+        endereco: f.endereco || d["logradouro"] || "",
+        bairro: f.bairro || d["bairro"] || "",
+        cidade: d["localidade"] || f.cidade,
+        uf: (d["uf"] || f.uf).toUpperCase(),
+      }));
+    } catch {
+      // preenchimento manual continua disponível
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
+
+  async function enviar(e: React.FormEvent) {
+    e.preventDefault();
+    const problemas = validarCobranca(form);
+    setErros(problemas);
+    if (Object.keys(problemas).length) {
+      toast.error("Revise os campos destacados.");
+      return;
+    }
+    setSalvando(true);
+    try {
+      await salvar({ data: { dados: form } });
+      toast.success("Dados de cobrança salvos.");
+      onStatus?.(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível salvar.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  const erro = (k: keyof DadosCobranca) =>
+    erros[k] ? <p className="text-xs text-destructive">{erros[k]}</p> : null;
+
+  if (carregando) {
+    return (
+      <Card>
+        <CardContent className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
+          <Loader2 className="h-4 w-4 animate-spin" /> Carregando dados de cobrança...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader className="pb-2">
+        <CardTitle className="text-base">Dados de cobrança</CardTitle>
+        <p className="text-sm text-muted-foreground">
+          O Asaas exige o nome completo, o CPF/CNPJ e o endereço do responsável para emitir a
+          cobrança. Preencha uma vez — usamos sempre esses dados.
+        </p>
+      </CardHeader>
+      <CardContent>
+        <form className="grid gap-3 sm:grid-cols-6" onSubmit={(e) => void enviar(e)}>
+          <div className="space-y-1 sm:col-span-4">
+            <Label htmlFor="cob-responsavel">Nome completo do responsável</Label>
+            <Input id="cob-responsavel" autoComplete="name" {...campo("responsavel")} />
+            {erro("responsavel")}
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="cob-documento">CPF ou CNPJ</Label>
+            <Input
+              id="cob-documento"
+              inputMode="numeric"
+              value={formatarDocumento(form.documento)}
+              onChange={(e) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
+            />
+            {erro("documento")}
+          </div>
+
+          <div className="space-y-1 sm:col-span-4">
+            <Label htmlFor="cob-email">E-mail</Label>
+            <Input id="cob-email" type="email" autoComplete="email" {...campo("email")} />
+            {erro("email")}
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="cob-telefone">Telefone com DDD</Label>
+            <Input id="cob-telefone" inputMode="tel" {...campo("telefone")} />
+            {erro("telefone")}
+          </div>
+
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="cob-cep">CEP</Label>
+            <div className="relative">
+              <Input
+                id="cob-cep"
+                inputMode="numeric"
+                autoComplete="postal-code"
+                value={formatarCep(form.cep)}
+                onChange={(e) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
+                onBlur={(e) => void buscarCep(e.target.value)}
+              />
+              {buscandoCep && (
+                <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
+              )}
+            </div>
+            {erro("cep")}
+          </div>
+          <div className="space-y-1 sm:col-span-3">
+            <Label htmlFor="cob-endereco">Endereço</Label>
+            <Input id="cob-endereco" autoComplete="address-line1" {...campo("endereco")} />
+            {erro("endereco")}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="cob-numero">Número</Label>
+            <Input id="cob-numero" {...campo("endereco_numero")} />
+            {erro("endereco_numero")}
+          </div>
+
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="cob-complemento">Complemento (opcional)</Label>
+            <Input id="cob-complemento" {...campo("endereco_complemento")} />
+          </div>
+          <div className="space-y-1 sm:col-span-2">
+            <Label htmlFor="cob-bairro">Bairro</Label>
+            <Input id="cob-bairro" {...campo("bairro")} />
+            {erro("bairro")}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="cob-cidade">Cidade</Label>
+            <Input id="cob-cidade" {...campo("cidade")} />
+            {erro("cidade")}
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="cob-uf">UF</Label>
+            <Input
+              id="cob-uf"
+              maxLength={2}
+              value={form.uf}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))
+              }
+            />
+            {erro("uf")}
+          </div>
+
+          <div className="sm:col-span-6">
+            <Button type="submit" disabled={salvando}>
+              {salvando ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              Salvar dados de cobrança
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
+}

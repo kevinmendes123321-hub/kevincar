@@ -3,6 +3,12 @@ import { getRequest } from "@tanstack/react-start/server";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { PLANOS_VALIDOS } from "@/lib/precos.server";
+import {
+  COBRANCA_VAZIA,
+  digitos,
+  validarCobranca,
+  type DadosCobranca,
+} from "@/lib/cobranca";
 import type { Plano } from "@/lib/planos";
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
@@ -34,7 +40,7 @@ async function organizacaoDoDono(ctx: Ctx) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: org } = await supabaseAdmin
     .from("organizations")
-    .select("id, nome, responsavel, email, telefone, cnpj_digitos, cpf_digitos")
+    .select("id, nome, responsavel, email, telefone, cnpj_digitos, cpf_digitos, cep, endereco, endereco_numero, endereco_complemento, bairro, cidade, uf")
     .eq("id", membro.organization_id)
     .maybeSingle();
   if (!org) throw new Error("Empresa não encontrada.");
@@ -97,4 +103,79 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
     });
 
     return { url };
+  });
+
+
+function parseCobranca(entrada: unknown): DadosCobranca {
+  const e = (entrada as { dados?: Record<string, unknown> } | null)?.dados ?? {};
+  const texto = (k: keyof DadosCobranca, max = 120) =>
+    String((e as Record<string, unknown>)[k] ?? "").trim().slice(0, max);
+  const dados: DadosCobranca = {
+    ...COBRANCA_VAZIA,
+    responsavel: texto("responsavel", 100),
+    documento: digitos(texto("documento", 20)),
+    email: texto("email", 120).toLowerCase(),
+    telefone: digitos(texto("telefone", 20)),
+    cep: digitos(texto("cep", 12)),
+    endereco: texto("endereco"),
+    endereco_numero: texto("endereco_numero", 20),
+    endereco_complemento: texto("endereco_complemento", 60),
+    bairro: texto("bairro", 60),
+    cidade: texto("cidade", 60),
+    uf: texto("uf", 2).toUpperCase(),
+  };
+  const erros = Object.values(validarCobranca(dados));
+  if (erros.length) throw new Error(erros.join(" "));
+  return dados;
+}
+
+/** Dados de cobrança atuais da empresa (somente o proprietário). */
+export const obterDadosCobranca = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { org } = await organizacaoDoDono(context as unknown as Ctx);
+    const dados: DadosCobranca = {
+      responsavel: org.responsavel ?? "",
+      documento: org.cnpj_digitos || org.cpf_digitos || "",
+      email: org.email ?? "",
+      telefone: org.telefone ?? "",
+      cep: org.cep ?? "",
+      endereco: org.endereco ?? "",
+      endereco_numero: org.endereco_numero ?? "",
+      endereco_complemento: org.endereco_complemento ?? "",
+      bairro: org.bairro ?? "",
+      cidade: org.cidade ?? "",
+      uf: org.uf ?? "",
+    };
+    return { dados, nome: org.nome as string };
+  });
+
+/** Salva os dados de cobrança da empresa (somente o proprietário). */
+export const salvarDadosCobranca = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseCobranca)
+  .handler(async ({ data, context }) => {
+    const { org, supabaseAdmin } = await organizacaoDoDono(context as unknown as Ctx);
+    const doc = data.documento;
+    const ehCnpj = doc.length === 14;
+    const { error } = await supabaseAdmin
+      .from("organizations")
+      .update({
+        responsavel: data.responsavel,
+        email: data.email,
+        telefone: data.telefone,
+        documento_tipo: ehCnpj ? "cnpj" : "cpf",
+        cnpj_digitos: ehCnpj ? doc : null,
+        cpf_digitos: ehCnpj ? null : doc,
+        cep: data.cep,
+        endereco: data.endereco,
+        endereco_numero: data.endereco_numero,
+        endereco_complemento: data.endereco_complemento || null,
+        bairro: data.bairro,
+        cidade: data.cidade,
+        uf: data.uf,
+      })
+      .eq("id", org.id);
+    if (error) throw new Error("Não foi possível salvar os dados de cobrança.");
+    return { ok: true };
   });
