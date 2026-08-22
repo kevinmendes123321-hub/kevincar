@@ -40,7 +40,18 @@ export const Route = createFileRoute("/plano")({
 function PlanoPage() {
   const { checkout } = useSearch({ from: "/plano" });
   const navigate = useNavigate();
-  const { contexto, planoEfetivo, emTeste, diasTeste, papel, isSuperAdmin } = useAcesso();
+  const {
+    contexto,
+    planoEfetivo,
+    emTeste,
+    diasTeste,
+    papel,
+    isSuperAdmin,
+    falhou,
+    carregando: carregandoAcesso,
+    recarregar,
+  } = useAcesso();
+
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
