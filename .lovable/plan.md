@@ -1,20 +1,10 @@
-# Migração do backend para um Supabase próprio
+# Pacote de migração — Supabase próprio + Vercel
 
-## Primeiro, o ponto que muda tudo
+Sem depender de transferência de projeto. Senhas serão redefinidas pelos usuários; nenhum outro dado se perde. O Lovable Cloud atual permanece intacto: tudo que eu gerar é material para você executar no projeto NOVO.
 
-Preciso ser direto antes de qualquer passo: **eu não consigo executar a maior parte desta migração de dentro do Lovable.**
+## Verificações já feitas
 
-Três bloqueios reais, verificados agora:
-
-1. **Não tenho acesso ao schema `auth`.** Tentei consultar `auth.users` e recebi `permission denied for schema auth`. Sem isso não consigo ler, exportar nem migrar usuários, e-mails ou hashes de senha.
-2. **Não tenho a `SUPABASE_SERVICE_ROLE_KEY`.** No Lovable Cloud ela é gerenciada pela plataforma e não é exposta. Ela é justamente o que permitiria exportar o Auth.
-3. **Não consigo criar projetos na sua conta Supabase nem rodar `pg_dump`.** Dumps completos não são permitidos pelo ambiente.
-
-Ou seja: a migração é viável, mas **executada por você**, com o Lovable atuando como preparador do material e validador. O plano abaixo assume esse formato.
-
-## O tamanho real do trabalho
-
-Levantei as contagens atuais. O volume de dados é pequeno:
+**Volume de dados (real, consultado agora):**
 
 | Tabela | Registros |
 |---|---|
@@ -30,127 +20,132 @@ Levantei as contagens atuais. O volume de dados é pequeno:
 | assinatura_pagamentos | 1 |
 | produtos | 1 |
 | asaas_webhook_eventos | 4 |
-| clientes, funcionarios, agendamentos, os_anexos, estoque_movimentacoes, chamados_emergencia | 0 |
+| clientes, funcionarios, agendamentos, agenda_bloqueios, os_anexos, estoque_movimentacoes, chamados_emergencia, convites_acesso | 0 |
 
-Total na casa de 250 linhas. Isso é excelente: a migração de dados é trivial. **O risco concentra-se quase inteiramente no Auth.**
+**O problema do Auth tem solução.** Não tenho acesso ao schema `auth` (`permission denied`), então não consigo listar `auth.users`. Mas consultei `organization_members` e o cenário é o melhor possível:
 
-Observação relevante: `clientes` está com 0 registros enquanto `veiculos` e `lancamentos` têm dados. Isso já é o estado atual e será replicado como está — não é efeito da migração.
+- são exatamente **12 usuários**, todos com role `owner`;
+- **1 usuário por organização**, relação 1:1, sem nenhum usuário compartilhado entre orgs;
+- cada organização tem um e-mail preenchido em `organizations.email`, o que me permite reconstruir a lista `user_id → e-mail → organização → role` sem tocar no schema `auth`;
+- o `super_admin` é um único registro em `app_roles`, o usuário `fe0cfaea-…`, dono da organização "Kevin Car".
 
-## Etapa 1 — Backup completo (feito antes de tudo)
+**Ponto que preciso confirmar com você:** `organizations.email` é o e-mail de contato da empresa. Na maioria dos casos é o mesmo e-mail de login, mas não posso garantir isso sem ler `auth.users`. Vou gerar a planilha com os 12 pares para você conferir um a um antes da criação dos usuários. Se algum estiver errado, você corrige na planilha e o script usa o valor corrigido.
 
-Você exporta pelo produto Lovable: **Cloud → Advanced settings → Export data**.
+## 1. Estratégia de Auth
 
-Guarde duas cópias em locais distintos, fora do Lovable e fora do novo Supabase.
+Ordem de tentativa, da melhor para a alternativa:
 
-Como complemento, eu gero exports CSV tabela a tabela e deixo em arquivos para download. Isso não substitui o export oficial — é a segunda cópia.
+**Preferencial — recriar com os UUIDs originais.** A Admin API do Supabase (`auth.admin.createUser`) aceita um `id` explícito. Se o seu projeto novo aceitar, criamos os 12 usuários com exatamente os mesmos UUIDs, `email_confirm: true` e **sem senha**. Nesse caso nada precisa ser remapeado: `organization_members`, `app_roles`, `created_by`, `registrado_por` e todas as demais referências entram idênticas.
 
-## Etapa 2 — Geração do schema
+O primeiro script do pacote é justamente um teste dessa capacidade: cria um usuário descartável com UUID fixo no projeto novo, confere se o id foi respeitado, e apaga. Só depois seguimos.
 
-Eu produzo um arquivo SQL único e ordenado com:
-
-- extensões
-- enums (`app_role`, `org_member_role`, `plan_tier`, `subscription_status`)
-- as 29 tabelas com tipos, defaults e nullability idênticos
-- primary keys, foreign keys, CHECK e UNIQUE
-- índices
-- as 34 funções (incluindo as 30 `SECURITY DEFINER`)
-- os 46 triggers
-- views (`os_operacional`, `produtos_operacional`)
-- GRANTs
-- todas as policies RLS
-
-Esse arquivo você executa no SQL Editor do seu Supabase novo.
-
-## Etapa 3 — Auth (a parte crítica)
-
-Aqui está o nó. Você tem duas rotas:
-
-**Rota A — transferência de projeto Supabase.** Como o Lovable Cloud já roda sobre Supabase, existe a possibilidade de solicitar a transferência do projeto para a sua conta. Isso preserva IDs, hashes de senha e tudo mais automaticamente, sem migração manual de Auth. É de longe a rota mais segura. Requer falar com o suporte do Lovable.
-
-**Rota B — migração manual do Auth.** Exige acesso ao schema `auth` do projeto atual, que nem você nem eu temos hoje. Sem os hashes, os usuários precisariam redefinir senha — o que viola seu requisito explícito.
-
-Recomendo tentar a Rota A antes de qualquer outra coisa. Se ela for viável, boa parte deste plano deixa de ser necessária.
-
-## Etapa 4 — Importação de dados
-
-Só depois que os usuários existirem no novo `auth.users` com os mesmos IDs.
-
-Ordem respeitando as FKs reais:
+**Alternativa — mapa de IDs.** Se o `id` explícito não for aceito, gero um `mapa_usuarios.csv` com `user_id_antigo → user_id_novo` e o script de importação aplica o mapa em **todas** as colunas que referenciam usuários:
 
 ```text
-organizations
-  → organization_members, app_roles, subscriptions
-  → clientes → veiculos
-  → funcionarios
-  → produtos, servicos_catalogo
-  → lancamentos → lancamento_itens
-  → estoque_movimentacoes
-  → agendamentos → agenda_bloqueios
-  → os_anexos
-  → subscription_history, assinatura_pagamentos
-  → demais tabelas
+organization_members.user_id      app_roles.user_id
+funcionarios.user_id              convites_acesso.user_id, convidado_por
+agendamentos.created_by           agenda_bloqueios.created_by
+estoque_movimentacoes.created_by  assinatura_pagamentos.registrado_por
+subscription_history.admin_user_id
+push_subscriptions.user_id
 ```
 
-**Triggers durante a importação.** Estes reescrevem dados no INSERT e precisam ser desabilitados no Supabase NOVO durante a carga:
+O script falha e aborta se encontrar qualquer `user_id` sem correspondência no mapa — nunca insere um vínculo "no escuro". Como cada organização tem um único dono, a validação final confere par a par que dono e organização continuam casados.
+
+**Senhas.** Nenhuma senha é criada, inventada ou transportada. Usuários entram por "Esqueci minha senha" no novo ambiente. Nada de senha padrão, nada de senha em tabela, nada em texto puro.
+
+## 2. Arquivos do pacote
+
+Tudo gerado em `/mnt/documents/migracao/`:
+
+| Arquivo | Função |
+|---|---|
+| `00-INSTRUCOES.md` | Ordem exata de execução, passo a passo |
+| `01-schema.sql` | Extensões, enums, 29 tabelas, PKs, FKs, CHECKs, UNIQUEs, índices |
+| `02-funcoes-triggers.sql` | 34 funções (incl. 30 SECURITY DEFINER), 46 triggers, views `os_operacional` e `produtos_operacional` |
+| `03-grants-rls.sql` | GRANTs por tabela e todas as policies RLS |
+| `04-teste-uuid-auth.md` | Teste de criação de usuário com UUID explícito |
+| `05-usuarios.csv` | Os 12 pares `user_id / e-mail / organização / role` para você conferir |
+| `06-criar-usuarios.ts` | Cria os usuários via Admin API, com ou sem mapa |
+| `07-desativar-triggers.sql` | `DISABLE TRIGGER USER` nas tabelas de carga |
+| `dados/*.csv` | Um CSV por tabela, na ordem de dependência |
+| `08-importar.sql` | `COPY` de todos os CSVs, na ordem correta |
+| `09-reativar-triggers.sql` | `ENABLE TRIGGER USER` |
+| `10-validar.sql` | Contagens, UUIDs, órfãos, vínculos, numeração de OS, somas financeiras |
+| `11-storage.md` | Recriação do bucket `emergencia` privado e suas policies |
+| `12-vercel-env.md` | Lista de variáveis, quais são públicas e quais são de servidor |
+
+## 3. Ordem de execução
+
+```text
+ 1. Backup oficial: Cloud → Advanced settings → Export data
+ 2. Criar o projeto Supabase novo
+ 3. Rodar 01, 02, 03 no SQL Editor
+ 4. Rodar o teste 04  → decide se preserva UUID ou usa mapa
+ 5. Conferir 05-usuarios.csv
+ 6. Rodar 06 → usuários criados sem senha
+ 7. Rodar 07 → triggers desativados
+ 8. Rodar 08 → dados importados
+ 9. Rodar 09 → triggers reativados
+10. Rodar 10 → validação
+11. Rodar 11 → Storage
+12. Configurar variáveis na Vercel (Preview apenas)
+13. Testes no Preview
+14. Relatório para você → aprovação → só então produção
+```
+
+## 4. Triggers desativados durante a carga (somente no projeto NOVO)
+
+Reescreveriam dados no INSERT:
 
 - `set_org_id` — sobrescreveria `organization_id`
-- `set_lancamento_numero` — regeraria a numeração das OS
-- `validar_vinculos_*` — bloqueariam inserts fora de ordem
-- `set_updated_at` / `update_updated_at_column` — sobrescreveriam datas
+- `set_lancamento_numero` — regeraria a numeração das 159 OS
+- `set_updated_at` / `update_updated_at_column` — perderia as datas originais
+- `validar_vinculos_*`, `validar_item_produto`, `validar_movimentacao_estoque`, `validar_funcionario_usuario` — bloqueariam inserts fora de ordem
 
-Desabilitar com `ALTER TABLE ... DISABLE TRIGGER USER` no novo projeto, importar, reabilitar. Nada é tocado no backend atual.
+Reativados logo após a carga e validados.
 
-## Etapa 5 — Storage
+## 5. Dados preservados como estão
 
-Recriar o bucket `emergencia` como privado, com as mesmas policies. Como `chamados_emergencia` está zerado, provavelmente não há arquivos a migrar — confirmo isso na execução.
+`clientes` fica com 0 registros. `veiculos` e `lancamentos` mantêm `cliente_id` nulo onde já está nulo. Nada de limpeza, correção ou reorganização — o script de validação inclusive **espera** esses valores e acusaria erro se algo tivesse mudado.
 
-## Etapa 6 — Variáveis na Vercel
+## 6. Validação obrigatória (script 10)
 
-**Públicas:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
+- contagem de cada uma das 29 tabelas, comparada com a tabela acima
+- todos os UUIDs de tabelas operacionais idênticos aos atuais
+- zero órfãos em todas as FKs
+- 12 organizações, 12 vínculos, cada dono na sua organização, role `owner` preservada
+- `app_roles` com exatamente 1 `super_admin`, na sua conta
+- numeração das OS (`lancamentos.numero`) sem alteração
+- soma de `lancamentos.valor`, `desconto`, `valor_scanner` idêntica
+- 12 assinaturas e 21 registros de histórico
+- RLS ativa em todas as tabelas, mesma quantidade de policies por tabela
+- isolamento: usuário da org A não alcança dados da org B por listagem, URL ou Server Function
+- `can_access_org`, `has_permission`, `org_tem_recurso`, `current_org_id` respondendo igual
+- Storage: bucket privado, policies presentes
 
-**Servidor:** `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV`, `APP_URL`
+## 7. Vercel (só depois da validação)
 
-A `SUPABASE_SERVICE_ROLE_KEY` vem exclusivamente do seu novo projeto. Nunca com prefixo `VITE_`.
+Públicas: `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_SUPABASE_PROJECT_ID`
 
-O código não precisa de alteração: já lê tudo via `process.env` dentro de handlers e `import.meta.env` no cliente.
+Servidor: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_PROJECT_ID`, `SUPABASE_SERVICE_ROLE_KEY`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN`, `ASAAS_ENV`, `APP_URL`
 
-## Etapa 7 — Staging e validação
+A `SUPABASE_SERVICE_ROLE_KEY` nunca leva prefixo `VITE_` e existe apenas no ambiente de servidor. O código não muda: já lê `process.env` dentro dos handlers e `import.meta.env` no cliente.
 
-Deploy de preview na Vercel apontando para o novo Supabase. Produção intocada.
+Deploy **Preview** apenas. Webhook do Asaas segue apontado para o endereço atual durante todos os testes.
 
-Validações:
+## 8. Testes no Preview
 
-- contagem por tabela, comparada com a tabela acima
-- conferência de UUIDs por amostragem em todas as tabelas
-- zero registros órfãos
-- login real: super admin, owner e usuário comum
-- isolamento multi-tenant: usuário da org A não alcança dados da org B por listagem, URL ou Server Function
-- `can_access_org()` e as funções `SECURITY DEFINER`
-- fluxos: criar conta, recuperar senha, convites, OS, clientes, veículos, financeiro, estoque, agenda, anexos
-- Asaas: cobrança, PIX, confirmação, idempotência, `asaas_webhook_eventos`
+Login, recuperação de senha, definição de nova senha, super admin, owner, usuário comum, criação de conta, clientes, veículos, OS, financeiro, estoque, agenda, anexos, isolamento entre oficinas e fluxo Asaas.
 
-O webhook do Asaas permanece apontado para o endereço atual durante toda essa fase.
+## 9. Produção
 
-## Etapa 8 — Relatório e aprovação
+Não nesta etapa. Ao final entrego o relatório com o resultado de cada item acima e a confirmação de que o Lovable Cloud continua intacto. O corte só acontece com sua aprovação explícita, em mensagem separada.
 
-Entrego o relatório com todos os itens que você listou, incluindo confirmação explícita de que o Lovable Cloud segue intacto. Nada de produção muda sem sua aprovação.
+## Segurança no backend atual
 
-## Etapa 9 — Corte (só após aprovação)
+Nenhum `DROP`, `TRUNCATE`, `DELETE`, `UPDATE`, alteração de UUID, de Auth, de usuários, de RLS ou de dados. O acesso que uso aqui é somente leitura e exportação. O Lovable Cloud permanece como cópia funcional de segurança.
 
-Variáveis de produção da Vercel → `APP_URL` → URLs permitidas do Supabase Auth → webhook do Asaas → domínio. Nessa ordem.
+## O que preciso de você para começar
 
-## Rollback
-
-Reverter as variáveis da Vercel para o backend antigo e manter o webhook no endereço original. O backend atual é preservado por no mínimo 30 dias após o corte. Nenhum `DROP`, `TRUNCATE` ou `DELETE` em massa em nenhum momento, em nenhum dos dois lados.
-
-## O que eu executo neste plano
-
-Exports CSV, geração do arquivo de schema, scripts de importação com ordem e tratamento de triggers, scripts de validação e comparação, e o relatório final.
-
-## O que depende de você
-
-Criar o projeto Supabase, rodar o schema, resolver o Auth (idealmente pela transferência de projeto), cadastrar as variáveis na Vercel e aprovar o corte.
-
-## Decisão antes de começar
-
-Vale tentar a transferência do projeto Supabase para a sua conta antes de investir na migração manual. Se der certo, o problema do Auth desaparece por completo e o resto vira apenas reconfiguração de hospedagem.
+Confirmar os 12 e-mails no `05-usuarios.csv` assim que eu gerar. É o único ponto em que dependo de informação que não consigo ler sozinho.
