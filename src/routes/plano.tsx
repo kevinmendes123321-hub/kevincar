@@ -265,10 +265,16 @@ function PlanoPage() {
                 >
                   {carregando === p.id ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : forma === "pix" ? (
+                    <QrCode className="h-4 w-4" />
                   ) : (
                     <CreditCard className="h-4 w-4" />
                   )}
-                  {atual ? "Renovar assinatura" : "Assinar"}
+                  {atual
+                    ? "Renovar assinatura"
+                    : forma === "pix"
+                      ? "Assinar com Pix"
+                      : "Assinar"}
                 </Button>
               </CardContent>
             </Card>
