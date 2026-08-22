@@ -236,6 +236,3 @@ export async function criarAssinaturaPix(entrada: {
 
   return { assinaturaId: assinatura.id, url };
 }
-
-  return { assinaturaId: assinatura.id, url };
-}
