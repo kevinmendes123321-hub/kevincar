@@ -1,53 +1,45 @@
-# Correção: pagamento aprovado no Asaas não ativou a assinatura
+# Etapas 1, 2 e 3 — escopo antes da implementação
 
-## O que a investigação mostrou
+Nada será alterado no banco (sem migração, sem novas colunas), nas 159 ordens, em clientes/veículos/organizações, e nenhuma cobrança nova será criada. O pagamento `pay_57hqxllqrk7ibx42` não será reconciliado nesta etapa. Idempotência por `event_id` preservada.
 
-- O site de produção (gestorprø.com / kevincar.lovable.app) e o webhook do Asaas usam **o mesmo banco** deste projeto (o bundle publicado aponta para ele, e todos os eventos de webhook estão gravados aqui).
-- A organização `06b33d15-1ce9-4edc-bd27-5596c96eb735` (cliente Asaas "joao mendes sousa") **não existe neste banco** — nem em empresas, membros, assinaturas ou histórico. Ela foi criada no ambiente do Preview da branch `teste-asaas`, que roda com um banco separado.
-- No Asaas há uma URL de webhook única, apontando para o domínio de produção. Por isso o pagamento feito no Preview foi cobrado corretamente, mas o aviso chegou ao banco errado e falhou com `organizacao_nao_localizada`.
-- Há também uma fragilidade real de código, independente do ambiente: no checkout hospedado (cartão/assinatura), o Asaas envia o evento **sem `externalReference` no pagamento e sem `externalReference` na assinatura**. Hoje o webhook só sabe identificar a empresa pelo `externalReference` do pagamento (foi assim que o Pix de ontem funcionou, com `926bf35f…:basico`). O cliente `cus_000195530268` que pagou também ficou **sem** referência, embora exista um cliente irmão com a referência correta — ou seja, o checkout hospedado criou um cliente duplicado sem vínculo.
+## Arquivos que serão alterados
 
-## Objetivo
+| Arquivo | O que muda |
+|---|---|
+| `src/lib/asaas-webhook.server.ts` | Nova função `resolverOrganizacao` com a cascata de identificação; o processamento passa a usá-la no lugar da leitura direta do `externalReference` do pagamento. Falha continua gravando o motivo no evento e respondendo 200. |
+| `src/lib/assinatura-asaas.server.ts` | `garantirClienteAsaas` passa a enviar `externalReference` (id da empresa) ao criar **e** ao atualizar o cliente; a busca por cliente existente prioriza o `provedor_cliente_id` salvo, evitando criar duplicados. Criação de assinatura (`POST /subscriptions`) passa a enviar `externalReference`. |
+| `src/lib/assinatura-asaas.functions.ts` | Grava/reaproveita `provedor_cliente_id` e `provedor_assinatura_id` também no fluxo de checkout hospedado (hoje só o Pix grava de forma completa). |
+| `src/lib/checkout-pix.server.ts` | Envia `externalReference` também na assinatura e reaproveita a assinatura/cliente existentes. |
+| `src/lib/asaas.server.ts` | Deixa explícito o ambiente em uso e expõe um sinalizador (`ehProducao`) usado pelo webhook e pelo checkout para bloquear cruzamento de ambientes. |
+| `src/routes/api/public/asaas-webhook.ts` | Sem mudança de contrato; apenas passa a registrar o ambiente do evento e ignora (com log "evento de outro ambiente") o que não pertencer ao ambiente atual. |
 
-1. Fazer o webhook identificar a empresa mesmo quando o pagamento vier sem referência.
-2. Evitar clientes duplicados sem vínculo no Asaas.
-3. Separar o ambiente de teste do de produção, para que um pagamento de Preview não caia no banco de produção.
-4. Reconciliar manualmente a cobrança já paga, sem cobrar de novo.
+Sem alteração em rotas de UI nesta etapa.
 
-## Etapas
+## Cascata de identificação (etapa 1)
 
-### 1. Identificação em cascata no webhook (banco de produção)
-Ao receber um evento, tentar nesta ordem, parando na primeira que resolver:
-1. `externalReference` do pagamento (comportamento atual).
-2. `externalReference` da assinatura, buscada na API do Asaas pelo `subscription` do evento.
-3. `externalReference` do cliente, buscado na API pelo `customer` do evento.
-4. Empresa cujo `provedor_cliente_id` ou `provedor_assinatura_id` já esteja gravado na tabela de assinaturas.
-5. CPF/CNPJ do cliente no Asaas comparado com o documento da empresa (comparação por dígitos).
+1. `externalReference` do pagamento (`orgId` ou `orgId:plano`).
+2. `externalReference` da assinatura (`GET /subscriptions/{id}`).
+3. `externalReference` do cliente (`GET /customers/{id}`).
+4. Empresa cuja assinatura já tenha `provedor_assinatura_id` ou `provedor_cliente_id` igual ao do evento.
+5. CPF/CNPJ do cliente comparado por dígitos com `cnpj_digitos` / `cpf_digitos` — **só aceita quando houver exatamente uma correspondência**; havendo zero ou mais de uma, falha com motivo registrado.
 
-Se nada resolver, continuar gravando o evento com o motivo da falha (como hoje), sem lançar erro para o Asaas.
+Toda referência resolvida é validada contra `organizations` antes de qualquer escrita.
 
-Mantém a idempotência atual por `event_id`: reprocessar o mesmo evento não duplica nada.
+## Variáveis de ambiente a ajustar
 
-### 2. Sempre enviar referência no checkout hospedado
-- Enviar `externalReference` também na criação da assinatura e do cliente, não só do pagamento.
-- Reaproveitar o cliente Asaas já vinculado à empresa (pelo `provedor_cliente_id` salvo) em vez de criar um novo a cada tentativa, eliminando os duplicados.
+| Variável | Preview | Production |
+|---|---|---|
+| `ASAAS_ENV` | `sandbox` (ou ausente — o padrão já é sandbox) | `production` |
+| `ASAAS_API_KEY` | chave **de sandbox** do Asaas | chave de produção (a atual) |
+| `ASAAS_WEBHOOK_TOKEN` | token distinto, do webhook de sandbox | token atual, do webhook de produção |
 
-### 3. Separar ambientes
-- Um pagamento feito no Preview deve usar credenciais de sandbox e um webhook próprio, ou o webhook de produção deve ignorar/registrar eventos cuja empresa não pertença ao seu banco (já é o comportamento, mas com log explícito de "evento de outro ambiente").
-- Definir com você: manter o Preview em sandbox do Asaas (recomendado) ou apontar o Preview para o banco de produção.
+Ajuste necessário no painel do Asaas (feito por você, não por mim):
+- Conta **produção**: manter o webhook apontando somente para `https://xn--gestorpr-d5a.com/api/public/asaas-webhook`.
+- Conta **sandbox**: cadastrar o webhook para a URL do Preview (`https://project--14cfc05c-f8db-452a-87d5-334481740b77-dev.lovable.app/api/public/asaas-webhook`), com o token de sandbox.
 
-### 4. Reconciliação do pagamento existente
-Ferramenta de administração (tela de assinantes, só para super admin) para:
-- listar eventos de webhook não processados;
-- escolher a empresa correta e vincular `provedor_cliente_id` / `provedor_assinatura_id`;
-- reprocessar o evento, ativando a assinatura com a data de vencimento correta.
+Efeito prático: pagamentos feitos no Preview passam a ser sandbox (dinheiro nenhum sai) e seus eventos nunca chegam ao banco de produção. Se ainda assim chegar um evento de produção enquanto o app roda em sandbox (ou vice-versa), ele é registrado e ignorado em vez de tentar ativar plano.
 
-Para a cobrança de hoje (`pay_57hqxllqrk7ibx42`, R$ 39,90, confirmada): como a empresa correspondente vive no banco da branch `teste-asaas`, a reconciliação precisa ser feita nesse ambiente, ou a assinatura vinculada a uma empresa equivalente aqui — decisão sua. Nenhuma cobrança nova será criada em nenhum dos casos.
+## Confirmações necessárias antes de eu implementar
 
-## Detalhes técnicos
-
-- `src/lib/asaas-webhook.server.ts`: função `resolverOrganizacao` com a cascata da etapa 1; consultas à API do Asaas via o cliente já existente em `src/lib/asaas.server.ts` (endpoints `GET /subscriptions/{id}` e `GET /customers/{id}`).
-- `src/routes/api/public/asaas-webhook.ts`: sem mudança de contrato; segue validando o token e respondendo 200 sempre.
-- `src/lib/assinatura-asaas.functions.ts` e `src/lib/checkout-pix.server.ts`: incluir `externalReference` no cliente e na assinatura; reutilizar `provedor_cliente_id`.
-- `src/routes/assinantes.tsx`: painel de eventos pendentes + ação de vincular/reprocessar (server function protegida por `is_super_admin`).
-- Banco: nenhuma alteração de schema necessária; apenas escrita em `subscriptions` / `assinatura_pagamentos` durante a reconciliação.
+- Você tem a chave de sandbox do Asaas para colocar no Preview? Se não, eu implemento o código e deixo o Preview sem chave (checkout desabilitado lá) até você gerar.
+- Confirmar que o webhook de produção no Asaas continua com a URL/token atuais (não vou tocar nele).
