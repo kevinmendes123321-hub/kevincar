@@ -1,6 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, useSearch } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
+import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
