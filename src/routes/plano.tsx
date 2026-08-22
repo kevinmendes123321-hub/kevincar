@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { createFileRoute, useSearch } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Check, CreditCard, Loader2, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
