@@ -13,12 +13,19 @@ import type { Plano } from "@/lib/planos";
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
 
-function parsePlano(entrada: unknown): { plano: Plano } {
-  const plano = (entrada as { plano?: unknown } | null)?.plano;
+export type FormaPagamento = "cartao" | "pix";
+const FORMAS: FormaPagamento[] = ["cartao", "pix"];
+
+function parsePlano(entrada: unknown): { plano: Plano; forma: FormaPagamento } {
+  const e = entrada as { plano?: unknown; forma?: unknown } | null;
+  const plano = e?.plano;
   if (typeof plano !== "string" || !(PLANOS_VALIDOS as string[]).includes(plano)) {
     throw new Error("Plano inválido.");
   }
-  return { plano: plano as Plano };
+  const forma = typeof e?.forma === "string" && (FORMAS as string[]).includes(e.forma)
+    ? (e.forma as FormaPagamento)
+    : "cartao";
+  return { plano: plano as Plano, forma };
 }
 
 /**
