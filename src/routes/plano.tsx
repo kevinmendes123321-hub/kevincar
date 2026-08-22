@@ -239,7 +239,7 @@ function PlanoPage() {
                 </p>
                 <p className="text-sm text-muted-foreground">{p.resumo}</p>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="flex flex-1 flex-col gap-4">
                 <ul className="space-y-1.5">
                   {p.itens.map((item) => (
                     <li key={item} className="flex gap-2 text-sm text-muted-foreground">
