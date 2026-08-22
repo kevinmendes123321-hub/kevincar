@@ -62,6 +62,18 @@ import {
 } from "@/lib/financeiro";
 import { useAcesso } from "@/hooks/use-acesso";
 import { completarOS, origemOS } from "@/lib/os-consulta";
+import { Sparkline } from "@/components/dashboard/sparkline";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
+  ResponsiveContainer
+} from "recharts";
+
 
 export const Route = createFileRoute("/")({
   validateSearch: (search) => {
