@@ -106,11 +106,13 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
   });
 
 
+/** Apenas normaliza a entrada. A validação acontece no handler para
+ *  conseguirmos devolver erro por campo em vez de uma exceção genérica. */
 function parseCobranca(entrada: unknown): DadosCobranca {
   const e = (entrada as { dados?: Record<string, unknown> } | null)?.dados ?? {};
   const texto = (k: keyof DadosCobranca, max = 120) =>
     String((e as Record<string, unknown>)[k] ?? "").trim().slice(0, max);
-  const dados: DadosCobranca = {
+  return {
     ...COBRANCA_VAZIA,
     responsavel: texto("responsavel", 100),
     documento: digitos(texto("documento", 20)),
@@ -124,9 +126,48 @@ function parseCobranca(entrada: unknown): DadosCobranca {
     cidade: texto("cidade", 60),
     uf: texto("uf", 2).toUpperCase(),
   };
-  const erros = Object.values(validarCobranca(dados));
-  if (erros.length) throw new Error(erros.join(" "));
-  return dados;
+}
+
+type ErrosCobranca = Partial<Record<keyof DadosCobranca, string>>;
+
+/** Traduz o erro do banco para mensagem legível + campo culpado. */
+function traduzirErroBanco(err: {
+  code?: string | null;
+  message?: string | null;
+  details?: string | null;
+  hint?: string | null;
+}): { mensagem: string; erros: ErrosCobranca } {
+  const alvo = `${err.message ?? ""} ${err.details ?? ""}`.toLowerCase();
+  const codigo = err.code ?? "";
+
+  if (codigo === "23505") {
+    if (alvo.includes("cnpj_digitos")) {
+      const m = "Este CNPJ já está cadastrado em outra empresa.";
+      return { mensagem: m, erros: { documento: m } };
+    }
+    if (alvo.includes("cpf_digitos")) {
+      const m = "Este CPF já está cadastrado em outra empresa.";
+      return { mensagem: m, erros: { documento: m } };
+    }
+  }
+  if (codigo === "23514") {
+    if (alvo.includes("cep_formato")) {
+      const m = "Informe um CEP válido com 8 dígitos.";
+      return { mensagem: m, erros: { cep: m } };
+    }
+    if (alvo.includes("uf_formato")) {
+      const m = "Informe uma UF válida.";
+      return { mensagem: m, erros: { uf: m } };
+    }
+    if (alvo.includes("documento_tipo")) {
+      const m = "Informe um CPF ou CNPJ válido.";
+      return { mensagem: m, erros: { documento: m } };
+    }
+  }
+  return {
+    mensagem: `Não foi possível salvar (código ${codigo || "desconhecido"}). Tente novamente ou envie este código ao suporte.`,
+    erros: {},
+  };
 }
 
 /** Dados de cobrança atuais da empresa (somente o proprietário). */
@@ -156,6 +197,16 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
   .inputValidator(parseCobranca)
   .handler(async ({ data, context }) => {
     const { org, supabaseAdmin } = await organizacaoDoDono(context as unknown as Ctx);
+
+    const invalidos = validarCobranca(data) as ErrosCobranca;
+    if (Object.keys(invalidos).length) {
+      return {
+        ok: false as const,
+        mensagem: "Revise os campos destacados.",
+        erros: invalidos,
+      };
+    }
+
     const doc = data.documento;
     const ehCnpj = doc.length === 14;
     const { error } = await supabaseAdmin
@@ -176,6 +227,16 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
         uf: data.uf,
       })
       .eq("id", org.id);
-    if (error) throw new Error("Não foi possível salvar os dados de cobrança.");
-    return { ok: true };
+    if (error) {
+      console.error("[cobranca] falha ao atualizar organizations", {
+        organization_id: org.id,
+        code: (error as any).code,
+        message: error.message,
+        details: (error as any).details,
+        hint: (error as any).hint,
+      });
+      const t = traduzirErroBanco(error as any);
+      return { ok: false as const, mensagem: t.mensagem, erros: t.erros };
+    }
+    return { ok: true as const, mensagem: "", erros: {} as ErrosCobranca };
   });

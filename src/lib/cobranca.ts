@@ -80,22 +80,24 @@ export const UFS = [
 export function validarCobranca(d: DadosCobranca): Partial<Record<keyof DadosCobranca, string>> {
   const erros: Partial<Record<keyof DadosCobranca, string>> = {};
   if (!nomeCompletoValido(d.responsavel)) {
-    erros.responsavel = "Informe o nome completo do responsável (nome e sobrenome).";
+    erros.responsavel = "Informe seu nome completo.";
   }
-  if (!documentoValido(d.documento)) {
-    erros.documento = "CPF ou CNPJ inválido.";
+  const doc = digitos(d.documento);
+  if (!documentoValido(doc)) {
+    erros.documento =
+      doc.length > 11 ? "Informe um CNPJ válido." : "Informe um CPF válido.";
   }
   if (!emailValido(d.email)) erros.email = "Informe um e-mail válido.";
   const tel = digitos(d.telefone);
   if (tel.length < 10 || tel.length > 11) {
-    erros.telefone = "Informe o telefone com DDD.";
+    erros.telefone = "Informe um telefone com DDD válido.";
   }
-  if (digitos(d.cep).length !== 8) erros.cep = "CEP deve ter 8 dígitos.";
-  if (d.endereco.trim().length < 3) erros.endereco = "Informe o endereço (rua/avenida).";
-  if (!d.endereco_numero.trim()) erros.endereco_numero = "Informe o número (use S/N se não houver).";
+  if (digitos(d.cep).length !== 8) erros.cep = "Informe um CEP válido com 8 dígitos.";
+  if (d.endereco.trim().length < 3) erros.endereco = "Informe o endereço.";
+  if (!d.endereco_numero.trim()) erros.endereco_numero = "Informe o número do endereço.";
   if (d.bairro.trim().length < 2) erros.bairro = "Informe o bairro.";
   if (d.cidade.trim().length < 2) erros.cidade = "Informe a cidade.";
-  if (!UFS.includes(d.uf.trim().toUpperCase())) erros.uf = "Informe a UF.";
+  if (!UFS.includes(d.uf.trim().toUpperCase())) erros.uf = "Informe uma UF válida.";
   return erros;
 }
 
