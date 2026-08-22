@@ -140,6 +140,7 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
       org,
       plano: data.plano,
       origem: origemDaRequisicao(),
+      clienteAsaas: clienteId,
     });
 
     return { url };

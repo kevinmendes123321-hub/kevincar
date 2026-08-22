@@ -149,8 +149,10 @@ export async function criarCheckoutRecorrente(entrada: {
   org: OrganizacaoCobranca;
   plano: Plano;
   origem: string;
+  /** Customer já existente no Asaas: evita criar cliente duplicado. */
+  clienteAsaas?: string | null;
 }): Promise<string> {
-  const { org, plano, origem } = entrada;
+  const { org, plano, origem, clienteAsaas } = entrada;
   const valor = valorDoPlano(plano);
   const pagador = dadosDoPagador(org);
 
@@ -174,8 +176,17 @@ export async function criarCheckoutRecorrente(entrada: {
         externalReference: `${org.id}:${plano}`,
       },
     ],
-    customerData: pagador,
-    subscription: { cycle: "MONTHLY", nextDueDate: hojeIso() },
+    // Com customer já cadastrado o Asaas reaproveita o cadastro; sem ele,
+    // envia os dados do pagador (que já carregam o externalReference).
+    ...(clienteAsaas
+      ? { customer: clienteAsaas }
+      : { customerData: { ...pagador, externalReference: org.id } }),
+    subscription: {
+      cycle: "MONTHLY",
+      nextDueDate: hojeIso(),
+      externalReference: `${org.id}:${plano}`,
+      description: descricaoDoPlano(plano).slice(0, 500),
+    },
   });
 
   if (!checkout?.link) {
