@@ -40,7 +40,18 @@ export const Route = createFileRoute("/plano")({
 function PlanoPage() {
   const { checkout } = useSearch({ from: "/plano" });
   const navigate = useNavigate();
-  const { contexto, planoEfetivo, emTeste, diasTeste, papel, isSuperAdmin } = useAcesso();
+  const {
+    contexto,
+    planoEfetivo,
+    emTeste,
+    diasTeste,
+    papel,
+    isSuperAdmin,
+    falhou,
+    carregando: carregandoAcesso,
+    recarregar,
+  } = useAcesso();
+
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
@@ -103,7 +114,23 @@ function PlanoPage() {
           <CardTitle className="text-base">Situação atual</CardTitle>
         </CardHeader>
         <CardContent className="space-y-1">
-          {emTeste ? (
+          {carregandoAcesso && !contexto ? (
+            <p className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 animate-spin" /> Carregando sua assinatura…
+            </p>
+          ) : falhou || !contexto ? (
+            <div className="space-y-2">
+              <p className="text-sm text-destructive">
+                Não foi possível carregar sua assinatura. Tente novamente.
+              </p>
+              <p className="text-sm text-muted-foreground">
+                Isso é uma falha de carregamento — nenhuma assinatura foi alterada.
+              </p>
+              <Button size="sm" variant="outline" onClick={() => void recarregar()}>
+                Tentar novamente
+              </Button>
+            </div>
+          ) : emTeste ? (
             <>
               <Badge className="mb-1">Teste Premium</Badge>
               <p className="text-sm text-muted-foreground">
@@ -115,6 +142,7 @@ function PlanoPage() {
               </p>
             </>
           ) : status === "ativa" && planoEfetivo ? (
+
             <>
               <Badge className="mb-1">Plano {PLANO_LABEL[planoEfetivo]}</Badge>
               {pagamentoVencido ? (

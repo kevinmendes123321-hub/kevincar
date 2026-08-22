@@ -7,6 +7,12 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
   try {
     return await next();
   } catch (error) {
+    // Respostas HTTP lançadas de propósito (401 do requireSupabaseAuth,
+    // redirects, 403 etc.) precisam chegar intactas ao cliente — transformá-las
+    // em HTML 500 fazia o app interpretar "sessão expirada" como "sem dados".
+    if (error instanceof Response) {
+      throw error;
+    }
     if (error != null && typeof error === "object" && "statusCode" in error) {
       throw error;
     }
@@ -17,6 +23,7 @@ const errorMiddleware = createMiddleware().server(async ({ next }) => {
     });
   }
 });
+
 
 // Start installs this automatically when src/start.ts is absent; defining the
 // file opts out, so re-add it explicitly to keep server functions protected
