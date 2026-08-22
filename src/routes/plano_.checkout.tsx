@@ -33,7 +33,7 @@ type Forma = "pix" | "cartao";
 
 const PLANOS: Plano[] = ["basico", "profissional", "premium"];
 
-export const Route = createFileRoute("/plano/checkout")({
+export const Route = createFileRoute("/plano_/checkout")({
   head: () => ({
     meta: [
       { title: "Pagamento do plano | Gestor Pro" },
@@ -78,7 +78,7 @@ function dataBr(v: string | null) {
 }
 
 function CheckoutPage() {
-  const { plano, forma } = useSearch({ from: "/plano/checkout" });
+  const { plano, forma } = useSearch({ from: "/plano_/checkout" });
   const navigate = useNavigate();
   const { papel, isSuperAdmin } = useAcesso();
   const ehDono = papel === "owner" || isSuperAdmin;
