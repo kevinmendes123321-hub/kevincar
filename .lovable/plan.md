@@ -1,51 +1,53 @@
-# Corrigir ativação da assinatura após pagamento aprovado no Asaas
+# Correção: pagamento aprovado no Asaas não ativou a assinatura
 
-## Auditoria (feita agora, só leitura)
+## O que a investigação mostrou
 
-**1. Quem recebe o webhook**
-`POST /api/public/asaas-webhook` (`src/routes/api/public/asaas-webhook.ts`) valida o token e chama `processarWebhookAsaas()` em `src/lib/asaas-webhook.server.ts`.
+- O site de produção (gestorprø.com / kevincar.lovable.app) e o webhook do Asaas usam **o mesmo banco** deste projeto (o bundle publicado aponta para ele, e todos os eventos de webhook estão gravados aqui).
+- A organização `06b33d15-1ce9-4edc-bd27-5596c96eb735` (cliente Asaas "joao mendes sousa") **não existe neste banco** — nem em empresas, membros, assinaturas ou histórico. Ela foi criada no ambiente do Preview da branch `teste-asaas`, que roda com um banco separado.
+- No Asaas há uma URL de webhook única, apontando para o domínio de produção. Por isso o pagamento feito no Preview foi cobrado corretamente, mas o aviso chegou ao banco errado e falhou com `organizacao_nao_localizada`.
+- Há também uma fragilidade real de código, independente do ambiente: no checkout hospedado (cartão/assinatura), o Asaas envia o evento **sem `externalReference` no pagamento e sem `externalReference` na assinatura**. Hoje o webhook só sabe identificar a empresa pelo `externalReference` do pagamento (foi assim que o Pix de ontem funcionou, com `926bf35f…:basico`). O cliente `cus_000195530268` que pagou também ficou **sem** referência, embora exista um cliente irmão com a referência correta — ou seja, o checkout hospedado criou um cliente duplicado sem vínculo.
 
-**2. Qual tabela é atualizada**
-`subscriptions` (status/plano/datas), mais `assinatura_pagamentos` (receita), `subscription_history` (histórico) e `asaas_webhook_eventos` (idempotência por `event_id`, índice único).
+## Objetivo
 
-**3. Qual campo liga a cobrança do Asaas à empresa**
-Nesta ordem: `externalReference` no formato `<org_id>:<plano>`, depois `subscriptions.provedor_assinatura_id` e `subscriptions.provedor_cliente_id`.
+1. Fazer o webhook identificar a empresa mesmo quando o pagamento vier sem referência.
+2. Evitar clientes duplicados sem vínculo no Asaas.
+3. Separar o ambiente de teste do de produção, para que um pagamento de Preview não caia no banco de produção.
+4. Reconciliar manualmente a cobrança já paga, sem cobrar de novo.
 
-**4. Por que o pagamento confirmado não ativou nada**
-O webhook está funcionando: o evento chegou e foi registrado às 16:31 de hoje (`PAYMENT_CONFIRMED`, cobrança `pay_57hqxllqrk7ibx42`, R$ 39,90, cartão) — mas ficou marcado com `erro = organizacao_nao_localizada`. Motivos confirmados na API do Asaas:
+## Etapas
 
-- O checkout hospedado (cartão) criou um **cliente novo** `cus_000195530268` **sem `externalReference`**, duplicando o cliente `cus_000195529850` (mesmo nome/CPF) que tinha a referência correta.
-- A assinatura gerada pelo checkout (`sub_hm0wtcmt8pvrp6f8`) também veio **sem `externalReference`** e sem descrição, e a cobrança herdou isso.
-- No fluxo do cartão, o sistema só grava `provedor_cliente_id` quando já existe linha em `subscriptions`; `provedor_assinatura_id` nunca é gravado (só o Pix grava). Ou seja: nenhuma das três chaves de ligação existia.
+### 1. Identificação em cascata no webhook (banco de produção)
+Ao receber um evento, tentar nesta ordem, parando na primeira que resolver:
+1. `externalReference` do pagamento (comportamento atual).
+2. `externalReference` da assinatura, buscada na API do Asaas pelo `subscription` do evento.
+3. `externalReference` do cliente, buscado na API pelo `customer` do evento.
+4. Empresa cujo `provedor_cliente_id` ou `provedor_assinatura_id` já esteja gravado na tabela de assinaturas.
+5. CPF/CNPJ do cliente no Asaas comparado com o documento da empresa (comparação por dígitos).
 
-**Vínculo que está faltando (impede a reconciliação agora)**
-A referência do cliente `cus_000195529850` aponta para a empresa `06b33d15-1ce9-4edc-bd27-5596c96eb735`, e **essa empresa não existe no banco deste projeto** (aqui há 12 empresas, a mais recente criada às 03:16 de hoje; o mesmo vale para `04f08e4a-258b-43e6-a1d5-59ab685890b8`). Isso indica que o site que gerou o pagamento está conectado a **outro banco** (o Supabase próprio da migração), enquanto o webhook do Asaas aponta para o app ligado a este banco. Não vou associar por tentativa.
+Se nada resolver, continuar gravando o evento com o motivo da falha (como hoje), sem lançar erro para o Asaas.
 
-## Correção proposta
+Mantém a idempotência atual por `event_id`: reprocessar o mesmo evento não duplica nada.
 
-### Passo 1 — Confirmar para qual banco o site de produção aponta
-Verificar quais variáveis de Supabase o domínio em produção está usando e onde a empresa `06b33d15…` existe. Sem isso, qualquer ativação seria feita na base errada. Resultado reportado antes de continuar.
+### 2. Sempre enviar referência no checkout hospedado
+- Enviar `externalReference` também na criação da assinatura e do cliente, não só do pagamento.
+- Reaproveitar o cliente Asaas já vinculado à empresa (pelo `provedor_cliente_id` salvo) em vez de criar um novo a cada tentativa, eliminando os duplicados.
 
-### Passo 2 — Endurecer a identificação da empresa no webhook
-Em `src/lib/asaas-webhook.server.ts`, quando não houver `externalReference` na cobrança, tentar nesta ordem (tudo validado contra o banco, sem chute):
-1. `externalReference` da assinatura consultada no Asaas;
-2. `externalReference` do **cliente** consultado no Asaas (`/customers/<id>`);
-3. CPF/CNPJ do cliente do Asaas comparado com `organizations.cpf_digitos` / `cnpj_digitos` — só aceito se houver **exatamente uma** empresa correspondente.
+### 3. Separar ambientes
+- Um pagamento feito no Preview deve usar credenciais de sandbox e um webhook próprio, ou o webhook de produção deve ignorar/registrar eventos cuja empresa não pertença ao seu banco (já é o comportamento, mas com log explícito de "evento de outro ambiente").
+- Definir com você: manter o Preview em sandbox do Asaas (recomendado) ou apontar o Preview para o banco de produção.
 
-Se nada bater, continua gravando `organizacao_nao_localizada` (nunca associa por aproximação).
+### 4. Reconciliação do pagamento existente
+Ferramenta de administração (tela de assinantes, só para super admin) para:
+- listar eventos de webhook não processados;
+- escolher a empresa correta e vincular `provedor_cliente_id` / `provedor_assinatura_id`;
+- reprocessar o evento, ativando a assinatura com a data de vencimento correta.
 
-Plano da cobrança: se o `externalReference` não trouxer, deduzir pelo **valor exato** do plano (`valorDoPlano`) — só aceito quando um único plano bate com o valor; caso contrário, `plano_nao_identificado`.
+Para a cobrança de hoje (`pay_57hqxllqrk7ibx42`, R$ 39,90, confirmada): como a empresa correspondente vive no banco da branch `teste-asaas`, a reconciliação precisa ser feita nesse ambiente, ou a assinatura vinculada a uma empresa equivalente aqui — decisão sua. Nenhuma cobrança nova será criada em nenhum dos casos.
 
-### Passo 3 — Gravar as chaves de ligação no cartão também
-No fluxo de checkout hospedado (`src/lib/assinatura-asaas.functions.ts` / `assinatura-asaas.server.ts`): enviar `externalReference` do cliente também no `customerData` do checkout e, ao identificar a empresa no webhook, gravar `provedor_cliente_id` e `provedor_assinatura_id` na assinatura. Assim a segunda cobrança do mês já é reconhecida sem depender de nada externo.
+## Detalhes técnicos
 
-### Passo 4 — Reprocessar o pagamento já pago (sem cobrar de novo)
-Nova ação de reconciliação no painel `/assinantes` (somente super admin): informa o ID da cobrança do Asaas, o sistema lê a cobrança em modo leitura, identifica a empresa pelas regras do Passo 2 e aplica exatamente o mesmo caminho do webhook (`assinatura_pagamentos` + `subscriptions` ativa + `subscription_history`). Nada de nova cobrança, nada de dado inventado.
-
-Idempotência preservada: `assinatura_pagamentos.provedor_pagamento_id` é único, `asaas_webhook_eventos.event_id` é único, e a assinatura é atualizada (nunca duplicada).
-
-### Passo 5 — Verificação
-Após a reconciliação, a conta correta deve mostrar em "Meu plano": plano Básico, status ativo, próxima cobrança 22/09/2026, e os recursos liberados.
-
-## Fora do escopo
-Sem alteração de Dashboard, RLS, estrutura de banco, DNS, Vercel, ordens, clientes, veículos ou dados de outras empresas.
+- `src/lib/asaas-webhook.server.ts`: função `resolverOrganizacao` com a cascata da etapa 1; consultas à API do Asaas via o cliente já existente em `src/lib/asaas.server.ts` (endpoints `GET /subscriptions/{id}` e `GET /customers/{id}`).
+- `src/routes/api/public/asaas-webhook.ts`: sem mudança de contrato; segue validando o token e respondendo 200 sempre.
+- `src/lib/assinatura-asaas.functions.ts` e `src/lib/checkout-pix.server.ts`: incluir `externalReference` no cliente e na assinatura; reutilizar `provedor_cliente_id`.
+- `src/routes/assinantes.tsx`: painel de eventos pendentes + ação de vincular/reprocessar (server function protegida por `is_super_admin`).
+- Banco: nenhuma alteração de schema necessária; apenas escrita em `subscriptions` / `assinatura_pagamentos` durante a reconciliação.
