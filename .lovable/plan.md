@@ -21,6 +21,7 @@ Consultei a documentação oficial atual do Asaas (docs.asaas.com, páginas de C
 ## O que muda para o usuário em /plano
 
 - Antes dos cartões de plano, um seletor de forma de pagamento: **Cartão de crédito (automático)** ou **Pix (renovação manual)**, com a diferença escrita em uma linha.
+- Ao escolher Pix, um aviso curto e destacado logo abaixo do seletor: **"Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança para você pagar."**
 - Cartão: mesmo comportamento de hoje — redireciona para o checkout do Asaas.
 - Pix: o botão "Assinar" cria a assinatura Pix e abre a fatura do Asaas com o QR Code; ao voltar, `/plano?checkout=sucesso` continua dizendo que o plano libera após confirmação.
 - Dados de cobrança continuam obrigatórios antes de assinar, como já é hoje.
@@ -28,7 +29,7 @@ Consultei a documentação oficial atual do Asaas (docs.asaas.com, páginas de C
 ## Servidor
 
 - `src/lib/assinatura-asaas.server.ts`: nova função `criarAssinaturaPix({ org, plano, clienteAsaas })` que chama `POST /subscriptions` com `customer`, `billingType: "PIX"`, `cycle: "MONTHLY"`, `nextDueDate` = hoje, `value` vindo **exclusivamente de `valorDoPlano(plano)`**, `description` de `descricaoDoPlano`, `externalReference` = `"<orgId>:<plano>"` (mesmo formato que o webhook já entende) e `callback.successUrl` apontando para `/plano?checkout=sucesso` na origem da requisição. Em seguida busca a primeira cobrança gerada (`GET /subscriptions/{id}/payments`) e devolve apenas a `invoiceUrl`.
-- `src/lib/assinatura-asaas.functions.ts`: `criarCheckoutAssinatura` passa a aceitar `forma: "cartao" | "pix"` (validado por lista fixa; nada além disso vem do frontend). Cartão segue o caminho atual; Pix usa a nova função. Grava `provedor_assinatura_id` e `metodo_pagamento: "PIX"` em `subscriptions` — **sem** mexer em `status`, `plano` ou datas: ativação continua só pelo webhook.
+- `src/lib/assinatura-asaas.functions.ts`: `criarCheckoutAssinatura` passa a aceitar `forma: "cartao" | "pix"` (validado por lista fixa; nada além disso vem do frontend). Cartão segue o caminho atual; Pix usa a nova função. **Assim que a assinatura Pix é criada, grava imediatamente `provedor_assinatura_id` (o id retornado pelo Asaas), `provedor: "asaas"` e `metodo_pagamento: "PIX"` em `subscriptions`** — antes de redirecionar o usuário, para que a conciliação e o webhook já encontrem o vínculo mesmo se o pagamento demorar. **Sem** mexer em `status`, `plano` ou datas: ativação continua só pelo webhook.
 - Reaproveita `garantirClienteAsaas` (mesmo customer, sem duplicar).
 
 ## Webhook
