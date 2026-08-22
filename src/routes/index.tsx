@@ -775,7 +775,7 @@ function Dashboard() {
 
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {kpisOrdenados.map((kpi, index) => {
-          const hasSparkline = !!kpi.sparkline;
+          const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
           const isLarge = kpi.id === "faturamento";
 
           return (
@@ -830,7 +830,7 @@ function Dashboard() {
                 {hasSparkline && (
                   <div className="mt-2 h-10 w-full opacity-60 transition-opacity group-hover:opacity-100">
                     <Sparkline
-                      data={kpi.sparkline as any}
+                      data={(kpi as any).sparkline}
                       color={
                         kpi.tone === "primary" ? "var(--primary)" :
                         kpi.tone === "warning" ? "var(--warning)" :
@@ -869,6 +869,7 @@ function Dashboard() {
             </Card>
           );
         })}
+
       </div>
 
 
