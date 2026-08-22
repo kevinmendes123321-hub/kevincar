@@ -25,12 +25,18 @@ export function useAcesso() {
   return {
     ...query,
     contexto: ctx,
+    /** true quando a consulta falhou (≠ "não tem assinatura") */
+    falhou: query.isError,
+    erro: query.error ?? null,
+    carregando: query.isLoading,
+    recarregar: () => query.refetch(),
     isSuperAdmin: ctx?.isSuperAdmin ?? false,
     status: ctx?.assinatura?.status ?? null,
     plano: ctx?.assinatura?.plano ?? null,
     planoEfetivo: (ctx?.plano_efetivo ?? null) as Plano | null,
     emTeste: ctx?.em_teste ?? false,
     diasTeste: ctx?.dias_teste ?? null,
+
     recursos,
     temRecurso,
     planoDoRecurso,
