@@ -1,33 +1,41 @@
-# Auditoria do Dashboard em produção — nada foi perdido
+# Unificar o Dashboard — indicadores completos com os dados reais
 
-## Resultado da auditoria (somente leitura, nenhum dado alterado)
+## Auditoria (somente leitura; nada no banco foi alterado)
 
-- Banco de produção: é o mesmo projeto/banco atual do Gestor Pro. Não existe um segundo banco com dados antigos — todos os registros históricos estão aqui.
-- Organização: existe apenas **uma** organização com ordens de serviço (`b53637ae-…cc6b`). Todos os 159 registros pertencem a ela, então RLS/`organization_id` não está escondendo nada.
-- Total de ordens de serviço no banco: **159**
-  - Junho/2026: 59
-  - Julho/2026: 57
-  - Agosto/2026: **43**
-- O "43 Total de serviços" é exatamente o total de **agosto**, porque o Dashboard abre com o filtro padrão do mês atual (dia 1º até hoje).
-- A lista "Últimos serviços" mostra propositalmente só os **5 mais recentes** do período filtrado.
+**Não existem duas implementações do Dashboard.** Só existe `src/routes/index.tsx`, e ele já contém todos os cards da "versão completa" (Faturado hoje, Faturamento, Recebido, Pendente, Total de serviços, Scanner, Veículos em andamento, Despesas, Resultado, Ticket médio, Meta, Comparativo, gráfico e Últimos serviços). Todos leem a **mesma** consulta que retorna as 159 ordens.
 
-## Por que os dados "sumiram"
+Consulta única usada por todos os cards:
+`supabase.from(origemOS(podeFinanceiro)).select("*")` → 159 linhas, filtradas em memória pelo período.
 
-Não sumiram. São dois comportamentos de exibição somados:
-1. filtro de período padrão = mês atual (esconde junho e julho);
-2. lista de últimos serviços limitada a 5 linhas.
+Dados reais conferidos no banco:
+- 159 ordens, todas na mesma organização; jun 59 / jul 57 / ago 43.
+- Soma de valores: R$ 13.040 (+ R$ 1.830 de scanner); 142 pagas; 29 ordens com valor 0.
+- `despesas`: **0 registros**; `lancamento_itens`: apenas 6 linhas; meta mensal não definida.
+- Nenhuma ordem com data de hoje (última é 21/08).
 
-Nenhuma diferença de banco, de chaves da Vercel ou de organização foi encontrada.
+### Por que aparecem R$ 0,00 / 0 (causa de cada um)
 
-## Correção proposta (apenas interface, sem tocar em dados)
+| Indicador | Motivo real |
+|---|---|
+| Faturado hoje | Não há ordem lançada hoje — valor correto |
+| Despesas | A tabela de despesas está vazia — valor correto |
+| Meta do mês | Nunca foi definida em Configurações |
+| Veículos em andamento | **Bug**: o valor está fixo como `"0"` no código, não calcula nada |
+| Custo de peças / mão de obra | Só 6 itens cadastrados nas 159 ordens — reflete o banco |
+| Tudo zerado de uma vez | Só acontece para usuário **sem** permissão financeira: nesse caso a leitura vai para a visão operacional, que não expõe valores (comportamento de segurança, correto) |
 
-1. Deixar explícito no card "Total de serviços" e no topo do Dashboard qual período está sendo somado (ex.: "Agosto/2026" ou "Todo o período"), para o número nunca parecer o total geral.
-2. No bloco "Últimos serviços": mostrar 10 registros e um link "Ver todas as 159 ordens" que abre `/ordens` sem filtro de data.
-3. Adicionar no filtro de período o atalho "Todo o período" bem visível (hoje existe como `?tudo=1`, pouco descoberto).
+Conclusão: não há divergência de banco nem dados faltando. Há **um bug real** (veículos em andamento) e **um limite visual** (5 últimos serviços).
 
-Opcional, se preferir: mudar o padrão de abertura do Dashboard para "Todo o período" em vez de mês atual.
+## Correção proposta (mínima, só front-end)
+
+1. **Veículos em andamento**: calcular de verdade a partir das ordens do período com status operacional em aberto (`aprovado`, `em_servico`, `aguardando_peca`), em vez do `"0"` fixo. Rótulo continua seguindo o segmento da empresa.
+2. **Últimos serviços**: mostrar até **10** registros (hoje 5) e adicionar link "Ver todas as ordens" para `/ordens`.
+3. **Clareza do período**: o card "Total de serviços" passa a exibir no subtítulo o período somado ("Todo o período" ou a faixa de datas), para 43 nunca parecer o total geral. O filtro continua igual: mês atual (padrão), períodos personalizados e Todo o período.
+4. **Cards sem dado**: quando Despesas = 0 e não há nenhuma despesa cadastrada, o subtítulo passa a dizer "Nenhuma despesa lançada"; Meta continua indicando "Defina em Configurações". Sem números inventados.
+5. Gráfico de faturamento por mês continua usando exclusivamente os lançamentos reais (nenhuma mudança de fonte).
 
 ## Detalhes técnicos
 
-- `src/routes/index.tsx`: `range` padrão usa `startOfMonth(hoje)`; `ultimos` faz `.slice(0, 5)`. Ajustes ficam restritos a este arquivo (rótulo do período, `slice(0,10)`, link para `/ordens`, botão do atalho).
-- Nenhuma migration, seed, delete ou alteração de RLS.
+- Arquivo alterado: `src/routes/index.tsx` (apenas cálculo do card `veiculos`, `slice(0,10)` em `ultimos`, subtítulos e link para `/ordens`).
+- Possível uso de `STATUS_RECEITA`/status operacionais já existentes em `src/lib/os-status.ts`; nenhuma nova consulta ao banco.
+- Sem migration, seed, delete, mudança de RLS, `organization_id`, autenticação, Asaas ou pagamentos.
