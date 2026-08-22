@@ -78,6 +78,11 @@ function dataIso(v: unknown): string | null {
   return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null;
 }
 
+/** Ambiente configurado no backend (sandbox por padrão). */
+function ambienteAtual(): string {
+  return process.env["ASAAS_ENV"] === "production" ? "production" : "sandbox";
+}
+
 function hoje(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -112,51 +117,168 @@ async function admin(): Promise<Admin> {
   return supabaseAdmin;
 }
 
-/** Localiza a organização do evento, sempre validando contra o banco. */
-async function localizarOrganizacao(
+type Localizacao = {
+  organization_id: string;
+  assinatura: any;
+  origem: string;
+  /** externalReference resolvido (pode conter ":plano"). */
+  referencia: string | null;
+};
+
+/** Empresa existente + assinatura (quando houver). Valida sempre no banco. */
+async function porOrgId(
+  db: Admin,
+  orgId: string,
+  origem: string,
+  referencia: string | null,
+): Promise<Localizacao | null> {
+  const { data: org } = await db
+    .from("organizations")
+    .select("id")
+    .eq("id", orgId)
+    .maybeSingle();
+  if (!org?.id) return null;
+  const { data: sub } = await db
+    .from("subscriptions")
+    .select("*")
+    .eq("organization_id", org.id)
+    .maybeSingle();
+  return { organization_id: org.id, assinatura: sub ?? null, origem, referencia };
+}
+
+/** Busca no Asaas sem quebrar o processamento quando a API falha. */
+async function buscarNoAsaas<T>(caminho: string): Promise<T | null> {
+  try {
+    const { asaasGet } = await import("@/lib/asaas.server");
+    return await asaasGet<T>(caminho);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Cascata de identificação da organização do evento:
+ * 1. externalReference do pagamento/assinatura recebido;
+ * 2. externalReference da assinatura consultada na API;
+ * 3. externalReference do cliente consultado na API;
+ * 4. provedor_assinatura_id / provedor_cliente_id já salvos;
+ * 5. CPF/CNPJ do cliente — somente com correspondência única.
+ */
+async function resolverOrganizacao(
   db: Admin,
   dados: {
     externalReference: string | null;
     assinaturaId: string | null;
     clienteId: string | null;
   },
-): Promise<{ organization_id: string; assinatura: any } | null> {
+): Promise<Localizacao | null> {
+  // 1. referência do próprio evento
   const orgRef = orgDoExternalReference(dados.externalReference);
   if (orgRef) {
-    const { data: org } = await db
-      .from("organizations")
-      .select("id")
-      .eq("id", orgRef)
-      .maybeSingle();
-    if (org?.id) {
-      const { data: sub } = await db
-        .from("subscriptions")
-        .select("*")
-        .eq("organization_id", org.id)
-        .maybeSingle();
-      return { organization_id: org.id, assinatura: sub ?? null };
+    const achado = await porOrgId(db, orgRef, "referencia_evento", dados.externalReference);
+    if (achado) return achado;
+  }
+
+  // 2. referência da assinatura no Asaas
+  let assinaturaAsaas: Json | null = null;
+  if (dados.assinaturaId) {
+    assinaturaAsaas = await buscarNoAsaas<Json>(`/subscriptions/${dados.assinaturaId}`);
+    const ref = texto(assinaturaAsaas?.["externalReference"]);
+    const org = orgDoExternalReference(ref);
+    if (org) {
+      const achado = await porOrgId(db, org, "referencia_assinatura", ref);
+      if (achado) return achado;
     }
   }
 
+  // 3. referência do cliente no Asaas
+  const clienteId = dados.clienteId ?? texto(assinaturaAsaas?.["customer"]);
+  let clienteAsaas: Json | null = null;
+  if (clienteId) {
+    clienteAsaas = await buscarNoAsaas<Json>(`/customers/${clienteId}`);
+    const ref = texto(clienteAsaas?.["externalReference"]);
+    const org = orgDoExternalReference(ref);
+    if (org) {
+      const achado = await porOrgId(db, org, "referencia_cliente", ref);
+      if (achado) return achado;
+    }
+  }
+
+  // 4. ids do provedor já gravados na assinatura
   if (dados.assinaturaId) {
     const { data: sub } = await db
       .from("subscriptions")
       .select("*")
       .eq("provedor_assinatura_id", dados.assinaturaId)
       .maybeSingle();
-    if (sub) return { organization_id: sub.organization_id, assinatura: sub };
+    if (sub) {
+      return {
+        organization_id: sub.organization_id,
+        assinatura: sub,
+        origem: "provedor_assinatura_id",
+        referencia: null,
+      };
+    }
   }
 
-  if (dados.clienteId) {
+  if (clienteId) {
     const { data: sub } = await db
       .from("subscriptions")
       .select("*")
-      .eq("provedor_cliente_id", dados.clienteId)
+      .eq("provedor_cliente_id", clienteId)
       .maybeSingle();
-    if (sub) return { organization_id: sub.organization_id, assinatura: sub };
+    if (sub) {
+      return {
+        organization_id: sub.organization_id,
+        assinatura: sub,
+        origem: "provedor_cliente_id",
+        referencia: null,
+      };
+    }
+  }
+
+  // 5. CPF/CNPJ — só aceita quando houver exatamente uma empresa correspondente
+  const documento = (texto(clienteAsaas?.["cpfCnpj"]) ?? "").replace(/\D/g, "");
+  if (documento.length === 11 || documento.length === 14) {
+    const coluna = documento.length === 14 ? "cnpj_digitos" : "cpf_digitos";
+    const { data: orgs } = await db
+      .from("organizations")
+      .select("id")
+      .eq(coluna, documento)
+      .limit(2);
+    if (orgs && orgs.length === 1 && orgs[0]?.id) {
+      const achado = await porOrgId(db, orgs[0].id, "documento", null);
+      if (achado) return achado;
+    }
   }
 
   return null;
+}
+
+/**
+ * Detecta evento vindo do ambiente errado (sandbox x produção): os ids do
+ * Asaas só existem na conta do ambiente atual, então um 404 na consulta
+ * indica que o evento pertence ao outro ambiente.
+ */
+async function ehDeOutroAmbiente(dados: {
+  assinaturaId: string | null;
+  clienteId: string | null;
+}): Promise<boolean> {
+  const alvo = dados.clienteId
+    ? `/customers/${dados.clienteId}`
+    : dados.assinaturaId
+      ? `/subscriptions/${dados.assinaturaId}`
+      : null;
+  if (!alvo) return false;
+  try {
+    const { asaasGet, asaasConfigurado } = await import("@/lib/asaas.server");
+    if (!asaasConfigurado()) return false;
+    await asaasGet<Json>(alvo);
+    return false;
+  } catch (e) {
+    const status = (e as { status?: number | null } | null)?.status ?? null;
+    return status === 404;
+  }
 }
 
 async function historico(
@@ -191,11 +313,16 @@ async function pagamentoConfirmado(
   org: string,
   assinatura: any,
   pgto: Json,
+  referencia: string | null,
 ) {
   const cobrancaId = texto(pgto["id"]);
   if (!cobrancaId) throw new Error("cobranca_sem_id");
 
-  const plano = planoDoEvento(texto(pgto["externalReference"]));
+  // O plano pode vir da referência do pagamento ou da referência resolvida na
+  // cascata (assinatura/cliente); em último caso, do plano já contratado.
+  const plano =
+    planoDoEvento(texto(pgto["externalReference"]), referencia) ??
+    ((assinatura?.plano ?? null) as Plano | null);
   if (!plano) throw new Error("plano_nao_identificado");
 
   const esperado = valorDoPlano(plano);
@@ -450,23 +577,30 @@ export async function processarWebhookAsaas(bruto: unknown): Promise<ResultadoWe
     const ehPagamento = EVENTOS_PAGAMENTO.has(evento);
     const alvo = ehPagamento ? pgto : ass;
 
-    const local = await localizarOrganizacao(db, {
+    const identificacao = {
       externalReference: texto(alvo["externalReference"]),
       assinaturaId: ehPagamento ? texto(pgto["subscription"]) : texto(ass["id"]),
       clienteId: texto(alvo["customer"]),
-    });
+    };
+
+    const local = await resolverOrganizacao(db, identificacao);
 
     if (!local) {
-      await finalizar("organizacao_nao_localizada");
+      const outroAmbiente = await ehDeOutroAmbiente(identificacao);
+      await finalizar(
+        outroAmbiente
+          ? `evento_de_outro_ambiente (backend em ${ambienteAtual()})`
+          : "organizacao_nao_localizada",
+      );
       return { status: 200, corpo: "ok" };
     }
 
-    const { organization_id: org, assinatura } = local;
+    const { organization_id: org, assinatura, referencia } = local;
 
     switch (evento) {
       case "PAYMENT_CONFIRMED":
       case "PAYMENT_RECEIVED":
-        await pagamentoConfirmado(db, org, assinatura, pgto);
+        await pagamentoConfirmado(db, org, assinatura, pgto, referencia);
         break;
       case "PAYMENT_OVERDUE":
         await pagamentoVencido(db, org, assinatura, pgto);

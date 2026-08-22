@@ -22,6 +22,11 @@ export function asaasBaseUrl(): string {
   return asaasAmbiente() === "production" ? URL_PRODUCAO : URL_SANDBOX;
 }
 
+/** True somente quando o backend está apontado para o Asaas de produção. */
+export function ehProducao(): boolean {
+  return asaasAmbiente() === "production";
+}
+
 /** True quando a chave do Asaas está configurada no backend. */
 export function asaasConfigurado(): boolean {
   return Boolean(process.env["ASAAS_API_KEY"]);
