@@ -567,18 +567,25 @@ export async function processarWebhookAsaas(bruto: unknown): Promise<ResultadoWe
     const ehPagamento = EVENTOS_PAGAMENTO.has(evento);
     const alvo = ehPagamento ? pgto : ass;
 
-    const local = await localizarOrganizacao(db, {
+    const identificacao = {
       externalReference: texto(alvo["externalReference"]),
       assinaturaId: ehPagamento ? texto(pgto["subscription"]) : texto(ass["id"]),
       clienteId: texto(alvo["customer"]),
-    });
+    };
+
+    const local = await resolverOrganizacao(db, identificacao);
 
     if (!local) {
-      await finalizar("organizacao_nao_localizada");
+      const outroAmbiente = await ehDeOutroAmbiente(identificacao);
+      await finalizar(
+        outroAmbiente
+          ? `evento_de_outro_ambiente (backend em ${asaasAmbiente()})`
+          : "organizacao_nao_localizada",
+      );
       return { status: 200, corpo: "ok" };
     }
 
-    const { organization_id: org, assinatura } = local;
+    const { organization_id: org, assinatura, referencia } = local;
 
     switch (evento) {
       case "PAYMENT_CONFIRMED":
