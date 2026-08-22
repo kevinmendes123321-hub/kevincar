@@ -219,13 +219,13 @@ function PlanoPage() {
 
 
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-4 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
           return (
             <Card
               key={p.id}
-              className={p.destaque ? "border-primary shadow-sm" : undefined}
+              className={`flex h-full flex-col ${p.destaque ? "border-primary shadow-sm" : ""}`}
             >
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between gap-2">
@@ -239,7 +239,7 @@ function PlanoPage() {
                 </p>
                 <p className="text-sm text-muted-foreground">{p.resumo}</p>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="flex flex-1 flex-col gap-4">
                 <ul className="space-y-1.5">
                   {p.itens.map((item) => (
                     <li key={item} className="flex gap-2 text-sm text-muted-foreground">
@@ -255,7 +255,7 @@ function PlanoPage() {
                   </li>
                 </ul>
                 <Button
-                  className="w-full"
+                  className="mt-auto w-full"
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
                   onClick={() => void assinar(p.id)}
