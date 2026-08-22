@@ -322,7 +322,9 @@ function Dashboard() {
           id: "servicos",
           label: "Total de serviços",
           valor: String(totalServicos),
-          sub: "Serviços realizados",
+          sub: range
+            ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
+            : "Todo o período",
           icon: Wrench,
           tone: "primary",
         },
@@ -337,8 +339,8 @@ function Dashboard() {
         {
           id: "veiculos",
           label: `${cfgItem.rotuloPlural} em andamento`,
-          valor: "0",
-          sub: "Em atendimento hoje",
+          valor: String(emAndamento.length),
+          sub: "Ordens abertas no período",
           icon: Car,
           tone: "primary",
         },
@@ -346,7 +348,7 @@ function Dashboard() {
           id: "despesas",
           label: "Despesas",
           valor: brl(resumo.despesas),
-          sub: "No período",
+          sub: despesasTodas.length === 0 ? "Nenhuma despesa lançada" : "No período",
           icon: AlertTriangle,
           tone: "accent",
         },
