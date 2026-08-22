@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
-import { criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
+
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl } from "@/lib/utils";
