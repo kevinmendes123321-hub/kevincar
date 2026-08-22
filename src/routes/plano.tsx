@@ -44,6 +44,7 @@ function PlanoPage() {
   const gerar = useServerFn(criarCheckoutAssinatura);
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
+  const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -64,7 +65,7 @@ function PlanoPage() {
     }
     setCarregando(plano);
     try {
-      const { url } = await gerar({ data: { plano } });
+      const { url } = await gerar({ data: { plano, forma } });
       window.location.href = url;
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
