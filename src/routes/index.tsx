@@ -877,26 +877,66 @@ function Dashboard() {
       <div className="grid gap-4 lg:grid-cols-3">
         {podeFinanceiro && (
         <Card className="lg:col-span-2">
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Faturamento por mês</CardTitle>
-          </CardHeader>
+          <CardHeader className="flex flex-row items-center justify-between pb-4">
+            <div>
+              <CardTitle className="text-lg font-bold">Faturamento</CardTitle>
+              <CardDescription>Evolução financeira do período</CardDescription>
+            </div>
+          </CardContent>
           <CardContent>
-            <div className="flex h-52 items-end gap-3">
-              {faturamentoMensal.map((d) => (
-                <div key={d.dia} className="flex flex-1 flex-col items-center gap-2">
-                  <span className="text-xs font-semibold text-muted-foreground">
-                    {(d.valor / 1000).toFixed(1)}k
-                  </span>
-                  <div
-                    className="w-full rounded-t-lg bg-primary transition-all"
-                    style={{ height: `${(d.valor / maxValor) * 140}px` }}
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={faturamentoMensal} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.5} />
+                  <XAxis
+                    dataKey="dia"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    dy={10}
                   />
-                  <span className="text-xs text-muted-foreground">{d.dia}</span>
-                </div>
-              ))}
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                    tickFormatter={(value) => `R$ ${value / 1000}k`}
+                  />
+                  <RechartsTooltip
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl backdrop-blur-md">
+                            <p className="mb-1 text-xs font-medium text-muted-foreground">{payload[0].payload.dia}</p>
+                            <p className="text-sm font-bold text-primary">
+                              {brl(payload[0].value as number)}
+                            </p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                  <Area
+                    type="monotone"
+                    dataKey="valor"
+                    stroke="var(--primary)"
+                    strokeWidth={3}
+                    fillOpacity={1}
+                    fill="url(#chartGradient)"
+                    animationDuration={1500}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
           </CardContent>
         </Card>
+
         )}
 
         <Card>
