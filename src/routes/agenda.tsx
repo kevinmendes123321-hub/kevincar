@@ -871,28 +871,30 @@ function AgendaPage() {
                   onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
-                  <Input
-                    id="ag-hora"
-                    type="time"
-                    className="w-full"
-                    value={form.hora}
-                    onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
-                  <Input
-                    id="ag-dur"
-                    type="number"
-                    min={5}
-                    step={5}
-                    className="w-full"
-                    value={form.duracao}
-                    onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
-                  />
+              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
+                <div className="flex gap-3 sm:contents">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
+                    <Input
+                      id="ag-hora"
+                      type="time"
+                      className="w-full"
+                      value={form.hora}
+                      onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
+                    <Input
+                      id="ag-dur"
+                      type="number"
+                      min={5}
+                      step={5}
+                      className="w-full"
+                      value={form.duracao}
+                      onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
