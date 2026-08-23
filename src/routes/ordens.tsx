@@ -1879,112 +1879,79 @@ function ServicosPage() {
                                 >
                                   <ThumbsUp className="h-3.5 w-3.5" />
                                 </Button>
-                              )}
-                                    <Button
-                                      size="icon"
-                                      variant="ghost"
-                                      aria-label="Recusar orçamento"
-                                      onClick={() => {
-                                        setMotivoRecusa("");
-                                        setRecusando({
-                                          id: item.dbId!,
-                                          numero: numeroOS(item.numero),
-                                        });
-                                      }}
-                                    >
-                                      <ThumbsDown className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                  </>
-                                )}
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Imprimir documento">
-                                      <Printer className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>
-                                      Orçamento
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>
-                                      Ordem de serviço
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>
-                                      Recibo
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Enviar WhatsApp">
-                                      <MessageCircle className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    {MENSAGENS.map((m) => (
-                                      <DropdownMenuItem
-                                        key={m.tipo}
-                                        onClick={() => abrirWhatsapp(item, m.tipo)}
-                                      >
-                                        {m.label}
-                                      </DropdownMenuItem>
-                                    ))}
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                {temPortal && (
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Link do cliente">
-                                      <Link2 className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => void copiarLink(item)}>
-                                      <Copy className="h-4 w-4" />
-                                      Copiar link de acompanhamento
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        alterarLink.mutate({ id: item.dbId!, ativo: false })
-                                      }
-                                    >
-                                      <Ban className="h-4 w-4" />
-                                      Desativar link
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        alterarLink.mutate({ id: item.dbId!, ativo: true })
-                                      }
-                                    >
-                                      <Link2 className="h-4 w-4" />
-                                      Gerar novo link
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                )}
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  aria-label="Editar lançamento"
-                                  onClick={() => {
-                                    const row = lancamentos.find((l) => l.id === item.dbId);
-                                    if (row) abrirEdicao(row);
-                                  }}
-                                >
-                                  <Pencil className="h-4 w-4" />
-                                </Button>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  aria-label="Excluir lançamento"
-                                  onClick={() => remover.mutate(item.dbId!)}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </>
-                            )}
+                              {item.dbId && (
+                                <>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Imprimir documento">
+                                        <Printer className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>Orçamento</DropdownMenuItem>
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>Ordem de serviço</DropdownMenuItem>
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>Recibo</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
 
-                          </div>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Enviar WhatsApp">
+                                        <MessageCircle className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      {MENSAGENS.map((m) => (
+                                        <DropdownMenuItem key={m.tipo} onClick={() => abrirWhatsapp(item, m.tipo)}>
+                                          {m.label}
+                                        </DropdownMenuItem>
+                                      ))}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+
+                                  {temPortal && (
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Link do cliente">
+                                          <Link2 className="h-4 w-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={() => void copiarLink(item)}>
+                                          <Copy className="h-4 w-4 mr-2" /> Copiar link
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => alterarLink.mutate({ id: item.dbId!, ativo: false })}>
+                                          <Ban className="h-4 w-4 mr-2" /> Desativar link
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => alterarLink.mutate({ id: item.dbId!, ativo: true })}>
+                                          <Link2 className="h-4 w-4 mr-2" /> Gerar novo link
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  )}
+
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-muted-foreground hover:bg-muted"
+                                    onClick={() => {
+                                      const row = lancamentos.find((l) => l.id === item.dbId);
+                                      if (row) abrirEdicao(row);
+                                    }}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-destructive/60 hover:bg-destructive/10 hover:text-destructive"
+                                    onClick={() => remover.mutate(item.dbId!)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </>
+                              )}
                         </TableCell>
                       </TableRow>
                       );
