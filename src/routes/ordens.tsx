@@ -1956,8 +1956,7 @@ function ServicosPage() {
                               )}
                             </div>
                           </TableCell>
-                        </TableCell>
-                      </TableRow>
+                        </TableRow>
                       );
                     })}
                   </Fragment>
