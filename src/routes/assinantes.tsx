@@ -163,10 +163,8 @@ function PlanoBadge({ assinatura }: { assinatura: Assinante["assinatura"] }) {
   const Icon = testeValido || plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
   const cor =
     testeValido || plano === "premium"
-      ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
-      : plano === "profissional"
-        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
-        : "border-emerald-500/50 bg-emerald-500/10 text-emerald-500";
+      ? "border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-300 dark:border-amber-500/50"
+      : "border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-300 dark:border-emerald-500/50";
 
   return (
     <Badge variant="outline" className={cn("gap-1 font-medium", cor)}>
@@ -180,11 +178,11 @@ function StatusBadge({ status }: { status: StatusAssinatura | null }) {
   if (!status) return <span className="text-xs text-muted-foreground">—</span>;
 
   const config: Record<StatusAssinatura, { cor: string; label: string; icon: any }> = {
-    ativa: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Ativa", icon: CheckCircle },
-    teste: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Teste", icon: FlaskConical },
-    vencida: { cor: "border-destructive/50 bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
-    suspensa: { cor: "border-amber-500/50 bg-amber-500/10 text-amber-500", label: "Suspensa", icon: PauseCircle },
-    cancelada: { cor: "border-muted-foreground/50 bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
+    ativa: { cor: "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500", label: "Ativa", icon: CheckCircle },
+    teste: { cor: "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500", label: "Teste", icon: FlaskConical },
+    vencida: { cor: "border-destructive/30 dark:border-destructive/50 bg-destructive/5 dark:bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
+    suspensa: { cor: "border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-500", label: "Suspensa", icon: PauseCircle },
+    cancelada: { cor: "border-muted-foreground/30 dark:border-muted-foreground/50 bg-muted/5 dark:bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
   };
 
   const c = config[status] || { cor: "bg-muted", label: status, icon: CheckCircle };
@@ -651,17 +649,17 @@ function Painel() {
                 {filtrados.map((o) => (
                   <div
                     key={o.id}
-                    className="w-full rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30 dark:border-emerald-900/20 dark:bg-emerald-950/10"
                   >
                     <button className="w-full text-left" onClick={() => setDetalheId(o.id)}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-500 dark:border-emerald-900/50">
                             <Building2 className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="font-semibold text-white leading-tight">{o.nome}</p>
-                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                            <p className="font-semibold text-slate-900 leading-tight dark:text-white">{o.nome}</p>
+                            <p className="text-[10px] text-slate-500 mt-0.5 dark:text-muted-foreground">
                               {o.responsavel ?? "Sem responsável"}
                             </p>
                           </div>
@@ -670,30 +668,30 @@ function Painel() {
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px] text-muted-foreground">
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Plano</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Plano</span>
                           <PlanoBadge assinatura={o.assinatura} />
                         </div>
                         <div className="flex flex-col text-right">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Mensalidade</span>
-                          <span className="text-white font-medium">
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Mensalidade</span>
+                          <span className="text-slate-900 font-medium dark:text-white">
                             {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
                           </span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Vencimento</span>
-                          <span className="text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Vencimento</span>
+                          <span className="text-slate-900 dark:text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
                         </div>
                         <div className="flex flex-col text-right">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Cadastro</span>
-                          <span>{dataBr(o.created_at)}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Cadastro</span>
+                          <span className="text-slate-600 dark:text-muted-foreground">{dataBr(o.created_at)}</span>
                         </div>
                       </div>
                     </button>
-                    <div className="mt-3 flex justify-end gap-2 border-t border-emerald-900/20 pt-3">
+                    <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-emerald-900/20">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        className="h-8 gap-1 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
                         onClick={() => setPagamentoOrg(o)}
                       >
                         <Wallet className="h-3.5 w-3.5" /> Pago
@@ -701,7 +699,7 @@ function Painel() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        className="h-8 gap-1 border-slate-200 bg-white text-emerald-600 hover:bg-slate-50 text-[11px] dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
                         onClick={() => setDetalheId(o.id)}
                       >
                         <Pencil className="h-3.5 w-3.5" /> Editar
@@ -843,11 +841,11 @@ function DetalheAssinante({
     <div className="space-y-6">
       <DialogHeader>
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-500 dark:shadow-lg dark:shadow-emerald-950/20">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <DialogTitle className="text-xl font-bold text-white">{org.nome}</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white">{org.nome}</DialogTitle>
             <DialogDescription className="text-xs">
               Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
             </DialogDescription>
@@ -858,7 +856,7 @@ function DetalheAssinante({
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-1.5">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">E-mail de Acesso</p>
-          <p className="text-sm font-medium text-white">{org.email ?? "—"}</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{org.email ?? "—"}</p>
         </div>
         <div className="space-y-1.5">
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
