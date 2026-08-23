@@ -89,7 +89,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { useServicosCatalogo } from "@/lib/servicos-catalogo";
-import { brl, cn } from "@/lib/utils";
+import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 
 
@@ -333,9 +333,9 @@ function ServicosPage() {
       veiculo: l.veiculo ?? "",
       placa: l.placa ?? "",
       servico: l.servico ?? "",
-      valor: String(l.valor ?? ""),
+      valor: l.valor != null ? moedaParaCampo(l.valor) : "",
       usouScanner: Boolean(l.usou_scanner),
-      valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
+      valorScanner: l.valor_scanner ? moedaParaCampo(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
@@ -347,7 +347,7 @@ function ServicosPage() {
         key: "atual",
         servico_id: null,
         nome: l.servico ?? "",
-        valor: String(l.valor ?? ""),
+        valor: l.valor != null ? moedaParaCampo(l.valor) : "",
         tipo: "servico",
         custo: "",
         quantidade: "1",
@@ -379,9 +379,9 @@ function ServicosPage() {
           key: i.id,
           servico_id: i.servico_id,
           nome: i.nome,
-          valor: String(i.valor),
+          valor: moedaParaCampo(i.valor),
           tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
-          custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
+          custo: Number(i.custo_unitario) ? moedaParaCampo(i.custo_unitario) : "",
           quantidade: String(i.quantidade ?? 1),
           produto_id: i.produto_id ?? null,
           salvarNoCatalogo: false,
@@ -1362,7 +1362,7 @@ function ServicosPage() {
                                 nome: s?.nome ?? x.nome,
                                 valor:
                                   s && Number(s.valor_padrao) > 0
-                                    ? String(s.valor_padrao)
+                                    ? moedaParaCampo(s.valor_padrao)
                                     : x.valor,
                               };
                             }),
@@ -1449,8 +1449,8 @@ function ServicosPage() {
                                     ...x,
                                     produto_id: v,
                                     nome: x.nome.trim() || (p?.nome ?? ""),
-                                    valor: x.valor || (p ? String(p.preco_venda) : ""),
-                                    custo: x.custo || (p ? String(p.preco_custo) : ""),
+                                    valor: x.valor || (p ? moedaParaCampo(p.preco_venda) : ""),
+                                    custo: x.custo || (p ? moedaParaCampo(p.preco_custo) : ""),
                                   };
                                 }),
                               )
