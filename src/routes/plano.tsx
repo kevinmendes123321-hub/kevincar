@@ -62,6 +62,15 @@ function PlanoPage() {
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
+  const [checkoutAtivo, setCheckoutAtivo] = useState(false);
+  const [pixData, setPixData] = useState<any>(null);
+  const [cartaoAprovado, setCartaoAprovado] = useState<boolean | null>(null);
+  const [processandoPagamento, setProcessandoPagamento] = useState(false);
+  const cartaoFormRef = useRef<{ submit: () => void }>(null);
+
+  const fetchPix = useServerFn(prepararPagamentoPix);
+  const fetchCartao = useServerFn(confirmarPagamentoCartao);
+
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
   const ehDono = papel === "owner" || isSuperAdmin;
