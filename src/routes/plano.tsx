@@ -297,59 +297,86 @@ function PlanoPage() {
 
 
 
-      <div className="grid items-stretch gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-6 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
           return (
             <Card
               key={p.id}
-              className={`flex h-full flex-col ${p.destaque ? "border-primary shadow-sm" : ""}`}
+              className={`relative flex h-full flex-col overflow-hidden border-border/50 bg-card/40 transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 ${
+                p.destaque ? "ring-2 ring-primary shadow-lg shadow-primary/10" : ""
+              }`}
             >
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">{p.nome}</CardTitle>
-                  {p.selo && <Badge variant="secondary">{p.selo}</Badge>}
-                  {atual && <Badge>Plano atual</Badge>}
+              {p.destaque && (
+                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                  Recomendado
                 </div>
-                <p className="text-2xl font-bold text-foreground">
-                  {brl(p.preco)}
+              )}
+              
+              <CardHeader className="pb-6">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="space-y-1">
+                    <CardTitle className="text-xl font-bold">{p.nome}</CardTitle>
+                    <p className="text-xs text-muted-foreground">{p.resumo}</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-baseline gap-1 mt-4">
+                  <span className="text-3xl font-black text-foreground">
+                    {brl(p.preco)}
+                  </span>
                   <span className="text-sm font-medium text-muted-foreground">/mês</span>
-                </p>
-                <p className="text-sm text-muted-foreground">{p.resumo}</p>
+                </div>
+                
+                {atual && (
+                  <Badge className="mt-4 w-fit bg-success/20 text-success border-success/30 hover:bg-success/30">
+                    Plano atual
+                  </Badge>
+                )}
               </CardHeader>
-              <CardContent className="flex flex-1 flex-col gap-4">
-                <ul className="space-y-1.5">
+              
+              <CardContent className="flex flex-1 flex-col gap-8">
+                <ul className="space-y-3">
                   {p.itens.map((item) => (
-                    <li key={item} className="flex gap-2 text-sm text-muted-foreground">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      <span>{item}</span>
+                    <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <div className="mt-1 rounded-full bg-success/10 p-0.5">
+                        <Check className="h-3 w-3 text-success" />
+                      </div>
+                      <span className="leading-tight">{item}</span>
                     </li>
                   ))}
-                  <li className="flex gap-2 text-sm text-muted-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>
+                  <li className="flex items-start gap-3 text-sm text-muted-foreground">
+                    <div className="mt-1 rounded-full bg-success/10 p-0.5">
+                      <Check className="h-3 w-3 text-success" />
+                    </div>
+                    <span className="leading-tight">
                       Até {p.usuarios} {p.usuarios === 1 ? "usuário" : "usuários"} com acesso
                     </span>
                   </li>
                 </ul>
+                
                 <Button
-                  className="mt-auto w-full"
+                  className={`mt-auto w-full h-11 rounded-xl font-bold shadow-lg transition-all ${
+                    p.destaque 
+                      ? "bg-primary hover:bg-primary/90 shadow-primary/20" 
+                      : "bg-background/50 hover:bg-background shadow-black/10 border-border/50"
+                  }`}
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
                   onClick={() => void assinar(p.id)}
                 >
                   {carregando === p.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : forma === "pix" ? (
-                    <QrCode className="h-4 w-4" />
+                    <QrCode className="mr-2 h-4 w-4" />
                   ) : (
-                    <CreditCard className="h-4 w-4" />
+                    <CreditCard className="mr-2 h-4 w-4" />
                   )}
                   {atual
                     ? "Renovar assinatura"
                     : forma === "pix"
                       ? "Assinar com Pix"
-                      : "Assinar"}
+                      : "Assinar plano"}
                 </Button>
               </CardContent>
             </Card>
@@ -357,12 +384,21 @@ function PlanoPage() {
         })}
       </div>
 
-      <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5" />
-        {forma === "pix"
-          ? "O pagamento é feito na página segura do Asaas, por QR Code. A cada mês uma nova cobrança Pix é gerada para você pagar."
-          : "Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados."}
-      </p>
+      <div className="flex flex-col items-center gap-4 py-8 border-t border-border/10">
+        <div className="flex items-center gap-6 opacity-40 grayscale transition-all hover:opacity-100 hover:grayscale-0">
+          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" /> {/* Placeholder logos parceiros */}
+          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" />
+        </div>
+        
+        <p className="flex items-start justify-center gap-2 max-w-2xl text-center text-xs text-muted-foreground leading-relaxed">
+          <Sparkles className="h-4 w-4 shrink-0 text-primary mt-0.5" />
+          <span>
+            {forma === "pix"
+              ? "O pagamento é processado pela página segura do Asaas via QR Code. Cada renovação gera uma nova cobrança Pix manual."
+              : "Pagamento via cartão de crédito com renovação automática mensal. Os dados são processados diretamente pelo Asaas em ambiente seguro."}
+          </span>
+        </p>
+      </div>
     </div>
   );
 }
