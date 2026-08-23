@@ -376,31 +376,24 @@ function PlanoPage() {
         )}>
           <div className="max-h-[90vh] overflow-y-auto custom-scrollbar w-full">
             {etapaCheckout === "metodo" ? (
-              <div className="relative p-6 sm:p-10">
-                <button
-                  onClick={() => setCheckoutAtivo(false)}
-                  className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-primary/10 bg-primary/5 text-muted-foreground transition-all hover:bg-primary/20 hover:text-primary"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-
-                <DialogHeader className="mb-8 space-y-2 text-center sm:text-left">
-                  <div className="flex items-center justify-center sm:justify-start gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <div className="p-0">
+                <DialogHeader className="mb-0 p-6 sm:p-10 pb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <ShieldCheck className="h-7 w-7" />
                     </div>
                     <div>
-                      <DialogTitle className="text-2xl font-black text-foreground">
+                      <DialogTitle className="text-2xl font-black text-foreground pr-4">
                         Assinar plano {PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome}
                       </DialogTitle>
-                      <p className="text-sm text-muted-foreground font-medium">
+                      <p className="text-sm text-muted-foreground font-medium mt-1">
                         Escolha como deseja realizar o pagamento.
                       </p>
                     </div>
                   </div>
                 </DialogHeader>
 
-                <div className="grid gap-4">
+                <div className="grid gap-4 px-6 sm:px-10 pb-10">
                   <button
                     onClick={() => escolherMetodo("cartao")}
                     className="group relative flex items-center justify-between gap-4 rounded-2xl border border-primary/10 bg-card p-6 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xl hover:shadow-primary/5"
