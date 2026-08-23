@@ -946,7 +946,7 @@ function Dashboard() {
             {emAndamento.slice(0, 10).map((l) => (
               <div
                 key={l.id}
-                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80"
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted dark:border-border/50 dark:bg-background/40 dark:hover:bg-background/80"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
