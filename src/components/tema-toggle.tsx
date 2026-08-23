@@ -32,20 +32,28 @@ const OPCOES: { valor: Tema; rotulo: string; Icone: typeof Sun }[] = [
 export function TemaSeletor() {
   const { tema, setTema } = useTema();
   return (
-    <div role="group" aria-label="Tema da interface" className="flex flex-wrap gap-2">
-      {OPCOES.map(({ valor, rotulo, Icone }) => (
-        <Button
-          key={valor}
-          type="button"
-          variant={tema === valor ? "default" : "outline"}
-          onClick={() => setTema(valor)}
-          aria-pressed={tema === valor}
-          className="gap-2"
-        >
-          <Icone className="h-4 w-4" />
-          {rotulo}
-        </Button>
-      ))}
+    <div role="group" aria-label="Tema da interface" className="flex flex-wrap gap-3">
+      {OPCOES.map(({ valor, rotulo, Icone }) => {
+        const ativo = tema === valor;
+        return (
+          <Button
+            key={valor}
+            type="button"
+            variant={ativo ? "default" : "outline"}
+            onClick={() => setTema(valor)}
+            aria-pressed={ativo}
+            className={cn(
+              "flex-1 min-w-[120px] gap-2.5 h-11 rounded-xl transition-all duration-200",
+              ativo 
+                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20" 
+                : "border-emerald-900/30 bg-emerald-950/10 hover:bg-emerald-950/30 text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <Icone className={cn("h-4 w-4", ativo ? "text-white" : "text-emerald-500/70")} />
+            <span className="font-medium">{rotulo}</span>
+          </Button>
+        );
+      })}
     </div>
   );
 }
