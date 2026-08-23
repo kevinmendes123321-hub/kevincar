@@ -662,7 +662,7 @@ function Dashboard() {
                 variant="outline" 
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60",
+                  "h-10 w-10 rounded-xl border-border bg-card transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
                   range && "text-primary border-primary/30 bg-primary/5"
                 )}
               >
@@ -724,7 +724,7 @@ function Dashboard() {
             <Card
               key={kpi.id}
               className={cn(
-                "group relative overflow-hidden border-border/70 bg-card/50 shadow-sm backdrop-blur-sm transition-all hover:shadow-md",
+                "group relative overflow-hidden border-border bg-card shadow-sm transition-all hover:shadow-md dark:border-border/70 dark:bg-card/50 dark:backdrop-blur-sm",
                 isLarge && "sm:col-span-2 xl:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
@@ -933,7 +933,7 @@ function Dashboard() {
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
         {emAndamento.length === 0 ? (
-          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-background/30 py-10 text-center">
+          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/20 py-10 text-center dark:bg-background/30">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50">
               <Car className="h-6 w-6 text-muted-foreground/40" />
             </div>
@@ -946,7 +946,7 @@ function Dashboard() {
             {emAndamento.slice(0, 10).map((l) => (
               <div
                 key={l.id}
-                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80"
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted dark:border-border/50 dark:bg-background/40 dark:hover:bg-background/80"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>

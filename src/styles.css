@@ -6,16 +6,6 @@
 
 /*
  * Design system definition.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
 @theme inline {
@@ -73,67 +63,72 @@
 :root {
   color-scheme: light;
   --radius: 0.875rem;
-  /* Paleta oficial Gestor Pro — claro "Verde Confiança" */
-  --background: oklch(0.982 0.011 160); /* branco-menta */
-  --foreground: oklch(0.18 0.03 160); /* Escurecido para melhor contraste */
-  --card: oklch(1 0 0); /* #FFFFFF */
-  --card-foreground: oklch(0.18 0.03 160);
+  
+  /* MODO CLARO NEUTRO E PROFISSIONAL */
+  --background: oklch(0.99 0 0); /* Branco puro */
+  --foreground: oklch(0.12 0.02 250); /* Preto suave neutro */
+  --card: oklch(1 0 0); /* Branco total */
+  --card-foreground: oklch(0.18 0.02 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.03 160);
-  /* #16A34A - verde Gestor Pro */
-  --primary: oklch(0.627 0.17 149.2);
+  --popover-foreground: oklch(0.18 0.02 250);
+  
+  /* IDENTIDADE VERDE PRESERVADA EM DESTAQUES */
+  --primary: oklch(0.627 0.17 149.2); /* #16A34A */
   --primary-foreground: oklch(0.99 0 0);
-  /* #15803D - hover */
   --primary-dark: oklch(0.548 0.152 149.5);
-  /* verde-escuro para elementos fortes */
-  --navy: oklch(0.18 0.03 160);
-  --secondary: oklch(0.94 0.03 160);
-  --secondary-foreground: oklch(0.18 0.03 160);
-  --muted: oklch(0.962 0.018 160);
-  --muted-foreground: oklch(0.40 0.03 160); /* Escurecido para legibilidade WCAG AA */
-  --warning: oklch(0.55 0.18 58.3); /* Escurecido para contraste */
-  --warning-foreground: oklch(0.99 0 0);
-  --success: oklch(0.50 0.17 149.2); /* Escurecido no tema claro para contraste */
-  --success-foreground: oklch(0.99 0 0);
-  --info: oklch(0.45 0.15 163.2); /* Escurecido para contraste */
-  --info-foreground: oklch(0.18 0.03 160);
-  --accent: oklch(0.94 0.03 160);
-  --accent-foreground: oklch(0.18 0.03 160);
-  --destructive: oklch(0.577 0.215 27.3); /* #DC2626 */
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.88 0.03 160); /* Bordas mais visíveis */
-  --input: oklch(0.88 0.03 160);
   --ring: oklch(0.627 0.17 149.2);
-  --gradient-primary: linear-gradient(135deg, oklch(0.627 0.17 149.2), oklch(0.3 0.06 158));
-  --shadow-card: 0 1px 2px oklch(0.3 0.06 158 / 8%), 0 8px 24px -12px oklch(0.3 0.06 158 / 16%);
+  
+  --navy: oklch(0.15 0.02 250); /* Neutro escuro */
+  --secondary: oklch(0.96 0.01 250); /* Cinza claro neutro */
+  --secondary-foreground: oklch(0.18 0.02 250);
+  --muted: oklch(0.975 0.005 250); /* Superfícies sutis */
+  --muted-foreground: oklch(0.45 0.02 250); /* Textos secundários cinza */
+  
+  --warning: oklch(0.55 0.18 58.3);
+  --warning-foreground: oklch(0.99 0 0);
+  --success: oklch(0.627 0.17 149.2);
+  --success-foreground: oklch(0.99 0 0);
+  --info: oklch(0.5 0.15 250);
+  --info-foreground: oklch(0.18 0.02 250);
+  
+  --accent: oklch(0.96 0.01 250);
+  --accent-foreground: oklch(0.18 0.02 250);
+  --destructive: oklch(0.577 0.215 27.3);
+  --destructive-foreground: oklch(0.99 0 0);
+  
+  --border: oklch(0.92 0.01 250); /* Divisórias discretas */
+  --input: oklch(0.92 0.01 250); /* Campos limpos */
+  
+  --gradient-primary: linear-gradient(135deg, oklch(0.627 0.17 149.2), oklch(0.548 0.152 149.5));
+  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  
   --chart-1: oklch(0.627 0.17 149.2);
-  --chart-2: oklch(0.3 0.06 158);
-  --chart-3: oklch(0.777 0.152 163.2);
+  --chart-2: oklch(0.3 0.06 250);
+  --chart-3: oklch(0.777 0.152 250);
   --chart-4: oklch(0.548 0.152 149.5);
-  --chart-5: oklch(0.72 0.05 158);
-  --sidebar: oklch(0.26 0.055 158); /* verde-escuro profundo */
-  --sidebar-foreground: oklch(0.962 0.018 160);
+  --chart-5: oklch(0.72 0.05 250);
+  
+  /* Sidebar escura para contraste profissional mesmo no light mode */
+  --sidebar: oklch(0.15 0.02 250); 
+  --sidebar-foreground: oklch(0.98 0.01 250);
   --sidebar-primary: oklch(0.627 0.17 149.2);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.35 0.06 156);
-  --sidebar-accent-foreground: oklch(0.982 0.011 160);
+  --sidebar-accent: oklch(0.25 0.02 250);
+  --sidebar-accent-foreground: oklch(0.98 0.01 250);
   --sidebar-border: oklch(1 0 0 / 12%);
-
   --sidebar-ring: oklch(0.627 0.17 149.2);
 }
 
-
-
 .dark {
   color-scheme: dark;
-  /* "Verde Confiança": fundo quase preto esverdeado, cards verde-escuros */
-  --background: oklch(0.08 0.02 160); /* Fundo verde ainda mais escuro e profundo */
+  /* MODO ESCURO MANTIDO INTEGRALMENTE */
+  --background: oklch(0.08 0.02 160);
   --foreground: oklch(0.984 0.004 160);
-  --card: oklch(0.19 0.03 158); /* #0C1A12 */
+  --card: oklch(0.19 0.03 158);
   --card-foreground: oklch(0.984 0.004 160);
   --popover: oklch(0.19 0.03 158);
   --popover-foreground: oklch(0.984 0.004 160);
-  --primary: oklch(0.723 0.192 149.6); /* #22C55E */
+  --primary: oklch(0.723 0.192 149.6);
   --primary-foreground: oklch(0.15 0.03 160);
   --primary-dark: oklch(0.627 0.17 149.2);
   --navy: oklch(0.13 0.018 160);
@@ -143,7 +138,6 @@
   --success-foreground: oklch(0.15 0.03 160);
   --warning: oklch(0.666 0.157 58.3);
   --warning-foreground: oklch(0.99 0 0);
-  /* Escala de elevação acima do card para não sumir dentro de cards */
   --secondary: oklch(0.3 0.035 158);
   --secondary-foreground: oklch(0.984 0.004 160);
   --muted: oklch(0.25 0.032 158);
@@ -170,9 +164,6 @@
   --sidebar-ring: oklch(0.723 0.192 149.6);
 }
 
-
-/* O tema é aplicado diretamente na raiz para alcançar também componentes
-   portados, autofill, seletores nativos, spinners e scrollbars. */
 html.dark {
   color-scheme: dark;
 }
@@ -204,7 +195,6 @@ html.dark {
     opacity: 1;
   }
 
-  /* Autofill do navegador: mantém o texto legível e não pinta fundo claro. */
   input:-webkit-autofill,
   input:-webkit-autofill:hover,
   input:-webkit-autofill:focus,
@@ -223,12 +213,10 @@ html.dark {
   body * {
     visibility: hidden;
   }
-
   .area-impressao,
   .area-impressao * {
     visibility: visible;
   }
-
   .area-impressao {
     position: absolute;
     left: 0;
@@ -238,7 +226,6 @@ html.dark {
     padding: 0;
     box-shadow: none;
   }
-
   .no-print {
     display: none !important;
   }

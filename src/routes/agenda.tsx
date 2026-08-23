@@ -40,6 +40,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAcesso } from "@/hooks/use-acesso";
 import { brl, cn } from "@/lib/utils";
@@ -816,9 +817,9 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
               <div className="space-y-1.5">
-                <Label htmlFor="ag-dia">Data</Label>
+                <Label htmlFor="ag-dia" className="text-xs font-semibold text-muted-foreground">Data</Label>
                 <Input
                   id="ag-dia"
                   type="date"
@@ -827,7 +828,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="ag-hora">Hora</Label>
+                <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
                 <Input
                   id="ag-hora"
                   type="time"
@@ -836,7 +837,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="ag-dur">Duração (min)</Label>
+                <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
                 <Input
                   id="ag-dur"
                   type="number"
@@ -856,7 +857,7 @@ function AgendaPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label>Horários livres</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Horários livres</Label>
               {livres.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Nenhum horário livre para esta duração neste dia.
@@ -888,7 +889,7 @@ function AgendaPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label>Cliente</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Cliente</Label>
               <Select
                 value={form.clienteId}
                 onValueChange={(v) => setForm((f) => ({ ...f, clienteId: v, itemId: SEM }))}
@@ -910,7 +911,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>{segmento.rotulo}</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">{segmento.rotulo}</Label>
               <Select
                 value={form.itemId}
                 onValueChange={(v) => setForm((f) => ({ ...f, itemId: v }))}
@@ -930,7 +931,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Serviço</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Serviço</Label>
               <Select value={form.servicoId} onValueChange={escolherServico}>
                 <SelectTrigger>
                   <SelectValue placeholder="Sem serviço" />
@@ -947,7 +948,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Responsável</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
               <Select
                 value={form.responsavelId}
                 onValueChange={(v) => setForm((f) => ({ ...f, responsavelId: v }))}
@@ -970,7 +971,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="ag-titulo">Título</Label>
+              <Label htmlFor="ag-titulo" className="text-xs font-semibold text-muted-foreground">Título</Label>
               <Input
                 id="ag-titulo"
                 value={form.titulo}
@@ -980,7 +981,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Situação</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Situação</Label>
               <Select
                 value={form.status}
                 onValueChange={(v) => setForm((f) => ({ ...f, status: v as AgendaStatus }))}
@@ -998,14 +999,17 @@ function AgendaPage() {
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="ag-obs">Observação</Label>
-              <Textarea
-                id="ag-obs"
-                rows={3}
-                value={form.observacao}
-                onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
-              />
+            <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
+              <div className="space-y-1.5">
+                <Label htmlFor="ag-obs" className="text-xs font-semibold text-muted-foreground">Observação</Label>
+                <Textarea
+                  id="ag-obs"
+                  rows={3}
+                  className="resize-none border-border bg-card"
+                  value={form.observacao}
+                  onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
+                />
+              </div>
             </div>
           </div>
 
@@ -1034,9 +1038,9 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
               <div className="space-y-1.5">
-                <Label htmlFor="bl-dia">Data</Label>
+                <Label htmlFor="bl-dia" className="text-xs font-semibold text-muted-foreground">Data</Label>
                 <Input
                   id="bl-dia"
                   type="date"
@@ -1045,7 +1049,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bl-ini">Início</Label>
+                <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
                 <Input
                   id="bl-ini"
                   type="time"
@@ -1054,7 +1058,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bl-fim">Fim</Label>
+                <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
                 <Input
                   id="bl-fim"
                   type="time"
@@ -1065,7 +1069,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Motivo</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Motivo</Label>
               <Select
                 value={formBloqueio.motivo}
                 onValueChange={(v) => setFormBloqueio((f) => ({ ...f, motivo: v }))}
@@ -1084,7 +1088,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Aplicar a</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Aplicar a</Label>
               <Select
                 value={formBloqueio.responsavelId}
                 onValueChange={(v) => setFormBloqueio((f) => ({ ...f, responsavelId: v }))}

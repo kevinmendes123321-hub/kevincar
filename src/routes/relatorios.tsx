@@ -259,13 +259,13 @@ function RelatoriosPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
           <BarChart3 className="h-6 w-6" />
         </div>
         <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
       </div>
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm">
+      <Card className="border-border bg-card shadow-sm dark:border-emerald-900/20 dark:bg-card/50 dark:backdrop-blur-sm">
         <CardContent className="flex flex-wrap items-end gap-4 pt-6">
           <div className="space-y-1.5 flex-1 min-w-[160px]">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
@@ -275,7 +275,7 @@ function RelatoriosPage() {
                 type="date" 
                 value={inicio} 
                 onChange={(e) => setInicio(e.target.value)} 
-                className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+                className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:focus-visible:ring-emerald-500"
               />
             </div>
           </div>
@@ -287,7 +287,7 @@ function RelatoriosPage() {
                 type="date" 
                 value={fim} 
                 onChange={(e) => setFim(e.target.value)} 
-                className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+                className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:focus-visible:ring-emerald-500"
               />
             </div>
           </div>
@@ -306,7 +306,7 @@ function RelatoriosPage() {
             <Button
               variant="outline"
               size="sm"
-              className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-400 flex-1 sm:flex-none"
+              className="border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary flex-1 sm:flex-none dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400"
               onClick={() => {
                 setInicio(format(startOfMonth(hoje), "yyyy-MM-dd"));
                 setFim(format(hoje, "yyyy-MM-dd"));
@@ -318,10 +318,10 @@ function RelatoriosPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm overflow-hidden">
+      <Card className="border-border bg-card shadow-sm overflow-hidden dark:border-emerald-900/20 dark:bg-card/50 dark:backdrop-blur-sm">
         <CardHeader className="border-b border-emerald-900/10 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <TrendingUp className="h-5 w-5" />
             </div>
             <div>
@@ -341,8 +341,8 @@ function RelatoriosPage() {
                     key={l.label}
                     className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
                       l.destaque 
-                        ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" 
-                        : "hover:bg-emerald-950/10 border border-transparent"
+                        ? "bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/40 dark:border-emerald-900/30 dark:text-emerald-400" 
+                        : "hover:bg-muted border border-transparent dark:hover:bg-emerald-950/10"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -359,8 +359,8 @@ function RelatoriosPage() {
                     key={l.label}
                     className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
                       l.destaque 
-                        ? (resumo.resultado >= 0 ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" : "bg-destructive/10 border border-destructive/20 text-destructive")
-                        : "hover:bg-emerald-950/10 border border-transparent"
+                        ? (resumo.resultado >= 0 ? "bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/40 dark:border-emerald-900/30 dark:text-emerald-400" : "bg-destructive/10 border border-destructive/20 text-destructive")
+                        : "hover:bg-muted border border-transparent dark:hover:bg-emerald-950/10"
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
@@ -379,8 +379,8 @@ function RelatoriosPage() {
                   key={l.label}
                   className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
                     l.destaque 
-                      ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" 
-                      : "hover:bg-emerald-950/10 border border-transparent"
+                      ? "bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/40 dark:border-emerald-900/30 dark:text-emerald-400" 
+                      : "hover:bg-muted border border-transparent dark:hover:bg-emerald-950/10"
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -430,7 +430,7 @@ function RelatoriosPage() {
       )}
 
       {avancado && (
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm overflow-hidden">
+      <Card className="border-border bg-card shadow-sm overflow-hidden dark:border-emerald-900/20 dark:bg-card/50 dark:backdrop-blur-sm">
         <CardHeader className="border-b border-emerald-900/10 pb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">

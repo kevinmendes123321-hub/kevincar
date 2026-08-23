@@ -1154,7 +1154,7 @@ function ServicosPage() {
                       <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="ano"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="pl-10 bg-muted/20 border-border rounded-xl"
                         value={form.ano}
                         onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
                       />
@@ -1166,7 +1166,7 @@ function ServicosPage() {
                       <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="cor"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="pl-10 bg-muted/20 border-border rounded-xl"
                         value={form.cor}
                         onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
                       />
@@ -1182,7 +1182,7 @@ function ServicosPage() {
                         <Fuel className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="combustivel"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
                           value={form.combustivel}
                           onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}
                         />
@@ -1194,7 +1194,7 @@ function ServicosPage() {
                         <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="categoria"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
                           value={form.categoria}
                           onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
                         />
@@ -1206,7 +1206,7 @@ function ServicosPage() {
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="uf"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs uppercase"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs uppercase"
                           maxLength={2}
                           value={form.uf}
                           onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))}
@@ -1230,7 +1230,7 @@ function ServicosPage() {
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
                       <select
                         id="cliente-os"
-                        className="flex h-10 w-full rounded-xl border border-primary/10 bg-muted/30 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                        className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
                         value={clienteId ?? ""}
                         onChange={(e) => {
                           const id = e.target.value || null;
@@ -1278,7 +1278,7 @@ function ServicosPage() {
                     <Input
                       id="veiculo"
                       placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                      className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                      className="pl-10 bg-muted/20 border-border rounded-xl"
                       value={form.veiculo}
                       onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                     />
@@ -1288,9 +1288,9 @@ function ServicosPage() {
             </div>
           ) : (
             <div className="space-y-4 py-4">
-              <div className="rounded-xl bg-primary/5 border border-primary/10 p-4 shadow-inner">
+              <div className="rounded-xl bg-muted/20 border border-border p-4 shadow-inner">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary">
                     <CarFront className="h-5 w-5" />
                   </div>
                   <div>
@@ -1334,7 +1334,7 @@ function ServicosPage() {
                 )}
 
                 {itens.map((item, idx) => (
-                  <div key={item.key} className="space-y-2 rounded-xl border p-3">
+                  <div key={item.key} className="space-y-3 rounded-xl border border-border bg-muted/10 p-4 transition-colors hover:bg-muted/20">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-muted-foreground">
                         Item {idx + 1}
@@ -1403,7 +1403,7 @@ function ServicosPage() {
                           key={t}
                           type="button"
                           size="sm"
-                          variant={item.tipo === t ? "default" : "outline"}
+                          variant={item.tipo === t ? "default" : "secondary"}
                           onClick={() =>
                             setItens((l) =>
                               l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
@@ -1539,7 +1539,7 @@ function ServicosPage() {
                 ))}
               </div>
 
-              <div className="space-y-2 rounded-xl border p-3">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
                 <Label>☑ Utilizou scanner?</Label>
                 <div className="flex gap-2">
                   {[true, false].map((op) => (
@@ -1547,7 +1547,7 @@ function ServicosPage() {
                       key={String(op)}
                       type="button"
                       size="sm"
-                      variant={form.usouScanner === op ? "default" : "outline"}
+                      variant={form.usouScanner === op ? "default" : "secondary"}
                       onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
                     >
                       {op ? "Sim" : "Não"}
@@ -1556,7 +1556,7 @@ function ServicosPage() {
                 </div>
                 {form.usouScanner && (
                   <div className="space-y-2 pt-2">
-                    <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
+                    <Label htmlFor="valorScanner" className="text-xs font-semibold text-muted-foreground">💻 Valor do scanner (R$)</Label>
                     <Input
                       id="valorScanner"
                       inputMode="decimal"
@@ -1568,18 +1568,21 @@ function ServicosPage() {
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
-                <Input
-                  id="observacoes"
-                  placeholder="Detalhes do atendimento"
-                  value={form.observacoes}
-                  onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-                />
+              <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
+                <div className="space-y-2">
+                  <Label htmlFor="observacoes" className="text-xs font-semibold text-muted-foreground">📝 Observações (opcional)</Label>
+                  <Textarea
+                    id="observacoes"
+                    placeholder="Detalhes do atendimento, laudo técnico ou avisos importantes..."
+                    className="min-h-[100px] resize-none border-border bg-card"
+                    value={form.observacoes}
+                    onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label>📌 Situação da OS</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">📌 Situação da OS</Label>
                 <Select
                   value={form.status}
                   onValueChange={(v) => setForm({ ...form, status: v })}
@@ -1598,7 +1601,7 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Forma de pagamento</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Forma de pagamento</Label>
                 <Select
                   value={form.formaPagamento || "nao_informado"}
                   onValueChange={(v) =>
@@ -1621,7 +1624,7 @@ function ServicosPage() {
 
               {temEquipe && (
               <div className="space-y-1.5">
-                <Label>Responsável</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
                 <Select
                   value={form.responsavelId || "sem_responsavel"}
                   onValueChange={(v) =>
@@ -2180,7 +2183,7 @@ function Kpi({
   const isPos = (variacao ?? 0) >= 0;
   
   return (
-    <Card className="overflow-hidden border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60">
+    <Card className="overflow-hidden border-border bg-card shadow-sm transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60">
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-1 flex-col gap-1.5 min-w-0">
