@@ -455,7 +455,7 @@ function Painel() {
 
 
       <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20 overflow-hidden">
-        <CardHeader className="p-4 border-b border-emerald-900/20">
+        <CardHeader className="p-4 border-b border-emerald-900/20 bg-emerald-950/30">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
