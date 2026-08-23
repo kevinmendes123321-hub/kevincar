@@ -798,11 +798,23 @@ function Dashboard() {
           }
 
           return (
-            <Card
+            <motion.div
               key={kpi.id}
+              layoutId={`kpi-${kpi.id}`}
               className={cn(
-                "group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]",
+                "group relative overflow-hidden rounded-[2.5rem] border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5",
                 isLarge && "sm:col-span-2",
+                editando && "cursor-move ring-1 ring-dashed ring-primary/40"
+              )}
+              draggable={editando}
+              onDragStart={() => setArrastando(kpi.id)}
+              onDragOver={(e) => {
+                if (editando) e.preventDefault();
+              }}
+              onDrop={() => soltarEm(kpi.id)}
+            >
+              <div className="relative h-full w-full rounded-[2.4rem] bg-[#06130D]/60 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+                <Card className="border-none bg-transparent shadow-none">
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
               draggable={editando}
@@ -892,8 +904,9 @@ function Dashboard() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+                  </Card>
+                </div>
+              </motion.div>
           );
         })}
 
