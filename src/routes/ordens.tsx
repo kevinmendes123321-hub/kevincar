@@ -1686,6 +1686,7 @@ function ServicosPage() {
               </div>
             </div>
           )}
+          </div>
 
           <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
             {etapa === 1 ? (
