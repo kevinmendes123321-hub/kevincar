@@ -1556,7 +1556,7 @@ function ServicosPage() {
                 </div>
                 {form.usouScanner && (
                   <div className="space-y-2 pt-2">
-                    <Label htmlFor="valorScanner">💻 Valor do scanner (R$)</Label>
+                    <Label htmlFor="valorScanner" className="text-xs font-semibold text-muted-foreground">💻 Valor do scanner (R$)</Label>
                     <Input
                       id="valorScanner"
                       inputMode="decimal"
