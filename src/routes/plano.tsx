@@ -344,21 +344,16 @@ function PlanoPage() {
                   }`}
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
-                  onClick={() => void assinar(p.id)}
+                  onClick={() => void iniciarCheckout(p.id)}
                 >
                   {carregando === p.id ? (
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : forma === "pix" ? (
-                    <QrCode className="mr-2 h-4 w-4" />
                   ) : (
-                    <CreditCard className="mr-2 h-4 w-4" />
+                    <ArrowRight className="mr-2 h-4 w-4" />
                   )}
-                  {atual
-                    ? "Renovar assinatura"
-                    : forma === "pix"
-                      ? "Assinar com Pix"
-                      : "Assinar plano"}
+                  {atual ? "Renovar assinatura" : "Assinar agora"}
                 </Button>
+
               </CardContent>
             </Card>
           );
