@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Car, ScanLine, Pencil, Trash2, Wrench } from "lucide-react";
+import { Plus, Search, Car, ScanLine, Pencil, Trash2, Wrench, Calendar, Palette, CreditCard } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -236,17 +236,17 @@ function VeiculosPage() {
                 </button>
 
                 <dl className="mt-2.5 grid grid-cols-3 gap-1.5">
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center">
-                    <dt className="text-[9px] uppercase tracking-wider text-muted-foreground/70">Ano</dt>
-                    <dd className="text-[12px] font-bold text-foreground leading-none mt-0.5">{v.ano ?? "—"}</dd>
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center flex flex-col items-center justify-center">
+                    <Calendar className="h-3 w-3 text-primary mb-0.5" />
+                    <dd className="text-[12px] font-bold text-foreground leading-none">{v.ano ?? "—"}</dd>
                   </div>
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center">
-                    <dt className="text-[9px] uppercase tracking-wider text-muted-foreground/70">Cor</dt>
-                    <dd className="text-[12px] font-bold text-foreground leading-none mt-0.5 truncate px-0.5">{v.cor ?? "—"}</dd>
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center flex flex-col items-center justify-center">
+                    <Palette className="h-3 w-3 text-primary mb-0.5" />
+                    <dd className="text-[12px] font-bold text-foreground leading-none truncate w-full px-0.5">{v.cor ?? "—"}</dd>
                   </div>
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center border border-primary/5">
-                    <dt className="text-[9px] uppercase tracking-wider text-primary/70">{v.placa ? "Placa" : "Tipo"}</dt>
-                    <dd className="text-[12px] font-black text-primary leading-none mt-0.5">{v.placa ?? v.tipo_item ?? "—"}</dd>
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center border border-primary/5 flex flex-col items-center justify-center">
+                    <CreditCard className="h-3 w-3 text-primary mb-0.5" />
+                    <dd className="text-[12px] font-bold text-foreground leading-none">{v.placa ?? v.tipo_item ?? "—"}</dd>
                   </div>
                 </dl>
 
