@@ -50,37 +50,49 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const ctx = context as unknown as Ctx;
-    const { data: admin } = await ctx.supabase.rpc("is_super_admin", { _user_id: ctx.userId });
-    const { data: membro } = await ctx.supabase
+
+    // Start independent requests in parallel
+    const adminPromise = ctx.supabase.rpc("is_super_admin", { _user_id: ctx.userId });
+    const membroPromise = ctx.supabase
       .from("organization_members")
       .select("organization_id, role, ativo, organizations(nome, tipo_negocio, tipo_negocio_outro)")
       .eq("user_id", ctx.userId)
       .maybeSingle();
 
+    const [{ data: admin }, { data: membro }] = await Promise.all([
+      adminPromise,
+      membroPromise,
+    ]);
+
     let assinatura: any = null;
+    let permissoes: string[] = [];
+
+    // These depend on 'membro', so they must wait for it, but can run in parallel with each other
     if (membro?.organization_id) {
-      // Sem pg_cron: a carência de 3 dias é aplicada na leitura, antes de decidir
-      // qualquer bloqueio. A função é SECURITY DEFINER e só afeta a própria empresa.
-      await ctx.supabase.rpc("sincronizar_vencimento_assinatura", {
+      const syncPromise = ctx.supabase.rpc("sincronizar_vencimento_assinatura", {
         _org: membro.organization_id,
       });
-      const { data } = await ctx.supabase
+      
+      const subPromise = ctx.supabase
         .from("subscriptions")
         .select("*")
         .eq("organization_id", membro.organization_id)
         .maybeSingle();
-      assinatura = data ?? null;
+
+      const permPromise = membro.role 
+        ? ctx.supabase.from("role_permissions").select("permission").eq("role", membro.role)
+        : Promise.resolve({ data: [] });
+
+      const [, { data: subData }, { data: permData }] = await Promise.all([
+        syncPromise,
+        subPromise,
+        permPromise,
+      ]);
+
+      assinatura = subData ?? null;
+      permissoes = (permData ?? []).map((p: { permission: string }) => p.permission);
     }
 
-
-    let permissoes: string[] = [];
-    if (membro?.role) {
-      const { data } = await ctx.supabase
-        .from("role_permissions")
-        .select("permission")
-        .eq("role", membro.role);
-      permissoes = (data ?? []).map((p: { permission: string }) => p.permission);
-    }
 
     const isSuperAdmin = Boolean(admin);
     const hoje = new Date();
