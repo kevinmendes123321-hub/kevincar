@@ -1030,11 +1030,11 @@ function ServicosPage() {
         <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
           <DialogHeader className="p-6 pb-2">
             <div className="flex items-center gap-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                 <Car className="h-6 w-6" />
               </div>
               <div className="space-y-1">
-                <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                <DialogTitle className="text-xl font-bold flex items-center gap-2 pr-4">
                   {editandoId ? "Editar lançamento" : "Novo lançamento"}
                 </DialogTitle>
                 <p className="text-xs font-medium text-primary uppercase tracking-wider">
