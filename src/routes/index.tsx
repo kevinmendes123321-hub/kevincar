@@ -1080,9 +1080,10 @@ function Dashboard() {
         ) : (
           <CardContent className="space-y-3">
             {emAndamento.slice(0, 10).map((l) => (
-              <div
+              <motion.div
                 key={l.id}
-                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:hover:bg-card/60"
+                whileHover={{ x: 4 }}
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-card/40 dark:hover:bg-card/60"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
@@ -1093,7 +1094,7 @@ function Dashboard() {
                 <span className="shrink-0 text-[10px] font-bold tracking-tight text-muted-foreground/60">
                   {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
                 </span>
-              </div>
+              </motion.div>
             ))}
           </CardContent>
         )}
