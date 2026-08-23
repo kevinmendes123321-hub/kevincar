@@ -769,27 +769,28 @@ function Dashboard() {
               >
                 <div className="relative h-full w-full rounded-[23px] bg-[#06130D]/60 backdrop-blur-xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
-                <CardContent className="flex items-center gap-4 p-5">
-                  <div
-                    className={cn(
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                      "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
-                    )}
-                  >
-                    <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
-                      {kpi.label}
-                    </p>
-                    <p className="truncate text-xl font-black tracking-tighter text-white">
-                      {kpi.valor}
-                    </p>
-                    <p className="truncate text-[10px] font-bold text-muted-foreground/40">
-                      {kpi.sub}
-                    </p>
-                  </div>
-                  <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                    <CardContent className="flex items-center gap-4 p-5">
+                      <div
+                        className={cn(
+                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                          "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
+                        )}
+                      >
+                        <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
+                          {kpi.label}
+                        </p>
+                        <p className="truncate text-xl font-black tracking-tighter text-white">
+                          {kpi.valor}
+                        </p>
+                        <p className="truncate text-[10px] font-bold text-muted-foreground/40">
+                          {kpi.sub}
+                        </p>
+                      </div>
+                      <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                    </CardContent>
                   </Card>
                 </div>
               </motion.div>
@@ -1082,6 +1083,6 @@ function Dashboard() {
           </CardContent>
         )}
       </Card>
-    </div>
+    </motion.div>
   );
 }
