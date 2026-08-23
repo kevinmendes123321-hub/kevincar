@@ -18,7 +18,11 @@ const respostaSchema = z.enum(["sim", "nao", "nao_sei"]).optional();
 
 const chamadoSchema = z.object({
   nome: z.string().trim().min(3).max(120),
-  whatsapp: z.string().trim().min(8).max(25),
+  whatsapp: z
+    .string()
+    .trim()
+    .transform((v) => v.replace(/\D/g, ""))
+    .refine((v) => v.length === 10 || v.length === 11, "Informe um WhatsApp válido com DDD."),
   veiculo: z.string().trim().min(1).max(60),
   modelo: z.string().trim().max(60).optional(),
   ano: z.string().trim().max(10).optional(),
@@ -119,6 +123,10 @@ export const parseConfig = (input: unknown) =>
       oficina_lng: z.number().min(-180).max(180).nullable(),
       pix_chave: z.string().max(200).nullable(),
       pix_nome: z.string().max(120).nullable(),
-      whatsapp_oficina: z.string().max(25).nullable(),
+      whatsapp_oficina: z
+        .string()
+        .max(25)
+        .nullable()
+        .transform((v) => (v ? v.replace(/\D/g, "").slice(0, 11) || null : null)),
     })
     .parse(input);

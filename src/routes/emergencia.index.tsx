@@ -11,6 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
 import { criarChamado, estimarTaxa } from "@/lib/emergencia.functions";
+import {
+  TELEFONE_INVALIDO,
+  mascararTelefone,
+  normalizarTelefoneEntrada,
+  telefoneValido,
+} from "@/lib/telefone";
 
 export const Route = createFileRoute("/emergencia/")({
   head: () => ({

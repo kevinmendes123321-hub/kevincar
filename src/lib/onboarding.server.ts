@@ -42,7 +42,16 @@ export const registroSchema = z.object({
       const d = somenteDigitos(v);
       return d.length === 0 || cpfValido(d);
     }, CPF_INVALIDO),
-  telefone: z.string().trim().max(30).nullish(),
+  telefone: z
+    .string()
+    .trim()
+    .max(30)
+    .nullish()
+    .transform((v) => {
+      const d = somenteDigitos(v);
+      return d ? d.slice(0, 11) : null;
+    })
+    .refine((v) => !v || v.length === 10 || v.length === 11, "Informe um telefone válido com DDD."),
   segmento: z.string().trim().min(1, "Selecione o segmento"),
   segmento_outro: z.string().trim().max(80).nullish(),
 });

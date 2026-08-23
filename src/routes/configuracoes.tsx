@@ -20,6 +20,7 @@ import { Label } from "@/components/ui/label";
 import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { supabase } from "@/integrations/supabase/client";
+import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
