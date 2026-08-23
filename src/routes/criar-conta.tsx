@@ -389,7 +389,8 @@ function CriarConta() {
                       ultimoDocChecado.current = "";
                     }}
                   >
-                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                    <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
+
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-slate-800 text-white">
