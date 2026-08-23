@@ -114,8 +114,7 @@ export const Route = createFileRoute("/assinantes")({
   component: AssinantesPage,
 });
 
-const moeda = (v: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
+const moeda = (v: number) => brl(v || 0);
 
 const dataBr = (v?: string | null) => {
   if (!v) return "—";
