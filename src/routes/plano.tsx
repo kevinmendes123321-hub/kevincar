@@ -300,6 +300,8 @@ function PlanoPage() {
       <div className="grid items-stretch gap-6 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
+          const Icon = p.id === "basico" ? BarChart3 : p.id === "profissional" ? Briefcase : Crown;
+
           return (
             <Card
               key={p.id}
@@ -309,57 +311,65 @@ function PlanoPage() {
             >
               {p.destaque && (
                 <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
-                  Recomendado
+                  MAIS ESCOLHIDO
                 </div>
               )}
-              
+
               <CardHeader className="pb-6">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="space-y-1">
-                    <CardTitle className="text-xl font-bold">{p.nome}</CardTitle>
-                    <p className="text-xs text-muted-foreground">{p.resumo}</p>
-                  </div>
+                <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10 shadow-inner">
+                  <Icon className="h-6 w-6 text-success" />
                 </div>
-                
-                <div className="flex items-baseline gap-1 mt-4">
-                  <span className="text-3xl font-black text-foreground">
-                    {brl(p.preco)}
+                <div className="space-y-1">
+                  <CardTitle className="text-xl font-bold">{p.nome}</CardTitle>
+                  <p className="text-xs text-muted-foreground">{p.resumo}</p>
+                </div>
+
+                <div className="mt-4 flex items-baseline gap-1">
+                  <span className="text-sm font-medium text-muted-foreground">R$</span>
+                  <span className="text-4xl font-black text-foreground">
+                    {p.preco.toFixed(2).replace(".", ",")}
                   </span>
                   <span className="text-sm font-medium text-muted-foreground">/mês</span>
                 </div>
-                
+
+                <div className="mt-2 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                  Até {p.usuarios} {p.usuarios === 1 ? "usuário" : "usuários"} com login · OS ILIMITADAS
+                </div>
+
                 {atual && (
-                  <Badge className="mt-4 w-fit bg-success/20 text-success border-success/30 hover:bg-success/30">
+                  <Badge className="mt-4 w-fit border-success/30 bg-success/20 text-success hover:bg-success/30">
                     Plano atual
                   </Badge>
                 )}
               </CardHeader>
-              
+
               <CardContent className="flex flex-1 flex-col gap-8">
                 <ul className="space-y-3">
-                  {p.itens.map((item) => (
-                    <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
-                      <div className="mt-1 rounded-full bg-success/10 p-0.5">
-                        <Check className="h-3 w-3 text-success" />
-                      </div>
-                      <span className="leading-tight">{item}</span>
-                    </li>
-                  ))}
-                  <li className="flex items-start gap-3 text-sm text-muted-foreground">
-                    <div className="mt-1 rounded-full bg-success/10 p-0.5">
-                      <Check className="h-3 w-3 text-success" />
-                    </div>
-                    <span className="leading-tight">
-                      Até {p.usuarios} {p.usuarios === 1 ? "usuário" : "usuários"} com acesso
-                    </span>
-                  </li>
+                  {p.itens.map((item) => {
+                    const isLegacy = item.startsWith("Tudo do ");
+                    return (
+                      <li key={item} className="flex items-start gap-3 text-sm">
+                        <div className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success/20">
+                          <Check className="h-2.5 w-2.5 text-success" />
+                        </div>
+                        <span
+                          className={cn(
+                            "leading-tight",
+                            isLegacy ? "font-bold text-success" : "text-muted-foreground"
+                          )}
+                        >
+                          {isLegacy ? `${item} +` : item}
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
-                
+
                 <Button
-                  className={`mt-auto w-full h-11 rounded-xl font-bold shadow-lg transition-all ${
-                    p.destaque 
-                      ? "bg-primary hover:bg-primary/90 shadow-primary/20" 
-                      : "bg-background/50 hover:bg-background shadow-black/10 border-border/50"
+                  className={`mt-auto h-11 w-full rounded-xl font-bold shadow-lg transition-all ${
+                    p.destaque
+                      ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
+                      : "border-border/50 bg-background/50 hover:bg-background shadow-black/10"
                   }`}
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
