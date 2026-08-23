@@ -473,7 +473,7 @@ function CriarConta() {
                 <Button 
                   type="submit" 
                   className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg transition-all hover:scale-[1.01]" 
-                  disabled={!!erroDoc || checandoDoc}
+                  disabled={!!erroDoc || checandoDoc || (docTipo === "cpf" ? somenteDigitos(form.cpf).length !== 11 : somenteDigitos(form.cnpj).length !== 14)}
                 >
                   Continuar <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
