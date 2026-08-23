@@ -17,7 +17,7 @@ export function TemaToggle({ className }: { className?: string }) {
       aria-label={escuro ? "Ativar tema claro" : "Ativar tema escuro"}
       title={escuro ? "Tema claro" : "Tema escuro"}
     >
-      {escuro ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+      {escuro ? <Sun className="h-5 w-5 text-yellow-400" /> : <Moon className="h-5 w-5 text-slate-700" />}
     </Button>
   );
 }

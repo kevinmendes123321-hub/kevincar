@@ -28,18 +28,23 @@ export function Logo({
   
   // Se for variante completa, separamos o símbolo do texto
   if (variante === "completa" || variante === "completa-escura") {
+    const corTexto = escuro || variante === "completa-escura" ? "text-white" : "text-slate-900";
+    
     return (
       <div className={cn("flex items-center gap-2", className)}>
         <img
           src={LOGO_URL.simbolo}
           alt=""
-          className="h-full object-contain"
+          className={cn(
+            "h-full object-contain",
+            !escuro && variante === "completa" && "brightness-90 contrast-125"
+          )}
           loading="eager"
           decoding="async"
         />
         <span className={cn(
           "font-extrabold tracking-tight text-xl leading-none",
-          escuro || variante === "completa-escura" ? "text-white" : "text-slate-900"
+          corTexto
         )}>
           Gestor <span className="text-primary">Pro</span>
         </span>
