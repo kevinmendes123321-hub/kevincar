@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RecursoGate } from "@/components/recurso-gate";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, Plus, ShieldCheck, ShieldOff, Pencil } from "lucide-react";
+import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -253,25 +253,32 @@ function EquipePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{rotulos.titulo}</h1>
-          <p className="text-sm text-muted-foreground">
-            Equipe da oficina, funções e responsáveis pelas ordens de serviço.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <Users className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{rotulos.titulo}</h1>
+            <p className="text-sm text-muted-foreground">
+              Equipe da oficina, funções e responsáveis pelas ordens de serviço.
+            </p>
+          </div>
         </div>
         {podeGerenciar && (
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
+              className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50"
               onClick={() => {
                 setAcessoAlvo(null);
                 setAcessoAberto(true);
               }}
             >
-              <ShieldCheck className="mr-2 h-4 w-4" />
+              <ShieldCheck className="mr-2 h-4 w-4 text-emerald-500" />
               Novo com acesso
             </Button>
             <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-lg shadow-emerald-900/20"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
@@ -285,39 +292,57 @@ function EquipePage() {
       </div>
 
       {podeGerenciar && painel && (
-        <Card className={acimaDoLimite ? "border-destructive" : ""}>
-          <CardContent className="space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium">
-                Acessos ao sistema: {ocupacao} de {limite} do plano
-              </p>
-              <Badge variant={acimaDoLimite ? "destructive" : "secondary"}>
+        <Card className={`overflow-hidden border-emerald-900/30 bg-card/50 backdrop-blur-sm rounded-2xl ${acimaDoLimite ? "border-destructive/50" : ""}`}>
+          <CardContent className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+                  <Users className="h-5 w-5" />
+                </div>
+                <p className="font-semibold text-foreground">
+                  Acessos ao sistema: <span className="text-emerald-500">{ocupacao} de {limite}</span> do plano
+                </p>
+              </div>
+              <Badge 
+                variant={acimaDoLimite ? "destructive" : "secondary"}
+                className={acimaDoLimite ? "" : "bg-emerald-950/40 text-emerald-400 border-emerald-900/50"}
+              >
                 {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
               </Badge>
             </div>
+            
             {acimaDoLimite && (
-              <p className="text-xs text-destructive">
-                Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
-                escolha quais acessos permanecem ativos ou faça upgrade do plano.
-              </p>
+              <div className="rounded-lg bg-destructive/10 p-3 border border-destructive/20">
+                <p className="text-xs text-destructive leading-relaxed">
+                  Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
+                  escolha quais acessos permanecem ativos ou faça upgrade do plano.
+                </p>
+              </div>
             )}
-            <div className="space-y-2">
+
+            <div className="grid gap-2">
               {painel.membros.map((m) => (
                 <div
                   key={m.user_id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-3 transition-colors hover:bg-emerald-950/20"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate">{m.email ?? m.user_id.slice(0, 8)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {rotuloPapel(m.role)} · {m.ativo ? "Ativo" : "Suspenso"}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{m.email ?? m.user_id.slice(0, 8)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {rotuloPapel(m.role)} · <span className={m.ativo ? "text-emerald-500" : "text-amber-500"}>{m.ativo ? "Ativo" : "Suspenso"}</span>
+                      </p>
+                    </div>
                   </div>
                   {m.role !== "owner" && (
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         variant={m.ativo ? "ghost" : "secondary"}
+                        className={m.ativo ? "text-amber-500 hover:text-amber-600 hover:bg-amber-500/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}
                         disabled={alternarAcesso.isPending}
                         onClick={() =>
                           alternarAcesso.mutate({ user_id: m.user_id, ativo: !m.ativo })
@@ -328,6 +353,7 @@ function EquipePage() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                         disabled={removerAcessoMut.isPending}
                         onClick={() => removerAcessoMut.mutate(m.user_id)}
                       >
@@ -340,19 +366,34 @@ function EquipePage() {
               {convites.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-900/30 bg-emerald-950/5 p-3"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate">{c.email}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Convite pendente · {rotuloPapel(c.role)}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/30 border border-emerald-900/30 text-emerald-600/50 shrink-0">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-muted-foreground">{c.email}</p>
+                      <p className="text-xs text-muted-foreground/60">
+                        Convite pendente · {rotuloPapel(c.role)}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="ghost" onClick={() => reenviar.mutate(c.id)}>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="text-emerald-500 hover:bg-emerald-500/10"
+                      onClick={() => reenviar.mutate(c.id)}
+                    >
                       Reenviar
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => cancelar.mutate(c.id)}>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => cancelar.mutate(c.id)}
+                    >
                       Cancelar
                     </Button>
                   </div>
@@ -363,17 +404,21 @@ function EquipePage() {
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por nome ou função"
-          className="max-w-xs"
-        />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome ou função"
+            className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+          />
+        </div>
         <Button
           variant={mostrarInativos ? "default" : "outline"}
           size="sm"
           onClick={() => setMostrarInativos((v) => !v)}
+          className={mostrarInativos ? "bg-emerald-600 hover:bg-emerald-700" : "border-emerald-900/30 hover:bg-emerald-950/20"}
         >
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
@@ -389,80 +434,104 @@ function EquipePage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((f) => {
             const stats = osPorResponsavel.get(f.id);
             const papel = f.user_id ? rotuloPapel(papelPorUser.get(f.user_id)) : null;
             return (
-              <Card key={f.id} className={f.ativo ? "" : "opacity-70"}>
-                <CardContent className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{f.nome}</p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {f.funcao ?? "Sem função definida"}
-                      </p>
+              <Card 
+                key={f.id} 
+                className={`overflow-hidden border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl transition-all hover:border-emerald-900/40 hover:shadow-lg hover:shadow-emerald-900/5 ${f.ativo ? "" : "opacity-70 grayscale-[0.5]"}`}
+              >
+                <CardContent className="space-y-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                        <User className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-lg text-foreground leading-tight">{f.nome}</p>
+                        <p className="truncate text-sm text-emerald-500/80 font-medium">
+                          {f.funcao ?? "Sem função definida"}
+                        </p>
+                      </div>
                     </div>
-                    <Badge variant={f.ativo ? "default" : "secondary"}>
-                      {f.ativo ? "Ativo" : "Inativo"}
+                    <Badge 
+                      variant={f.ativo ? "default" : "secondary"}
+                      className={f.ativo ? "bg-emerald-600 hover:bg-emerald-600 rounded-full text-[10px] px-2 py-0" : "rounded-full text-[10px] px-2 py-0"}
+                    >
+                      {f.ativo ? "ATIVO" : "INATIVO"}
                     </Badge>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {f.telefone && (
-                      <span className="inline-flex items-center gap-1">
-                        <Phone className="h-3 w-3" /> {f.telefone}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      {f.user_id ? (
-                        <>
-                          <ShieldCheck className="h-3 w-3" /> Com acesso
-                          {papel ? ` (${papel})` : ""}
-                        </>
-                      ) : (
-                        <>
-                          <ShieldOff className="h-3 w-3" /> Sem acesso
-                        </>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                      {f.telefone && (
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <Phone className="h-3.5 w-3.5 text-emerald-500/70" /> {f.telefone}
+                        </span>
                       )}
-                    </span>
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        {f.user_id ? (
+                          <>
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                            <span className="text-emerald-500/90 font-medium">Com acesso</span>
+                            {papel ? <span className="text-muted-foreground/60">({papel})</span> : ""}
+                          </>
+                        ) : (
+                          <>
+                            <ShieldOff className="h-3.5 w-3.5 text-amber-500/70" /> 
+                            <span className="text-amber-500/70">Sem acesso</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-950/20 p-2 border border-emerald-900/10">
+                      <Clipboard className="h-3.5 w-3.5 text-emerald-500/70" />
+                      <p className="text-xs font-medium text-foreground">
+                        {stats
+                          ? `${stats.qtd} OS · ${brl(stats.total)}`
+                          : "Nenhuma OS atribuída"}
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="text-xs text-muted-foreground">
-                    {stats
-                      ? `${stats.qtd} OS · ${brl(stats.total)}`
-                      : "Nenhuma OS atribuída"}
-                  </p>
-
                   {podeGerenciar && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-emerald-900/10">
                       <Button
                         size="sm"
                         variant="outline"
+                        className="flex-1 bg-emerald-950/30 border-emerald-900/50 hover:bg-emerald-950/50 text-xs h-8"
                         onClick={() => {
                           setEditando(f);
                           setAberto(true);
                         }}
                       >
-                        <Pencil className="mr-1 h-3 w-3" /> Editar
+                        <Pencil className="mr-1.5 h-3 w-3 text-emerald-500" /> Editar
                       </Button>
+                      
                       <Button
                         size="sm"
                         variant={f.ativo ? "ghost" : "secondary"}
+                        className={`flex-1 text-xs h-8 ${f.ativo ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}`}
                         onClick={() => alternarAtivo.mutate(f)}
                       >
+                        <UserX className="mr-1.5 h-3 w-3" />
                         {f.ativo ? "Inativar" : "Reativar"}
                       </Button>
+
                       {!f.user_id && (
                         <Button
                           size="sm"
                           variant="secondary"
+                          className="w-full bg-emerald-950 border border-emerald-500/30 hover:bg-emerald-900/50 text-emerald-400 text-xs h-8 mt-1"
                           onClick={() => {
                             setAcessoAlvo(f);
                             setAcessoAberto(true);
                           }}
                         >
-                          <ShieldCheck className="mr-1 h-3 w-3" /> Dar acesso
+                          <ShieldCheck className="mr-1.5 h-3 w-3" /> Dar acesso
                         </Button>
                       )}
                     </div>
