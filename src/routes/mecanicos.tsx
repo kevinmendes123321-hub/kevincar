@@ -434,80 +434,104 @@ function EquipePage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {lista.map((f) => {
             const stats = osPorResponsavel.get(f.id);
             const papel = f.user_id ? rotuloPapel(papelPorUser.get(f.user_id)) : null;
             return (
-              <Card key={f.id} className={f.ativo ? "" : "opacity-70"}>
-                <CardContent className="space-y-3 p-4">
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="truncate font-semibold">{f.nome}</p>
-                      <p className="truncate text-sm text-muted-foreground">
-                        {f.funcao ?? "Sem função definida"}
-                      </p>
+              <Card 
+                key={f.id} 
+                className={`overflow-hidden border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl transition-all hover:border-emerald-900/40 hover:shadow-lg hover:shadow-emerald-900/5 ${f.ativo ? "" : "opacity-70 grayscale-[0.5]"}`}
+              >
+                <CardContent className="space-y-4 p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                        <User className="h-6 w-6" />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate font-bold text-lg text-foreground leading-tight">{f.nome}</p>
+                        <p className="truncate text-sm text-emerald-500/80 font-medium">
+                          {f.funcao ?? "Sem função definida"}
+                        </p>
+                      </div>
                     </div>
-                    <Badge variant={f.ativo ? "default" : "secondary"}>
-                      {f.ativo ? "Ativo" : "Inativo"}
+                    <Badge 
+                      variant={f.ativo ? "default" : "secondary"}
+                      className={f.ativo ? "bg-emerald-600 hover:bg-emerald-600 rounded-full text-[10px] px-2 py-0" : "rounded-full text-[10px] px-2 py-0"}
+                    >
+                      {f.ativo ? "ATIVO" : "INATIVO"}
                     </Badge>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                    {f.telefone && (
-                      <span className="inline-flex items-center gap-1">
-                        <Phone className="h-3 w-3" /> {f.telefone}
-                      </span>
-                    )}
-                    <span className="inline-flex items-center gap-1">
-                      {f.user_id ? (
-                        <>
-                          <ShieldCheck className="h-3 w-3" /> Com acesso
-                          {papel ? ` (${papel})` : ""}
-                        </>
-                      ) : (
-                        <>
-                          <ShieldOff className="h-3 w-3" /> Sem acesso
-                        </>
+                  <div className="space-y-2">
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                      {f.telefone && (
+                        <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                          <Phone className="h-3.5 w-3.5 text-emerald-500/70" /> {f.telefone}
+                        </span>
                       )}
-                    </span>
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        {f.user_id ? (
+                          <>
+                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+                            <span className="text-emerald-500/90 font-medium">Com acesso</span>
+                            {papel ? <span className="text-muted-foreground/60">({papel})</span> : ""}
+                          </>
+                        ) : (
+                          <>
+                            <ShieldOff className="h-3.5 w-3.5 text-amber-500/70" /> 
+                            <span className="text-amber-500/70">Sem acesso</span>
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2 rounded-lg bg-emerald-950/20 p-2 border border-emerald-900/10">
+                      <Clipboard className="h-3.5 w-3.5 text-emerald-500/70" />
+                      <p className="text-xs font-medium text-foreground">
+                        {stats
+                          ? `${stats.qtd} OS · ${brl(stats.total)}`
+                          : "Nenhuma OS atribuída"}
+                      </p>
+                    </div>
                   </div>
 
-                  <p className="text-xs text-muted-foreground">
-                    {stats
-                      ? `${stats.qtd} OS · ${brl(stats.total)}`
-                      : "Nenhuma OS atribuída"}
-                  </p>
-
                   {podeGerenciar && (
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-emerald-900/10">
                       <Button
                         size="sm"
                         variant="outline"
+                        className="flex-1 bg-emerald-950/30 border-emerald-900/50 hover:bg-emerald-950/50 text-xs h-8"
                         onClick={() => {
                           setEditando(f);
                           setAberto(true);
                         }}
                       >
-                        <Pencil className="mr-1 h-3 w-3" /> Editar
+                        <Pencil className="mr-1.5 h-3 w-3 text-emerald-500" /> Editar
                       </Button>
+                      
                       <Button
                         size="sm"
                         variant={f.ativo ? "ghost" : "secondary"}
+                        className={`flex-1 text-xs h-8 ${f.ativo ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}`}
                         onClick={() => alternarAtivo.mutate(f)}
                       >
+                        <UserX className="mr-1.5 h-3 w-3" />
                         {f.ativo ? "Inativar" : "Reativar"}
                       </Button>
+
                       {!f.user_id && (
                         <Button
                           size="sm"
                           variant="secondary"
+                          className="w-full bg-emerald-950 border border-emerald-500/30 hover:bg-emerald-900/50 text-emerald-400 text-xs h-8 mt-1"
                           onClick={() => {
                             setAcessoAlvo(f);
                             setAcessoAberto(true);
                           }}
                         >
-                          <ShieldCheck className="mr-1 h-3 w-3" /> Dar acesso
+                          <ShieldCheck className="mr-1.5 h-3 w-3" /> Dar acesso
                         </Button>
                       )}
                     </div>
