@@ -24,32 +24,27 @@ export const registroSchema = z.object({
   senha: senhaForteSchema,
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
   documento_tipo: z.enum(["cpf", "cnpj"]),
-  cnpj: z
-    .string()
-    .trim()
-    .max(30)
-    .nullish()
-    .refine((v, ctx) => {
-      // @ts-ignore
-      if (ctx?.parent?.documento_tipo === "cnpj") {
-        const d = somenteDigitos(v);
-        return d.length === 14;
-      }
-      return true;
-    }, CNPJ_INVALIDO),
-  cpf: z
-    .string()
-    .trim()
-    .max(20)
-    .nullish()
-    .refine((v, ctx) => {
-      // @ts-ignore
-      if (ctx?.parent?.documento_tipo === "cpf") {
-        const d = somenteDigitos(v);
-        return cpfValido(d);
-      }
-      return true;
-    }, CPF_INVALIDO),
+  cnpj: z.string().trim().max(30).nullish(),
+  cpf: z.string().trim().max(20).nullish(),
+}).refine((data) => {
+  if (data.documento_tipo === "cnpj") {
+    const d = somenteDigitos(data.cnpj);
+    return d.length === 14;
+  }
+  return true;
+}, {
+  message: CNPJ_INVALIDO,
+  path: ["cnpj"],
+}).refine((data) => {
+  if (data.documento_tipo === "cpf") {
+    const d = somenteDigitos(data.cpf);
+    return cpfValido(d);
+  }
+  return true;
+}, {
+  message: CPF_INVALIDO,
+  path: ["cpf"],
+});
   telefone: z
     .string()
     .trim()
