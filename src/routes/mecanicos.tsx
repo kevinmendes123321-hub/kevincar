@@ -18,6 +18,7 @@ import {
 } from "@/components/funcionario-form";
 import { useAcesso } from "@/hooks/use-acesso";
 import { supabase } from "@/integrations/supabase/client";
+import { normalizarTelefone } from "@/lib/telefone";
 import { funcoesSugeridas, rotuloEquipe, rotuloPapel } from "@/lib/equipe";
 import { listarMembrosOrg, type MembroOrg } from "@/lib/equipe.functions";
 import { DarAcessoDialog, type DarAcessoDados } from "@/components/dar-acesso-dialog";
@@ -205,7 +206,7 @@ function EquipePage() {
       const payload = {
         nome: dados.nome.trim(),
         funcao: dados.funcao.trim() || null,
-        telefone: dados.telefone.trim() || null,
+        telefone: normalizarTelefone(dados.telefone),
         email: dados.email.trim() || null,
         ativo: dados.ativo,
         user_id: dados.comAcesso ? dados.user_id : null,

@@ -15,6 +15,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  TELEFONE_INVALIDO,
+  mascararTelefone,
+  normalizarTelefoneEntrada,
+  telefoneValido,
+} from "@/lib/telefone";
 
 export type ClienteBasico = {
   id: string;
@@ -75,7 +81,11 @@ export function ClienteDialog({
       return;
     }
 
-    const telefoneDigitos = somenteDigitos(form.telefone);
+    const telefoneDigitos = normalizarTelefoneEntrada(form.telefone);
+    if (telefoneDigitos && !telefoneValido(telefoneDigitos)) {
+      toast.error(TELEFONE_INVALIDO);
+      return;
+    }
 
     // Alerta de duplicidade apenas por telefone — nomes iguais nunca bloqueiam.
     if (!ignorarDuplicado && telefoneDigitos.length >= 8) {
@@ -95,7 +105,7 @@ export function ClienteDialog({
     setSalvando(true);
     const payload = {
       nome: nome.slice(0, 120),
-      telefone: form.telefone.trim().slice(0, 40) || null,
+      telefone: telefoneDigitos || null,
       email: form.email.trim().slice(0, 160) || null,
       cidade: form.cidade.trim().slice(0, 80) || null,
       observacoes: form.observacoes.trim().slice(0, 500) || null,
@@ -174,11 +184,12 @@ export function ClienteDialog({
             <Label htmlFor="cd-telefone">Telefone</Label>
             <Input
               id="cd-telefone"
-              value={form.telefone}
-              maxLength={40}
+              value={mascararTelefone(form.telefone)}
+              inputMode="tel"
+              maxLength={16}
               onChange={(e) => {
                 setDuplicado(null);
-                setForm({ ...form, telefone: e.target.value });
+                setForm({ ...form, telefone: normalizarTelefoneEntrada(e.target.value) });
               }}
               placeholder="(00) 00000-0000"
             />

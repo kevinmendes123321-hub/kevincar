@@ -11,6 +11,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/logo";
 import { criarChamado, estimarTaxa } from "@/lib/emergencia.functions";
+import {
+  TELEFONE_INVALIDO,
+  mascararTelefone,
+  normalizarTelefoneEntrada,
+  telefoneValido,
+} from "@/lib/telefone";
 
 export const Route = createFileRoute("/emergencia/")({
   head: () => ({
@@ -122,6 +128,10 @@ function EmergenciaPage() {
       toast.error("É preciso aceitar as condições do atendimento.");
       return;
     }
+    if (!telefoneValido(form.whatsapp)) {
+      toast.error(TELEFONE_INVALIDO);
+      return;
+    }
     setEnviando(true);
     try {
       const res = await enviar({
@@ -188,8 +198,11 @@ function EmergenciaPage() {
                 required
                 inputMode="tel"
                 placeholder="(00) 00000-0000"
-                maxLength={25}
-                {...campo("whatsapp")}
+                maxLength={16}
+                value={mascararTelefone(form.whatsapp)}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, whatsapp: normalizarTelefoneEntrada(e.target.value) }))
+                }
               />
             </div>
           </div>
