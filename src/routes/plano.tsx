@@ -88,11 +88,50 @@ function PlanoPage() {
       document.getElementById("cob-responsavel")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    
     setCarregando(plano);
+    
+    if (forma === "pix") {
+      setCheckoutAtivo(true);
+      setPixData(null);
+      try {
+        const res = await fetchPix({ data: { plano, forma: "pix" } });
+        setPixData(res);
+      } catch (err: any) {
+        toast.error(err.message || "Erro ao gerar PIX");
+        setCheckoutAtivo(false);
+      } finally {
+        setCarregando(null);
+      }
+      return;
+    }
+
+    // Para cartão, abre o modal para preencher os dados
+    setCheckoutAtivo(true);
+    setCartaoAprovado(null);
+    setCarregando(null);
+  }
+
+  async function handleCartaoSubmit(data: CartaoData, plano: Plano) {
+    setProcessandoPagamento(true);
     try {
-      await navigate({ to: "/plano/checkout", search: { plano, forma } });
+      const res = await fetchCartao({ data: { plano, cartao: data } });
+      if (res.aprovado) {
+        setCartaoAprovado(true);
+        toast.success("Assinatura realizada com sucesso!");
+        setTimeout(() => {
+          setCheckoutAtivo(false);
+          recarregar();
+        }, 3000);
+      } else {
+        setCartaoAprovado(false);
+        toast.error("O pagamento foi recusado pela operadora.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao processar cartão");
+      setCartaoAprovado(false);
     } finally {
-      setCarregando(null);
+      setProcessandoPagamento(false);
     }
   }
 
