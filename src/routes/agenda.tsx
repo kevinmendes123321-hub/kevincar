@@ -1088,7 +1088,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Aplicar a</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Aplicar a</Label>
               <Select
                 value={formBloqueio.responsavelId}
                 onValueChange={(v) => setFormBloqueio((f) => ({ ...f, responsavelId: v }))}
