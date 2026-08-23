@@ -229,7 +229,7 @@ function CriarConta() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="relative w-full max-w-[420px]">
         {/* Glow Verde sutil */}
         <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
