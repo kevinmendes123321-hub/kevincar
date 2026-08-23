@@ -229,10 +229,11 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       <Secao>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-center">
           <div>
-            <Badge variant="secondary" className="mb-4">
+            <Badge variant="secondary" className="mb-6 flex w-fit items-center gap-1.5 border-primary/20 bg-primary/10 px-3 py-1 text-[11px] font-bold tracking-wide text-primary uppercase">
+              <Sparkles className="h-3.5 w-3.5" />
               {TESTE_DIAS} dias grátis · sem cartão de crédito
             </Badge>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            <h1 className="text-4xl font-black leading-[1.1] tracking-tighter sm:text-6xl lg:text-7xl">
               Gestão simples.
               <br />
               <span className="text-primary">Negócio organizado.</span>
