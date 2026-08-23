@@ -762,10 +762,13 @@ function Dashboard() {
 
           if (isCompact) {
             return (
-              <Card
+              <motion.div
                 key={kpi.id}
-                className="group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]"
+                layoutId={`kpi-${kpi.id}`}
+                className="group relative overflow-hidden rounded-3xl border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5"
               >
+                <div className="relative h-full w-full rounded-[23px] bg-[#06130D]/60 backdrop-blur-xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+                  <Card className="border-none bg-transparent shadow-none">
                 <CardContent className="flex items-center gap-4 p-5">
                   <div
                     className={cn(
@@ -787,8 +790,9 @@ function Dashboard() {
                     </p>
                   </div>
                   <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
-                </CardContent>
-              </Card>
+                  </Card>
+                </div>
+              </motion.div>
             );
           }
 
