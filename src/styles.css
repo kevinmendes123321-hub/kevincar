@@ -87,7 +87,7 @@
   --primary-dark: oklch(0.548 0.152 149.5);
   /* verde-escuro para elementos fortes */
   --navy: oklch(0.24 0.045 160);
-  --secondary: oklch(0.962 0.018 160);
+  --secondary: oklch(0.92 0.05 160);
   --secondary-foreground: oklch(0.24 0.045 160);
   --muted: oklch(0.962 0.018 160);
   --muted-foreground: oklch(0.52 0.032 160); /* verde-acinzentado */
@@ -97,8 +97,8 @@
   --success-foreground: oklch(0.99 0 0);
   --info: oklch(0.777 0.152 163.2); /* #34D399 */
   --info-foreground: oklch(0.24 0.045 160);
-  --accent: oklch(0.948 0.032 158);
-  --accent-foreground: oklch(0.3 0.07 155);
+  --accent: oklch(0.92 0.05 160);
+  --accent-foreground: oklch(0.24 0.045 160);
   --destructive: oklch(0.577 0.215 27.3); /* #DC2626 */
   --destructive-foreground: oklch(0.99 0 0);
   --border: oklch(0.918 0.026 158);
