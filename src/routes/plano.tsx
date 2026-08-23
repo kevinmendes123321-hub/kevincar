@@ -371,10 +371,10 @@ function PlanoPage() {
 
       <Dialog open={checkoutAtivo} onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}>
         <DialogContent className={cn(
-          "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl",
-          etapaCheckout === "pix" ? "max-w-[95vw] sm:max-w-[480px]" : "max-w-[calc(100%-24px)] sm:max-w-[560px]"
+          "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl w-[95vw] max-w-[95vw] sm:w-full",
+          etapaCheckout === "pix" ? "sm:max-w-[480px]" : "sm:max-w-[560px]"
         )}>
-          <div className="max-h-[90vh] overflow-y-auto custom-scrollbar">
+          <div className="max-h-[90vh] overflow-y-auto custom-scrollbar w-full">
             {etapaCheckout === "metodo" ? (
               <div className="relative p-6 sm:p-10">
                 <button

@@ -167,11 +167,14 @@ html.dark {
 @layer base {
   * {
     border-color: var(--color-border);
+    min-width: 0;
   }
 
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
+    overflow-x: hidden;
+    width: 100%;
   }
 
   ::selection {
@@ -249,4 +252,14 @@ html.dark {
   }
   -ms-overflow-style: none;
   scrollbar-width: none;
+}
+
+@layer utilities {
+  .safari-input-fix {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0 !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+  }
 }

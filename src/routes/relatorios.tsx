@@ -266,9 +266,9 @@ function RelatoriosPage() {
       </div>
 
       <Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card/50 dark:backdrop-blur-sm">
-        <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end">
-          <div className="flex flex-col gap-4 flex-1 sm:flex-row sm:items-end">
-            <div className="space-y-1.5 flex-1 min-w-0">
+        <CardContent className="flex flex-col gap-4 pt-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="space-y-1.5 min-w-0 w-full">
               <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
@@ -276,11 +276,11 @@ function RelatoriosPage() {
                   type="date" 
                   value={inicio} 
                   onChange={(e) => setInicio(e.target.value)} 
-                  className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-sm sm:text-base"
+                  className="safari-input-fix pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-base"
                 />
               </div>
             </div>
-            <div className="space-y-1.5 flex-1 min-w-0">
+            <div className="space-y-1.5 min-w-0 w-full">
               <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
               <div className="relative">
                 <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
@@ -288,7 +288,7 @@ function RelatoriosPage() {
                   type="date" 
                   value={fim} 
                   onChange={(e) => setFim(e.target.value)} 
-                  className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-sm sm:text-base"
+                  className="safari-input-fix pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-base"
                 />
               </div>
             </div>

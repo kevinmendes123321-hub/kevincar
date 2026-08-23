@@ -850,7 +850,7 @@ function AgendaPage() {
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[95vh] w-[95vw] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="text-lg sm:text-xl">{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
             <DialogDescription className="text-xs leading-relaxed sm:text-sm">
@@ -860,41 +860,40 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20 sm:grid sm:grid-cols-3">
-              <div className="min-w-0 space-y-1.5 sm:col-span-1">
-                <Label htmlFor="ag-dia" className="text-[11px] font-semibold text-muted-foreground sm:text-xs">Data</Label>
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+              <div className="w-full space-y-1.5">
+                <Label htmlFor="ag-dia" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Data</Label>
                 <Input
                   id="ag-dia"
                   type="date"
-                  className="w-full text-sm sm:text-base"
+                  className="safari-input-fix text-base"
                   value={form.dia}
                   onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
-                <div className="flex gap-3 sm:contents">
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
-                    <Input
-                      id="ag-hora"
-                      type="time"
-                      className="w-full"
-                      value={form.hora}
-                      onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
-                    <Input
-                      id="ag-dur"
-                      type="number"
-                      min={5}
-                      step={5}
-                      className="w-full"
-                      value={form.duracao}
-                      onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
-                    />
-                  </div>
+              
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="w-full space-y-1.5">
+                  <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Hora</Label>
+                  <Input
+                    id="ag-hora"
+                    type="time"
+                    className="safari-input-fix text-base"
+                    value={form.hora}
+                    onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
+                  />
+                </div>
+                <div className="w-full space-y-1.5">
+                  <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duração (min)</Label>
+                  <Input
+                    id="ag-dur"
+                    type="number"
+                    min={5}
+                    step={5}
+                    className="text-base"
+                    value={form.duracao}
+                    onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
+                  />
                 </div>
               </div>
             </div>
@@ -913,20 +912,25 @@ function AgendaPage() {
                   Nenhum horário livre para esta duração neste dia.
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 max-w-full overflow-hidden">
                   {livres.slice(0, 24).map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, hora: h }))}
                       className={cn(
-                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted",
+                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted min-w-0 shrink-0",
                         form.hora === h && "border-primary bg-primary/10 text-primary dark:border-primary dark:bg-primary/20",
                       )}
                     >
                       {h}
                     </button>
                   ))}
+                  {livres.length > 24 && (
+                    <span className="flex items-center text-[10px] text-muted-foreground px-1">
+                      +{livres.length - 24}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
@@ -1024,6 +1028,7 @@ function AgendaPage() {
               <Label htmlFor="ag-titulo" className="text-xs font-semibold text-muted-foreground">Título</Label>
               <Input
                 id="ag-titulo"
+                className="text-base"
                 value={form.titulo}
                 placeholder="Ex.: revisão, avaliação, orçamento"
                 onChange={(e) => setForm((f) => ({ ...f, titulo: e.target.value }))}
@@ -1078,7 +1083,7 @@ function AgendaPage() {
       </Dialog>
 
       <Dialog open={abertoBloqueio} onOpenChange={setAbertoBloqueio}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Bloquear período</DialogTitle>
             <DialogDescription>
@@ -1088,39 +1093,38 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="flex flex-col gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20 sm:grid sm:grid-cols-3">
-              <div className="min-w-0 space-y-1.5">
-                <Label htmlFor="bl-dia" className="text-[11px] font-semibold text-muted-foreground sm:text-xs">Data</Label>
+            <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+              <div className="w-full space-y-1.5">
+                <Label htmlFor="bl-dia" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Data</Label>
                 <Input
                   id="bl-dia"
                   type="date"
-                  className="w-full text-sm sm:text-base"
+                  className="safari-input-fix text-base"
                   value={formBloqueio.dia}
                   onChange={(e) => setFormBloqueio((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
-                <div className="flex gap-3 sm:contents">
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
-                    <Input
-                      id="bl-ini"
-                      type="time"
-                      className="w-full"
-                      value={formBloqueio.inicio}
-                      onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-1.5">
-                    <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
-                    <Input
-                      id="bl-fim"
-                      type="time"
-                      className="w-full"
-                      value={formBloqueio.fim}
-                      onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
-                    />
-                  </div>
+              
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="w-full space-y-1.5">
+                  <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
+                  <Input
+                    id="bl-ini"
+                    type="time"
+                    className="safari-input-fix text-base"
+                    value={formBloqueio.inicio}
+                    onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
+                  />
+                </div>
+                <div className="w-full space-y-1.5">
+                  <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
+                  <Input
+                    id="bl-fim"
+                    type="time"
+                    className="safari-input-fix text-base"
+                    value={formBloqueio.fim}
+                    onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
+                  />
                 </div>
               </div>
             </div>
@@ -1170,6 +1174,7 @@ function AgendaPage() {
               <Label htmlFor="bl-desc">Descrição</Label>
               <Input
                 id="bl-desc"
+                className="text-base"
                 value={formBloqueio.descricao}
                 placeholder="Opcional"
                 onChange={(e) => setFormBloqueio((f) => ({ ...f, descricao: e.target.value }))}

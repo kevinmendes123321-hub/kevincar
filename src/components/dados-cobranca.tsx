@@ -146,7 +146,7 @@ export function DadosCobranca({ onStatus }: Props) {
         </div>
         <Input
           id={id}
-          className={`pl-9 bg-background/50 border-border/50 rounded-xl transition-all focus-visible:ring-success/20 focus-visible:border-success ${error ? 'border-destructive/50' : ''}`}
+          className={`safari-input-fix pl-9 bg-background/50 border-border/50 rounded-xl transition-all focus-visible:ring-success/20 focus-visible:border-success text-base ${error ? 'border-destructive/50' : ''}`}
           {...props}
         />
       </div>

@@ -138,7 +138,7 @@ export function ClienteDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>{cliente ? "Editar cliente" : "Novo cliente"}</DialogTitle>
           <DialogDescription>Preencha os dados do cliente e salve.</DialogDescription>
@@ -176,6 +176,7 @@ export function ClienteDialog({
               id="cd-nome"
               value={form.nome}
               maxLength={120}
+              className="text-base"
               onChange={(e) => setForm({ ...form, nome: e.target.value })}
               placeholder="Nome do cliente"
             />
@@ -186,6 +187,7 @@ export function ClienteDialog({
               id="cd-telefone"
               value={mascararTelefone(form.telefone)}
               inputMode="tel"
+              className="text-base"
               maxLength={16}
               onChange={(e) => {
                 setDuplicado(null);
