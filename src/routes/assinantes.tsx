@@ -407,14 +407,14 @@ function Painel() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-emerald-950/50 bg-emerald-950/10">
+          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium">Previsão próximo mês</CardTitle>
-              <TrendingUp className="h-4 w-4 text-blue-500" />
+              <TrendingUp className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <div className="flex flex-col gap-1">
-                <p className="text-2xl font-bold text-blue-500">
+                <p className="text-2xl font-bold text-emerald-500">
                   {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
                 </p>
                 <p className="text-xs text-muted-foreground">
