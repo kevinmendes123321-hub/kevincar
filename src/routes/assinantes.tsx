@@ -339,38 +339,42 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Receita deste mês</CardTitle>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Receita deste mês</CardTitle>
+              <Wallet className="h-4 w-4 text-emerald-500" />
             </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-3xl font-bold tracking-tight text-success">
-                {moeda(Number(resumo?.receita_mes ?? 0))}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {resumo?.pagamentos_mes
-                  ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
-                  : "Nenhum pagamento registrado neste mês."}
-              </p>
+            <CardContent className="p-4 pt-0">
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-bold text-emerald-500">
+                  {moeda(Number(resumo?.receita_mes ?? 0))}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {resumo?.pagamentos_mes
+                    ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
+                    : "Nenhum pagamento registrado neste mês."}
+                </p>
+              </div>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">
-                Previsão próximo mês (faturamento)
-              </CardTitle>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Previsão próximo mês</CardTitle>
+              <TrendingUp className="h-4 w-4 text-blue-500" />
             </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-3xl font-bold tracking-tight text-primary">
-                {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Só assinaturas ativas. Em atraso:{" "}
-                <span className="font-medium text-destructive">
-                  {moeda(Number(resumo?.em_atraso_valor ?? 0))}
-                </span>{" "}
-                ({resumo?.em_atraso_qtd ?? 0} assinante(s)).
-              </p>
+            <CardContent className="p-4 pt-0">
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-bold text-blue-500">
+                  {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Só assinaturas ativas. Em atraso:{" "}
+                  <span className="font-medium text-destructive">
+                    {moeda(Number(resumo?.em_atraso_valor ?? 0))}
+                  </span>{" "}
+                  ({resumo?.em_atraso_qtd ?? 0}).
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -379,19 +383,23 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Assinantes por plano</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {(resumo?.por_plano ?? []).map((p: any) => (
-            <Card key={p.plano}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {planoLabel[p.plano as Plano]}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tracking-tight">{p.ativos} ativos</p>
-                <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
-              </CardContent>
-            </Card>
-          ))}
+          {(resumo?.por_plano ?? []).map((p: any) => {
+            const plano = p.plano as Plano;
+            const Icon = plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
+            const cor = plano === "premium" ? "text-amber-500" : plano === "profissional" ? "text-blue-500" : "text-emerald-500";
+            return (
+              <Card key={p.plano} className="border-emerald-950/50 bg-emerald-950/10">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+                  <CardTitle className="text-xs font-medium">{planoLabel[plano]}</CardTitle>
+                  <Icon className={cn("h-4 w-4", cor)} />
+                </CardHeader>
+                <CardContent className="p-4 pt-0">
+                  <p className="text-2xl font-bold">{p.ativos} ativos</p>
+                  <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
