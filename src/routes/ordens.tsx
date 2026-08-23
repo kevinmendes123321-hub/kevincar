@@ -1334,7 +1334,7 @@ function ServicosPage() {
                 )}
 
                 {itens.map((item, idx) => (
-                  <div key={item.key} className="space-y-2 rounded-xl border p-3">
+                  <div key={item.key} className="space-y-3 rounded-xl border border-border bg-muted/10 p-4 transition-colors hover:bg-muted/20">
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-semibold text-muted-foreground">
                         Item {idx + 1}
@@ -1403,7 +1403,7 @@ function ServicosPage() {
                           key={t}
                           type="button"
                           size="sm"
-                          variant={item.tipo === t ? "default" : "outline"}
+                          variant={item.tipo === t ? "default" : "secondary"}
                           onClick={() =>
                             setItens((l) =>
                               l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
