@@ -876,11 +876,13 @@ function Dashboard() {
                   <Area
                     type="monotone"
                     dataKey="valor"
-                    stroke="var(--primary)"
-                    strokeWidth={3}
+                    stroke="#22C55E"
+                    strokeWidth={4}
                     fillOpacity={1}
                     fill="url(#chartGradient)"
                     animationDuration={1500}
+                    dot={{ r: 0 }}
+                    activeDot={{ r: 6, fill: "#22C55E", stroke: "#020B07", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
