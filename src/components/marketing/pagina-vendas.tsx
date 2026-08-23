@@ -134,7 +134,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
             <a
               key={l.href}
               href={l.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md px-3 py-2 text-sm font-semibold text-[#9CA9A1] transition-all hover:text-white"
             >
               {l.texto}
             </a>
