@@ -236,7 +236,7 @@ function ServicosCatalogoPage() {
         )}
       </div>
 
-      <Card className="border-primary/5">
+      <Card className="border-border bg-card shadow-sm dark:border-primary/5">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex justify-center py-10">
