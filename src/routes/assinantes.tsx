@@ -952,7 +952,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+          className="h-9 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
           onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
         >
           <CheckCircle className="h-4 w-4 mr-2" /> Ativar
@@ -960,7 +960,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-blue-900/50 bg-blue-950/20 text-blue-500 hover:bg-blue-500 hover:text-white"
+          className="h-9 border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-500 dark:hover:bg-blue-500 dark:hover:text-white"
           onClick={() => onAcao("renovar", "Deseja renovar por mais 1 mês?")}
         >
           <TrendingUp className="h-4 w-4 mr-2" /> Renovar
@@ -968,7 +968,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-amber-900/50 bg-amber-950/20 text-amber-500 hover:bg-amber-500 hover:text-white"
+          className="h-9 border-amber-200 bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-500 dark:hover:bg-amber-500 dark:hover:text-white"
           onClick={() => onAcao("suspender", "Tem certeza que deseja suspender esta assinatura?")}
         >
           <PauseCircle className="h-4 w-4 mr-2" /> Suspender
@@ -976,23 +976,23 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
+          className="h-9 border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-500 dark:hover:bg-red-500 dark:hover:text-white"
           onClick={() => onAcao("cancelar", "Tem certeza que deseja cancelar esta assinatura?")}
         >
           <ArchiveRestore className="h-4 w-4 mr-2" /> Cancelar
         </Button>
       </div>
 
-      <div className="rounded-xl border border-emerald-900/20 bg-emerald-950/5 p-4">
-        <p className="mb-3 text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Histórico de Atividades</p>
+      <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-emerald-900/20 dark:bg-emerald-950/5">
+        <p className="mb-3 text-[10px] uppercase tracking-wider text-slate-400 font-bold dark:text-muted-foreground">Histórico de Atividades</p>
         {dados.historico.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">Nenhuma alteração registrada.</p>
         ) : (
           <ul className="space-y-3">
             {dados.historico.map((h: any) => (
-              <li key={h.id} className="text-xs text-muted-foreground border-l-2 border-emerald-900/50 pl-3 py-0.5">
+              <li key={h.id} className="text-xs text-slate-500 border-l-2 border-slate-200 pl-3 py-0.5 dark:text-muted-foreground dark:border-emerald-900/50">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {acaoLabel[h.acao] ?? h.acao}
                   </span>
                   <span className="text-[10px] opacity-70">{new Date(h.created_at).toLocaleString("pt-BR")}</span>
