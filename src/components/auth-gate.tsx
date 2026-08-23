@@ -251,9 +251,9 @@ function LoginScreen() {
 
             {/* Divisor */}
             <div className="flex items-center gap-3 py-2">
-              <span className="h-px flex-1 bg-slate-800" />
+              <span className="h-px flex-1 bg-border/20" />
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">ou</span>
-              <span className="h-px flex-1 bg-slate-800" />
+              <span className="h-px flex-1 bg-border/20" />
             </div>
 
             {/* Rodapé do Card */}
