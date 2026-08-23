@@ -733,31 +733,33 @@ function Dashboard() {
               </Popover>
 
               {range && (
-                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data" className="h-9 w-9 rounded-full hover:bg-destructive/10 hover:text-destructive">
                   <X className="h-4 w-4" />
                 </Button>
               )}
               <Button
                 variant={editando ? "default" : "outline"}
                 onClick={() => setEditando((v) => !v)}
+                className="h-9 gap-2 rounded-full border-primary/20 hover:border-primary/50"
               >
-                {editando ? <Check /> : <LayoutGrid />}
-                {editando ? "Salvar layout" : "Editar layout"}
+                {editando ? <Check className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+                <span className="text-sm font-medium">{editando ? "Salvar layout" : "Editar layout"}</span>
               </Button>
               {editando && (
-                <Button variant="outline" onClick={restaurarPadrao}>
-                  <RotateCcw /> Padrão
+                <Button variant="outline" onClick={restaurarPadrao} className="h-9 gap-2 rounded-full">
+                  <RotateCcw className="h-4 w-4" /> <span className="text-sm">Padrão</span>
                 </Button>
               )}
               <Button
                 variant="warning"
                 onClick={() => toast.info("Notificações por WhatsApp em breve")}
+                className="h-9 gap-2 rounded-full shadow-sm transition-transform active:scale-95"
               >
-                <Bell /> Avisar prontos
+                <Bell className="h-4 w-4" /> <span className="text-sm font-medium">Avisar prontos</span>
               </Button>
-              <Button asChild>
+              <Button asChild className="h-9 gap-2 rounded-full bg-success shadow-sm hover:bg-success/90 transition-transform active:scale-95">
                 <Link to="/ordens">
-                  <Plus /> Nova ordem
+                  <Plus className="h-4 w-4" /> <span className="text-sm font-medium">Nova ordem</span>
                 </Link>
               </Button>
             </div>
