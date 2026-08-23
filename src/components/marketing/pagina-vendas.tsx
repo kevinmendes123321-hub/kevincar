@@ -195,8 +195,8 @@ function Secao({
   children: React.ReactNode;
 }) {
   return (
-    <section id={id} className={className}>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">{children}</div>
+    <section id={id} className={cn("relative overflow-hidden", className)}>
+      <div className="mx-auto max-w-6xl px-4 py-16 sm:py-24">{children}</div>
     </section>
   );
 }
