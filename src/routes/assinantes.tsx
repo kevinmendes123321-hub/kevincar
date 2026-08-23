@@ -855,24 +855,24 @@ function DetalheAssinante({
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">E-mail de Acesso</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">E-mail de Acesso</p>
           <p className="text-sm font-medium text-slate-900 dark:text-white">{org.email ?? "—"}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Status da Conta</p>
           <StatusBadge status={sub.status ?? null} />
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Início</p>
-          <p className="text-sm font-medium text-white">{dataBr(sub.data_inicio)}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Início</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{dataBr(sub.data_inicio)}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Próxima cobrança</p>
-          <p className="text-sm font-medium text-white">{dataBr(sub.proxima_cobranca)}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Próxima cobrança</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{dataBr(sub.proxima_cobranca)}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Pagamento</p>
-          <p className="text-sm font-medium text-white">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Pagamento</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">
             {(sub as any).status_pagamento === "confirmado"
               ? "Confirmado"
               : (sub as any).status_pagamento === "vencido"
@@ -886,8 +886,8 @@ function DetalheAssinante({
           </p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Cobrança</p>
-          <p className="text-sm font-medium text-white">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Cobrança</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">
             {(sub as any).provedor === "asaas" ? "Asaas (automática)" : "Manual"}
             {(sub as any).metodo_pagamento ? ` · ${(sub as any).metodo_pagamento}` : ""}
           </p>
@@ -895,7 +895,7 @@ function DetalheAssinante({
       </div>
 
 
-      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
+      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-emerald-900/20 dark:bg-emerald-950/10">
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">Responsável</Label>
           <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
