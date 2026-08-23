@@ -215,74 +215,70 @@ function VeiculosPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {filtrados.map((v) => (
-            <Card key={v.id}>
-              <CardContent className="p-5">
+            <Card key={v.id} className="overflow-hidden border-primary/5 hover:border-primary/20 transition-all duration-200">
+              <CardContent className="p-3">
                 <button
                   type="button"
                   onClick={() => setDetalhe(v)}
-                  className="flex w-full items-center gap-3 text-left"
+                  className="group flex w-full items-start gap-2 text-left"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/15 text-success">
-                    <Car className="h-5 w-5" />
+                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
+                    <Car className="h-4 w-4" />
                   </span>
-                  <div>
-                    <p className="font-bold tracking-wide text-foreground">{rotuloItem(v)}</p>
-                    <p className="text-sm text-muted-foreground">
+                  <div className="min-w-0">
+                    <p className="font-bold text-[15px] leading-tight text-foreground truncate">{rotuloItem(v)}</p>
+                    <p className="text-[12px] text-muted-foreground truncate">
                       {[v.marca, v.modelo].filter(Boolean).join(" ") || "Sem modelo informado"}
                     </p>
                   </div>
                 </button>
 
-                <dl className="mt-4 grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-lg bg-muted p-2">
-                    <dt className="text-[11px] text-muted-foreground">Ano</dt>
-                    <dd className="text-sm font-semibold">{v.ano ?? "—"}</dd>
+                <dl className="mt-2.5 grid grid-cols-3 gap-1.5">
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center">
+                    <dt className="text-[9px] uppercase tracking-wider text-muted-foreground/70">Ano</dt>
+                    <dd className="text-[12px] font-bold text-foreground leading-none mt-0.5">{v.ano ?? "—"}</dd>
                   </div>
-                  <div className="rounded-lg bg-muted p-2">
-                    <dt className="text-[11px] text-muted-foreground">Cor</dt>
-                    <dd className="text-sm font-semibold">{v.cor ?? "—"}</dd>
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center">
+                    <dt className="text-[9px] uppercase tracking-wider text-muted-foreground/70">Cor</dt>
+                    <dd className="text-[12px] font-bold text-foreground leading-none mt-0.5 truncate px-0.5">{v.cor ?? "—"}</dd>
                   </div>
-                  <div className="rounded-lg bg-muted p-2">
-                    <dt className="text-[11px] text-muted-foreground">
-                      {v.placa ? "Placa" : "Tipo"}
-                    </dt>
-                    <dd className="text-sm font-semibold">{v.placa ?? v.tipo_item ?? "—"}</dd>
+                  <div className="rounded-md bg-muted/50 p-1.5 text-center border border-primary/5">
+                    <dt className="text-[9px] uppercase tracking-wider text-primary/70">{v.placa ? "Placa" : "Tipo"}</dt>
+                    <dd className="text-[12px] font-black text-primary leading-none mt-0.5">{v.placa ?? v.tipo_item ?? "—"}</dd>
                   </div>
                 </dl>
 
-                {v.cliente && (
-                  <p className="mt-3 text-xs text-muted-foreground">Cliente: {v.cliente}</p>
-                )}
-
-                <div className="mt-4 flex gap-2">
+                <div className="mt-3 flex gap-1.5">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    className="flex-1"
+                    className="h-8 flex-1 text-[12px] font-medium bg-primary/5 hover:bg-primary/10 text-primary border-none"
                     onClick={() => setDetalhe(v)}
                   >
-                    <Wrench /> Detalhes
+                    <Wrench className="h-3.5 w-3.5 mr-1.5" /> Detalhes
                   </Button>
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
+                    className="h-8 w-8 p-0 bg-muted/30 hover:bg-muted/50 text-muted-foreground"
                     onClick={() => {
                       setEditando(v);
                       setAberto(true);
                     }}
                     aria-label={`Alterar ${rotuloItem(v)}`}
                   >
-                    <Pencil />
+                    <Pencil className="h-3.5 w-3.5" />
                   </Button>
                   <Button
-                    variant="destructive"
+                    variant="ghost"
                     size="sm"
+                    className="h-8 w-8 p-0 text-destructive/70 hover:text-destructive hover:bg-destructive/10"
                     onClick={() => setExcluindo(v)}
                     aria-label={`Excluir ${rotuloItem(v)}`}
                   >
-                    <Trash2 />
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </CardContent>
