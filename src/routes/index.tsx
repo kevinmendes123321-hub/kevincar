@@ -912,10 +912,14 @@ function Dashboard() {
           {kpis
             .filter((k) => "mini" in k && !!k.mini)
             .map((kpi) => (
-              <Card 
-                key={kpi.id} 
-                className="group border-primary/5 bg-[#06130D]/40 backdrop-blur-sm transition-all hover:bg-[#06130D]/60 dark:border-white/5"
+              <motion.div
+                key={kpi.id}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="group relative overflow-hidden rounded-2xl border border-primary/5 bg-[#06130D]/40 p-[1px] transition-all hover:border-primary/20 dark:border-white/5"
               >
+                <div className="h-full w-full rounded-[15px] bg-[#06130D]/60 backdrop-blur-md transition-colors group-hover:bg-[#0A1F15]/80">
+                  <Card className="border-none bg-transparent shadow-none">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
                     <kpi.icon className="h-5 w-5" />
@@ -932,8 +936,9 @@ function Dashboard() {
                       </span>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                  </Card>
+                </div>
+              </motion.div>
             ))}
         </div>
       </div>
