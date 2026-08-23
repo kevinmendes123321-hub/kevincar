@@ -152,7 +152,7 @@ export function ExpedienteCard() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="p-5 pb-2">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-slate-800 dark:text-muted-foreground leading-relaxed">
             Defina os dias e horários de atendimento. Para ter intervalo, use dois períodos no mesmo
             dia (por exemplo 08:00–12:00 e 14:00–18:00).
             {semConfiguracao && " A sugestão abaixo só é gravada quando você salvar."}
