@@ -334,8 +334,6 @@ function Dashboard() {
           sub: "No período",
           icon: ArrowDown,
           tone: "success",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.8 })),
-
         },
         { 
           id: "pendente", 
@@ -343,9 +341,7 @@ function Dashboard() {
           valor: brl(pendente), 
           sub: "Em aberto", 
           icon: RotateCcw, 
-          tone: "warning",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.2 })),
-
+          tone: "warning" 
         },
         {
           id: "servicos_total",
@@ -354,8 +350,6 @@ function Dashboard() {
           sub: "Lançamentos",
           icon: Wrench,
           tone: "primary",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 5 + Math.random() * 15 })),
-
           mini: true,
           variacao: 15,
         },
@@ -366,8 +360,6 @@ function Dashboard() {
           sub: "Clientes",
           icon: Car,
           tone: "primary",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 2 + Math.random() * 8 })),
-
           mini: true,
           variacao: 12,
         },
@@ -378,8 +370,6 @@ function Dashboard() {
           sub: "Serviços",
           icon: Wrench,
           tone: "primary",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 3 + Math.random() * 10 })),
-
           mini: true,
           variacao: 8,
         },
@@ -390,8 +380,6 @@ function Dashboard() {
           sub: "Ticket médio",
           icon: LayoutGrid,
           tone: "primary",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor / 5 })),
-
           mini: true,
           variacao: 20,
         },
@@ -402,8 +390,6 @@ function Dashboard() {
           sub: "Total em scanner",
           icon: Laptop,
           tone: "accent",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: Math.random() * 5000 })),
-
         },
         {
           id: "veiculos",
@@ -412,8 +398,6 @@ function Dashboard() {
           sub: "Ordens abertas no período",
           icon: Car,
           tone: "primary",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 5 + Math.random() * 10 })),
-
         },
         {
           id: "despesas",
@@ -422,7 +406,6 @@ function Dashboard() {
           sub: despesasTodas.length === 0 ? "Nenhuma despesa lançada" : "No período",
           icon: AlertTriangle,
           tone: "accent",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.15 })),
         },
         {
           id: "resultado",
@@ -443,8 +426,6 @@ function Dashboard() {
               : "Defina em Configurações",
           icon: LayoutGrid,
           tone: "accent",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: Math.random() * meta })),
-
         },
         {
           id: "comparacao",
@@ -456,8 +437,6 @@ function Dashboard() {
           sub: `Mês anterior: ${brl(mesPassado.faturamento)}`,
           icon: varFaturamento != null && varFaturamento < 0 ? ArrowDown : ArrowUp,
           tone: "primary",
-          sparkline: faturamentoMensal,
-
         },
       ] as const,
     [
@@ -810,15 +789,7 @@ function Dashboard() {
                           {kpi.sub}
                         </p>
                       </div>
-                      <div className="h-10 w-16 opacity-40 group-hover:opacity-100 transition-opacity">
-                        <Sparkline
-                          data={(kpi as any).sparkline}
-                          color="#22C55E"
-                          height={40}
-                        />
-                      </div>
-                      <MoreHorizontal className="h-4 w-4 shrink-0 text-muted-foreground/30" />
-
+                      <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
                     </CardContent>
                   </Card>
                 </div>
@@ -878,21 +849,13 @@ function Dashboard() {
                   )}
                 </div>
 
-                {hasSparkline ? (
+                {hasSparkline && (
                   <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
                     <Sparkline
                       data={(kpi as any).sparkline}
                       color="#22C55E"
                       height={56}
                     />
-                  </div>
-                ) : (
-                  <div className="mt-1 flex h-12 w-full items-center justify-center opacity-20">
-                    <div className="flex gap-1">
-                      {[1, 2, 3, 4, 5].map((i) => (
-                        <div key={i} className="h-4 w-1 rounded-full bg-primary/30" />
-                      ))}
-                    </div>
                   </div>
                 )}
 
