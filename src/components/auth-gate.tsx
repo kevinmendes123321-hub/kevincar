@@ -237,7 +237,8 @@ function LoginScreen() {
             {/* Botão Entrar */}
             <Button 
               type="submit" 
-              className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
+              className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:bg-primary/90 active:scale-[0.98]" 
+
               disabled={carregando}
             >
               {carregando ? (
