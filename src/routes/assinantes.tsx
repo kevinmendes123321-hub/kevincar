@@ -442,8 +442,8 @@ function Painel() {
                   <Icon className={cn("h-4 w-4", cor)} />
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  <p className="text-2xl font-bold">{p.ativos} ativos</p>
-                  <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white">{p.ativos} ativos</p>
+                  <p className="text-xs text-slate-500 dark:text-muted-foreground">{p.teste} em teste</p>
                 </CardContent>
               </Card>
             );
@@ -452,16 +452,16 @@ function Painel() {
       </section>
 
 
-      <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20 overflow-hidden">
-        <CardHeader className="p-4 border-b border-border bg-muted/30 dark:border-emerald-900/20 dark:bg-emerald-950/30">
+      <Card className="border-slate-200 bg-white shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20 overflow-hidden">
+        <CardHeader className="p-4 border-b border-slate-100 bg-slate-50 dark:border-emerald-900/20 dark:bg-emerald-950/30">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por oficina, responsável, telefone ou e-mail"
-                className="h-9 pl-9 bg-background border-border focus-visible:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus-visible:ring-emerald-500"
+                className="h-9 pl-9 bg-white text-slate-900 border-slate-200 focus-visible:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus-visible:ring-emerald-500"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
