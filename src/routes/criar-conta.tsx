@@ -470,7 +470,7 @@ function CriarConta() {
                     <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
                       <SelectValue placeholder="Selecione seu segmento" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                    <SelectContent className="bg-popover border-border text-popover-foreground">
                       {SEGMENTOS.map((s) => (
                         <SelectItem key={s.value} value={s.value}>
                           {s.label}
