@@ -165,7 +165,7 @@ function PlanoBadge({ assinatura }: { assinatura: Assinante["assinatura"] }) {
     testeValido || plano === "premium"
       ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
       : plano === "profissional"
-        ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
+        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
         : "border-emerald-500/50 bg-emerald-500/10 text-emerald-500";
 
   return (
