@@ -153,12 +153,12 @@ function ClientesPage() {
         }
       />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card/50 backdrop-blur-sm p-4 rounded-2xl border border-border/50">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card shadow-sm p-4 rounded-2xl border border-border">
         <div className="relative flex-1 sm:max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
           <Input
             placeholder="Buscar por nome, telefone ou cidade..."
-            className="pl-10 h-11 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 transition-all rounded-xl"
+            className="pl-10 h-11 bg-muted/20 border-border focus:ring-primary/20 transition-all rounded-xl dark:bg-background/50 dark:border-border/50"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
