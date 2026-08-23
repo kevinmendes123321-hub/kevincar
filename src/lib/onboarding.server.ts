@@ -26,6 +26,18 @@ export const registroSchema = z.object({
   documento_tipo: z.enum(["cpf", "cnpj"]),
   cnpj: z.string().trim().max(30).nullish(),
   cpf: z.string().trim().max(20).nullish(),
+  telefone: z
+    .string()
+    .trim()
+    .max(30)
+    .nullish()
+    .transform((v) => {
+      const d = somenteDigitos(v);
+      return d ? d.slice(0, 11) : null;
+    })
+    .refine((v) => !v || v.length === 10 || v.length === 11, "Informe um telefone válido com DDD."),
+  segmento: z.string().trim().min(1, "Selecione o segmento"),
+  segmento_outro: z.string().trim().max(80).nullish(),
 }).refine((data) => {
   if (data.documento_tipo === "cnpj") {
     const d = somenteDigitos(data.cnpj);
@@ -44,19 +56,6 @@ export const registroSchema = z.object({
 }, {
   message: CPF_INVALIDO,
   path: ["cpf"],
-});
-  telefone: z
-    .string()
-    .trim()
-    .max(30)
-    .nullish()
-    .transform((v) => {
-      const d = somenteDigitos(v);
-      return d ? d.slice(0, 11) : null;
-    })
-    .refine((v) => !v || v.length === 10 || v.length === 11, "Informe um telefone válido com DDD."),
-  segmento: z.string().trim().min(1, "Selecione o segmento"),
-  segmento_outro: z.string().trim().max(80).nullish(),
 });
 
 export type RegistroOficina = z.infer<typeof registroSchema>;
