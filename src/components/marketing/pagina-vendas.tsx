@@ -490,18 +490,20 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       </Secao>
 
       {/* CTA FINAL */}
-      <Secao className="bg-navy text-foreground">
-        <div className="text-center">
-          <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Comece a organizar seu negócio hoje.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-muted-foreground">
-            Crie sua conta e use o {MARCA.nome} completo por {TESTE_DIAS} dias, sem cartão de
-            crédito.
-          </p>
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <BotaoTeste />
-            <Button asChild size="lg" variant="outline" className="border-border bg-transparent text-foreground hover:bg-foreground/10">
+      <Secao className="bg-[#020806]">
+        <div className="relative rounded-[3rem] border border-primary/10 bg-[#06150D] p-12 sm:p-20 text-center overflow-hidden">
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+          <div className="relative z-10 space-y-6">
+            <h2 className="text-4xl font-black tracking-tighter text-[#F8FAF9] sm:text-6xl">
+              Comece a organizar seu negócio hoje.
+            </h2>
+            <p className="mx-auto max-w-xl text-lg font-medium text-[#9CA9A1]">
+              Crie sua conta e use o {MARCA.nome} completo por {TESTE_DIAS} dias, sem cartão de
+              crédito.
+            </p>
+            <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
+              <BotaoTeste className="rounded-2xl bg-primary px-10 py-8 text-xl font-black shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all" />
+              <Button asChild size="lg" variant="outline" className="rounded-2xl border-primary/20 bg-transparent py-8 text-xl font-black text-[#F8FAF9] hover:bg-primary/5 hover:border-primary/50 transition-all">
               <a href="#planos">{CTA_SECUNDARIO}</a>
             </Button>
           </div>
