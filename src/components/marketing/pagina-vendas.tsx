@@ -504,8 +504,9 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
             <div className="mt-10 flex flex-col justify-center gap-4 sm:flex-row">
               <BotaoTeste className="rounded-2xl bg-primary px-10 py-8 text-xl font-black shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all" />
               <Button asChild size="lg" variant="outline" className="rounded-2xl border-primary/20 bg-transparent py-8 text-xl font-black text-[#F8FAF9] hover:bg-primary/5 hover:border-primary/50 transition-all">
-              <a href="#planos">{CTA_SECUNDARIO}</a>
-            </Button>
+                <a href="#planos">{CTA_SECUNDARIO}</a>
+              </Button>
+            </div>
           </div>
         </div>
       </Secao>
