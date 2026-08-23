@@ -381,15 +381,15 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
                     <Icon className="h-6 w-6 text-success" />
                   </div>
 
-                  <h3 className="text-xl font-bold">{p.nome}</h3>
-                  <p className="mt-1 text-xs text-muted-foreground">{p.resumo}</p>
+                  <h3 className="text-2xl font-black tracking-tight text-[#F8FAF9]">{p.nome}</h3>
+                  <p className="mt-2 text-xs font-semibold uppercase tracking-wider text-[#9CA9A1]">{p.resumo}</p>
 
-                  <div className="mt-6 flex items-baseline gap-1">
-                    <span className="text-sm font-medium text-muted-foreground">R$</span>
-                    <span className="text-4xl font-black text-foreground">
+                  <div className="mt-8 flex items-baseline gap-1.5">
+                    <span className="text-sm font-black text-[#9CA9A1]">R$</span>
+                    <span className="text-5xl font-black tracking-tighter text-[#F8FAF9]">
                       {p.preco.toFixed(2).replace(".", ",")}
                     </span>
-                    <span className="text-sm font-medium text-muted-foreground">/mês</span>
+                    <span className="text-sm font-black text-[#9CA9A1]">/mês</span>
                   </div>
 
                   <div className="mt-2 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
