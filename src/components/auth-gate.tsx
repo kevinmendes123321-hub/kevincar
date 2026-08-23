@@ -141,14 +141,14 @@ function LoginScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="relative w-full max-w-[420px]">
         {/* Efeito de Glow Verde sutil atrás do card */}
-        <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
+        <div className="absolute -inset-1 rounded-[24px] bg-primary/10 blur-2xl" />
 
         <form
           onSubmit={entrar}
-          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+          className="relative w-full overflow-hidden rounded-[24px] border border-primary/20 bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
         >
           {/* Logo e Título */}
           <div className="mb-8 flex flex-col items-center text-center">
@@ -164,7 +164,7 @@ function LoginScreen() {
               <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 E-mail
               </Label>
-              <div className="relative group">
+              <div className="relative group/input">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                   <Mail className="h-5 w-5" />
                 </div>
@@ -175,7 +175,7 @@ function LoginScreen() {
                   placeholder="Digite seu e-mail"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  className="h-12 w-full border-slate-800 bg-background/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                   required
                 />
               </div>
@@ -188,7 +188,7 @@ function LoginScreen() {
                   Senha
                 </Label>
               </div>
-              <div className="relative group">
+              <div className="relative group/input">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                   <Lock className="h-5 w-5" />
                 </div>
@@ -199,7 +199,7 @@ function LoginScreen() {
                   placeholder="Digite sua senha"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
-                  className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  className="h-12 w-full border-slate-800 bg-background/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                   required
                 />
                 <button
@@ -237,7 +237,8 @@ function LoginScreen() {
             {/* Botão Entrar */}
             <Button 
               type="submit" 
-              className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
+              className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:bg-primary/90 active:scale-[0.98]" 
+
               disabled={carregando}
             >
               {carregando ? (
@@ -251,9 +252,9 @@ function LoginScreen() {
 
             {/* Divisor */}
             <div className="flex items-center gap-3 py-2">
-              <span className="h-px flex-1 bg-slate-800" />
+              <span className="h-px flex-1 bg-border/20" />
               <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">ou</span>
-              <span className="h-px flex-1 bg-slate-800" />
+              <span className="h-px flex-1 bg-border/20" />
             </div>
 
             {/* Rodapé do Card */}
