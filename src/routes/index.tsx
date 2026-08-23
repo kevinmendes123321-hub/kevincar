@@ -331,7 +331,7 @@ function Dashboard() {
           id: "recebido",
           label: "Recebido",
           valor: brl(recebido),
-          sub: `${totalServicos} lançamentos`,
+          sub: "No período",
           icon: ArrowDown,
           tone: "success",
         },
@@ -339,7 +339,7 @@ function Dashboard() {
           id: "pendente", 
           label: "Pendente", 
           valor: brl(pendente), 
-          sub: `${emAndamento.length} lançamentos`, 
+          sub: "Em aberto", 
           icon: RotateCcw, 
           tone: "warning" 
         },
