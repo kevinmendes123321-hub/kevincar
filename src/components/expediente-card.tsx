@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import { Loader2, Plus, Save, Trash2, Clock, Calendar as CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -140,98 +140,146 @@ export function ExpedienteCard() {
   if (!liberado) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Horário de funcionamento</CardTitle>
+    <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+      <CardHeader className="border-b border-emerald-900/10 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <Clock className="h-5 w-5" />
+          </div>
+          <CardTitle className="text-base font-bold">Horário de funcionamento</CardTitle>
+        </div>
       </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="text-sm text-muted-foreground">
-          Defina os dias e horários de atendimento. Para ter intervalo, use dois períodos no mesmo
-          dia (por exemplo 08:00–12:00 e 14:00–18:00).
-          {semConfiguracao && " A sugestão abaixo só é gravada quando você salvar."}
-        </p>
-
-        <div className="space-y-2">
-          {DIAS_SEMANA.map((dia) => {
-            const atual = estado[dia.valor] ?? DIA_FECHADO;
-            return (
-              <div key={dia.valor} className="rounded-lg border border-border p-3">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-foreground">{dia.nome}</span>
-                  <label className="flex items-center gap-2 text-sm text-muted-foreground">
-                    {atual.aberto ? "Aberto" : "Fechado"}
-                    <Switch
-                      checked={atual.aberto}
-                      disabled={!podeEditar}
-                      onCheckedChange={(v) => atualizarDia(dia.valor, { aberto: v })}
-                      aria-label={`${dia.nome} aberto`}
-                    />
-                  </label>
-                </div>
-
-                {atual.aberto && (
-                  <div className="mt-3 space-y-2">
-                    {atual.periodos.map((linha, i) => (
-                      <div key={i} className="flex flex-wrap items-center gap-2">
-                        <Input
-                          type="time"
-                          className="w-[118px]"
-                          value={linha.inicio}
-                          disabled={!podeEditar}
-                          onChange={(e) =>
-                            atualizarLinha(dia.valor, i, "inicio", e.target.value)
-                          }
-                          aria-label={`Início do período ${i + 1} de ${dia.nome}`}
-                        />
-                        <span className="text-sm text-muted-foreground">às</span>
-                        <Input
-                          type="time"
-                          className="w-[118px]"
-                          value={linha.fim}
-                          disabled={!podeEditar}
-                          onChange={(e) => atualizarLinha(dia.valor, i, "fim", e.target.value)}
-                          aria-label={`Fim do período ${i + 1} de ${dia.nome}`}
-                        />
-                        {atual.periodos.length > 1 && podeEditar && (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="icon"
-                            onClick={() => removerPeriodo(dia.valor, i)}
-                            aria-label="Remover período"
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        )}
-                      </div>
-                    ))}
-                    {podeEditar && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => adicionarPeriodo(dia.valor)}
-                      >
-                        <Plus className="h-4 w-4" /> Adicionar intervalo
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      <CardContent className="space-y-4 p-0">
+        <div className="p-5 pb-2">
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            Defina os dias e horários de atendimento. Para ter intervalo, use dois períodos no mesmo
+            dia (por exemplo 08:00–12:00 e 14:00–18:00).
+            {semConfiguracao && " A sugestão abaixo só é gravada quando você salvar."}
+          </p>
         </div>
 
-        {podeEditar && (
-          <Button type="button" onClick={salvar} disabled={salvando || isLoading}>
-            {salvando ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            Salvar horários
-          </Button>
-        )}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-y border-emerald-900/10 bg-emerald-950/20">
+                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Dia da semana</th>
+                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Status</th>
+                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Intervalos de atendimento</th>
+                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-emerald-900/10">
+              {DIAS_SEMANA.map((dia) => {
+                const atual = estado[dia.valor] ?? DIA_FECHADO;
+                return (
+                  <tr key={dia.valor} className="group hover:bg-emerald-950/5 transition-colors">
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-2">
+                        <CalendarIcon className="h-3.5 w-3.5 text-emerald-500/70" />
+                        <span className="font-semibold text-sm text-foreground">{dia.nome}</span>
+                      </div>
+                    </td>
+                    <td className="px-5 py-4 whitespace-nowrap">
+                      <div className="flex items-center gap-3">
+                        <div className={cn(
+                          "flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border",
+                          atual.aberto 
+                            ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-500" 
+                            : "bg-muted border-transparent text-muted-foreground"
+                        )}>
+                          <div className={cn("h-1.5 w-1.5 rounded-full", atual.aberto ? "bg-emerald-500" : "bg-muted-foreground/50")} />
+                          {atual.aberto ? "ABERTO" : "FECHADO"}
+                        </div>
+                        <Switch
+                          checked={atual.aberto}
+                          disabled={!podeEditar}
+                          onCheckedChange={(v) => atualizarDia(dia.valor, { aberto: v })}
+                          aria-label={`${dia.nome} aberto`}
+                          className="data-[state=checked]:bg-emerald-600 scale-75"
+                        />
+                      </div>
+                    </td>
+                    <td className="px-5 py-4">
+                      {atual.aberto ? (
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                          {atual.periodos.map((linha, i) => (
+                            <div key={i} className="flex items-center gap-2">
+                              <div className="relative">
+                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
+                                <Input
+                                  type="time"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  value={linha.inicio}
+                                  disabled={!podeEditar}
+                                  onChange={(e) => atualizarLinha(dia.valor, i, "inicio", e.target.value)}
+                                />
+                              </div>
+                              <span className="text-[10px] font-bold text-muted-foreground uppercase">às</span>
+                              <div className="relative">
+                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
+                                <Input
+                                  type="time"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  value={linha.fim}
+                                  disabled={!podeEditar}
+                                  onChange={(e) => atualizarLinha(dia.valor, i, "fim", e.target.value)}
+                                />
+                              </div>
+                              {atual.periodos.length > 1 && podeEditar && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="h-7 w-7 hover:bg-destructive/10 hover:text-destructive"
+                                  onClick={() => removerPeriodo(dia.valor, i)}
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-muted-foreground/30 text-sm">—</span>
+                      )}
+                    </td>
+                    <td className="px-5 py-4 text-right">
+                      {atual.aberto && podeEditar && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-8 text-xs text-emerald-500 hover:bg-emerald-500/10"
+                          onClick={() => adicionarPeriodo(dia.valor)}
+                        >
+                          <Plus className="mr-1 h-3 w-3" /> Intervalo
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="p-5 pt-2">
+          {podeEditar && (
+            <Button 
+              type="button" 
+              onClick={salvar} 
+              disabled={salvando || isLoading}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-6"
+            >
+              {salvando ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="mr-2 h-4 w-4" />
+              )}
+              Salvar horários
+            </Button>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
