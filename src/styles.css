@@ -65,54 +65,45 @@
   --radius: 0.875rem;
   
   /* MODO CLARO NEUTRO E PROFISSIONAL */
-  --background: oklch(0.99 0 0); /* Branco puro */
-  --foreground: oklch(0.12 0.02 250); /* Preto suave neutro */
-  --card: oklch(1 0 0); /* Branco total */
-  --card-foreground: oklch(0.18 0.02 250);
+  --background: oklch(1 0 0); /* Branco total */
+  --foreground: oklch(0.12 0.02 250); /* Texto escuro neutro */
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.12 0.02 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.02 250);
+  --popover-foreground: oklch(0.12 0.02 250);
   
-  /* IDENTIDADE VERDE PRESERVADA EM DESTAQUES */
+  /* IDENTIDADE VERDE EM DESTAQUES */
   --primary: oklch(0.627 0.17 149.2); /* #16A34A */
-  --primary-foreground: oklch(0.99 0 0);
+  --primary-foreground: oklch(1 0 0);
   --primary-dark: oklch(0.548 0.152 149.5);
   --ring: oklch(0.627 0.17 149.2);
   
-  --navy: oklch(0.15 0.02 250); /* Neutro escuro */
-  --secondary: oklch(0.96 0.01 250); /* Cinza claro neutro */
-  --secondary-foreground: oklch(0.18 0.02 250);
-  --muted: oklch(0.975 0.005 250); /* Superfícies sutis */
-  --muted-foreground: oklch(0.45 0.02 250); /* Textos secundários cinza */
+  --secondary: oklch(0.96 0.01 250); /* Cinza neutro muito claro */
+  --secondary-foreground: oklch(0.12 0.02 250);
   
-  --warning: oklch(0.55 0.18 58.3);
-  --warning-foreground: oklch(0.99 0 0);
-  --success: oklch(0.627 0.17 149.2);
-  --success-foreground: oklch(0.99 0 0);
-  --info: oklch(0.5 0.15 250);
-  --info-foreground: oklch(0.18 0.02 250);
+  --muted: oklch(0.96 0.01 250); /* Substitui fundos verdes por cinza neutro */
+  --muted-foreground: oklch(0.45 0.02 250);
   
   --accent: oklch(0.96 0.01 250);
-  --accent-foreground: oklch(0.18 0.02 250);
+  --accent-foreground: oklch(0.12 0.02 250);
+  
   --destructive: oklch(0.577 0.215 27.3);
-  --destructive-foreground: oklch(0.99 0 0);
+  --destructive-foreground: oklch(1 0 0);
   
-  --border: oklch(0.92 0.01 250); /* Divisórias discretas */
-  --input: oklch(0.92 0.01 250); /* Campos limpos */
+  --border: oklch(0.9 0.01 250); /* Cinza neutro para bordas */
+  --input: oklch(0.9 0.01 250);
   
-  --gradient-primary: linear-gradient(135deg, oklch(0.627 0.17 149.2), oklch(0.548 0.152 149.5));
-  --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-  
-  --chart-1: oklch(0.627 0.17 149.2);
-  --chart-2: oklch(0.3 0.06 250);
-  --chart-3: oklch(0.777 0.152 250);
-  --chart-4: oklch(0.548 0.152 149.5);
-  --chart-5: oklch(0.72 0.05 250);
-  
-  /* Sidebar escura para contraste profissional mesmo no light mode */
+  --warning: oklch(0.666 0.157 58.3);
+  --warning-foreground: oklch(1 0 0);
+  --success: oklch(0.627 0.17 149.2);
+  --success-foreground: oklch(1 0 0);
+  --info: oklch(0.5 0.15 250);
+  --info-foreground: oklch(1 0 0);
+
   --sidebar: oklch(0.15 0.02 250); 
   --sidebar-foreground: oklch(0.98 0.01 250);
   --sidebar-primary: oklch(0.627 0.17 149.2);
-  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-primary-foreground: oklch(1 0 0);
   --sidebar-accent: oklch(0.25 0.02 250);
   --sidebar-accent-foreground: oklch(0.98 0.01 250);
   --sidebar-border: oklch(1 0 0 / 12%);

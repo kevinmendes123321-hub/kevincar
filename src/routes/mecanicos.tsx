@@ -6,6 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus, Search } from "lucide-react";
 import { toast } from "sonner";
 
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -254,7 +255,7 @@ function EquipePage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
             <Users className="h-6 w-6" />
           </div>
           <div>
@@ -268,17 +269,17 @@ function EquipePage() {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
-              className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50"
+              className="border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
               onClick={() => {
                 setAcessoAlvo(null);
                 setAcessoAberto(true);
               }}
             >
-              <ShieldCheck className="mr-2 h-4 w-4 text-emerald-500" />
+              <ShieldCheck className="mr-2 h-4 w-4" />
               Novo com acesso
             </Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-lg shadow-emerald-900/20"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg shadow-lg shadow-primary/20"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
@@ -292,20 +293,23 @@ function EquipePage() {
       </div>
 
       {podeGerenciar && painel && (
-        <Card className={`overflow-hidden border-emerald-900/30 bg-card/50 backdrop-blur-sm rounded-2xl ${acimaDoLimite ? "border-destructive/50" : ""}`}>
+        <Card className={cn(
+          "overflow-hidden border-border bg-card/30 backdrop-blur-sm rounded-2xl dark:border-emerald-900/20 dark:bg-card/50",
+          acimaDoLimite && "border-destructive/50"
+        )}>
           <CardContent className="space-y-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
                   <Users className="h-5 w-5" />
                 </div>
                 <p className="font-semibold text-foreground">
-                  Acessos ao sistema: <span className="text-emerald-500">{ocupacao} de {limite}</span> do plano
+                  Acessos ao sistema: <span className="text-primary font-bold">{ocupacao} de {limite}</span> do plano
                 </p>
               </div>
               <Badge 
                 variant={acimaDoLimite ? "destructive" : "secondary"}
-                className={acimaDoLimite ? "" : "bg-emerald-950/40 text-emerald-400 border-emerald-900/50"}
+                className={acimaDoLimite ? "" : "bg-primary/10 text-primary border-primary/20 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/50"}
               >
                 {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
               </Badge>
@@ -324,16 +328,16 @@ function EquipePage() {
               {painel.membros.map((m) => (
                 <div
                   key={m.user_id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-3 transition-colors hover:bg-emerald-950/20"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3 transition-colors hover:bg-muted/40 dark:border-emerald-900/20 dark:bg-emerald-950/10 dark:hover:bg-emerald-950/20"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary shrink-0">
                       <User className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
                       <p className="truncate font-medium text-foreground">{m.email ?? m.user_id.slice(0, 8)}</p>
                       <p className="text-xs text-muted-foreground">
-                        {rotuloPapel(m.role)} · <span className={m.ativo ? "text-emerald-500" : "text-amber-500"}>{m.ativo ? "Ativo" : "Suspenso"}</span>
+                        {rotuloPapel(m.role)} · <span className={m.ativo ? "text-primary font-medium" : "text-amber-600 font-medium"}>{m.ativo ? "Ativo" : "Suspenso"}</span>
                       </p>
                     </div>
                   </div>
@@ -341,8 +345,10 @@ function EquipePage() {
                     <div className="flex gap-2">
                       <Button
                         size="sm"
-                        variant={m.ativo ? "ghost" : "secondary"}
-                        className={m.ativo ? "text-amber-500 hover:text-amber-600 hover:bg-amber-500/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}
+                        variant={m.ativo ? "ghost" : "default"}
+                        className={cn(
+                          m.ativo ? "text-amber-600 hover:text-amber-700 hover:bg-amber-500/10" : "bg-primary hover:bg-primary/90 text-primary-foreground"
+                        )}
                         disabled={alternarAcesso.isPending}
                         onClick={() =>
                           alternarAcesso.mutate({ user_id: m.user_id, ativo: !m.ativo })
@@ -366,10 +372,10 @@ function EquipePage() {
               {convites.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-900/30 bg-emerald-950/5 p-3"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/10 p-3 dark:border-emerald-900/30 dark:bg-emerald-950/5"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/30 border border-emerald-900/30 text-emerald-600/50 shrink-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/30 border border-border text-muted-foreground shrink-0 dark:bg-emerald-950/30 dark:border-emerald-900/30 dark:text-emerald-600/50">
                       <User className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
@@ -383,7 +389,7 @@ function EquipePage() {
                     <Button 
                       size="sm" 
                       variant="ghost" 
-                      className="text-emerald-500 hover:bg-emerald-500/10"
+                      className="text-primary hover:bg-primary/10"
                       onClick={() => reenviar.mutate(c.id)}
                     >
                       Reenviar
@@ -406,19 +412,22 @@ function EquipePage() {
 
       <div className="flex flex-wrap items-center gap-3">
         <div className="relative flex-1 max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
           <Input
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome ou função"
-            className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+            className="pl-9 border-border bg-card/50 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:focus-visible:ring-emerald-500"
           />
         </div>
         <Button
           variant={mostrarInativos ? "default" : "outline"}
           size="sm"
           onClick={() => setMostrarInativos((v) => !v)}
-          className={mostrarInativos ? "bg-emerald-600 hover:bg-emerald-700" : "border-emerald-900/30 hover:bg-emerald-950/20"}
+          className={cn(
+            "rounded-lg",
+            mostrarInativos ? "bg-primary hover:bg-primary/90" : "border-border bg-card/50 hover:bg-muted dark:border-emerald-900/30 dark:hover:bg-emerald-950/20"
+          )}
         >
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
