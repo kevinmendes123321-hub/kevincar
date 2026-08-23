@@ -202,50 +202,79 @@ function PlanoPage() {
       </Card>
 
       {!ehDono && (
-        <p className="text-sm text-muted-foreground">
-          Somente o proprietário da empresa pode contratar ou alterar o plano.
-        </p>
+        <div className="rounded-xl border border-warning/20 bg-warning/5 p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <p className="text-sm text-muted-foreground">
+            Somente o proprietário da empresa pode contratar ou alterar o plano da organização.
+          </p>
+        </div>
       )}
 
       {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
 
-      {ehDono && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Forma de pagamento</CardTitle>
+        <Card className="border-border/50 bg-card/50 shadow-lg shadow-black/10">
+          <CardHeader className="pb-4 border-b border-border/10">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                <CreditCard className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-base font-bold">Forma de pagamento</CardTitle>
+                <p className="text-xs text-muted-foreground">Escolha como deseja ser cobrado</p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-2">
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setForma("cartao")}
                 aria-pressed={forma === "cartao"}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
-                  forma === "cartao" ? "border-primary bg-primary/5" : "border-border"
+                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
+                  forma === "cartao" 
+                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
+                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
                 }`}
               >
-                <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
+                  forma === "cartao" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                }`}>
+                  <CreditCard className="h-4 w-4" />
+                </div>
                 <span>
-                  <span className="block text-sm font-medium text-foreground">
+                  <span className={`block text-sm font-bold transition-colors ${
+                    forma === "cartao" ? "text-primary" : "text-foreground"
+                  }`}>
                     Cartão de crédito
                   </span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground mt-0.5">
                     Cobrança mensal automática
                   </span>
                 </span>
               </button>
+              
               <button
                 type="button"
                 onClick={() => setForma("pix")}
                 aria-pressed={forma === "pix"}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
-                  forma === "pix" ? "border-primary bg-primary/5" : "border-border"
+                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
+                  forma === "pix" 
+                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
+                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
                 }`}
               >
-                <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
+                  forma === "pix" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                }`}>
+                  <QrCode className="h-4 w-4" />
+                </div>
                 <span>
-                  <span className="block text-sm font-medium text-foreground">Pix</span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className={`block text-sm font-bold transition-colors ${
+                    forma === "pix" ? "text-primary" : "text-foreground"
+                  }`}>
+                    Pix
+                  </span>
+                  <span className="block text-xs text-muted-foreground mt-0.5">
                     Renovação manual todo mês
                   </span>
                 </span>
@@ -253,17 +282,18 @@ function PlanoPage() {
             </div>
 
             {forma === "pix" && (
-              <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                <p className="text-sm font-medium text-foreground">
-                  Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança para
-                  você pagar.
-                </p>
+              <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-foreground">Atenção ao renovar com Pix</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    O Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança que precisa ser paga manualmente para manter o acesso.
+                  </p>
+                </div>
               </div>
             )}
           </CardContent>
         </Card>
-      )}
 
 
 
