@@ -19,6 +19,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [mostrarLogin, setMostrarLogin] = useState(false);
   const pathname = useRouterState({ select: (r) => r.location.pathname });
+  const querLogin = useRouterState({
+    select: (r) => (r.location.search as Record<string, unknown> | undefined)?.["login"] === "1",
+  });
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
@@ -40,7 +43,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!session) {
-    if (pathname === "/" && !mostrarLogin) {
+    if (pathname === "/" && !mostrarLogin && !querLogin) {
       return <PaginaVendas aoEntrar={() => setMostrarLogin(true)} />;
     }
     return <LoginScreen />;
