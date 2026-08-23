@@ -221,20 +221,20 @@ function ConfiguracoesPage() {
         <CardContent className="space-y-6 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
-              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
+              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
-              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
+              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
-              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
+              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
-              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
+              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
           </div>
           <Button 
