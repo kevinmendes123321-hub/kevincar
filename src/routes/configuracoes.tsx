@@ -199,10 +199,10 @@ function ConfiguracoesPage() {
             { label: "00:00 às 03:00", key: "taxa_00_03" },
           ].map((item) => (
             <div key={item.key} className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{item.label}</Label>
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">{item.label}</Label>
               <Input 
                 {...num(item.key as keyof Config)} 
-                className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+                className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
               />
             </div>
           ))}
