@@ -421,10 +421,10 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
                   <Button
                     asChild
                     className={cn(
-                      "mt-8 h-11 w-full rounded-xl font-bold shadow-lg transition-all",
+                      "mt-10 h-14 w-full rounded-2xl font-black shadow-lg transition-all active:scale-95",
                       p.destaque
-                        ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
-                        : "border-border/50 bg-background/50 hover:bg-background shadow-black/10"
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/30"
+                        : "border-primary/20 bg-[#06150D] text-[#F8FAF9] hover:bg-primary/5 hover:border-primary/50 shadow-black/10"
                     )}
                     variant={p.destaque ? "default" : "outline"}
                   >
