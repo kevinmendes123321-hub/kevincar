@@ -6,7 +6,7 @@ import type { Plano } from "@/lib/planos";
  * vem do cliente.
  */
 export const PRECO_MENSAL: Record<Plano, number> = {
-  basico: 1.0, // TEMPORÁRIO — teste de cobrança real; voltar para 39.9
+  basico: 39.9,
   profissional: 69.9,
   premium: 99.9,
 };

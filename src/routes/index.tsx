@@ -37,7 +37,6 @@ import {
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-
 import { cn } from "@/lib/utils";
 import { lerPreferencia, gravarPreferencia } from "@/lib/marca";
 import { configSegmento } from "@/lib/segmento-item";
