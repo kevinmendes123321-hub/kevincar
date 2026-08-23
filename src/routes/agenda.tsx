@@ -1099,26 +1099,28 @@ function AgendaPage() {
                   onChange={(e) => setFormBloqueio((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
-                  <Input
-                    id="bl-ini"
-                    type="time"
-                    className="w-full"
-                    value={formBloqueio.inicio}
-                    onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
-                  <Input
-                    id="bl-fim"
-                    type="time"
-                    className="w-full"
-                    value={formBloqueio.fim}
-                    onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
-                  />
+              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
+                <div className="flex gap-3 sm:contents">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
+                    <Input
+                      id="bl-ini"
+                      type="time"
+                      className="w-full"
+                      value={formBloqueio.inicio}
+                      onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
+                    <Input
+                      id="bl-fim"
+                      type="time"
+                      className="w-full"
+                      value={formBloqueio.fim}
+                      onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
