@@ -48,7 +48,7 @@ export function DespesasPainel({ despesas }: Props) {
         data: {
           descricao: descricao.trim(),
           categoria: categoria || null,
-          valor: Number(valor) || 0,
+          valor: parseMoeda(valor),
           data,
           observacao: observacao.trim() || null,
         },
@@ -127,11 +127,10 @@ export function DespesasPainel({ despesas }: Props) {
             <div className="space-y-1.5">
               <Label>Valor (R$)</Label>
               <Input
-                type="number"
-                step="0.01"
-                min="0"
+                inputMode="decimal"
+                placeholder="0,00"
                 value={valor}
-                onChange={(e) => setValor(e.target.value)}
+                onChange={(e) => setValor(mascaraMoeda(e.target.value))}
               />
             </div>
             <div className="space-y-1.5">

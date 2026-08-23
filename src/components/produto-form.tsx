@@ -61,8 +61,8 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
             sku: produto.sku ?? "",
             categoria: produto.categoria ?? "",
             estoque_minimo: String(produto.estoque_minimo ?? ""),
-            preco_custo: produto.preco_custo ? String(produto.preco_custo) : "",
-            preco_venda: produto.preco_venda ? String(produto.preco_venda) : "",
+            preco_custo: produto.preco_custo ? moedaParaCampo(produto.preco_custo) : "",
+            preco_venda: produto.preco_venda ? moedaParaCampo(produto.preco_venda) : "",
             observacao: produto.observacao ?? "",
             ativo: produto.ativo,
             quantidade: "",
@@ -88,8 +88,8 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
         sku: form.sku.trim() || null,
         categoria: form.categoria.trim() || null,
         estoque_minimo: num(form.estoque_minimo),
-        preco_custo: num(form.preco_custo),
-        preco_venda: num(form.preco_venda),
+        preco_custo: parseMoeda(form.preco_custo),
+        preco_venda: parseMoeda(form.preco_venda),
         observacao: form.observacao.trim() || null,
         ativo: form.ativo,
       };
@@ -201,7 +201,7 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
               <Input
                 inputMode="decimal"
                 value={form.preco_custo}
-                onChange={(e) => setForm((f) => ({ ...f, preco_custo: e.target.value }))}
+                onChange={(e) => setForm((f) => ({ ...f, preco_custo: mascaraMoeda(e.target.value) }))}
               />
             </div>
             <div className="space-y-1.5">
@@ -209,7 +209,7 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
               <Input
                 inputMode="decimal"
                 value={form.preco_venda}
-                onChange={(e) => setForm((f) => ({ ...f, preco_venda: e.target.value }))}
+                onChange={(e) => setForm((f) => ({ ...f, preco_venda: mascaraMoeda(e.target.value) }))}
               />
             </div>
           </div>
