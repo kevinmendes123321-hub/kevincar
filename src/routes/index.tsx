@@ -933,7 +933,7 @@ function Dashboard() {
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
         {emAndamento.length === 0 ? (
-          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/20 py-10 text-center dark:bg-background/30">
+          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/10 py-10 text-center dark:bg-background/30">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50">
               <Car className="h-6 w-6 text-muted-foreground/40" />
             </div>
