@@ -651,52 +651,76 @@ function Painel() {
                 {filtrados.map((o) => (
                   <div
                     key={o.id}
-                    className="w-full rounded-xl border border-border bg-card p-4 text-left"
+                    className="w-full rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30"
                   >
                     <button className="w-full text-left" onClick={() => setDetalheId(o.id)}>
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold">{o.nome}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
-                          </p>
+                        <div className="flex items-center gap-2">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50">
+                            <Building2 className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-white leading-tight">{o.nome}</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              {o.responsavel ?? "Sem responsável"}
+                            </p>
+                          </div>
                         </div>
                         <StatusBadge status={o.assinatura?.status ?? null} />
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                        <span>Plano: {rotuloPlano(o.assinatura)}</span>
-                        <span className="text-right">
-                          {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
-                        </span>
-                        <span>Vence: {dataBr(o.assinatura?.data_vencimento)}</span>
-                        <span className="text-right">Desde {dataBr(o.created_at)}</span>
+                      <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px] text-muted-foreground">
+                        <div className="flex flex-col">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Plano</span>
+                          <PlanoBadge assinatura={o.assinatura} />
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Mensalidade</span>
+                          <span className="text-white font-medium">
+                            {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
+                          </span>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Vencimento</span>
+                          <span className="text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Cadastro</span>
+                          <span>{dataBr(o.created_at)}</span>
+                        </div>
                       </div>
                     </button>
-                    <div className="mt-2 flex justify-end gap-1 border-t border-border pt-2">
-                      <IconButton
-                        label="Registrar pagamento"
+                    <div className="mt-3 flex justify-end gap-2 border-t border-emerald-900/20 pt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
                         onClick={() => setPagamentoOrg(o)}
                       >
-                        <Wallet className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
-                        <Pencil className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton
-                        label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
-                        className={o.arquivada_em ? "" : "text-destructive"}
+                        <Wallet className="h-3.5 w-3.5" /> Pago
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        onClick={() => setDetalheId(o.id)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Editar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={cn(
+                          "h-8 gap-1 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white text-[11px]",
+                        )}
                         onClick={() =>
                           o.arquivada_em
                             ? mArquivar.mutate({ organization_id: o.id, arquivar: false })
                             : setArquivarAlvo(o)
                         }
                       >
-                        {o.arquivada_em ? (
-                          <ArchiveRestore className="h-4 w-4" />
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </IconButton>
+                        <ArchiveRestore className="h-3.5 w-3.5" />
+                        {o.arquivada_em ? "Restaurar" : "Arquivar"}
+                      </Button>
                     </div>
                   </div>
                 ))}
