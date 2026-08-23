@@ -850,10 +850,10 @@ function AgendaPage() {
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[95vh] w-[95vw] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-lg sm:text-xl">{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed sm:text-sm">
               Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos
               antes de salvar.
             </DialogDescription>
