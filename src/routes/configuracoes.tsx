@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon } from "lucide-react";
+import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon, TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 
 import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
@@ -316,13 +316,18 @@ function MetaMensalCard() {
   if (!temRecurso("financeiro_avancado")) return null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Meta de faturamento mensal</CardTitle>
+    <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+      <CardHeader className="border-b border-emerald-900/10 pb-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <TrendingUp className="h-5 w-5" />
+          </div>
+          <CardTitle className="text-base font-bold">Meta de faturamento mensal</CardTitle>
+        </div>
       </CardHeader>
-      <CardContent className="grid gap-3 sm:grid-cols-2">
+      <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label>Meta do mês (R$)</Label>
+          <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
             type="number"
             step="0.01"
@@ -330,11 +335,17 @@ function MetaMensalCard() {
             placeholder="Deixe vazio para não usar meta"
             value={valor}
             onChange={(e) => setMeta(e.target.value)}
+            className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
           />
         </div>
         <div className="flex items-end">
-          <Button type="button" onClick={salvarMeta} disabled={salvando}>
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+          <Button 
+            type="button" 
+            onClick={salvarMeta} 
+            disabled={salvando}
+            className="bg-emerald-950/50 border border-emerald-900/50 text-emerald-400 hover:bg-emerald-900/50"
+          >
+            {salvando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Salvar meta
           </Button>
         </div>
