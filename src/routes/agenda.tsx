@@ -644,6 +644,13 @@ function AgendaPage() {
                   <TabsTrigger value="mes" className="h-7 text-xs px-3">Mês</TabsTrigger>
                 </TabsList>
               </Tabs>
+              {visao === "dia" && (
+                <span className="ml-2 hidden text-xs font-semibold text-muted-foreground lg:inline-block">
+                  {rotuloPeriodo}
+                </span>
+              )}
+            </div>
+              </Tabs>
             </div>
           </div>
         </CardContent>
