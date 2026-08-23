@@ -144,7 +144,10 @@ function VeiculosPage() {
       { label: "Cor", valor: v.cor },
       { label: "Placa", valor: v.placa },
       { label: "Identificador", valor: v.identificador },
-      { label: "Quilometragem", valor: v.km != null ? String(v.km) : null },
+      {
+        label: "Quilometragem",
+        valor: v.km != null ? `${Number(v.km).toLocaleString("pt-BR")} km` : null,
+      },
       { label: "Combustível", valor: v.combustivel },
       { label: "Chassi", valor: v.chassi },
       { label: "Renavam", valor: v.renavam },
