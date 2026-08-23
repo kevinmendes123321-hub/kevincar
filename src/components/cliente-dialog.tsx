@@ -81,7 +81,11 @@ export function ClienteDialog({
       return;
     }
 
-    const telefoneDigitos = somenteDigitos(form.telefone);
+    const telefoneDigitos = normalizarTelefoneEntrada(form.telefone);
+    if (telefoneDigitos && !telefoneValido(telefoneDigitos)) {
+      toast.error(TELEFONE_INVALIDO);
+      return;
+    }
 
     // Alerta de duplicidade apenas por telefone — nomes iguais nunca bloqueiam.
     if (!ignorarDuplicado && telefoneDigitos.length >= 8) {
