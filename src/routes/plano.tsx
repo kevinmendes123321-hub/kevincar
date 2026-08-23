@@ -310,7 +310,7 @@ function PlanoPage() {
               }`}
             >
               {p.destaque && (
-                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground uppercase tracking-wider rounded-bl-lg">
                   MAIS ESCOLHIDO
                 </div>
               )}
