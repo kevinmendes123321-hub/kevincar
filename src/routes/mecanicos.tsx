@@ -51,8 +51,7 @@ export const Route = createFileRoute("/mecanicos")({
   ),
 });
 
-const brl = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 function EquipePage() {
   const { contexto, pode } = useAcesso();

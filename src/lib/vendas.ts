@@ -15,7 +15,7 @@ export const CTA_PRIMARIO = `Testar grátis por ${TESTE_DIAS} dias`;
 export const CTA_SECUNDARIO = "Ver planos";
 
 export const brlMes = (v: number) =>
-  `${v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}/mês`;
+  `${brl(v)}/mês`;
 
 export type Beneficio = { titulo: string; texto: string; icone: string };
 

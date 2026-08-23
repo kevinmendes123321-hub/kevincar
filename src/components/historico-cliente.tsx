@@ -15,8 +15,7 @@ import { completarOS, origemOS } from "@/lib/os-consulta";
 export const numeroOS = (n: number | null | undefined) =>
   n == null ? "—" : `OS #${String(n).padStart(4, "0")}`;
 
-const brlBase = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl as brlBase } from "@/lib/utils";
 
 const dataBR = (iso: string) => {
   const [a, m, d] = iso.split("-");

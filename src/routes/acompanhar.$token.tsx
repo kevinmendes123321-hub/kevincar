@@ -31,7 +31,7 @@ export const Route = createFileRoute("/acompanhar/$token")({
   component: AcompanharOS,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 const dataHora = (iso: string) =>
   new Date(iso).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });

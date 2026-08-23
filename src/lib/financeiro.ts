@@ -135,5 +135,4 @@ export function rankingServicos(
   return [...mapa.values()];
 }
 
-export const brl = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+export { brl } from "@/lib/utils";

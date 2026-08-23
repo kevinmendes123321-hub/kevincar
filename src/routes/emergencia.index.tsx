@@ -53,7 +53,7 @@ const opcoes = [
   { valor: "nao_sei", label: "Não sei" },
 ] as const;
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 function EmergenciaPage() {
   const navigate = useNavigate();

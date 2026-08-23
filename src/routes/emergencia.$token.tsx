@@ -30,7 +30,7 @@ export const Route = createFileRoute("/emergencia/$token")({
   component: AcompanharChamado,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 export const statusLabel: Record<string, string> = {
   aguardando_whatsapp: "Aguardando contato pelo WhatsApp",

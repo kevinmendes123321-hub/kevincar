@@ -102,7 +102,7 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 const ORDEM_PREF = "dashboard-kpi-order";
 
