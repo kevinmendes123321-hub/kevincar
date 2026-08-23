@@ -181,18 +181,24 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
   );
 }
 
+const LARGURA_HERO = "mx-auto w-[calc(100%-2rem)] max-w-[1440px] lg:w-[calc(100%-4rem)]";
+
 function Secao({
   id,
   className,
+  containerClassName,
   children,
 }: {
   id?: string;
   className?: string;
+  containerClassName?: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className={className}>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">{children}</div>
+      <div className={cn("mx-auto max-w-6xl px-4 py-14 sm:py-20", containerClassName)}>
+        {children}
+      </div>
     </section>
   );
 }
