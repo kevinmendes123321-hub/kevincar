@@ -85,7 +85,7 @@ export function Demonstracao() {
                   <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
                     {kpi.rotulo}
                   </p>
-                  <p className="mt-1.5 truncate text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
+                  <p className="mt-1.5 whitespace-nowrap text-[1.05rem] font-extrabold tracking-tight text-foreground xl:text-xl">
                     {brl(kpi.valor)}
                   </p>
                   <div className="mt-3 flex items-end justify-between gap-2">

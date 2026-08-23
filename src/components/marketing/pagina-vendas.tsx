@@ -242,7 +242,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
             </span>
             <h1
               className="mt-5 font-extrabold tracking-tight"
-              style={{ fontSize: "clamp(2.5rem, 4.5vw, 4.75rem)", lineHeight: 1.02 }}
+              style={{ fontSize: "clamp(2.5rem, 3.9vw, 4.25rem)", lineHeight: 1.02 }}
             >
               Gestão simples.
               <br />
