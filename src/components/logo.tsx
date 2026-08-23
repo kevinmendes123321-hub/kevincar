@@ -28,7 +28,7 @@ export function Logo({
   
   // Se for variante completa, separamos o símbolo do texto
   if (variante === "completa" || variante === "completa-escura") {
-    const corTexto = (escuro || variante === "completa-escura") ? "text-white" : "text-[#0f172a]";
+    const corTexto = (escuro || variante === "completa-escura") ? "text-white" : "text-white"; // Forçado branco como solicitado
     
     return (
       <div className={cn("flex items-center gap-2", className)}>
