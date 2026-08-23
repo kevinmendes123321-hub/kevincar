@@ -1027,32 +1027,46 @@ function ServicosPage() {
       </div>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {editandoId ? "Editar lançamento" : "Novo lançamento"} —{" "}
-              {etapa === 1 ? `1. ${cfg.rotulo}` : "2. Serviço"}
-            </DialogTitle>
-            <DialogDescription>
-              {etapa === 1
-                ? cfg.usaPlaca
-                  ? "A placa é opcional: informe digitando ou por foto, ou identifique pelo nome do item."
-                  : "Identifique o item atendido pelo nome, marca ou modelo."
-                : "Registre o serviço realizado, o scanner e o valor."}
+        <DialogContent className="max-h-[90vh] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+          <DialogHeader className="p-6 pb-2">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Car className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                  {editandoId ? "Editar lançamento" : "Novo lançamento"}
+                </DialogTitle>
+                <p className="text-xs font-medium text-primary uppercase tracking-wider">
+                  Etapa {etapa} de 2 — {etapa === 1 ? cfg.rotulo : "Serviço"}
+                </p>
+              </div>
+            </div>
+            <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+              <AlertCircle className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                {etapa === 1
+                  ? cfg.usaPlaca
+                    ? "Informe os dados do veículo. A placa é opcional: digite ou leia por foto."
+                    : "Identifique o item atendido pelo nome, marca ou modelo."
+                  : "Registre o serviço realizado, o scanner e o valor."}
+              </span>
             </DialogDescription>
           </DialogHeader>
 
-          <input
-            ref={inputFoto}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void aoEscolherFoto(file);
-            }}
-          />
+          <div className="flex-1 overflow-y-auto px-6 py-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+            {/* Input de arquivo invisível mantido para a funcionalidade de foto */}
+            <input
+              ref={inputFoto}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void aoEscolherFoto(file);
+              }}
+            />
 
           {etapa === 1 ? (
             <div className="space-y-4">
