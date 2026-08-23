@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -11,6 +12,7 @@ import {
   CheckCircle2,
   ClipboardList,
   Cpu,
+  Crown,
   DollarSign,
   LayoutGrid,
   Link2,
@@ -344,49 +346,84 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         <p className="mt-2 max-w-2xl text-muted-foreground">
           Comece com {TESTE_DIAS} dias grátis no Premium e escolha depois o plano ideal.
         </p>
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
-          {PLANOS_VENDA.map((p) => (
-            <Card
-              key={p.id}
-              className={
-                p.destaque
-                  ? "relative border-2 border-primary shadow-lg lg:-mt-3"
-                  : "relative border-border"
-              }
-            >
-              {p.selo && (
-                <Badge className="absolute -top-3 left-5">{p.selo}</Badge>
-              )}
-              <CardContent className="flex h-full flex-col p-6">
-                <h3 className="text-lg font-bold">{p.nome}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{p.resumo}</p>
-                <p className="mt-4 text-3xl font-extrabold">
-                  {brlMes(p.preco).replace("/mês", "")}
-                  <span className="text-base font-medium text-muted-foreground">/mês</span>
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Até {p.usuarios} usuários com login · ordens de serviço ilimitadas
-                </p>
-                <ul className="mt-5 flex-1 space-y-2 text-sm">
-                  {p.itens.map((i) => (
-                    <li key={i} className="flex items-start gap-2">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden />
-                      <span>{i}</span>
-                    </li>
-                  ))}
-                </ul>
-                <Button
-                  asChild
-                  className="mt-6 w-full"
-                  variant={p.destaque ? "default" : "outline"}
-                >
-                  <Link to="/criar-conta">{CTA_PRIMARIO}</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
+        <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-3">
+          {PLANOS_VENDA.map((p) => {
+            const Icon = p.id === "basico" ? BarChart3 : p.id === "profissional" ? Briefcase : Crown;
+
+            return (
+              <Card
+                key={p.id}
+                className={cn(
+                  "relative flex h-full flex-col overflow-hidden border-border/50 bg-card/40 transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5",
+                  p.destaque ? "ring-2 ring-primary shadow-lg shadow-primary/10" : ""
+                )}
+              >
+                {p.destaque && (
+                  <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                    MAIS ESCOLHIDO
+                  </div>
+                )}
+
+                <CardContent className="flex h-full flex-1 flex-col p-6">
+                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-success/10 shadow-inner">
+                    <Icon className="h-6 w-6 text-success" />
+                  </div>
+
+                  <h3 className="text-xl font-bold">{p.nome}</h3>
+                  <p className="mt-1 text-xs text-muted-foreground">{p.resumo}</p>
+
+                  <div className="mt-6 flex items-baseline gap-1">
+                    <span className="text-sm font-medium text-muted-foreground">R$</span>
+                    <span className="text-4xl font-black text-foreground">
+                      {p.preco.toFixed(2).replace(".", ",")}
+                    </span>
+                    <span className="text-sm font-medium text-muted-foreground">/mês</span>
+                  </div>
+
+                  <div className="mt-2 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
+                    Até {p.usuarios} usuários com login · OS ILIMITADAS
+                  </div>
+
+                  <ul className="mt-8 flex-1 space-y-3">
+                    {p.itens.map((i) => {
+                      const isLegacy = i.startsWith("Tudo do ");
+                      return (
+                        <li key={i} className="flex items-start gap-3 text-sm">
+                          <div className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success/20">
+                            <Check className="h-2.5 w-2.5 text-success" aria-hidden />
+                          </div>
+                          <span
+                            className={cn(
+                              "leading-tight",
+                              isLegacy ? "font-bold text-success" : "text-muted-foreground"
+                            )}
+                          >
+                            {isLegacy ? `${i} +` : i}
+                          </span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+
+                  <Button
+                    asChild
+                    className={cn(
+                      "mt-8 h-11 w-full rounded-xl font-bold shadow-lg transition-all",
+                      p.destaque
+                        ? "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
+                        : "border-border/50 bg-background/50 hover:bg-background shadow-black/10"
+                    )}
+                    variant={p.destaque ? "default" : "outline"}
+                  >
+                    <Link to="/criar-conta">{CTA_PRIMARIO}</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
-        <p className="mt-4 text-xs text-muted-foreground">
+        <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
+          <Icone nome="Zap" className="h-3.5 w-3.5 text-success" />
           Funcionários sem acesso ao sistema podem ser cadastrados sem ocupar vaga de usuário.
         </p>
       </Secao>
