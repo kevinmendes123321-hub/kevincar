@@ -435,10 +435,14 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
             );
           })}
         </div>
-        <p className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
-          <Icone nome="Zap" className="h-3.5 w-3.5 text-success" />
-          Funcionários sem acesso ao sistema podem ser cadastrados sem ocupar vaga de usuário.
-        </p>
+        <div className="mt-10 flex items-center justify-center gap-3 rounded-2xl border border-primary/5 bg-[#06150D] p-5">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10">
+            <Zap className="h-5 w-5 text-primary" />
+          </div>
+          <p className="text-sm font-semibold text-[#9CA9A1]">
+            Funcionários sem acesso ao sistema podem ser cadastrados sem ocupar vaga de usuário.
+          </p>
+        </div>
       </Secao>
 
       {/* TESTE GRÁTIS */}
