@@ -315,11 +315,11 @@ function Painel() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-primary/10 text-primary shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-500 dark:shadow-lg dark:shadow-emerald-950/20">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-white">Controle de Assinantes</h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Controle de Assinantes</h1>
             <p className="text-sm text-muted-foreground">Oficinas que utilizam o sistema, planos e vencimentos.</p>
           </div>
         </div>
@@ -333,7 +333,7 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium">Assinantes</CardTitle>
               <Building2 className="h-4 w-4 text-emerald-500" />
@@ -343,27 +343,27 @@ function Painel() {
               <p className="text-[10px] text-muted-foreground mt-1">Total de estabelecimentos</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
-              <CardTitle className="text-xs font-medium text-emerald-500">Ativos</CardTitle>
-              <CheckCircle className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-xs font-medium text-primary dark:text-emerald-500">Ativos</CardTitle>
+              <CheckCircle className="h-4 w-4 text-primary dark:text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="text-2xl font-bold text-emerald-500">{resumo?.ativas ?? 0}</p>
+              <p className="text-2xl font-bold text-primary dark:text-emerald-500">{resumo?.ativas ?? 0}</p>
               <p className="text-[10px] text-muted-foreground mt-1">Assinaturas vigentes</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
-              <CardTitle className="text-xs font-medium text-emerald-500">Teste</CardTitle>
-              <FlaskConical className="h-4 w-4 text-emerald-500" />
+              <CardTitle className="text-xs font-medium text-primary dark:text-emerald-500">Teste</CardTitle>
+              <FlaskConical className="h-4 w-4 text-primary dark:text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="text-2xl font-bold text-emerald-500">{resumo?.teste ?? 0}</p>
+              <p className="text-2xl font-bold text-primary dark:text-emerald-500">{resumo?.teste ?? 0}</p>
               <p className="text-[10px] text-muted-foreground mt-1">Período experimental</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-destructive">Vencidos</CardTitle>
               <ShieldAlert className="h-4 w-4 text-destructive" />
@@ -373,7 +373,7 @@ function Painel() {
               <p className="text-[10px] text-muted-foreground mt-1">Pagamento pendente</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-amber-500">Suspensos</CardTitle>
               <PauseCircle className="h-4 w-4 text-amber-500" />
@@ -389,14 +389,14 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium">Receita deste mês</CardTitle>
-              <Wallet className="h-4 w-4 text-emerald-500" />
+              <Wallet className="h-4 w-4 text-primary dark:text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <div className="flex flex-col gap-1">
-                <p className="text-2xl font-bold text-emerald-500">
+                <p className="text-2xl font-bold text-primary dark:text-emerald-500">
                   {moeda(Number(resumo?.receita_mes ?? 0))}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -407,14 +407,14 @@ function Painel() {
               </div>
             </CardContent>
           </Card>
-          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+          <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium">Previsão próximo mês</CardTitle>
-              <TrendingUp className="h-4 w-4 text-emerald-500" />
+              <TrendingUp className="h-4 w-4 text-primary dark:text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <div className="flex flex-col gap-1">
-                <p className="text-2xl font-bold text-emerald-500">
+                <p className="text-2xl font-bold text-primary dark:text-emerald-500">
                   {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
                 </p>
                 <p className="text-xs text-muted-foreground">
@@ -436,9 +436,9 @@ function Painel() {
           {(resumo?.por_plano ?? []).map((p: any) => {
             const plano = p.plano as Plano;
             const Icon = plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
-            const cor = plano === "premium" ? "text-amber-500" : "text-emerald-500";
+            const cor = plano === "premium" ? "text-amber-500" : "text-primary dark:text-emerald-500";
             return (
-              <Card key={p.plano} className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
+              <Card key={p.plano} className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
                   <CardTitle className="text-xs font-medium">{planoLabel[plano]}</CardTitle>
                   <Icon className={cn("h-4 w-4", cor)} />
