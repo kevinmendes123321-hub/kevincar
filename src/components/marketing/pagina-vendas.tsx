@@ -332,18 +332,21 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
 
       {/* SEGMENTOS */}
       <Secao>
-        <h2 className="text-3xl font-bold tracking-tight">Feito para quem trabalha com serviços</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl text-[#F8FAF9]">Feito para quem trabalha com serviços</h2>
+        <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Os nomes das telas se adaptam ao seu segmento — de veículos a itens e equipamentos.
         </p>
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {SEGMENTOS_VITRINE.map((s) => (
             <div
               key={s.nome}
-              className="flex items-center gap-3 rounded-xl border border-border bg-card px-4 py-4"
+              className="group flex items-center justify-between gap-4 rounded-2xl border border-primary/5 bg-[#06150D] px-6 py-5 transition-all hover:border-primary/20 hover:bg-[#06150D]/80"
             >
-              <Icone nome={s.icone} className="h-5 w-5 text-primary" />
-              <span className="text-sm font-medium">{s.nome}</span>
+              <div className="flex items-center gap-4">
+                <Icone nome={s.icone} />
+                <span className="text-base font-black tracking-tight text-[#F8FAF9]">{s.nome}</span>
+              </div>
+              <ArrowRight className="h-4 w-4 text-[#9CA9A1] opacity-0 transition-all group-hover:opacity-100 group-hover:translate-x-1" />
             </div>
           ))}
         </div>
