@@ -803,7 +803,7 @@ function Dashboard() {
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
                       <p className={cn(
-                        "truncate font-bold tracking-tight text-foreground",
+                        "truncate font-bold tracking-tight text-foreground drop-shadow-sm",
                         isLarge ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
                       )}>
                         {kpi.valor}
