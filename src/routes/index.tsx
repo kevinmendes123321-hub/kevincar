@@ -366,6 +366,8 @@ function Dashboard() {
           sub: "Clientes",
           icon: Car,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 2 + Math.random() * 8 })),
+
           mini: true,
           variacao: 12,
         },
