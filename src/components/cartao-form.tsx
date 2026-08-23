@@ -2,6 +2,7 @@ import { useState, useImperativeHandle, forwardRef } from "react";
 import { CreditCard, User, Calendar, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { cn } from "@/lib/utils";
 
 export type CartaoData = {
   holderName: string;
@@ -64,16 +65,20 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
       submit: () => handleFormSubmit(),
     }));
 
+    const inputClasses = "h-[50px] rounded-[12px] border-gray-100 bg-white pl-11 text-foreground placeholder:text-gray-400 focus-visible:ring-primary/20 focus-visible:border-primary transition-all dark:bg-black/20 dark:border-gray-800";
+
     return (
       <form onSubmit={handleFormSubmit} className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
         <div className="space-y-2">
-          <Label htmlFor="holderName">Nome impresso no cartão</Label>
-          <div className="relative">
-            <User className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Label htmlFor="holderName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
+            Nome impresso no cartão
+          </Label>
+          <div className="relative group">
+            <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
             <Input
               id="holderName"
               placeholder="Ex: JOAO A SILVA"
-              className="pl-10"
+              className={cn(inputClasses, "w-full")}
               value={holderName}
               onChange={(e) => setHolderName(e.target.value.toUpperCase())}
               disabled={disabled}
@@ -83,13 +88,15 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="number">Número do cartão</Label>
-          <div className="relative">
-            <CreditCard className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Label htmlFor="number" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
+            Número do cartão
+          </Label>
+          <div className="relative group">
+            <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
             <Input
               id="number"
               placeholder="0000 0000 0000 0000"
-              className="pl-10"
+              className={cn(inputClasses, "w-full")}
               value={number}
               onChange={(e) => setNumber(formatCardNumber(e.target.value))}
               disabled={disabled}
@@ -101,13 +108,15 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
 
         <div className="grid grid-cols-2 gap-4">
           <div className="space-y-2">
-            <Label htmlFor="expiry">Validade (MM/AA)</Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Label htmlFor="expiry" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
+              Validade (MM/AA)
+            </Label>
+            <div className="relative group">
+              <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
               <Input
                 id="expiry"
                 placeholder="MM/AA"
-                className="pl-10"
+                className={inputClasses}
                 value={expiry}
                 onChange={(e) => setExpiry(formatExpiry(e.target.value))}
                 disabled={disabled}
@@ -118,13 +127,15 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="ccv">CVV</Label>
-            <div className="relative">
-              <Lock className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+            <Label htmlFor="ccv" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
+              CVV
+            </Label>
+            <div className="relative group">
+              <Lock className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
               <Input
                 id="ccv"
                 placeholder="123"
-                className="pl-10"
+                className={inputClasses}
                 value={ccv}
                 onChange={(e) => setCcv(e.target.value.replace(/\D/g, ""))}
                 disabled={disabled}
