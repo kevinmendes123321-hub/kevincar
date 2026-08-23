@@ -1568,18 +1568,21 @@ function ServicosPage() {
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="observacoes">📝 Observações (opcional)</Label>
-                <Input
-                  id="observacoes"
-                  placeholder="Detalhes do atendimento"
-                  value={form.observacoes}
-                  onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-                />
+              <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
+                <div className="space-y-2">
+                  <Label htmlFor="observacoes" className="text-xs font-semibold text-muted-foreground">📝 Observações (opcional)</Label>
+                  <Textarea
+                    id="observacoes"
+                    placeholder="Detalhes do atendimento, laudo técnico ou avisos importantes..."
+                    className="min-h-[100px] resize-none border-border bg-card"
+                    value={form.observacoes}
+                    onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                  />
+                </div>
               </div>
 
               <div className="space-y-2">
-                <Label>📌 Situação da OS</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">📌 Situação da OS</Label>
                 <Select
                   value={form.status}
                   onValueChange={(v) => setForm({ ...form, status: v })}
@@ -1598,7 +1601,7 @@ function ServicosPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Forma de pagamento</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Forma de pagamento</Label>
                 <Select
                   value={form.formaPagamento || "nao_informado"}
                   onValueChange={(v) =>
@@ -1621,7 +1624,7 @@ function ServicosPage() {
 
               {temEquipe && (
               <div className="space-y-1.5">
-                <Label>Responsável</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
                 <Select
                   value={form.responsavelId || "sem_responsavel"}
                   onValueChange={(v) =>
