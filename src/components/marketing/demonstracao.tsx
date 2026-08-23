@@ -82,7 +82,7 @@ export function Demonstracao() {
             <div className="grid gap-3 sm:grid-cols-3">
               {KPIS.map((kpi) => (
                 <CartaoInterno key={kpi.rotulo} className="min-w-0 p-4">
-                  <p className="truncate text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  <p className="truncate text-[9px] font-bold uppercase tracking-[0.08em] text-muted-foreground">
                     {kpi.rotulo}
                   </p>
                   <p className="mt-1.5 whitespace-nowrap text-[1.05rem] font-extrabold tracking-tight text-foreground xl:text-xl">
