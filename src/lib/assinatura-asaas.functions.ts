@@ -379,3 +379,87 @@ export const salvarDadosCobranca = createServerFn({ method: "POST" })
     }
     return { ok: true as const, mensagem: "", erros: {} as ErrosCobranca };
   });
+
+function parseCheckoutCartao(entrada: unknown): {
+  plano: Plano;
+  cartao: {
+    holderName: string;
+    number: string;
+    expiryMonth: string;
+    expiryYear: string;
+    ccv: string;
+  };
+} {
+  const e = entrada as { plano?: unknown; cartao?: Record<string, unknown> } | null;
+  const plano = e?.plano;
+  if (typeof plano !== "string" || !(PLANOS_VALIDOS as string[]).includes(plano)) {
+    throw new Error("Plano inválido.");
+  }
+  const c = e?.cartao;
+  if (!c || typeof c !== "object") throw new Error("Dados do cartão ausentes.");
+
+  const texto = (v: unknown) => String(v ?? "").trim();
+
+  return {
+    plano: plano as Plano,
+    cartao: {
+      holderName: texto(c["holderName"]),
+      number: digitos(c["number"]),
+      expiryMonth: digitos(c["expiryMonth"]),
+      expiryYear: digitos(c["expiryYear"]),
+      ccv: digitos(c["ccv"]),
+    },
+  };
+}
+
+/**
+ * Checkout transparente via cartão: processa a assinatura e devolve o status.
+ */
+export const confirmarPagamentoCartao = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator(parseCheckoutCartao)
+  .handler(async ({ data, context }) => {
+    const ctx = context as unknown as Ctx;
+    const { org, assinatura, supabaseAdmin } = await organizacaoDoDono(ctx);
+
+    const {
+      exigirAsaasConfigurado,
+      garantirClienteAsaas,
+      processarPagamentoCartao,
+    } = await import("@/lib/assinatura-asaas.server");
+
+    exigirAsaasConfigurado();
+
+    const clienteId = await garantirClienteAsaas(
+      org,
+      assinatura?.provedor_cliente_id ?? null,
+    );
+
+    const res = await processarPagamentoCartao({
+      org,
+      plano: data.plano,
+      clienteAsaas: clienteId,
+      cartao: data.cartao,
+      origem: origemDaRequisicao(),
+    });
+
+    // Vincula a assinatura imediatamente.
+    if (assinatura) {
+      await supabaseAdmin
+        .from("subscriptions")
+        .update({
+          provedor: "asaas",
+          provedor_cliente_id: clienteId,
+          provedor_assinatura_id: res.assinaturaId,
+          metodo_pagamento: "CREDIT_CARD",
+        })
+        .eq("id", assinatura.id);
+    }
+
+    return {
+      assinaturaId: res.assinaturaId,
+      status: res.status,
+      aprovado: ["ACTIVE", "RECEIVED", "CONFIRMED"].includes(res.status),
+    };
+  });
+

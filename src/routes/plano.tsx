@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles, X, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
@@ -9,10 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CartaoForm, type CartaoData } from "@/components/cartao-form";
+import { PixCheckout } from "@/components/pix-checkout";
 
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl, cn } from "@/lib/utils";
+import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/plano")({
   head: () => ({
@@ -56,6 +62,15 @@ function PlanoPage() {
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
+  const [checkoutAtivo, setCheckoutAtivo] = useState(false);
+  const [pixData, setPixData] = useState<any>(null);
+  const [cartaoAprovado, setCartaoAprovado] = useState<boolean | null>(null);
+  const [processandoPagamento, setProcessandoPagamento] = useState(false);
+  const cartaoFormRef = useRef<{ submit: () => void }>(null);
+
+  const fetchPix = useServerFn(prepararPagamentoPix);
+  const fetchCartao = useServerFn(confirmarPagamentoCartao);
+
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
   const ehDono = papel === "owner" || isSuperAdmin;
@@ -73,11 +88,50 @@ function PlanoPage() {
       document.getElementById("cob-responsavel")?.scrollIntoView({ behavior: "smooth", block: "center" });
       return;
     }
+    
     setCarregando(plano);
+    
+    if (forma === "pix") {
+      setCheckoutAtivo(true);
+      setPixData(null);
+      try {
+        const res = await fetchPix({ data: { plano, forma: "pix" } });
+        setPixData(res);
+      } catch (err: any) {
+        toast.error(err.message || "Erro ao gerar PIX");
+        setCheckoutAtivo(false);
+      } finally {
+        setCarregando(null);
+      }
+      return;
+    }
+
+    // Para cartão, abre o modal para preencher os dados
+    setCheckoutAtivo(true);
+    setCartaoAprovado(null);
+    setCarregando(null);
+  }
+
+  async function handleCartaoSubmit(data: CartaoData, plano: Plano) {
+    setProcessandoPagamento(true);
     try {
-      await navigate({ to: "/plano/checkout", search: { plano, forma } });
+      const res = await fetchCartao({ data: { plano, cartao: data } });
+      if (res.aprovado) {
+        setCartaoAprovado(true);
+        toast.success("Assinatura realizada com sucesso!");
+        setTimeout(() => {
+          setCheckoutAtivo(false);
+          recarregar();
+        }, 3000);
+      } else {
+        setCartaoAprovado(false);
+        toast.error("O pagamento foi recusado pela operadora.");
+      }
+    } catch (err: any) {
+      toast.error(err.message || "Erro ao processar cartão");
+      setCartaoAprovado(false);
     } finally {
-      setCarregando(null);
+      setProcessandoPagamento(false);
     }
   }
 
@@ -409,6 +463,99 @@ function PlanoPage() {
           </span>
         </p>
       </div>
+
+      <Dialog open={checkoutAtivo} onOpenChange={setCheckoutAtivo}>
+        <DialogContent className="max-w-md p-0 overflow-hidden">
+          <DialogHeader className="p-6 pb-0">
+            <DialogTitle className="flex items-center gap-2">
+              {forma === "pix" ? (
+                <>
+                  <QrCode className="h-5 w-5 text-primary" />
+                  Checkout Pix
+                </>
+              ) : (
+                <>
+                  <CreditCard className="h-5 w-5 text-primary" />
+                  Checkout Cartão
+                </>
+              )}
+            </DialogTitle>
+          </DialogHeader>
+
+          <div className="p-6">
+            {forma === "pix" ? (
+              pixData ? (
+                <PixCheckout
+                  qrImagem={pixData.qrImagem}
+                  qrPayload={pixData.qrPayload}
+                  valor={pixData.valor}
+                  vencimento={pixData.vencimento}
+                />
+              ) : (
+                <div className="space-y-4 py-4">
+                  <Skeleton className="h-48 w-48 mx-auto rounded-2xl" />
+                  <div className="space-y-2">
+                    <Skeleton className="h-4 w-3/4 mx-auto" />
+                    <Skeleton className="h-10 w-full rounded-xl" />
+                  </div>
+                </div>
+              )
+            ) : (
+              <div className="space-y-6">
+                {cartaoAprovado === null ? (
+                  <>
+                    <CartaoForm
+                      ref={cartaoFormRef}
+                      onSubmit={(data) => handleCartaoSubmit(data, carregando || "basico")}
+                      disabled={processandoPagamento}
+                    />
+                    <Button
+                      className="w-full h-11 rounded-xl font-bold"
+                      disabled={processandoPagamento}
+                      onClick={() => cartaoFormRef.current?.submit()}
+                    >
+                      {processandoPagamento ? (
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="mr-2 h-4 w-4" />
+                      )}
+                      {processandoPagamento ? "Processando..." : "Confirmar Pagamento"}
+                    </Button>
+                  </>
+                ) : cartaoAprovado ? (
+                  <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                    <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
+                      <CheckCircle2 className="h-10 w-10 text-success" />
+                    </div>
+                    <div className="text-center">
+                      <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
+                      <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                    <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
+                      <X className="h-10 w-10 text-destructive" />
+                    </div>
+                    <div className="text-center">
+                      <h3 className="text-lg font-bold">Pagamento Recusado</h3>
+                      <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
+                    </div>
+                    <Button 
+                      variant="outline" 
+                      className="mt-2"
+                      onClick={() => setCartaoAprovado(null)}
+                    >
+                      Tentar Novamente
+                    </Button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
+
