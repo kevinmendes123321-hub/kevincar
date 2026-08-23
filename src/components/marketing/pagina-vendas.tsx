@@ -10,19 +10,23 @@ import {
   Car,
   Check,
   CheckCircle2,
+  ChevronRight,
   ClipboardList,
   Cpu,
   Crown,
   CreditCard,
   DollarSign,
   Gift,
+  HelpCircle,
   RefreshCw,
   LayoutGrid,
   Link2,
   ListChecks,
+  LogIn,
   MessageCircle,
   Menu,
   Package,
+  Play,
   Printer,
   ScanLine,
   ShieldCheck,
@@ -91,10 +95,10 @@ const Icone = ({ nome, className }: { nome: string; className?: string }) => {
 };
 
 const LINKS_NAV = [
-  { href: "#recursos", texto: "Recursos" },
-  { href: "#planos", texto: "Planos" },
-  { href: "#como-funciona", texto: "Como funciona" },
-  { href: "#duvidas", texto: "Dúvidas" },
+  { href: "#recursos", texto: "Recursos", icone: LayoutGrid },
+  { href: "#planos", texto: "Planos", icone: Crown },
+  { href: "#como-funciona", texto: "Como funciona", icone: Play },
+  { href: "#duvidas", texto: "Dúvidas", icone: HelpCircle },
 ];
 
 function BotaoTeste({ className }: { className?: string }) {
@@ -112,17 +116,32 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
   const [aberto, setAberto] = useState(false);
 
   const entrar = aoEntrar ? (
-    <Button variant="ghost" onClick={aoEntrar}>
+    <Button
+      variant="ghost"
+      onClick={() => {
+        setAberto(false);
+        aoEntrar();
+      }}
+      className="flex w-full items-center justify-start gap-3 px-3 py-6 text-base font-medium transition-colors hover:bg-white/5 md:w-auto md:py-2 md:text-sm"
+    >
+      <LogIn className="h-5 w-5 text-primary md:hidden" />
       Entrar
     </Button>
   ) : (
-    <Button variant="ghost" asChild>
-      <a href="/">Entrar</a>
+    <Button
+      variant="ghost"
+      asChild
+      className="flex w-full items-center justify-start gap-3 px-3 py-6 text-base font-medium transition-colors hover:bg-white/5 md:w-auto md:py-2 md:text-sm"
+    >
+      <a href="/" onClick={() => setAberto(false)}>
+        <LogIn className="h-5 w-5 text-primary md:hidden" />
+        Entrar
+      </a>
     </Button>
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-white/5 bg-[#020806]/95 backdrop-blur-xl">
       <div className={cn("flex h-16 items-center gap-3", LARGURA_HERO)}>
         <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
           <Logo variante="completa-escura" className="h-9 w-auto" />
@@ -133,7 +152,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
             <a
               key={l.href}
               href={l.href}
-              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+              className="rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-white/5 hover:text-foreground"
             >
               {l.texto}
             </a>
@@ -142,7 +161,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {entrar}
-          <Button asChild>
+          <Button asChild className="rounded-xl font-bold shadow-lg shadow-primary/20">
             <Link to="/criar-conta">Testar grátis</Link>
           </Button>
         </div>
@@ -152,30 +171,64 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
           onClick={() => setAberto((v) => !v)}
           aria-expanded={aberto}
           aria-label={aberto ? "Fechar menu" : "Abrir menu"}
-          className="ml-auto inline-flex h-11 w-11 items-center justify-center rounded-md border border-border text-foreground md:hidden"
+          className={cn(
+            "ml-auto flex h-11 w-11 items-center justify-center rounded-xl border border-primary/20 bg-[#06130D] text-white transition-all md:hidden",
+            aberto && "ring-2 ring-primary/30"
+          )}
         >
-          {aberto ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+          {aberto ? (
+            <X className="h-6 w-6" aria-hidden />
+          ) : (
+            <Menu className="h-6 w-6" aria-hidden />
+          )}
         </button>
       </div>
 
       {aberto && (
-        <div className="border-t border-border bg-background md:hidden">
-          <nav aria-label="Navegação" className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-3">
-            {LINKS_NAV.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                onClick={() => setAberto(false)}
-                className="rounded-md px-3 py-3 text-sm font-medium text-foreground hover:bg-muted"
-              >
-                {l.texto}
-              </a>
-            ))}
-            <div className="mt-2 flex flex-col gap-2">
+        <div className="absolute inset-x-4 top-[calc(100%+0.5rem)] z-50 overflow-hidden rounded-[2rem] border border-primary/10 bg-[#020806] shadow-[0_20px_50px_rgba(34,197,94,0.15)] backdrop-blur-2xl md:hidden">
+          <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent pointer-events-none" />
+          
+          <nav aria-label="Navegação mobile" className="relative flex flex-col p-5">
+            <div className="flex flex-col gap-1">
+              {LINKS_NAV.map((l) => (
+                <a
+                  key={l.href}
+                  href={l.href}
+                  onClick={() => setAberto(false)}
+                  className="group flex items-center gap-3 rounded-2xl px-3 py-4 text-base font-semibold text-foreground transition-all active:bg-white/5"
+                >
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#0A1C13] text-primary transition-transform group-active:scale-95">
+                    <l.icone className="h-5 w-5" />
+                  </div>
+                  <span className="flex-1">{l.texto}</span>
+                  <ChevronRight className="h-5 w-5 text-muted-foreground/30" />
+                </a>
+              ))}
+            </div>
+
+            <div className="my-4 h-px w-full bg-gradient-to-r from-transparent via-white/5 to-transparent" />
+
+            <div className="flex flex-col gap-4">
               {entrar}
-              <Button asChild>
-                <Link to="/criar-conta">Testar grátis</Link>
-              </Button>
+              
+              <div className="flex flex-col gap-3">
+                <Button 
+                  asChild 
+                  size="lg" 
+                  className="h-14 w-full rounded-2xl bg-primary text-base font-black text-black shadow-lg shadow-primary/20 active:scale-[0.98]"
+                >
+                  <Link to="/criar-conta" onClick={() => setAberto(false)}>
+                    <Gift className="mr-2 h-5 w-5" />
+                    Testar grátis por {TESTE_DIAS} dias
+                    <ArrowRight className="ml-auto h-5 w-5" />
+                  </Link>
+                </Button>
+                
+                <div className="flex items-center justify-center gap-2 text-xs font-bold text-muted-foreground/60">
+                  <ShieldCheck className="h-4 w-4 text-primary" />
+                  {TESTE_DIAS} dias grátis · sem cartão de crédito
+                </div>
+              </div>
             </div>
           </nav>
         </div>
