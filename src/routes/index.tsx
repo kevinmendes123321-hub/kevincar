@@ -892,7 +892,7 @@ function Dashboard() {
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80">
+              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background p-4 transition-colors hover:bg-muted/30 dark:bg-background/40 dark:hover:bg-background/80">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
