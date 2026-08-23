@@ -75,34 +75,34 @@
   --radius: 0.875rem;
   /* Paleta oficial Gestor Pro — claro "Verde Confiança" */
   --background: oklch(0.982 0.011 160); /* branco-menta */
-  --foreground: oklch(0.24 0.045 160); /* verde-escuro quase preto */
+  --foreground: oklch(0.18 0.03 160); /* Escurecido para melhor contraste */
   --card: oklch(1 0 0); /* #FFFFFF */
-  --card-foreground: oklch(0.24 0.045 160);
+  --card-foreground: oklch(0.18 0.03 160);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.24 0.045 160);
+  --popover-foreground: oklch(0.18 0.03 160);
   /* #16A34A - verde Gestor Pro */
   --primary: oklch(0.627 0.17 149.2);
   --primary-foreground: oklch(0.99 0 0);
   /* #15803D - hover */
   --primary-dark: oklch(0.548 0.152 149.5);
   /* verde-escuro para elementos fortes */
-  --navy: oklch(0.24 0.045 160);
-  --secondary: oklch(0.92 0.05 160);
-  --secondary-foreground: oklch(0.24 0.045 160);
+  --navy: oklch(0.18 0.03 160);
+  --secondary: oklch(0.94 0.03 160);
+  --secondary-foreground: oklch(0.18 0.03 160);
   --muted: oklch(0.962 0.018 160);
-  --muted-foreground: oklch(0.52 0.032 160); /* verde-acinzentado */
-  --warning: oklch(0.666 0.157 58.3); /* #D97706 */
+  --muted-foreground: oklch(0.40 0.03 160); /* Escurecido para legibilidade WCAG AA */
+  --warning: oklch(0.55 0.18 58.3); /* Escurecido para contraste */
   --warning-foreground: oklch(0.99 0 0);
-  --success: oklch(0.627 0.17 149.2); /* #16A34A */
+  --success: oklch(0.50 0.17 149.2); /* Escurecido no tema claro para contraste */
   --success-foreground: oklch(0.99 0 0);
-  --info: oklch(0.777 0.152 163.2); /* #34D399 */
-  --info-foreground: oklch(0.24 0.045 160);
-  --accent: oklch(0.92 0.05 160);
-  --accent-foreground: oklch(0.24 0.045 160);
+  --info: oklch(0.45 0.15 163.2); /* Escurecido para contraste */
+  --info-foreground: oklch(0.18 0.03 160);
+  --accent: oklch(0.94 0.03 160);
+  --accent-foreground: oklch(0.18 0.03 160);
   --destructive: oklch(0.577 0.215 27.3); /* #DC2626 */
   --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.918 0.026 158);
-  --input: oklch(0.918 0.026 158);
+  --border: oklch(0.88 0.03 160); /* Bordas mais visíveis */
+  --input: oklch(0.88 0.03 160);
   --ring: oklch(0.627 0.17 149.2);
   --gradient-primary: linear-gradient(135deg, oklch(0.627 0.17 149.2), oklch(0.3 0.06 158));
   --shadow-card: 0 1px 2px oklch(0.3 0.06 158 / 8%), 0 8px 24px -12px oklch(0.3 0.06 158 / 16%);
