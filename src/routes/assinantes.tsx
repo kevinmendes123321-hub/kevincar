@@ -313,15 +313,22 @@ function Painel() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Controle de Assinantes"
-        subtitle="Oficinas que utilizam o sistema, planos e vencimentos."
-        actions={
-          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-emerald-600 hover:bg-emerald-700">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Controle de Assinantes</h1>
+            <p className="text-sm text-muted-foreground">Oficinas que utilizam o sistema, planos e vencimentos.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700">
             <Plus className="h-4 w-4" /> Nova oficina
           </Button>
-        }
-      />
+        </div>
+      </div>
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
