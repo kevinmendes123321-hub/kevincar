@@ -819,7 +819,7 @@ function Dashboard() {
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
               )}
 
-              <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
+                <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
@@ -895,9 +895,10 @@ function Dashboard() {
                     </div>
                   )}
                 </div>
-                  </Card>
-                </div>
-              </motion.div>
+              </CardContent>
+            </Card>
+          </div>
+        </motion.div>
           );
         })}
 
