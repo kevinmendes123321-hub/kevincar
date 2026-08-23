@@ -952,23 +952,30 @@ function Dashboard() {
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="rounded-xl border border-border bg-background/60 p-3">
+              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-foreground">{s.data}</span>
+                  <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
-                    className={
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
                       s.pago
-                        ? "rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-success"
-                        : "rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-semibold text-destructive"
-                    }
+                        ? "bg-success/15 text-success"
+                        : "bg-destructive/15 text-destructive"
+                    )}
                   >
-                    {s.pago ? "Pago" : "Pendente"}
+                    {s.pago ? "Concluído" : "Pendente"}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-foreground">{s.descricao}</p>
-                <p className="text-xs text-muted-foreground">
-                  {podeFinanceiro ? `${s.tipo} · ${brl(s.valor)}` : s.tipo}
-                </p>
+                <p className="mt-2 text-sm font-semibold leading-tight text-foreground group-hover/item:text-primary transition-colors">{s.descricao}</p>
+                <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-muted-foreground/80">
+                  <span>{s.tipo}</span>
+                  {podeFinanceiro && (
+                    <>
+                      <span className="h-1 w-1 rounded-full bg-border" />
+                      <span className="font-bold text-foreground/80">{brl(s.valor)}</span>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
             <Link
