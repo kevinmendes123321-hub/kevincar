@@ -54,7 +54,7 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
       onSubmit({
         holderName,
         number: number.replace(/\s/g, ""),
-        expiryMonth: month,
+        expiryMonth: month || "",
         expiryYear: year ? `20${year}` : "",
         ccv,
       });
