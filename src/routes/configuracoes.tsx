@@ -141,7 +141,7 @@ function ConfiguracoesPage() {
       <Card className="overflow-hidden border-border bg-card shadow-sm rounded-2xl dark:border-emerald-900/20 dark:bg-card/50">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 shrink-0 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <Crown className="h-6 w-6" />
             </div>
             <div>
@@ -151,7 +151,7 @@ function ConfiguracoesPage() {
               </p>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm" className="border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400 group">
+          <Button asChild variant="outline" size="sm" className="border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-100 dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400 group">
             <Link to="/plano" className="flex items-center gap-2">
               Ver meu plano
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
