@@ -60,7 +60,7 @@ export function HistoricoCliente({
 
   return (
     <Dialog open={cliente !== null} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Histórico de {cliente?.nome ?? "cliente"}</DialogTitle>
           <DialogDescription>Todos os atendimentos registrados para este cliente.</DialogDescription>
