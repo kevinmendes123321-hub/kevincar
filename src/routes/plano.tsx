@@ -393,23 +393,7 @@ function PlanoPage() {
                   </div>
                 </DialogHeader>
 
-                <div className="grid gap-4 px-6 sm:px-10 pb-10">
-                  <button
-                    onClick={() => escolherMetodo("cartao")}
-                    className="group relative flex items-center justify-between gap-4 rounded-2xl border border-primary/10 bg-card p-6 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xl hover:shadow-primary/5"
-                  >
-                    <div className="flex items-center gap-4">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
-                        <CreditCard className="h-6 w-6" />
-                      </div>
-                      <div>
-                        <span className="block text-lg font-bold text-foreground">Cartão de crédito</span>
-                        <span className="block text-xs text-muted-foreground font-medium">Cobrança mensal automática</span>
-                      </div>
-                    </div>
-                    <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                  </button>
-
+                <div className="grid gap-4 px-6 sm:px-10 pb-4">
                   <button
                     onClick={() => escolherMetodo("pix")}
                     disabled={carregando !== null}
@@ -426,12 +410,30 @@ function PlanoPage() {
                     </div>
                     <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
                   </button>
+
+                  <button
+                    onClick={() => escolherMetodo("cartao")}
+                    className="group relative flex items-center justify-between gap-4 rounded-2xl border border-primary/10 bg-card p-6 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xl hover:shadow-primary/5"
+                  >
+                    <div className="flex items-center gap-4">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-white">
+                        <CreditCard className="h-6 w-6" />
+                      </div>
+                      <div>
+                        <span className="block text-lg font-bold text-foreground">Cartão de crédito</span>
+                        <span className="block text-xs text-muted-foreground font-medium">Cobrança mensal automática</span>
+                      </div>
+                    </div>
+                    <ChevronRight className="h-5 w-5 text-muted-foreground group-hover:text-primary group-hover:translate-x-1 transition-all" />
+                  </button>
                 </div>
 
-                <div className="mt-8 flex items-center justify-center gap-2 py-3 rounded-xl bg-primary/5 text-[11px] font-bold text-primary uppercase tracking-wider">
-                  <Lock className="h-3 w-3" />
-                  Pagamento 100% seguro
-                  <span className="text-muted-foreground normal-case font-medium ml-1">· Seus dados estão protegidos com criptografia.</span>
+                <div className="mx-6 sm:mx-10 mb-8 flex items-center justify-center gap-2 py-2 px-4 rounded-xl bg-primary/5 text-[10px] font-bold text-primary uppercase tracking-wider text-center">
+                  <Lock className="h-2.5 w-2.5 shrink-0" />
+                  <span>
+                    Pagamento 100% seguro
+                    <span className="text-muted-foreground normal-case font-medium ml-1">· Seus dados estão protegidos com criptografia.</span>
+                  </span>
                 </div>
               </div>
             ) : etapaCheckout === "pix" ? (
