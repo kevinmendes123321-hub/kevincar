@@ -11,7 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Skeleton } from "@/components/ui/skeleton";
 import { CartaoForm, type CartaoData } from "@/components/cartao-form";
 import { PixCheckout } from "@/components/pix-checkout";
 
@@ -265,9 +264,6 @@ function PlanoPage() {
         </div>
       )}
 
-
-
-
       <div className="grid items-stretch gap-6 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
@@ -353,7 +349,6 @@ function PlanoPage() {
                   )}
                   {atual ? "Renovar assinatura" : "Assinar agora"}
                 </Button>
-
               </CardContent>
             </Card>
           );
@@ -362,7 +357,7 @@ function PlanoPage() {
 
       <div className="flex flex-col items-center gap-4 py-8 border-t border-border/10">
         <div className="flex items-center gap-6 opacity-40 grayscale transition-all hover:opacity-100 hover:grayscale-0">
-          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" /> {/* Placeholder logos parceiros */}
+          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" />
           <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" />
         </div>
         
@@ -372,7 +367,6 @@ function PlanoPage() {
             Pagamento processado pela página segura do Asaas. Os dados são protegidos por criptografia ponta a ponta durante todo o processo de assinatura.
           </span>
         </p>
-
       </div>
 
       <Dialog open={checkoutAtivo} onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}>
@@ -448,7 +442,6 @@ function PlanoPage() {
                 </div>
               </div>
             ) : etapaCheckout === "pix" ? (
-
               pixData ? (
                 <PixCheckout
                   qrImagem={pixData.qrImagem}
@@ -499,14 +492,12 @@ function PlanoPage() {
                   <div className="space-y-8">
                     {cartaoAprovado === null ? (
                       <div className="space-y-8">
-                        {/* Seção Dados de Cobrança integrada */}
                         <div className="space-y-4">
                           <div className="flex items-center gap-2">
                             <div className="h-px flex-1 bg-border/50" />
                             <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados de Cobrança</span>
                             <div className="h-px flex-1 bg-border/50" />
                           </div>
-                          
                           {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
                         </div>
 
@@ -530,66 +521,67 @@ function PlanoPage() {
                           />
                         </div>
 
-
-                      <div className="rounded-xl border border-primary/10 bg-primary/5 p-4 dark:bg-primary/10">
-                        <div className="flex items-start gap-3">
-                          <ShieldCheck className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                          <div className="space-y-0.5">
-                            <p className="text-sm font-bold text-foreground">Pagamento 100% seguro</p>
-                            <p className="text-xs text-muted-foreground leading-relaxed">
-                              Seus dados estão protegidos durante o pagamento.
-                            </p>
+                        <div className="rounded-xl border border-primary/10 bg-primary/5 p-4 dark:bg-primary/10">
+                          <div className="flex items-start gap-3">
+                            <ShieldCheck className="h-5 w-5 shrink-0 text-primary mt-0.5" />
+                            <div className="space-y-0.5">
+                              <p className="text-sm font-bold text-foreground">Pagamento 100% seguro</p>
+                              <p className="text-xs text-muted-foreground leading-relaxed">
+                                Seus dados estão protegidos durante o pagamento.
+                              </p>
+                            </div>
                           </div>
                         </div>
-                      </div>
 
-                      <div className="pt-2">
-                        <Button
-                          onClick={() => cartaoFormRef.current?.submit()}
-                          disabled={processandoPagamento}
-                          className="h-[52px] w-full rounded-xl bg-primary text-base font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+                        <div className="pt-2">
+                          <Button
+                            onClick={() => cartaoFormRef.current?.submit()}
+                            disabled={processandoPagamento}
+                            className="h-[52px] w-full rounded-xl bg-primary text-base font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+                          >
+                            {processandoPagamento ? (
+                              <>
+                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                                Processando...
+                              </>
+                            ) : (
+                              <>
+                                <ShieldCheck className="mr-2 h-5 w-5" />
+                                Confirmar Pagamento
+                              </>
+                            )}
+                          </Button>
+                        </div>
+                      </div>
+                    ) : cartaoAprovado ? (
+                      <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                        <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
+                          <CheckCircle2 className="h-10 w-10 text-success" />
+                        </div>
+                        <div className="text-center">
+                          <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
+                          <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                        <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
+                          <X className="h-10 w-10 text-destructive" />
+                        </div>
+                        <div className="text-center">
+                          <h3 className="text-lg font-bold">Pagamento Recusado</h3>
+                          <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          className="mt-2 rounded-xl"
+                          onClick={() => setCartaoAprovado(null)}
                         >
-                          {processandoPagamento ? (
-                            <>
-                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                              Processando...
-                            </>
-                          ) : (
-                            <>
-                              <ShieldCheck className="mr-2 h-5 w-5" />
-                            Confirmar Pagamento
-                          </>
-                        )}
-                      </Button>
-                    </div>
-                  ) : cartaoAprovado ? (
-                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                      <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
-                        <CheckCircle2 className="h-10 w-10 text-success" />
+                          Tentar Novamente
+                        </Button>
                       </div>
-                      <div className="text-center">
-                        <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
-                        <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                      <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
-                        <X className="h-10 w-10 text-destructive" />
-                      </div>
-                      <div className="text-center">
-                        <h3 className="text-lg font-bold">Pagamento Recusado</h3>
-                        <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
-                      </div>
-                      <Button 
-                        variant="outline" 
-                        className="mt-2 rounded-xl"
-                        onClick={() => setCartaoAprovado(null)}
-                      >
-                        Tentar Novamente
-                      </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </div>
             )}
@@ -599,9 +591,3 @@ function PlanoPage() {
     </div>
   );
 }
-
-
-
-
-
-
