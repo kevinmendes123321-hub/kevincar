@@ -936,6 +936,7 @@ function Dashboard() {
                       </span>
                     )}
                   </div>
+                    </CardContent>
                   </Card>
                 </div>
               </motion.div>
