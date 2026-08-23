@@ -436,9 +436,9 @@ function Painel() {
           {(resumo?.por_plano ?? []).map((p: any) => {
             const plano = p.plano as Plano;
             const Icon = plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
-            const cor = plano === "premium" ? "text-amber-500" : plano === "profissional" ? "text-blue-500" : "text-emerald-500";
+            const cor = plano === "premium" ? "text-amber-500" : "text-emerald-500";
             return (
-              <Card key={p.plano} className="border-emerald-950/50 bg-emerald-950/10">
+              <Card key={p.plano} className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
                 <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
                   <CardTitle className="text-xs font-medium">{planoLabel[plano]}</CardTitle>
                   <Icon className={cn("h-4 w-4", cor)} />
