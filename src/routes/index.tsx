@@ -993,10 +993,12 @@ function Dashboard() {
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
         {emAndamento.length === 0 ? (
-          <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
-            <Car className="h-8 w-8 text-muted-foreground/60" />
-            <p className="text-sm font-medium text-muted-foreground">
-              Nenhum registro em atendimento no momento
+          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-background/30 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50">
+              <Car className="h-6 w-6 text-muted-foreground/40" />
+            </div>
+            <p className="text-sm font-semibold text-muted-foreground/60">
+              Nenhum registro em atendimento
             </p>
           </CardContent>
         ) : (
