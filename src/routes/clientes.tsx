@@ -192,10 +192,11 @@ function ClientesPage() {
                     : "Nenhum cliente cadastrado ainda."}
               </p>
               {!isLoading && !termo && (
-                <Button onClick={abrirNovo}>
-                  <Plus /> Cadastrar primeiro cliente
+                <Button onClick={abrirNovo} className="h-11 px-6 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                  <Plus className="mr-2 h-5 w-5" /> Cadastrar primeiro cliente
                 </Button>
               )}
+
             </div>
           ) : (
             <div className="overflow-x-auto">
