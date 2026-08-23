@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
@@ -83,7 +83,7 @@ function PlanoPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Meu plano" subtitle="Assinatura e recursos liberados" />
+      <PageHeader title="Meu plano" subtitle="Gerencie sua assinatura e dados de cobrança" />
 
       {checkout === "sucesso" && (
         <Card className="border-primary/40">
@@ -109,123 +109,172 @@ function PlanoPage() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Situação atual</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          {carregandoAcesso && !contexto ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Carregando sua assinatura…
-            </p>
-          ) : falhou || !contexto ? (
-            <div className="space-y-2">
-              <p className="text-sm text-destructive">
-                Não foi possível carregar sua assinatura. Tente novamente.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Isso é uma falha de carregamento — nenhuma assinatura foi alterada.
-              </p>
-              <Button size="sm" variant="outline" onClick={() => void recarregar()}>
-                Tentar novamente
-              </Button>
+      <Card className="relative overflow-hidden border-success/20 bg-card/50 shadow-lg shadow-success/5">
+        <div className="absolute -right-8 -top-8 rotate-12 opacity-[0.03]">
+          <Crown className="h-48 w-48 text-success" />
+        </div>
+        
+        <CardContent className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-success/10 shadow-inner">
+            <Crown className="h-8 w-8 text-success" />
+          </div>
+
+          <div className="flex-1 space-y-1">
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-bold text-foreground">Situação atual</h3>
+              {planoEfetivo && (
+                <Badge variant="outline" className="border-success/30 bg-success/10 text-success">
+                  Plano {PLANO_LABEL[planoEfetivo]}
+                </Badge>
+              )}
             </div>
-          ) : emTeste ? (
-            <>
-              <Badge className="mb-1">Teste Premium</Badge>
-              <p className="text-sm text-muted-foreground">
-                {diasTeste !== null && diasTeste !== undefined
-                  ? diasTeste <= 0
-                    ? "Último dia de teste. Escolha um plano para continuar sem interrupção."
-                    : `Faltam ${diasTeste} ${diasTeste === 1 ? "dia" : "dias"} de teste. Escolha um plano para continuar sem interrupção.`
-                  : "Escolha um plano para continuar sem interrupção."}
-              </p>
-            </>
-          ) : status === "ativa" && planoEfetivo ? (
-
-            <>
-              <Badge className="mb-1">Plano {PLANO_LABEL[planoEfetivo]}</Badge>
-              {pagamentoVencido ? (
-                <p className="text-sm text-destructive">
-                  Encontramos um pagamento em aberto.{" "}
-                  {diasCarencia !== null && diasCarencia > 0
-                    ? `Você tem ${diasCarencia} ${diasCarencia === 1 ? "dia" : "dias"} para regularizar antes do bloqueio.`
-                    : "Regularize hoje para não perder o acesso."}{" "}
-                  Nenhum dado é apagado.
-                </p>
+            
+            <div className="flex flex-col gap-1">
+              {carregandoAcesso && !contexto ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> 
+                  Carregando sua assinatura…
+                </div>
+              ) : falhou || !contexto ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-destructive">
+                    Não foi possível carregar sua assinatura.
+                  </p>
+                  <Button size="sm" variant="outline" className="h-8" onClick={() => void recarregar()}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              ) : emTeste ? (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-success">
+                    <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
+                    Período de teste ativo
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {diasTeste !== null && diasTeste !== undefined
+                      ? diasTeste <= 0
+                        ? "Último dia de teste. Escolha um plano para continuar sem interrupção."
+                        : `Faltam ${diasTeste} ${diasTeste === 1 ? "dia" : "dias"} de teste. Escolha um plano para continuar sem interrupção.`
+                      : "Escolha um plano para continuar sem interrupção."}
+                  </p>
+                </div>
+              ) : status === "ativa" && planoEfetivo ? (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-success">
+                    <div className="h-2 w-2 rounded-full bg-success" />
+                    Assinatura ativa.
+                  </div>
+                  {(ultimoPagamento || proximaCobranca) && (
+                    <p className="text-sm text-muted-foreground">
+                      {pagamentoVencido ? (
+                        <span className="text-destructive font-medium">
+                          Pagamento em aberto. 
+                          {diasCarencia !== null && diasCarencia > 0 
+                            ? ` Regularize em até ${diasCarencia} ${diasCarencia === 1 ? 'dia' : 'dias'}.` 
+                            : ' Regularize hoje.'}
+                        </span>
+                      ) : (
+                        proximaCobranca && `Próxima cobrança em ${proximaCobranca}.`
+                      )}
+                    </p>
+                  )}
+                </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Assinatura ativa.
-                  {ultimoPagamento ? ` Último pagamento em ${ultimoPagamento}.` : ""}
-                </p>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                    <div className="h-2 w-2 rounded-full bg-muted-foreground/30" />
+                    {status === "vencida"
+                      ? "Assinatura vencida."
+                      : status === "suspensa"
+                        ? "Assinatura suspensa."
+                        : status === "cancelada"
+                          ? "Assinatura cancelada."
+                          : "Sem plano ativo."}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Seus dados continuam guardados com segurança.
+                  </p>
+                </div>
               )}
-              {proximaCobranca && !pagamentoVencido && (
-                <p className="text-sm text-muted-foreground">
-                  Próxima cobrança em {proximaCobranca}.
-                </p>
-              )}
-            </>
-
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {status === "vencida"
-                ? "Sua assinatura está vencida."
-                : status === "suspensa"
-                  ? "Sua assinatura está suspensa."
-                  : status === "cancelada"
-                    ? "Sua assinatura foi cancelada."
-                    : "Você ainda não tem um plano ativo."}{" "}
-              Seus dados continuam guardados.
-            </p>
-          )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 
       {!ehDono && (
-        <p className="text-sm text-muted-foreground">
-          Somente o proprietário da empresa pode contratar ou alterar o plano.
-        </p>
+        <div className="rounded-xl border border-warning/20 bg-warning/5 p-4 flex items-start gap-3">
+          <AlertTriangle className="h-5 w-5 text-warning shrink-0 mt-0.5" />
+          <p className="text-sm text-muted-foreground">
+            Somente o proprietário da empresa pode contratar ou alterar o plano da organização.
+          </p>
+        </div>
       )}
 
       {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
 
-      {ehDono && (
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Forma de pagamento</CardTitle>
+        <Card className="border-border/50 bg-card/50 shadow-lg shadow-black/10">
+          <CardHeader className="pb-4 border-b border-border/10">
+            <div className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
+                <CreditCard className="h-5 w-5 text-primary" />
+              </div>
+              <div>
+                <CardTitle className="text-base font-bold">Forma de pagamento</CardTitle>
+                <p className="text-xs text-muted-foreground">Escolha como deseja ser cobrado</p>
+              </div>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid gap-2 sm:grid-cols-2">
+          <CardContent className="pt-6 space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
               <button
                 type="button"
                 onClick={() => setForma("cartao")}
                 aria-pressed={forma === "cartao"}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
-                  forma === "cartao" ? "border-primary bg-primary/5" : "border-border"
+                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
+                  forma === "cartao" 
+                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
+                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
                 }`}
               >
-                <CreditCard className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
+                  forma === "cartao" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                }`}>
+                  <CreditCard className="h-4 w-4" />
+                </div>
                 <span>
-                  <span className="block text-sm font-medium text-foreground">
+                  <span className={`block text-sm font-bold transition-colors ${
+                    forma === "cartao" ? "text-primary" : "text-foreground"
+                  }`}>
                     Cartão de crédito
                   </span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground mt-0.5">
                     Cobrança mensal automática
                   </span>
                 </span>
               </button>
+              
               <button
                 type="button"
                 onClick={() => setForma("pix")}
                 aria-pressed={forma === "pix"}
-                className={`flex items-start gap-3 rounded-lg border p-3 text-left transition ${
-                  forma === "pix" ? "border-primary bg-primary/5" : "border-border"
+                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
+                  forma === "pix" 
+                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
+                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
                 }`}
               >
-                <QrCode className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
+                  forma === "pix" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                }`}>
+                  <QrCode className="h-4 w-4" />
+                </div>
                 <span>
-                  <span className="block text-sm font-medium text-foreground">Pix</span>
-                  <span className="block text-xs text-muted-foreground">
+                  <span className={`block text-sm font-bold transition-colors ${
+                    forma === "pix" ? "text-primary" : "text-foreground"
+                  }`}>
+                    Pix
+                  </span>
+                  <span className="block text-xs text-muted-foreground mt-0.5">
                     Renovação manual todo mês
                   </span>
                 </span>
@@ -233,73 +282,101 @@ function PlanoPage() {
             </div>
 
             {forma === "pix" && (
-              <div className="flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 p-3">
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
-                <p className="text-sm font-medium text-foreground">
-                  Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança para
-                  você pagar.
-                </p>
+              <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
+                <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+                <div className="space-y-1">
+                  <p className="text-sm font-bold text-foreground">Atenção ao renovar com Pix</p>
+                  <p className="text-xs text-muted-foreground leading-relaxed">
+                    O Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança que precisa ser paga manualmente para manter o acesso.
+                  </p>
+                </div>
               </div>
             )}
           </CardContent>
         </Card>
-      )}
 
 
 
-      <div className="grid items-stretch gap-4 md:grid-cols-3">
+      <div className="grid items-stretch gap-6 md:grid-cols-3">
         {PLANOS_VENDA.map((p) => {
           const atual = status === "ativa" && planoEfetivo === p.id;
           return (
             <Card
               key={p.id}
-              className={`flex h-full flex-col ${p.destaque ? "border-primary shadow-sm" : ""}`}
+              className={`relative flex h-full flex-col overflow-hidden border-border/50 bg-card/40 transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 ${
+                p.destaque ? "ring-2 ring-primary shadow-lg shadow-primary/10" : ""
+              }`}
             >
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-base">{p.nome}</CardTitle>
-                  {p.selo && <Badge variant="secondary">{p.selo}</Badge>}
-                  {atual && <Badge>Plano atual</Badge>}
+              {p.destaque && (
+                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                  Recomendado
                 </div>
-                <p className="text-2xl font-bold text-foreground">
-                  {brl(p.preco)}
+              )}
+              
+              <CardHeader className="pb-6">
+                <div className="flex items-center justify-between gap-2 mb-2">
+                  <div className="space-y-1">
+                    <CardTitle className="text-xl font-bold">{p.nome}</CardTitle>
+                    <p className="text-xs text-muted-foreground">{p.resumo}</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-baseline gap-1 mt-4">
+                  <span className="text-3xl font-black text-foreground">
+                    {brl(p.preco)}
+                  </span>
                   <span className="text-sm font-medium text-muted-foreground">/mês</span>
-                </p>
-                <p className="text-sm text-muted-foreground">{p.resumo}</p>
+                </div>
+                
+                {atual && (
+                  <Badge className="mt-4 w-fit bg-success/20 text-success border-success/30 hover:bg-success/30">
+                    Plano atual
+                  </Badge>
+                )}
               </CardHeader>
-              <CardContent className="flex flex-1 flex-col gap-4">
-                <ul className="space-y-1.5">
+              
+              <CardContent className="flex flex-1 flex-col gap-8">
+                <ul className="space-y-3">
                   {p.itens.map((item) => (
-                    <li key={item} className="flex gap-2 text-sm text-muted-foreground">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                      <span>{item}</span>
+                    <li key={item} className="flex items-start gap-3 text-sm text-muted-foreground">
+                      <div className="mt-1 rounded-full bg-success/10 p-0.5">
+                        <Check className="h-3 w-3 text-success" />
+                      </div>
+                      <span className="leading-tight">{item}</span>
                     </li>
                   ))}
-                  <li className="flex gap-2 text-sm text-muted-foreground">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                    <span>
+                  <li className="flex items-start gap-3 text-sm text-muted-foreground">
+                    <div className="mt-1 rounded-full bg-success/10 p-0.5">
+                      <Check className="h-3 w-3 text-success" />
+                    </div>
+                    <span className="leading-tight">
                       Até {p.usuarios} {p.usuarios === 1 ? "usuário" : "usuários"} com acesso
                     </span>
                   </li>
                 </ul>
+                
                 <Button
-                  className="mt-auto w-full"
+                  className={`mt-auto w-full h-11 rounded-xl font-bold shadow-lg transition-all ${
+                    p.destaque 
+                      ? "bg-primary hover:bg-primary/90 shadow-primary/20" 
+                      : "bg-background/50 hover:bg-background shadow-black/10 border-border/50"
+                  }`}
                   variant={p.destaque ? "default" : "outline"}
                   disabled={!ehDono || carregando !== null}
                   onClick={() => void assinar(p.id)}
                 >
                   {carregando === p.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                   ) : forma === "pix" ? (
-                    <QrCode className="h-4 w-4" />
+                    <QrCode className="mr-2 h-4 w-4" />
                   ) : (
-                    <CreditCard className="h-4 w-4" />
+                    <CreditCard className="mr-2 h-4 w-4" />
                   )}
                   {atual
                     ? "Renovar assinatura"
                     : forma === "pix"
                       ? "Assinar com Pix"
-                      : "Assinar"}
+                      : "Assinar plano"}
                 </Button>
               </CardContent>
             </Card>
@@ -307,12 +384,21 @@ function PlanoPage() {
         })}
       </div>
 
-      <p className="flex items-center justify-center gap-2 text-center text-xs text-muted-foreground">
-        <Sparkles className="h-3.5 w-3.5" />
-        {forma === "pix"
-          ? "O pagamento é feito na página segura do Asaas, por QR Code. A cada mês uma nova cobrança Pix é gerada para você pagar."
-          : "Pagamento no cartão de crédito, com cobrança mensal automática. Os dados do cartão são digitados na página segura do Asaas — o Gestor Pro nunca recebe esses dados."}
-      </p>
+      <div className="flex flex-col items-center gap-4 py-8 border-t border-border/10">
+        <div className="flex items-center gap-6 opacity-40 grayscale transition-all hover:opacity-100 hover:grayscale-0">
+          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" /> {/* Placeholder logos parceiros */}
+          <div className="h-8 w-24 bg-foreground/20 rounded animate-pulse" />
+        </div>
+        
+        <p className="flex items-start justify-center gap-2 max-w-2xl text-center text-xs text-muted-foreground leading-relaxed">
+          <Sparkles className="h-4 w-4 shrink-0 text-primary mt-0.5" />
+          <span>
+            {forma === "pix"
+              ? "O pagamento é processado pela página segura do Asaas via QR Code. Cada renovação gera uma nova cobrança Pix manual."
+              : "Pagamento via cartão de crédito com renovação automática mensal. Os dados são processados diretamente pelo Asaas em ambiente seguro."}
+          </span>
+        </p>
+      </div>
     </div>
   );
 }
