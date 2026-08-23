@@ -184,11 +184,12 @@ export function ClienteDialog({
             <Label htmlFor="cd-telefone">Telefone</Label>
             <Input
               id="cd-telefone"
-              value={form.telefone}
-              maxLength={40}
+              value={mascararTelefone(form.telefone)}
+              inputMode="tel"
+              maxLength={16}
               onChange={(e) => {
                 setDuplicado(null);
-                setForm({ ...form, telefone: e.target.value });
+                setForm({ ...form, telefone: normalizarTelefoneEntrada(e.target.value) });
               }}
               placeholder="(00) 00000-0000"
             />
