@@ -330,6 +330,11 @@ function PlanoPage() {
                     {p.preco.toFixed(2).replace(".", ",")}
                   </span>
                   <span className="text-sm font-medium text-muted-foreground">/mês</span>
+                  {p.id === "basico" && (
+                    <Badge variant="outline" className="ml-2 border-warning/50 bg-warning/10 text-warning animate-pulse">
+                      TESTE REAL
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="mt-2 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
