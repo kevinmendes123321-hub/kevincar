@@ -127,7 +127,7 @@
 .dark {
   color-scheme: dark;
   /* "Verde Confiança": fundo quase preto esverdeado, cards verde-escuros */
-  --background: oklch(0.12 0.02 160); /* Verde muito escuro quase preto */
+  --background: oklch(0.08 0.02 160); /* Fundo verde ainda mais escuro e profundo */
   --foreground: oklch(0.984 0.004 160);
   --card: oklch(0.19 0.03 158); /* #0C1A12 */
   --card-foreground: oklch(0.984 0.004 160);
