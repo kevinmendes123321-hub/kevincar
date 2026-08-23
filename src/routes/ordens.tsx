@@ -9,7 +9,7 @@ import {
   origemOS,
   origemOSItens,
 } from "@/lib/os-consulta";
-import { configSegmento } from "@/lib/segmento-item";
+import { configSegmento, COMBUSTIVEIS, TIPOS_VEICULO, UFS, normalizarOpcao } from "@/lib/segmento-item";
 
 import type { DateRange } from "react-day-picker";
 import {
