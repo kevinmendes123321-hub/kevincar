@@ -17,10 +17,13 @@ export default defineConfig({
         registerType: "autoUpdate",
         manifest: false, // Usando public/manifest.webmanifest manualmente para controle total
         workbox: {
-          globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-          navigateFallback: "/",
-          // Evita cachear o callback do OAuth e rotas de API
-          navigateFallbackDenylist: [/^\/api/, /^\/auth\/callback/],
+          // Não cacheamos HTML: a página sempre vem do servidor, evitando que
+          // telas/versões antigas apareçam sobrepostas às atuais.
+          globPatterns: ["**/*.{js,css,ico,png,svg,woff2}"],
+          cleanupOutdatedCaches: true,
+          skipWaiting: true,
+          clientsClaim: true,
+
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -38,15 +41,9 @@ export default defineConfig({
                 expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
               },
             },
-            {
-              urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-              handler: "NetworkFirst",
-              options: {
-                cacheName: "supabase-api",
-                networkTimeoutSeconds: 5,
-                expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
-              },
-            },
+            // Dados do backend nunca são cacheados: evita exibir informações
+            // e configurações antigas por cima das atuais.
+
           ],
         },
         devOptions: {
