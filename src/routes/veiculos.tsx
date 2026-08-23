@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Car, ScanLine, Pencil, Trash2, Wrench, Calendar, Palette, CreditCard } from "lucide-react";
+import { Plus, Search, Car, ScanLine, Pencil, Trash2, Wrench, Calendar, Palette, CreditCard, Eye } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -168,124 +168,193 @@ function VeiculosPage() {
             {cfg.usaPlaca && (
               <Button
                 variant="outline"
-                className="bg-card border-primary/20 hover:bg-card/80 hover:border-primary/40"
+                className="bg-transparent border-primary/40 text-foreground hover:bg-primary/10 rounded-lg"
                 onClick={() => {
                   setEditando(null);
                   setAberto(true);
                 }}
               >
-                <ScanLine className="h-4 w-4" /> Ler placa
+                <ScanLine className="h-4 w-4 mr-2 text-primary" /> Ler placa
               </Button>
             )}
             <Button
-              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold rounded-lg"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
               }}
             >
-              <Plus className="h-4 w-4" /> Novo {cfg.rotulo.toLowerCase()}
+              <Plus className="h-4 w-4 mr-1" /> Novo {cfg.rotulo.toLowerCase()}
             </Button>
           </div>
         }
       />
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
         <Input
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por placa, nome, modelo ou cliente"
-          className="pl-9 bg-card border-primary/10 focus-visible:ring-primary/20 focus-visible:border-primary/30 h-9 rounded-lg"
+          className="pl-9 bg-card border-primary/10 focus-visible:ring-primary/20 focus-visible:border-primary/30 h-10 rounded-lg"
         />
       </div>
 
       {filtrados.length === 0 ? (
-        <Card>
+        <Card className="border-primary/5 bg-card/50">
           <CardContent className="flex flex-col items-center gap-3 p-10 text-center">
-            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
-              <Car className="h-6 w-6 text-muted-foreground" />
+            <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10">
+              <Car className="h-6 w-6 text-primary" />
             </span>
             <p className="text-sm text-muted-foreground">
               Nenhum cadastro ainda. {cfg.usaPlaca ? 'Use "Ler placa" para cadastrar pela foto.' : ""}
             </p>
-            <Button onClick={() => setAberto(true)}>
-              <Plus /> Novo {cfg.rotulo.toLowerCase()}
+            <Button onClick={() => setAberto(true)} className="bg-primary hover:bg-primary/90">
+              <Plus className="mr-2" /> Novo {cfg.rotulo.toLowerCase()}
             </Button>
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {filtrados.map((v) => (
-            <Card key={v.id} className="overflow-hidden border-primary/5 hover:border-primary/20 transition-all duration-200">
-              <CardContent className="p-3">
-                <button
-                  type="button"
-                  onClick={() => setDetalhe(v)}
-                  className="group flex w-full items-start gap-2 text-left"
-                >
-                  <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary group-hover:bg-primary/20 transition-colors">
-                    <Car className="h-4 w-4" />
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-bold text-[15px] leading-tight text-foreground truncate">{rotuloItem(v)}</p>
-                    <p className="text-[12px] text-muted-foreground truncate">
-                      {[v.marca, v.modelo].filter(Boolean).join(" ") || "Sem modelo informado"}
-                    </p>
-                  </div>
-                </button>
+        <div className="overflow-x-auto rounded-xl border border-primary/10 bg-card/30 backdrop-blur-sm">
+          {/* Desktop/Tablet Table */}
+          <table className="w-full text-left hidden md:table">
+            <thead>
+              <tr className="border-b border-primary/10 text-[13px] font-medium text-muted-foreground uppercase tracking-wider">
+                <th className="px-4 py-4 font-semibold">Veículo</th>
+                <th className="px-4 py-4 font-semibold">Ano</th>
+                <th className="px-4 py-4 font-semibold">Cor</th>
+                <th className="px-4 py-4 font-semibold">{cfg.usaPlaca ? "Placa" : "Tipo"}</th>
+                <th className="px-4 py-4 font-semibold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-primary/5">
+              {filtrados.map((v) => (
+                <tr key={v.id} className="group hover:bg-primary/5 transition-colors duration-200 align-middle">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary border border-primary/20">
+                        <Car className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="font-bold text-[15px] text-foreground leading-tight">{rotuloItem(v)}</div>
+                        <div className="text-[12px] text-muted-foreground truncate max-w-[200px]">
+                          {[v.marca, v.modelo].filter(Boolean).join(" ") || "—"}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-[14px] text-foreground font-medium">{v.ano ?? "—"}</td>
+                  <td className="px-4 py-3 text-[14px] text-foreground font-medium">{v.cor ?? "—"}</td>
+                  <td className="px-4 py-3">
+                    <span className="inline-flex items-center rounded-md bg-muted/50 px-2.5 py-1 text-[13px] font-bold text-foreground border border-primary/5">
+                      {v.placa ?? v.tipo_item ?? "—"}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 border-primary/20 bg-transparent text-primary hover:bg-primary/10 gap-1.5"
+                        onClick={() => setDetalhe(v)}
+                      >
+                        <Eye className="h-3.5 w-3.5" />
+                        <span>Detalhes</span>
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 w-8 p-0 border-primary/10 bg-transparent text-muted-foreground hover:text-foreground hover:bg-primary/5"
+                        onClick={() => {
+                          setEditando(v);
+                          setAberto(true);
+                        }}
+                        aria-label={`Alterar ${rotuloItem(v)}`}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 w-8 p-0 border-destructive/20 bg-transparent text-destructive hover:bg-destructive/10"
+                        onClick={() => setExcluindo(v)}
+                        aria-label={`Excluir ${rotuloItem(v)}`}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
 
-                <dl className="mt-2.5 grid grid-cols-3 gap-1.5">
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center flex flex-col items-center justify-center">
-                    <Calendar className="h-3 w-3 text-primary mb-0.5" />
-                    <dd className="text-[12px] font-bold text-foreground leading-none">{v.ano ?? "—"}</dd>
+          {/* Mobile List View */}
+          <div className="md:hidden divide-y divide-primary/5">
+            {filtrados.map((v) => (
+              <div key={v.id} className="p-4 space-y-3 active:bg-primary/5">
+                <div className="flex items-start gap-3">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/20 text-primary border border-primary/20">
+                    <Car className="h-6 w-6" />
                   </div>
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center flex flex-col items-center justify-center">
-                    <Palette className="h-3 w-3 text-primary mb-0.5" />
-                    <dd className="text-[12px] font-bold text-foreground leading-none truncate w-full px-0.5">{v.cor ?? "—"}</dd>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-[16px] text-foreground">{rotuloItem(v)}</div>
+                    <div className="text-[13px] text-muted-foreground">
+                      {[v.marca, v.modelo].filter(Boolean).join(" ") || "—"}
+                    </div>
+                    <div className="mt-1 inline-flex items-center rounded-md bg-muted/50 px-2 py-0.5 text-[12px] font-bold text-foreground border border-primary/5">
+                      {v.placa ?? v.tipo_item ?? "—"}
+                    </div>
                   </div>
-                  <div className="rounded-md bg-muted/50 p-1.5 text-center border border-primary/5 flex flex-col items-center justify-center">
-                    <CreditCard className="h-3 w-3 text-primary mb-0.5" />
-                    <dd className="text-[12px] font-bold text-foreground leading-none">{v.placa ?? v.tipo_item ?? "—"}</dd>
+                </div>
+                
+                <div className="grid grid-cols-2 gap-2 text-[13px]">
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Calendar className="h-3.5 w-3.5 text-primary" />
+                    <span>Ano: <span className="text-foreground font-medium">{v.ano ?? "—"}</span></span>
                   </div>
-                </dl>
+                  <div className="flex items-center gap-1.5 text-muted-foreground">
+                    <Palette className="h-3.5 w-3.5 text-primary" />
+                    <span className="truncate">Cor: <span className="text-foreground font-medium">{v.cor ?? "—"}</span></span>
+                  </div>
+                </div>
 
-                <div className="mt-3 flex gap-1.5">
+                <div className="flex gap-2 pt-1">
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="h-8 flex-1 text-[12px] font-medium bg-primary/5 hover:bg-primary/10 text-primary border-none"
+                    className="h-9 flex-1 border-primary/20 bg-transparent text-primary hover:bg-primary/10 gap-2"
                     onClick={() => setDetalhe(v)}
                   >
-                    <Wrench className="h-3.5 w-3.5 mr-1.5" /> Detalhes
+                    <Eye className="h-4 w-4" />
+                    <span>Detalhes</span>
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="h-8 w-8 p-0 bg-muted/30 hover:bg-muted/50 text-muted-foreground"
+                    className="h-9 w-10 p-0 border-primary/10 bg-transparent text-muted-foreground"
                     onClick={() => {
                       setEditando(v);
                       setAberto(true);
                     }}
-                    aria-label={`Alterar ${rotuloItem(v)}`}
                   >
-                    <Pencil className="h-3.5 w-3.5" />
+                    <Pencil className="h-4 w-4" />
                   </Button>
                   <Button
-                    variant="ghost"
+                    variant="outline"
                     size="sm"
-                    className="h-8 w-8 p-0 text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                    className="h-9 w-10 p-0 border-destructive/20 bg-transparent text-destructive"
                     onClick={() => setExcluindo(v)}
-                    aria-label={`Excluir ${rotuloItem(v)}`}
                   >
-                    <Trash2 className="h-3.5 w-3.5" />
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 </div>
-              </CardContent>
-            </Card>
-          ))}
+              </div>
+            ))}
+          </div>
         </div>
       )}
+
 
       <Dialog open={Boolean(detalhe)} onOpenChange={(v) => !v && setDetalhe(null)}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
