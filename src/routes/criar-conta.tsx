@@ -229,231 +229,299 @@ function CriarConta() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sidebar px-4 py-8">
-      <div className="w-full max-w-sm space-y-4">
-        <div className="rounded-2xl bg-card p-6 shadow-lg">
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+      <div className="relative w-full max-w-[420px]">
+        {/* Glow Verde sutil */}
+        <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
+
+        <div className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => (etapa === 1 ? router.navigate({ to: "/" }) : setEtapa(etapa - 1))}
-              className="rounded-md p-1 text-muted-foreground hover:bg-muted"
+              className="rounded-full bg-slate-800/50 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-all"
               aria-label="Voltar"
             >
-              <ArrowLeft className="h-4 w-4" />
+              <ArrowLeft className="h-5 w-5" />
             </button>
-            <h1 className="flex-1 text-center text-base font-semibold text-foreground">
-              {etapa === 1 ? "Criar conta" : etapa === 2 ? "Sobre sua empresa" : "Segmento da empresa"}
+            <h1 className="flex-1 text-center text-lg font-bold text-white">
+              {etapa === 1 ? "Criar conta" : etapa === 2 ? "Sobre sua empresa" : "Segmento"}
             </h1>
-            <Logo variante="simbolo" className="h-7 w-7" />
+            <Logo variante="simbolo" className="h-8 w-auto" />
           </div>
 
-          {etapa === 1 && (
-            <form onSubmit={avancar1} className="mt-6 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="nome">Nome completo</Label>
-                <Input
-                  id="nome"
-                  value={form.nome}
-                  onChange={(e) => set("nome", e.target.value)}
-                  placeholder="Digite seu nome"
-                  required
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="email">E-mail</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => {
-                    set("email", e.target.value);
-                    if (erroEmail) setErroEmail(null);
-                  }}
-                  placeholder="Digite seu e-mail"
-                  aria-invalid={!!erroEmail}
-                  required
-                />
-                {erroEmail && <p className="text-xs font-medium text-destructive">{erroEmail}</p>}
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="senha">Senha</Label>
-                <div className="relative">
-                  <Input
-                    id="senha"
-                    type={verSenha ? "text" : "password"}
-                    value={form.senha}
-                    onChange={(e) => set("senha", e.target.value)}
-                    placeholder="Crie uma senha"
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setVerSenha((v) => !v)}
-                    className="absolute inset-y-0 right-2 flex items-center text-muted-foreground"
-                    aria-label="Mostrar senha"
-                  >
-                    {verSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                  </button>
+          <div className="mt-8">
+            {etapa === 1 && (
+              <form onSubmit={avancar1} className="space-y-5">
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="nome" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    Nome completo
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <User className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="nome"
+                      value={form.nome}
+                      onChange={(e) => set("nome", e.target.value)}
+                      placeholder="Seu nome"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                  </div>
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="confirmar">Confirmar senha</Label>
-                <Input
-                  id="confirmar"
-                  type={verSenha ? "text" : "password"}
-                  value={form.confirmar}
-                  onChange={(e) => set("confirmar", e.target.value)}
-                  placeholder="Confirme sua senha"
-                  required
-                />
-              </div>
-              {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-              <Button type="submit" className="w-full" disabled={checandoEmail}>
-                {checandoEmail ? <Loader2 className="h-4 w-4 animate-spin" /> : "Continuar"}
-              </Button>
-            </form>
-          )}
 
-          {etapa === 2 && (
-            <form onSubmit={avancar2} className="mt-6 space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="empresa">Nome da empresa</Label>
-                <Input
-                  id="empresa"
-                  value={form.empresa}
-                  onChange={(e) => set("empresa", e.target.value)}
-                  placeholder="Digite o nome da empresa"
-                  required
-                />
-              </div>
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    E-mail profissional
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Mail className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => {
+                        set("email", e.target.value);
+                        if (erroEmail) setErroEmail(null);
+                      }}
+                      placeholder="exemplo@email.com"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                  </div>
+                  {erroEmail && <p className="text-xs font-medium text-destructive ml-1">{erroEmail}</p>}
+                </div>
 
-              <div className="space-y-2">
-                <Label>Tipo de documento (opcional)</Label>
-                <Select
-                  value={docTipo}
-                  onValueChange={(v) => {
-                    setDocTipo(v as DocTipo);
-                    setErroDoc(null);
-                    ultimoDocChecado.current = "";
-                  }}
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="senha" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    Senha de acesso
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Lock className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="senha"
+                      type={verSenha ? "text" : "password"}
+                      value={form.senha}
+                      onChange={(e) => set("senha", e.target.value)}
+                      placeholder="Mínimo 6 caracteres"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setVerSenha((v) => !v)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    >
+                      {verSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="confirmar" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    Confirmar senha
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Lock className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="confirmar"
+                      type={verSenha ? "text" : "password"}
+                      value={form.confirmar}
+                      onChange={(e) => set("confirmar", e.target.value)}
+                      placeholder="Repita a senha"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                  </div>
+                </div>
+
+                {erro && <p className="text-sm font-medium text-destructive text-center">{erro}</p>}
+
+                <Button 
+                  type="submit" 
+                  className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01]" 
+                  disabled={checandoEmail}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="cpf">CPF</SelectItem>
-                    <SelectItem value="cnpj">CNPJ</SelectItem>
-                    <SelectItem value="nenhum">Não informar agora</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+                  {checandoEmail ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Continuar <ArrowRight className="ml-2 h-5 w-5" /></>}
+                </Button>
+              </form>
+            )}
 
-              {docTipo === "cnpj" && (
-                <div className="space-y-2">
-                  <Label htmlFor="cnpj">CNPJ</Label>
-                  <Input
-                    id="cnpj"
-                    inputMode="numeric"
-                    value={mascararCnpj(form.cnpj)}
-                    onChange={(e) => set("cnpj", somenteDigitos(e.target.value).slice(0, 14))}
-                    placeholder="00.000.000/0000-00"
-                    aria-invalid={!!erroDoc}
-                  />
-                  {checandoDoc && (
-                    <p className="text-xs text-muted-foreground">Verificando disponibilidade…</p>
-                  )}
-                  {erroDoc && <p className="text-xs font-medium text-destructive">{erroDoc}</p>}
+            {etapa === 2 && (
+              <form onSubmit={avancar2} className="space-y-5">
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="empresa" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    Nome da Empresa
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Building2 className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="empresa"
+                      value={form.empresa}
+                      onChange={(e) => set("empresa", e.target.value)}
+                      placeholder="Ex: Oficina do João"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                  </div>
                 </div>
-              )}
 
-              {docTipo === "cpf" && (
-                <div className="space-y-2">
-                  <Label htmlFor="cpf">CPF</Label>
-                  <Input
-                    id="cpf"
-                    inputMode="numeric"
-                    value={mascararCpf(form.cpf)}
-                    onChange={(e) => set("cpf", somenteDigitos(e.target.value).slice(0, 11))}
-                    placeholder="000.000.000-00"
-                    aria-invalid={!!erroDoc}
-                  />
-                  {checandoDoc && (
-                    <p className="text-xs text-muted-foreground">Verificando disponibilidade…</p>
-                  )}
-                  {erroDoc && <p className="text-xs font-medium text-destructive">{erroDoc}</p>}
+                <div className="space-y-2 text-left">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Documento (opcional)</Label>
+                  <Select
+                    value={docTipo}
+                    onValueChange={(v) => {
+                      setDocTipo(v as DocTipo);
+                      setErroDoc(null);
+                      ultimoDocChecado.current = "";
+                    }}
+                  >
+                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                      <SelectItem value="cpf">CPF</SelectItem>
+                      <SelectItem value="cnpj">CNPJ</SelectItem>
+                      <SelectItem value="nenhum">Não informar agora</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
-              )}
 
-              <div className="space-y-2">
-                <Label htmlFor="telefone">Telefone</Label>
-                <Input
-                  id="telefone"
-                  value={form.telefone}
-                  onChange={(e) => set("telefone", e.target.value)}
-                  placeholder="(00) 00000-0000"
-                />
-              </div>
-              {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-              <Button type="submit" className="w-full" disabled={!!erroDoc || checandoDoc}>
-                Continuar
-              </Button>
-            </form>
-          )}
+                {docTipo === "cnpj" && (
+                  <div className="space-y-2 text-left">
+                    <Label htmlFor="cnpj" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">CNPJ</Label>
+                    <Input
+                      id="cnpj"
+                      inputMode="numeric"
+                      value={mascararCnpj(form.cnpj)}
+                      onChange={(e) => set("cnpj", somenteDigitos(e.target.value).slice(0, 14))}
+                      placeholder="00.000.000/0000-00"
+                      className="h-12 border-slate-800 bg-slate-900/50 text-white focus:border-primary/50 focus:ring-primary/20"
+                    />
+                    {checandoDoc && <p className="text-[10px] text-primary/70 ml-1">Verificando…</p>}
+                    {erroDoc && <p className="text-[10px] font-medium text-destructive ml-1">{erroDoc}</p>}
+                  </div>
+                )}
 
-          {etapa === 3 && (
-            <form onSubmit={finalizar} className="mt-6 space-y-4">
-              <p className="text-sm text-muted-foreground">
-                Selecione o segmento que melhor descreve seu negócio.
-              </p>
-              <div className="space-y-2">
-                <Label>Segmento</Label>
-                <Select value={form.segmento} onValueChange={(v) => set("segmento", v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o segmento" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {SEGMENTOS.map((s) => (
-                      <SelectItem key={s.value} value={s.value}>
-                        {s.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="outro">Outro segmento (opcional)</Label>
-                <Input
-                  id="outro"
-                  value={form.segmento_outro}
-                  onChange={(e) => set("segmento_outro", e.target.value)}
-                  placeholder="Digite o segmento"
-                />
-              </div>
-              {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-              <Button type="submit" className="w-full" disabled={enviando}>
-                {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Criar conta"}
-              </Button>
-            </form>
-          )}
-        </div>
+                {docTipo === "cpf" && (
+                  <div className="space-y-2 text-left">
+                    <Label htmlFor="cpf" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">CPF</Label>
+                    <Input
+                      id="cpf"
+                      inputMode="numeric"
+                      value={mascararCpf(form.cpf)}
+                      onChange={(e) => set("cpf", somenteDigitos(e.target.value).slice(0, 11))}
+                      placeholder="000.000.000-00"
+                      className="h-12 border-slate-800 bg-slate-900/50 text-white focus:border-primary/50 focus:ring-primary/20"
+                    />
+                    {checandoDoc && <p className="text-[10px] text-primary/70 ml-1">Verificando…</p>}
+                    {erroDoc && <p className="text-[10px] font-medium text-destructive ml-1">{erroDoc}</p>}
+                  </div>
+                )}
 
-        <div className="flex gap-3 rounded-xl bg-card/10 p-4 text-sidebar-foreground">
-          <Info className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
-          <div className="text-xs leading-relaxed">
-            <p className="font-semibold">O segmento não limita as funcionalidades.</p>
-            <p className="opacity-80">
-              Você poderá cadastrar seus próprios serviços, clientes, veículos e muito mais. Teste
-              grátis por {DIAS_TESTE} dias.
-            </p>
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="telefone" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">WhatsApp / Telefone</Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Phone className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="telefone"
+                      value={form.telefone}
+                      onChange={(e) => set("telefone", e.target.value)}
+                      placeholder="(00) 00000-0000"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/50 focus:ring-primary/20"
+                    />
+                  </div>
+                </div>
+
+                {erro && <p className="text-sm font-medium text-destructive text-center">{erro}</p>}
+                <Button 
+                  type="submit" 
+                  className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg transition-all hover:scale-[1.01]" 
+                  disabled={!!erroDoc || checandoDoc}
+                >
+                  Continuar <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </form>
+            )}
+
+            {etapa === 3 && (
+              <form onSubmit={finalizar} className="space-y-6">
+                <div className="space-y-2 text-left">
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Segmento Principal</Label>
+                  <Select value={form.segmento} onValueChange={(v) => set("segmento", v)}>
+                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                      <SelectValue placeholder="Selecione seu segmento" />
+                    </SelectTrigger>
+                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                      {SEGMENTOS.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="outro" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Outro (especifique)</Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Briefcase className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="outro"
+                      value={form.segmento_outro}
+                      onChange={(e) => set("segmento_outro", e.target.value)}
+                      placeholder="Ex: Lanternagem, Estética..."
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/20"
+                    />
+                  </div>
+                </div>
+
+                <div className="rounded-xl bg-primary/5 p-4 ring-1 ring-primary/20">
+                  <div className="flex gap-3">
+                    <Info className="h-5 w-5 shrink-0 text-primary" />
+                    <p className="text-xs leading-relaxed text-slate-300">
+                      <span className="font-bold text-white block mb-1">Dica importante:</span>
+                      O segmento ajuda a configurar seus primeiros rótulos, mas você pode alterar tudo depois nas configurações.
+                    </p>
+                  </div>
+                </div>
+
+                {erro && <p className="text-sm font-medium text-destructive text-center">{erro}</p>}
+                
+                <Button 
+                  type="submit" 
+                  className="h-12 w-full rounded-xl bg-gradient-to-r from-success to-success/80 font-bold text-white shadow-lg shadow-success/20 transition-all hover:scale-[1.01]" 
+                  disabled={enviando}
+                >
+                  {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalizar Cadastro"}
+                </Button>
+              </form>
+            )}
           </div>
         </div>
 
-        <p className="text-center text-xs text-sidebar-foreground/70">
-          Já tem conta?{" "}
-          <Link to="/" className="font-semibold text-primary">
-            Entrar
-          </Link>
-        </p>
+        <div className="mt-6 text-center">
+          <p className="text-sm text-slate-500">
+            Já tem uma conta?{" "}
+            <Link to="/" className="font-bold text-primary hover:text-primary/80">
+              Entrar agora
+            </Link>
+          </p>
+        </div>
       </div>
     </div>
   );
