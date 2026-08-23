@@ -681,8 +681,8 @@ function Dashboard() {
     >
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1.5">
-          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-7xl">Dashboard</h1>
-          <p className="text-sm font-medium text-muted-foreground/80">
+          <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-7xl dark:text-white">Dashboard</h1>
+          <p className="text-sm font-medium text-slate-500/80 dark:text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
               : "Visão geral do negócio — todo o período"}
@@ -701,15 +701,15 @@ function Dashboard() {
               <Button 
                 variant="outline" 
                 className={cn(
-                  "h-11 justify-between gap-1.5 rounded-xl border-primary/20 bg-[#071A11] px-3 font-medium text-[#F8FAF9] transition-all hover:bg-[#0A2619] sm:h-12 sm:px-4",
-                  range && "border-primary/40 bg-[#0A2619]"
+                  "h-11 justify-between gap-1.5 rounded-xl border-slate-200 bg-white px-3 font-medium text-slate-900 transition-all hover:bg-slate-50 sm:h-12 sm:px-4 dark:border-primary/20 dark:bg-[#071A11] dark:text-[#F8FAF9] dark:hover:bg-[#0A2619]",
+                  range && "border-primary/40 bg-slate-50 dark:bg-[#0A2619]"
                 )}
               >
                 <div className="flex items-center gap-1.5 min-w-0">
-                  <CalendarIcon className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+                  <CalendarIcon className="h-4 w-4 shrink-0 text-primary dark:text-[#4ADE80]" />
                   <span className="truncate text-[13px] sm:text-sm">Período</span>
                 </div>
-                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/70" />
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-slate-400 dark:text-white/70" />
               </Button>
             </PopoverTrigger>
             {conteudoCalendario}
@@ -746,27 +746,27 @@ function Dashboard() {
               <motion.div
                 key={kpi.id}
                 layoutId={`kpi-${kpi.id}`}
-                className="group relative overflow-hidden rounded-3xl border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5"
+                className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl"
               >
-                <div className="relative h-full w-full rounded-[23px] bg-[#06130D]/60 backdrop-blur-xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+                <div className="relative h-full w-full rounded-[23px] bg-white transition-colors duration-500 group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-xl dark:group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
                     <CardContent className="flex items-center gap-4 p-5">
                       <div
                         className={cn(
                           "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                          "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
+                          "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
                         )}
                       >
                         <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
+                        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 dark:text-muted-foreground/60">
                           {kpi.label}
                         </p>
-                        <p className="truncate text-2xl font-black tracking-tighter text-white sm:text-3xl">
+                        <p className="truncate text-2xl font-black tracking-tighter text-slate-900 sm:text-3xl dark:text-white">
                           {kpi.valor}
                         </p>
-                        <p className="truncate text-[10px] font-bold text-muted-foreground/40">
+                        <p className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">
                           {kpi.sub}
                         </p>
                       </div>
@@ -783,7 +783,7 @@ function Dashboard() {
               key={kpi.id}
               layoutId={`kpi-${kpi.id}`}
               className={cn(
-                "group relative overflow-hidden rounded-[2.5rem] border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5",
+                "group relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl",
                 isLarge && "sm:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
@@ -794,7 +794,7 @@ function Dashboard() {
               }}
               onDrop={() => soltarEm(kpi.id)}
             >
-              <div className="relative h-full w-full rounded-[2.4rem] bg-[#06130D]/60 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+              <div className="relative h-full w-full rounded-[2.4rem] bg-white transition-colors duration-500 group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-2xl dark:group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
               {isLarge && (
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
@@ -803,12 +803,12 @@ function Dashboard() {
                 <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
+                    <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 dark:text-muted-foreground/60">
                       {kpi.label}
                     </p>
                     <div className="mt-2 flex items-baseline gap-2">
                       <p className={cn(
-                        "truncate font-black tracking-tighter text-white",
+                        "truncate font-black tracking-tighter text-slate-900 dark:text-white",
                         isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
                       )}>
                         {kpi.valor}
@@ -819,7 +819,7 @@ function Dashboard() {
                     <div
                       className={cn(
                         "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                        "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
+                        "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
                       )}
                     >
                       <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
@@ -851,7 +851,7 @@ function Dashboard() {
                         {Math.abs(varFaturamento).toFixed(1)}%
                       </span>
                     )}
-                    <p className="truncate text-[11px] font-bold text-muted-foreground/50">{kpi.sub}</p>
+                    <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
                   </div>
                   {editando && (
                     <div className="flex gap-1">
@@ -897,9 +897,9 @@ function Dashboard() {
                 key={kpi.id}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="group relative overflow-hidden rounded-2xl border border-primary/5 bg-[#06130D]/40 p-[1px] transition-all hover:border-primary/20 dark:border-white/5"
+                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-[1px] transition-all hover:border-primary/20 dark:border-primary/5 dark:bg-[#06130D]/40 dark:border-white/5"
               >
-                <div className="h-full w-full rounded-[15px] bg-[#06130D]/60 backdrop-blur-md transition-colors group-hover:bg-[#0A1F15]/80">
+                <div className="h-full w-full rounded-[15px] bg-white transition-colors group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-md dark:group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
@@ -907,8 +907,8 @@ function Dashboard() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-black text-white">{kpi.valor}</span>
-                      <span className="truncate text-[10px] font-bold text-muted-foreground/40">{kpi.sub}</span>
+                      <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
+                      <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
                     </div>
                     {"variacao" in kpi && (
                       <span className="flex items-center text-[9px] font-bold text-primary">
@@ -927,7 +927,7 @@ function Dashboard() {
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
-        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
+        <Card className="group border-slate-200 bg-white shadow-sm dark:border-primary/5 dark:bg-[#06130D]/40 dark:shadow-2xl dark:backdrop-blur-md dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between pb-6">
             <div>
               <CardTitle className="text-xl font-black tracking-tight">Faturamento</CardTitle>
