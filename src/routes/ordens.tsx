@@ -867,6 +867,49 @@ function ServicosPage() {
   const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
   const pendente = total - recebido;
 
+  // Cálculos para variações e sparklines
+  const dadosPassados = useMemo(() => {
+    if (!range) return [];
+    const duracao = range.end.getTime() - range.start.getTime();
+    const fimPassado = new Date(range.start.getTime() - 1);
+    const inicioPassado = new Date(fimPassado.getTime() - duracao);
+    const faixaPassada = { start: inicioPassado, end: fimPassado };
+
+    return lancamentos
+      .map((l) => {
+        const [ano, m, d] = l.data.split("-");
+        const scanner = Number(l.valor_scanner ?? 0);
+        return {
+          valor: Number(l.valor) + scanner,
+          pago: l.pago,
+          date: parseDiaMes(`${d}/${m}`, Number(ano)),
+        };
+      })
+      .filter((i) => (i.date ? isWithinInterval(i.date, faixaPassada) : false));
+  }, [lancamentos, range]);
+
+  const totalPassado = dadosPassados.reduce((s, i) => s + i.valor, 0);
+  const recebidoPassado = dadosPassados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const pendentePassado = totalPassado - recebidoPassado;
+  const servicosPassado = dadosPassados.length;
+
+  const variacao = (atual: number, passado: number) => {
+    if (passado === 0) return atual > 0 ? 100 : 0;
+    return ((atual - passado) / passado) * 100;
+  };
+
+  const trendData = useMemo(() => {
+    // Agrupar faturamento por dia para o sparkline
+    const dias = new Map<string, number>();
+    dados.forEach((d) => {
+      if (d.date) {
+        const k = format(d.date, "yyyy-MM-dd");
+        dias.set(k, (dias.get(k) ?? 0) + d.valor);
+      }
+    });
+    return Array.from(dias.values()).map((v) => ({ valor: v }));
+  }, [dados]);
+
   const lista = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return dados.filter((i) => {
