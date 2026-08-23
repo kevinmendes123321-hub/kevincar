@@ -1410,6 +1410,7 @@ function ServicosPage() {
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
                         placeholder={item.tipo === "peca" ? "Nome da peça" : "Nome do serviço"}
+                        className="safari-input-fix text-base"
                         value={item.nome}
 
                         onChange={(e) =>
@@ -1474,6 +1475,7 @@ function ServicosPage() {
                           <Input
                             inputMode="numeric"
                             placeholder="Quantidade"
+                            className="safari-input-fix text-base"
                             value={item.quantidade}
                             onChange={(e) =>
                               setItens((l) =>
@@ -1555,6 +1557,7 @@ function ServicosPage() {
                       id="valorScanner"
                       inputMode="decimal"
                       placeholder="0,00"
+                      className="safari-input-fix text-base"
                       value={form.valorScanner}
                       onChange={(e) => setForm({ ...form, valorScanner: mascaraMoeda(e.target.value) })}
                     />
