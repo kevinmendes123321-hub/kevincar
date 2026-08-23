@@ -118,9 +118,9 @@
 .dark {
   color-scheme: dark;
   /* MODO ESCURO MANTIDO INTEGRALMENTE */
-  --background: #020B07; 
+  --background: #020806; 
   --foreground: oklch(0.984 0.004 160);
-  --card: #06130D;
+  --card: #04110B;
   --card-foreground: oklch(0.984 0.004 160);
   --popover: oklch(0.19 0.03 158);
   --popover-foreground: oklch(0.984 0.004 160);
