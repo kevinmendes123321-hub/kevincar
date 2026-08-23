@@ -330,7 +330,7 @@ function ClientesPage() {
       <HistoricoCliente cliente={historico} onOpenChange={(o) => !o && setHistorico(null)} />
 
       <AlertDialog open={excluir !== null} onOpenChange={(o) => !o && setExcluir(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="bg-card border-border/50 rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir cliente</AlertDialogTitle>
             <AlertDialogDescription>
@@ -338,9 +338,9 @@ function ClientesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-border/50 font-semibold">Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl px-6 font-bold"
               onClick={confirmarExclusao}
             >
               Excluir
