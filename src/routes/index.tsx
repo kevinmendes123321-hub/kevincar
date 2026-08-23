@@ -755,10 +755,10 @@ function Dashboard() {
                       className={cn(
                         "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
                         kpi.tone === "primary"
-                          ? "bg-primary/10 text-primary dark:bg-success/15 dark:text-success"
+                          ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary"
                           : kpi.tone === "warning"
-                            ? "bg-warning/10 text-warning-foreground dark:bg-warning/15"
-                            : "bg-accent/10 text-accent-foreground dark:bg-accent/15",
+                            ? "bg-warning/10 text-warning-foreground dark:bg-warning/20"
+                            : "bg-accent/10 text-accent-foreground dark:bg-accent/20",
                       )}
                     >
                       <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
