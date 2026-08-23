@@ -309,13 +309,6 @@ function Painel() {
     queryFn: () => detalhar({ data: { organization_id: detalheId! } }) as Promise<any>,
   });
 
-  const cards = [
-    { titulo: "Total de assinantes", valor: String(resumo?.total ?? 0) },
-    { titulo: "Ativos", valor: String(resumo?.ativas ?? 0), cor: "text-success" },
-    { titulo: "Em teste", valor: String(resumo?.teste ?? 0), cor: "text-primary" },
-    { titulo: "Vencidos", valor: String(resumo?.vencidas ?? 0), cor: "text-destructive" },
-    { titulo: "Suspensos", valor: String(resumo?.suspensas ?? 0), cor: "text-warning" },
-  ];
 
 
   return (
