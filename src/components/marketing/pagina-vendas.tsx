@@ -397,18 +397,18 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
                     Até {p.usuarios} usuários · OS ILIMITADAS
                   </div>
 
-                  <ul className="mt-8 flex-1 space-y-3">
+                  <ul className="mt-8 flex-1 space-y-4">
                     {p.itens.map((i) => {
                       const isLegacy = i.startsWith("Tudo do ");
                       return (
                         <li key={i} className="flex items-start gap-3 text-sm">
-                          <div className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-success/20">
-                            <Check className="h-2.5 w-2.5 text-success" aria-hidden />
+                          <div className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary/10 transition-transform hover:scale-110">
+                            <Check className="h-3 w-3 text-primary" aria-hidden />
                           </div>
                           <span
                             className={cn(
-                              "leading-tight",
-                              isLegacy ? "font-bold text-success" : "text-muted-foreground"
+                              "font-semibold leading-tight",
+                              isLegacy ? "text-primary" : "text-[#9CA9A1]"
                             )}
                           >
                             {isLegacy ? `${i} +` : i}
