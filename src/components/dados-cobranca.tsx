@@ -122,90 +122,92 @@ export function DadosCobranca({ onStatus }: Props) {
   }
 
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Dados de cobrança</CardTitle>
+    <div className="grid gap-6">
+      <div className="grid gap-2">
+        <h2 className="text-xl font-semibold text-foreground">Dados de cobrança</h2>
         <p className="text-sm text-muted-foreground">
-          O Asaas exige o nome completo, o CPF/CNPJ e o endereço do responsável para emitir a
-          cobrança. Preencha uma vez — usamos sempre esses dados.
+          Preencha os dados do responsável para emissão de cobranças automáticas.
         </p>
-      </CardHeader>
-      <CardContent>
-        <form className="grid gap-3 sm:grid-cols-6" onSubmit={(e) => void enviar(e)}>
-          <div className="space-y-1 sm:col-span-4">
-            <Label htmlFor="cob-responsavel">Nome completo do responsável</Label>
-            <Input id="cob-responsavel" autoComplete="name" {...campo("responsavel")} />
+      </div>
+      
+      <form className="grid gap-6" onSubmit={(e) => void enviar(e)}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="space-y-2">
+            <Label htmlFor="cob-responsavel">Nome completo</Label>
+            <Input id="cob-responsavel" autoComplete="name" className="h-11 bg-background/50" {...campo("responsavel")} />
             {erro("responsavel")}
           </div>
-          <div className="space-y-1 sm:col-span-2">
+          <div className="space-y-2">
             <Label htmlFor="cob-documento">CPF ou CNPJ</Label>
             <Input
               id="cob-documento"
               inputMode="numeric"
+              className="h-11 bg-background/50"
               value={formatarDocumento(form.documento)}
               onChange={(e) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
             />
             {erro("documento")}
           </div>
-
-          <div className="space-y-1 sm:col-span-4">
+          <div className="space-y-2">
             <Label htmlFor="cob-email">E-mail</Label>
-            <Input id="cob-email" type="email" autoComplete="email" {...campo("email")} />
+            <Input id="cob-email" type="email" autoComplete="email" className="h-11 bg-background/50" {...campo("email")} />
             {erro("email")}
           </div>
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-telefone">Telefone com DDD</Label>
-            <Input id="cob-telefone" inputMode="tel" {...campo("telefone")} />
+          <div className="space-y-2">
+            <Label htmlFor="cob-telefone">Telefone</Label>
+            <Input id="cob-telefone" inputMode="tel" className="h-11 bg-background/50" {...campo("telefone")} />
             {erro("telefone")}
           </div>
+        </div>
 
-          <div className="space-y-1 sm:col-span-2">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+          <div className="space-y-2 md:col-span-1">
             <Label htmlFor="cob-cep">CEP</Label>
             <div className="relative">
               <Input
                 id="cob-cep"
                 inputMode="numeric"
                 autoComplete="postal-code"
+                className="h-11 bg-background/50"
                 value={formatarCep(form.cep)}
                 onChange={(e) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
                 onBlur={(e) => void buscarCep(e.target.value)}
               />
               {buscandoCep && (
-                <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
+                <Loader2 className="absolute right-3 top-3 h-5 w-5 animate-spin text-primary" />
               )}
             </div>
             {erro("cep")}
           </div>
-          <div className="space-y-1 sm:col-span-3">
+          <div className="space-y-2 md:col-span-2">
             <Label htmlFor="cob-endereco">Endereço</Label>
-            <Input id="cob-endereco" autoComplete="address-line1" {...campo("endereco")} />
+            <Input id="cob-endereco" autoComplete="address-line1" className="h-11 bg-background/50" {...campo("endereco")} />
             {erro("endereco")}
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="cob-numero">Número</Label>
-            <Input id="cob-numero" {...campo("endereco_numero")} />
+            <Input id="cob-numero" className="h-11 bg-background/50" {...campo("endereco_numero")} />
             {erro("endereco_numero")}
           </div>
+        </div>
 
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-complemento">Complemento (opcional)</Label>
-            <Input id="cob-complemento" {...campo("endereco_complemento")} />
-          </div>
-          <div className="space-y-1 sm:col-span-2">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div className="space-y-2 md:col-span-2">
             <Label htmlFor="cob-bairro">Bairro</Label>
-            <Input id="cob-bairro" {...campo("bairro")} />
+            <Input id="cob-bairro" className="h-11 bg-background/50" {...campo("bairro")} />
             {erro("bairro")}
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="cob-cidade">Cidade</Label>
-            <Input id="cob-cidade" {...campo("cidade")} />
+            <Input id="cob-cidade" className="h-11 bg-background/50" {...campo("cidade")} />
             {erro("cidade")}
           </div>
-          <div className="space-y-1">
+          <div className="space-y-2">
             <Label htmlFor="cob-uf">UF</Label>
             <Input
               id="cob-uf"
               maxLength={2}
+              className="h-11 bg-background/50"
               value={form.uf}
               onChange={(e) =>
                 setForm((f) => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))
@@ -213,19 +215,19 @@ export function DadosCobranca({ onStatus }: Props) {
             />
             {erro("uf")}
           </div>
+        </div>
 
-          <div className="sm:col-span-6">
-            <Button type="submit" disabled={salvando}>
-              {salvando ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              Salvar dados de cobrança
-            </Button>
-          </div>
-        </form>
-      </CardContent>
-    </Card>
+        <div className="pt-2">
+          <Button type="submit" size="lg" className="w-full md:w-auto h-12 px-8 text-base shadow-sm hover:shadow-md transition-all" disabled={salvando}>
+            {salvando ? (
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+            ) : (
+              <Save className="mr-2 h-5 w-5" />
+            )}
+            Salvar dados de cobrança
+          </Button>
+        </div>
+      </form>
+    </div>
   );
 }
