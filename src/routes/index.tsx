@@ -168,6 +168,7 @@ function Dashboard() {
   const { data: organizacao } = useOrganizacao();
 
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [desktopCalendarOpen, setDesktopCalendarOpen] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
   const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
 
