@@ -353,9 +353,9 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       </Secao>
 
       {/* PLANOS */}
-      <Secao id="planos" className="bg-muted/40">
-        <h2 className="text-3xl font-bold tracking-tight">Planos</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <Secao id="planos" className="bg-[#04100B]">
+        <h2 className="text-3xl font-black tracking-tight text-[#F8FAF9] sm:text-4xl">Planos</h2>
+        <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Comece com {TESTE_DIAS} dias grátis no Premium e escolha depois o plano ideal.
         </p>
         <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-3">
