@@ -229,7 +229,6 @@ export function DadosCobranca({ onStatus }: Props) {
                 setForm(f => ({ ...f, telefone: normalizarTelefoneEntrada(e.target.value) }))
               }
               error={erros.telefone}
-              inputMode="tel"
             />
 
             {/* Linha 3 */}
