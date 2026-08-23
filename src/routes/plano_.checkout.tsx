@@ -262,8 +262,12 @@ function CheckoutPage() {
                   Por segurança, os dados do cartão são digitados na página oficial do Asaas.
                   O Gestor Pro nunca recebe número, validade ou CVV.
                 </p>
-                <Button className="w-full" disabled={carregando} onClick={() => void pagarComCartao()}>
-                  {carregando ? (
+                <Button 
+                  className="w-full" 
+                  disabled={carregando && !erro} 
+                  onClick={() => void pagarComCartao()}
+                >
+                  {carregando && !erro ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <CreditCard className="h-4 w-4" />
