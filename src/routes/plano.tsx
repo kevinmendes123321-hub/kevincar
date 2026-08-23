@@ -562,17 +562,44 @@ function PlanoPage() {
                         )}
                       </Button>
                     </div>
-                  </div>
+                  ) : cartaoAprovado ? (
+                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                      <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
+                        <CheckCircle2 className="h-10 w-10 text-success" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
+                        <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                      <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
+                        <X className="h-10 w-10 text-destructive" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-lg font-bold">Pagamento Recusado</h3>
+                        <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        className="mt-2 rounded-xl"
+                        onClick={() => setCartaoAprovado(null)}
+                      >
+                        Tentar Novamente
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
           </div>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 }
+
 
 
 
