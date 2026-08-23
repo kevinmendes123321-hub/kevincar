@@ -46,7 +46,7 @@ export function TemaSeletor() {
               "flex-1 min-w-[120px] gap-2.5 h-11 rounded-xl transition-all duration-200",
               ativo 
                 ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20" 
-                : "border-emerald-900/30 bg-emerald-950/10 hover:bg-emerald-950/30 text-muted-foreground hover:text-foreground"
+                : "border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:hover:bg-emerald-950/30 dark:text-muted-foreground dark:hover:text-foreground"
             )}
           >
             <Icone className={cn("h-4 w-4", ativo ? "text-white" : "text-emerald-500/70")} />
