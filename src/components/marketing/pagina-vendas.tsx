@@ -293,12 +293,14 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Recursos disponíveis hoje no {MARCA.nome}, conforme o plano contratado.
         </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {RECURSOS_VITRINE.map((r) => (
-            <div key={r.nome} className="rounded-xl border border-border bg-card p-4">
-              <Icone nome={r.icone} className="h-5 w-5 text-primary" />
-              <h3 className="mt-3 text-sm font-semibold">{r.nome}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{r.texto}</p>
+            <div key={r.nome} className="group flex flex-col items-start gap-4 rounded-2xl border border-primary/5 bg-[#06150D]/50 p-6 transition-all hover:border-primary/20 hover:bg-[#06150D]">
+              <Icone nome={r.icone} />
+              <div>
+                <h3 className="text-sm font-black tracking-tight text-[#F8FAF9]">{r.nome}</h3>
+                <p className="mt-1.5 text-xs font-medium leading-relaxed text-[#9CA9A1]">{r.texto}</p>
+              </div>
             </div>
           ))}
         </div>
