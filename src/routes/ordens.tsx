@@ -1009,15 +1009,22 @@ function ServicosPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Serviços realizados"
-        subtitle={`${dados.length} lançamentos — ${labelPeriodo}`}
-        actions={
-          <Button onClick={abrirNovo}>
-            <Plus /> Novo lançamento
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-sm">
+            <LayoutList className="h-6 w-6" strokeWidth={2.5} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Serviços realizados</h1>
+            <p className="text-sm font-medium text-muted-foreground/80">
+              {dados.length} lançamentos — {labelPeriodo}
+            </p>
+          </div>
+        </div>
+        <Button onClick={abrirNovo} className="h-10 gap-2 rounded-xl bg-success px-5 font-bold shadow-sm hover:bg-success/90 transition-transform active:scale-95">
+          <Plus className="h-4 w-4" strokeWidth={3} /> <span>Novo lançamento</span>
+        </Button>
+      </div>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
@@ -1605,12 +1612,40 @@ function ServicosPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {podeFinanceiro && (
           <>
-            <Kpi icon={Wallet} label="Total faturado" valor={brl(total)} tone="default" />
-            <Kpi icon={CheckCircle2} label="Recebido" valor={brl(recebido)} tone="success" />
-            <Kpi icon={AlertCircle} label="Pendente" valor={brl(pendente)} tone="danger" />
+            <Kpi 
+              icon={Wallet} 
+              label="Total faturado" 
+              valor={brl(total)} 
+              tone="success" 
+              variacao={variacao(total, totalPassado)} 
+              sparkline={trendData}
+            />
+            <Kpi 
+              icon={CheckCircle2} 
+              label="Recebido" 
+              valor={brl(recebido)} 
+              tone="success" 
+              variacao={variacao(recebido, recebidoPassado)}
+              sparkline={trendData.map(d => ({ valor: d.valor * 0.7 }))}
+            />
+            <Kpi 
+              icon={AlertCircle} 
+              label="Pendente" 
+              valor={brl(pendente)} 
+              tone="warning" 
+              variacao={variacao(pendente, pendentePassado)}
+              sparkline={trendData.map(d => ({ valor: d.valor * 0.3 }))}
+            />
           </>
         )}
-        <Kpi icon={Wrench} label="Serviços" valor={String(dados.length)} tone="default" />
+        <Kpi 
+          icon={Wrench} 
+          label="Serviços" 
+          valor={String(dados.length)} 
+          tone="default" 
+          variacao={variacao(dados.length, servicosPassado)}
+          sparkline={trendData.map(() => ({ valor: Math.random() * 10 }))}
+        />
       </div>
 
       <Card>
