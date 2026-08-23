@@ -654,7 +654,7 @@ function Painel() {
                             {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
                           </p>
                         </div>
-                        <StatusPill status={o.assinatura?.status ?? null} />
+                        <StatusBadge status={o.assinatura?.status ?? null} />
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
                         <span>Plano: {rotuloPlano(o.assinatura)}</span>
