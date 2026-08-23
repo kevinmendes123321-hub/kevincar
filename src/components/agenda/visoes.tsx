@@ -135,7 +135,8 @@ export function AgendaMes({
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-muted-foreground">
           {DIAS_SEMANA.map((d) => (
             <span key={d.valor} className="py-1">
-              {d.curto}
+              <span className="hidden sm:inline">{d.curto}</span>
+              <span className="sm:hidden">{d.curto.slice(0, 1)}</span>
             </span>
           ))}
         </div>
