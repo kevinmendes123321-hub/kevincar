@@ -143,7 +143,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
 
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {entrar}
-          <Button asChild>
+          <Button asChild className="rounded-xl bg-primary px-6 font-bold shadow-lg shadow-primary/20 hover:translate-y-[-1px]">
             <Link to="/criar-conta">Testar grátis</Link>
           </Button>
         </div>
