@@ -15,6 +15,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
+import {
+  TELEFONE_INVALIDO,
+  mascararTelefone,
+  normalizarTelefoneEntrada,
+  telefoneValido,
+} from "@/lib/telefone";
 
 export type ClienteBasico = {
   id: string;
