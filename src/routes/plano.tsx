@@ -466,9 +466,13 @@ function PlanoPage() {
         </p>
       </div>
 
-      <Dialog open={checkoutAtivo} onOpenChange={setCheckoutAtivo}>
-        <DialogContent className="max-w-[95vw] sm:max-w-md p-0 overflow-hidden border-emerald-500/20 bg-background/95 backdrop-blur-xl">
+      <Dialog open={checkoutAtivo} onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}>
+        <DialogContent className={cn(
+          "p-0 overflow-hidden border-none bg-white dark:bg-[#0a0f0a] rounded-[22px] shadow-2xl",
+          forma === "pix" ? "max-w-[95vw] sm:max-w-[480px]" : "max-w-[calc(100%-24px)] sm:max-w-[560px]"
+        )}>
           <div className="max-h-[90vh] overflow-y-auto custom-scrollbar">
+
             {forma === "pix" ? (
               pixData ? (
                 <PixCheckout
