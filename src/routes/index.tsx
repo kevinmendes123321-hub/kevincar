@@ -864,12 +864,19 @@ function Dashboard() {
 
                 {hasSparkline ? (
                   <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
-
                     <Sparkline
                       data={(kpi as any).sparkline}
                       color="#22C55E"
                       height={56}
                     />
+                  </div>
+                ) : (
+                  <div className="mt-1 flex h-12 w-full items-center justify-center opacity-20">
+                    <div className="flex gap-1">
+                      {[1, 2, 3, 4, 5].map((i) => (
+                        <div key={i} className="h-4 w-1 rounded-full bg-primary/30" />
+                      ))}
+                    </div>
                   </div>
                 )}
 
