@@ -542,53 +542,94 @@ function Painel() {
                       {filtrados.map((o) => (
                         <TableRow key={o.id}>
                           <TableCell
-                            className="cursor-pointer font-medium"
+                            className="cursor-pointer group"
                             onClick={() => setDetalheId(o.id)}
                           >
-                            {o.nome}
+                            <div className="flex items-center gap-2">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                                <Building2 className="h-4 w-4" />
+                              </div>
+                              <span className="font-semibold text-white">{o.nome}</span>
+                            </div>
                           </TableCell>
-                          <TableCell>{o.responsavel ?? "—"}</TableCell>
-                          <TableCell>{o.telefone ?? "—"}</TableCell>
+                          <TableCell className="text-muted-foreground">{o.responsavel ?? "—"}</TableCell>
+                          <TableCell className="text-muted-foreground">{o.telefone ?? "—"}</TableCell>
                           <TableCell>
-                            {rotuloPlano(o.assinatura)}
+                            <PlanoBadge assinatura={o.assinatura} />
                           </TableCell>
                           <TableCell>
-                            <StatusPill status={o.assinatura?.status ?? null} />
+                            <StatusBadge status={o.assinatura?.status ?? null} />
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-right font-medium text-white">
                             {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
                           </TableCell>
-                          <TableCell>{dataBr(o.assinatura?.data_vencimento)}</TableCell>
-                          <TableCell>{dataBr(o.created_at)}</TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {dataBr(o.assinatura?.data_vencimento)}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-xs">{dataBr(o.created_at)}</TableCell>
                           <TableCell>
-                            <div className="flex items-center justify-end gap-1">
-                              <IconButton
-                                label="Registrar pagamento"
-                                onClick={() => setPagamentoOrg(o)}
-                              >
-                                <Wallet className="h-4 w-4" />
-                              </IconButton>
-                              <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
-                                <Pencil className="h-4 w-4" />
-                              </IconButton>
-                              <IconButton
-                                label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
-                                className={o.arquivada_em ? "" : "text-destructive"}
-                                onClick={() =>
-                                  o.arquivada_em
-                                    ? mArquivar.mutate({
-                                        organization_id: o.id,
-                                        arquivar: false,
-                                      })
-                                    : setArquivarAlvo(o)
-                                }
-                              >
-                                {o.arquivada_em ? (
-                                  <ArchiveRestore className="h-4 w-4" />
-                                ) : (
-                                  <Trash2 className="h-4 w-4" />
-                                )}
-                              </IconButton>
+                            <div className="flex items-center justify-end gap-1.5">
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      onClick={() => setPagamentoOrg(o)}
+                                    >
+                                      <Wallet className="h-4 w-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Registrar pagamento</TooltipContent>
+                                </Tooltip>
+
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      onClick={() => setDetalheId(o.id)}
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Editar assinante</TooltipContent>
+                                </Tooltip>
+
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className={cn(
+                                        "h-8 w-8 rounded-lg transition-colors",
+                                        o.arquivada_em
+                                          ? "border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+                                          : "border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
+                                      )}
+                                      onClick={() =>
+                                        o.arquivada_em
+                                          ? mArquivar.mutate({
+                                              organization_id: o.id,
+                                              arquivar: false,
+                                            })
+                                          : setArquivarAlvo(o)
+                                      }
+                                    >
+                                      {o.arquivada_em ? (
+                                        <ArchiveRestore className="h-4 w-4" />
+                                      ) : (
+                                        <Trash2 className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    {o.arquivada_em ? "Restaurar" : "Arquivar"}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             </div>
                           </TableCell>
                         </TableRow>
