@@ -41,15 +41,9 @@ export default defineConfig({
                 expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 365 },
               },
             },
-            {
-              urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-              handler: "NetworkFirst",
-              options: {
-                cacheName: "supabase-api",
-                networkTimeoutSeconds: 5,
-                expiration: { maxEntries: 50, maxAgeSeconds: 60 * 60 * 24 },
-              },
-            },
+            // Dados do backend nunca são cacheados: evita exibir informações
+            // e configurações antigas por cima das atuais.
+
           ],
         },
         devOptions: {
