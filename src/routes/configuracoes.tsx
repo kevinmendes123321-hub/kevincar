@@ -129,7 +129,7 @@ function ConfiguracoesPage() {
   return (
     <div className="space-y-6 pb-10">
       <div className="flex items-center gap-3">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
           <Settings className="h-6 w-6" />
         </div>
         <PageHeader
@@ -138,10 +138,10 @@ function ConfiguracoesPage() {
         />
       </div>
 
-      <Card className="overflow-hidden border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl">
+      <Card className="overflow-hidden border-border bg-card shadow-sm rounded-2xl dark:border-emerald-900/20 dark:bg-card/50">
         <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
           <div className="flex items-center gap-4">
-            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <Crown className="h-6 w-6" />
             </div>
             <div>
@@ -151,7 +151,7 @@ function ConfiguracoesPage() {
               </p>
             </div>
           </div>
-          <Button asChild variant="outline" size="sm" className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-400 group">
+          <Button asChild variant="outline" size="sm" className="border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50 dark:text-emerald-400 group">
             <Link to="/plano" className="flex items-center gap-2">
               Ver meu plano
               <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -160,10 +160,10 @@ function ConfiguracoesPage() {
         </CardContent>
       </Card>
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <Monitor className="h-5 w-5" />
             </div>
             <CardTitle className="text-base font-bold">Aparência</CardTitle>
@@ -182,10 +182,10 @@ function ConfiguracoesPage() {
       <AgendaConfigCard />
 
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <Clock className="h-5 w-5" />
             </div>
             <CardTitle className="text-base font-bold">Taxa por faixa de horário (R$)</CardTitle>
@@ -202,17 +202,17 @@ function ConfiguracoesPage() {
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">{item.label}</Label>
               <Input 
                 {...num(item.key as keyof Config)} 
-                className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
+                className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500"
               />
             </div>
           ))}
         </CardContent>
       </Card>
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <MapPin className="h-5 w-5" />
             </div>
             <CardTitle className="text-base font-bold">Distância e Localização</CardTitle>
@@ -222,36 +222,36 @@ function ConfiguracoesPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
-              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+              <Input {...num("km_incluido")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
-              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+              <Input {...num("valor_km_adicional")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
-              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+              <Input {...num("oficina_lat")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
-              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+              <Input {...num("oficina_lng")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
             </div>
           </div>
           <Button 
             type="button" 
-            variant="secondary" 
+            variant="outline" 
             onClick={usarLocalizacaoAtual}
-            className="w-full sm:w-auto bg-emerald-950/50 border border-emerald-900/50 text-emerald-400 hover:bg-emerald-900/50"
+            className="w-full sm:w-auto border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
           >
             <MapPin className="mr-2 h-4 w-4" /> Usar minha localização como oficina
           </Button>
         </CardContent>
       </Card>
 
-      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
               <Save className="h-5 w-5" />
             </div>
             <CardTitle className="text-base font-bold">Pagamento (Pix)</CardTitle>
@@ -260,15 +260,15 @@ function ConfiguracoesPage() {
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
-            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+            <Input {...txt("pix_chave")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
-            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+            <Input {...txt("pix_nome")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
-            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
+            <Input {...txt("whatsapp_oficina")} className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
           </div>
         </CardContent>
       </Card>
@@ -279,7 +279,7 @@ function ConfiguracoesPage() {
         <Button 
           onClick={enviar} 
           disabled={salvando}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-8 h-12 shadow-lg shadow-emerald-900/20"
+          className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg px-8 h-12 shadow-lg shadow-primary/20 dark:bg-emerald-600 dark:hover:bg-emerald-700 dark:shadow-emerald-900/20"
         >
           {salvando ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
           <span className="font-bold">Salvar todas as configurações</span>
@@ -316,10 +316,10 @@ function MetaMensalCard() {
   if (!temRecurso("financeiro_avancado")) return null;
 
   return (
-    <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
-      <CardHeader className="border-b border-emerald-900/10 pb-4">
+    <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+      <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
         <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
             <TrendingUp className="h-5 w-5" />
           </div>
           <CardTitle className="text-base font-bold">Meta de faturamento mensal</CardTitle>
@@ -335,7 +335,7 @@ function MetaMensalCard() {
             placeholder="Deixe vazio para não usar meta"
             value={valor}
             onChange={(e) => setMeta(e.target.value)}
-            className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
+            className="border-border bg-muted/20 text-slate-900 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500"
           />
         </div>
         <div className="flex items-end">
@@ -343,7 +343,7 @@ function MetaMensalCard() {
             type="button" 
             onClick={salvarMeta} 
             disabled={salvando}
-            className="bg-emerald-950/50 border border-emerald-900/50 text-emerald-400 hover:bg-emerald-900/50"
+            className="w-full sm:w-auto border-primary/20 bg-primary/5 text-primary hover:bg-primary/10 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-400 dark:hover:bg-emerald-900/50"
           >
             {salvando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
             Salvar meta

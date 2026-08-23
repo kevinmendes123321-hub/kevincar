@@ -270,7 +270,7 @@ function RelatoriosPage() {
           <div className="space-y-1.5 flex-1 min-w-[160px]">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input 
                 type="date" 
                 value={inicio} 
@@ -282,7 +282,7 @@ function RelatoriosPage() {
           <div className="space-y-1.5 flex-1 min-w-[160px]">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input 
                 type="date" 
                 value={fim} 
@@ -295,7 +295,7 @@ function RelatoriosPage() {
             <Button
               variant="default"
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex-1 sm:flex-none"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex-1 sm:flex-none"
               onClick={() => {
                 setInicio(format(hoje, "yyyy-MM-dd"));
                 setFim(format(hoje, "yyyy-MM-dd"));
@@ -319,7 +319,7 @@ function RelatoriosPage() {
       </Card>
 
       <Card className="border-border bg-card shadow-sm overflow-hidden dark:border-emerald-900/20 dark:bg-card/50 dark:backdrop-blur-sm">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+        <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <TrendingUp className="h-5 w-5" />
@@ -346,10 +346,10 @@ function RelatoriosPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <l.icone className={`h-4 w-4 ${l.destaque ? "text-emerald-500" : "text-emerald-500/50"}`} />
+                      <l.icone className={`h-4 w-4 ${l.destaque ? "text-primary" : "text-primary/50"}`} />
                       <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
                     </div>
-                    <span className={`text-sm ${l.destaque ? "font-bold text-emerald-400" : "font-medium"}`}>{l.valor}</span>
+                    <span className={`text-sm ${l.destaque ? "font-bold text-primary" : "font-medium"}`}>{l.valor}</span>
                   </div>
                 ))}
               </div>
@@ -364,7 +364,7 @@ function RelatoriosPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <l.icone className={`h-4 w-4 ${l.destaque ? (resumo.resultado >= 0 ? "text-emerald-500" : "text-destructive") : "text-emerald-500/50"}`} />
+                      <l.icone className={`h-4 w-4 ${l.destaque ? (resumo.resultado >= 0 ? "text-primary" : "text-destructive") : "text-primary/50"}`} />
                       <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
                     </div>
                     <span className={`text-sm ${l.destaque ? "font-bold" : "font-medium"}`}>{l.valor}</span>
@@ -384,10 +384,10 @@ function RelatoriosPage() {
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
-                    <l.icone className={`h-4 w-4 ${l.destaque ? "text-emerald-500" : "text-emerald-500/50"}`} />
+                    <l.icone className={`h-4 w-4 ${l.destaque ? "text-primary" : "text-primary/50"}`} />
                     <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
                   </div>
-                  <span className={`text-sm ${l.destaque ? "font-bold text-emerald-400" : "font-medium"}`}>{l.valor}</span>
+                  <span className={`text-sm ${l.destaque ? "font-bold text-primary" : "font-medium"}`}>{l.valor}</span>
                 </div>
               ))}
             </div>

@@ -205,12 +205,12 @@ function ServicosCatalogoPage() {
         }
       />
 
-      <div className="flex flex-wrap items-center gap-3 bg-card/50 p-3 rounded-xl border border-primary/10 w-fit">
+      <div className="flex flex-wrap items-center gap-3 bg-muted/20 p-3 rounded-xl border border-border w-fit dark:bg-card/50 dark:border-primary/10">
         <div className="flex items-center gap-2">
           <Settings2 className="h-4 w-4 text-primary" />
           <Label className="text-[13px] font-semibold text-muted-foreground whitespace-nowrap">Segmento:</Label>
           <Select value={tipo} onValueChange={(v) => salvarTipo.mutate(v as TipoNegocio)}>
-            <SelectTrigger className="h-8 min-w-[180px] bg-background border-primary/10 text-[13px]">
+            <SelectTrigger className="h-8 min-w-[180px] bg-card border-border text-[13px] dark:border-primary/10">
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
             <SelectContent>
@@ -225,9 +225,9 @@ function ServicosCatalogoPage() {
         
         {sugestoes.length > 0 && (
           <Button
-            variant="ghost"
+            variant="outline"
             size="sm"
-            className="h-8 text-[12px] bg-primary/10 hover:bg-primary/20 text-primary border-none"
+            className="h-8 text-[12px] bg-primary/5 hover:bg-primary/10 text-primary border-primary/20 dark:bg-primary/10 dark:hover:bg-primary/20 dark:border-none"
             onClick={() => importarSugestoes.mutate()}
             disabled={importarSugestoes.isPending}
           >
@@ -236,7 +236,7 @@ function ServicosCatalogoPage() {
         )}
       </div>
 
-      <Card className="border-primary/5">
+      <Card className="border-border bg-card shadow-sm dark:border-primary/5">
         <CardContent className="p-0">
           {isLoading ? (
             <div className="flex justify-center py-10">
@@ -250,7 +250,7 @@ function ServicosCatalogoPage() {
             <div className="overflow-hidden rounded-xl">
               <Table>
                 <TableHeader className="bg-muted/30">
-                  <TableRow className="hover:bg-transparent border-primary/5">
+                  <TableRow className="hover:bg-transparent border-border dark:border-primary/5">
                     <TableHead className="h-9 text-[11px] uppercase tracking-wider">Serviço</TableHead>
                     <TableHead className="h-9 text-[11px] uppercase tracking-wider">Categoria</TableHead>
                     <TableHead className="h-9 text-[11px] uppercase tracking-wider text-right">Valor padrão</TableHead>
@@ -279,7 +279,7 @@ function ServicosCatalogoPage() {
                     else if (nomeLower.includes("scanner") || nomeLower.includes("diagnóst")) Icon = Scan;
 
                     return (
-                      <TableRow key={s.id} className="border-primary/5 hover:bg-primary/5 transition-colors group">
+                      <TableRow key={s.id} className="border-border hover:bg-primary/5 transition-colors group dark:border-primary/5">
                         <TableCell className="py-2.5 font-bold text-[13px] text-foreground">
                           <div className="flex items-center gap-2">
                             <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -288,7 +288,7 @@ function ServicosCatalogoPage() {
                         </TableCell>
                         <TableCell className="py-2.5">
                           {s.categoria ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight bg-primary/10 text-primary/80 border border-primary/10">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight bg-primary/10 text-primary/80 border border-primary/20">
                               {s.categoria}
                             </span>
                           ) : (

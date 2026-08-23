@@ -650,8 +650,8 @@ function AgendaPage() {
           {doDiaSelecionado.length === 0 ? (
             <Card>
               <CardContent className="flex flex-col items-start gap-3 p-6">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-muted">
-                  <CalendarDays className="h-5 w-5 text-muted-foreground" />
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary dark:bg-muted dark:border-none dark:text-muted-foreground">
+                  <CalendarDays className="h-5 w-5" />
                 </span>
                 <div>
                   <p className="font-semibold">Nenhum horário marcado neste dia</p>
@@ -675,7 +675,7 @@ function AgendaPage() {
               const faltasCliente = a.cliente_id ? (faltas.get(a.cliente_id) ?? 0) : 0;
               const numeroOS = a.lancamento_id ? numerosOS.get(a.lancamento_id) : undefined;
               return (
-                <Card key={a.id}>
+                <Card key={a.id} className="border-border bg-card shadow-sm dark:border-primary/5 dark:bg-card/50">
                   <CardContent className="flex flex-wrap items-center gap-3 p-4">
                     <div className="flex min-w-[92px] flex-col">
                       <span className="text-lg font-bold text-foreground">
@@ -817,7 +817,7 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
+            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
               <div className="space-y-1.5">
                 <Label htmlFor="ag-dia" className="text-xs font-semibold text-muted-foreground">Data</Label>
                 <Input
@@ -871,7 +871,7 @@ function AgendaPage() {
                       onClick={() => setForm((f) => ({ ...f, hora: h }))}
                       className={cn(
                         "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted",
-                        form.hora === h && "border-primary bg-primary/10 text-primary",
+                        form.hora === h && "border-primary bg-primary/10 text-primary dark:border-primary dark:bg-primary/20",
                       )}
                     >
                       {h}
@@ -999,7 +999,7 @@ function AgendaPage() {
               </Select>
             </div>
 
-            <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
+            <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
               <div className="space-y-1.5">
                 <Label htmlFor="ag-obs" className="text-xs font-semibold text-muted-foreground">Observação</Label>
                 <Textarea
@@ -1038,7 +1038,7 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
+            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
               <div className="space-y-1.5">
                 <Label htmlFor="bl-dia" className="text-xs font-semibold text-muted-foreground">Data</Label>
                 <Input

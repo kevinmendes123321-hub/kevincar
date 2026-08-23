@@ -188,9 +188,9 @@ function EstoquePage() {
       />
 
       <div className={`grid gap-4 ${podeFinanceiro ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-        <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Package className="h-6 w-6" />
             </div>
             <div>
@@ -200,9 +200,9 @@ function EstoquePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${totais.baixo > 0 ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-primary"}`}>
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${totais.baixo > 0 ? "bg-amber-500/10 text-amber-500 border-amber-500/20" : "bg-primary/10 text-primary border-primary/20"}`}>
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div>
@@ -213,9 +213,9 @@ function EstoquePage() {
         </Card>
 
         {podeFinanceiro && (
-          <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+          <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
                 <Coins className="h-6 w-6" />
               </div>
               <div>
@@ -227,13 +227,13 @@ function EstoquePage() {
         )}
       </div>
 
-      <Card className="border-primary/10 bg-card/30 backdrop-blur-sm rounded-xl overflow-hidden">
-        <CardHeader className="p-4 border-b border-primary/10">
+      <Card className="border-border bg-card shadow-sm rounded-xl overflow-hidden">
+        <CardHeader className="p-4 border-b border-border">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
               <Input
-                className="pl-9 bg-card border-primary/10 focus-visible:ring-primary/20 focus-visible:border-primary/30 h-10 rounded-lg"
+                className="pl-9 bg-muted/20 border-border focus-visible:ring-primary h-10 rounded-lg dark:bg-card dark:border-primary/10"
                 placeholder="Buscar por nome, SKU ou categoria"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
@@ -243,7 +243,7 @@ function EstoquePage() {
               <Button
                 variant={soBaixo ? "default" : "outline"}
                 size="sm"
-                className={`rounded-lg h-9 gap-2 ${soBaixo ? "bg-primary" : "border-primary/10 bg-transparent text-muted-foreground hover:bg-primary/10"}`}
+                className={`rounded-lg h-9 gap-2 ${soBaixo ? "bg-primary" : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 dark:border-primary/10 dark:bg-transparent"}`}
                 onClick={() => setSoBaixo((v) => !v)}
               >
                 <AlertTriangle className="h-4 w-4" /> 
@@ -252,7 +252,7 @@ function EstoquePage() {
               <Button
                 variant={soAtivos ? "default" : "outline"}
                 size="sm"
-                className={`rounded-lg h-9 ${soAtivos ? "bg-primary" : "border-primary/10 bg-transparent text-muted-foreground hover:bg-primary/10"}`}
+                className={`rounded-lg h-9 ${soAtivos ? "bg-primary" : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 dark:border-primary/10 dark:bg-transparent"}`}
                 onClick={() => setSoAtivos((v) => !v)}
               >
                 Somente ativos

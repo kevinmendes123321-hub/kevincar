@@ -153,12 +153,12 @@ function ClientesPage() {
         }
       />
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card/50 backdrop-blur-sm p-4 rounded-2xl border border-border/50">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card shadow-sm p-4 rounded-2xl border border-border">
         <div className="relative flex-1 sm:max-w-md">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
           <Input
             placeholder="Buscar por nome, telefone ou cidade..."
-            className="pl-10 h-11 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 transition-all rounded-xl"
+            className="pl-10 h-11 bg-muted/20 border-border focus:ring-primary/20 transition-all rounded-xl dark:bg-background/50 dark:border-border/50"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
@@ -167,19 +167,19 @@ function ClientesPage() {
           variant={mostrarInativos ? "default" : "outline"}
           size="sm"
           onClick={() => setMostrarInativos((v) => !v)}
-          className="h-11 px-4 rounded-xl border-border/50 hover:bg-primary/10 hover:text-primary transition-all"
+          className="h-11 px-4 rounded-xl border-border bg-muted/20 hover:bg-muted/40 hover:text-primary transition-all dark:border-border/50 dark:hover:bg-primary/10"
         >
           {mostrarInativos ? <EyeOff className="h-4 w-4 mr-2" /> : <Users className="h-4 w-4 mr-2" />}
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
       </div>
 
-      <Card className="border-border/50 bg-card/30 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xl shadow-black/5">
+      <Card className="border-border bg-card shadow-sm overflow-hidden rounded-2xl dark:border-border/50 dark:bg-card/30 dark:backdrop-blur-sm">
         <CardContent className="p-0">
 
 
           {filtrados.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/50 py-20 text-center m-4">
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border py-20 text-center m-4 dark:border-border/50">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground mb-2">
                 <Users className="h-8 w-8" />
               </div>
@@ -202,7 +202,7 @@ function ClientesPage() {
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader className="bg-muted/30">
-                  <TableRow className="hover:bg-transparent border-border/50">
+                  <TableRow className="hover:bg-transparent border-border dark:border-border/50">
                     <TableHead className="w-[300px] py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground pl-6">Cliente</TableHead>
                     <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Contato</TableHead>
                     <TableHead className="hidden sm:table-cell py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Localização</TableHead>
@@ -215,7 +215,7 @@ function ClientesPage() {
                       <TableRow 
                         key={c.id} 
                         className={cn(
-                          "group transition-colors border-border/50 hover:bg-primary/5",
+                          "group transition-colors border-border hover:bg-primary/5 dark:border-border/50",
                           c.ativo === false ? "opacity-60 grayscale-[0.5]" : ""
                         )}
                       >
