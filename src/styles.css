@@ -66,11 +66,11 @@
   
   /* MODO CLARO NEUTRO E PROFISSIONAL */
   --background: oklch(1 0 0);
-  --foreground: #16A34A; /* Verde para os textos principais no modo claro */
+  --foreground: oklch(0.12 0.02 250);
   --card: oklch(1 0 0);
-  --card-foreground: #16A34A;
+  --card-foreground: oklch(0.12 0.02 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: #16A34A;
+  --popover-foreground: oklch(0.12 0.02 250);
   
   /* VOLTA PARA O VERDE ORIGINAL */
   --primary: oklch(0.627 0.17 149.2); /* #16A34A */
@@ -79,13 +79,13 @@
   --ring: oklch(0.627 0.17 149.2);
   
   --secondary: oklch(0.96 0.01 250);
-  --secondary-foreground: #16A34A;
+  --secondary-foreground: oklch(0.12 0.02 250);
   
   --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.627 0.17 149.2 / 70%); /* Verde suavizado para textos secundários */
+  --muted-foreground: oklch(0.45 0.02 250);
   
   --accent: oklch(0.96 0.01 250);
-  --accent-foreground: #16A34A;
+  --accent-foreground: oklch(0.12 0.02 250);
   
   --destructive: oklch(0.577 0.215 27.3);
   --destructive-foreground: oklch(1 0 0);
