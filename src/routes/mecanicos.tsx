@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RecursoGate } from "@/components/recurso-gate";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus } from "lucide-react";
+import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus, Search } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -404,17 +404,21 @@ function EquipePage() {
         </Card>
       )}
 
-      <div className="flex flex-wrap items-center gap-2">
-        <Input
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por nome ou função"
-          className="max-w-xs"
-        />
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="relative flex-1 max-w-sm">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Buscar por nome ou função"
+            className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+          />
+        </div>
         <Button
           variant={mostrarInativos ? "default" : "outline"}
           size="sm"
           onClick={() => setMostrarInativos((v) => !v)}
+          className={mostrarInativos ? "bg-emerald-600 hover:bg-emerald-700" : "border-emerald-900/30 hover:bg-emerald-950/20"}
         >
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
         </Button>
