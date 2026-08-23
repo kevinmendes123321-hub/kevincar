@@ -469,7 +469,7 @@ function Painel() {
                 value={filtroPlano}
                 onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-white text-slate-900 border-slate-200 focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Plano" />
                 </SelectTrigger>
                 <SelectContent>
@@ -485,7 +485,7 @@ function Painel() {
                 value={filtroStatus}
                 onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-white text-slate-900 border-slate-200 focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -497,7 +497,7 @@ function Painel() {
                   ))}
                 </SelectContent>
               </Select>
-              <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:bg-muted dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
+              <label className="flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 transition-colors hover:bg-slate-50 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-muted-foreground dark:hover:bg-emerald-950/40">
                 <Switch
                   checked={verArquivados}
                   onCheckedChange={setVerArquivados}
