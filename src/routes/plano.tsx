@@ -59,6 +59,7 @@ function PlanoPage() {
   } = useAcesso();
 
   const [carregando, setCarregando] = useState<Plano | null>(null);
+  const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
@@ -90,6 +91,7 @@ function PlanoPage() {
     }
     
     setCarregando(plano);
+    setPlanoEmCheckout(plano);
     
     if (forma === "pix") {
       setCheckoutAtivo(true);
@@ -465,24 +467,8 @@ function PlanoPage() {
       </div>
 
       <Dialog open={checkoutAtivo} onOpenChange={setCheckoutAtivo}>
-        <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="p-6 pb-0">
-            <DialogTitle className="flex items-center gap-2">
-              {forma === "pix" ? (
-                <>
-                  <QrCode className="h-5 w-5 text-primary" />
-                  Checkout Pix
-                </>
-              ) : (
-                <>
-                  <CreditCard className="h-5 w-5 text-primary" />
-                  Checkout Cartão
-                </>
-              )}
-            </DialogTitle>
-          </DialogHeader>
-
-          <div className="p-6">
+        <DialogContent className="max-w-[95vw] sm:max-w-md p-0 overflow-hidden border-emerald-500/20 bg-background/95 backdrop-blur-xl">
+          <div className="max-h-[90vh] overflow-y-auto custom-scrollbar">
             {forma === "pix" ? (
               pixData ? (
                 <PixCheckout
@@ -490,66 +476,81 @@ function PlanoPage() {
                   qrPayload={pixData.qrPayload}
                   valor={pixData.valor}
                   vencimento={pixData.vencimento}
+                  planoNome={PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome || null}
                 />
               ) : (
-                <div className="space-y-4 py-4">
-                  <Skeleton className="h-48 w-48 mx-auto rounded-2xl" />
-                  <div className="space-y-2">
-                    <Skeleton className="h-4 w-3/4 mx-auto" />
-                    <Skeleton className="h-10 w-full rounded-xl" />
+                <div className="flex flex-col items-center justify-center py-20 px-6 space-y-6">
+                  <div className="relative">
+                    <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse"></div>
+                    <Loader2 className="relative h-12 w-12 text-emerald-500 animate-spin" />
+                  </div>
+                  <div className="text-center space-y-2">
+                    <p className="text-base font-bold text-foreground">Gerando cobrança Pix...</p>
+                    <p className="text-xs text-muted-foreground max-w-[200px] mx-auto">
+                      Aguarde um momento enquanto preparamos seu acesso.
+                    </p>
                   </div>
                 </div>
               )
             ) : (
-              <div className="space-y-6">
-                {cartaoAprovado === null ? (
-                  <>
-                    <CartaoForm
-                      ref={cartaoFormRef}
-                      onSubmit={(data) => handleCartaoSubmit(data, carregando || "basico")}
-                      disabled={processandoPagamento}
-                    />
-                    <Button
-                      className="w-full h-11 rounded-xl font-bold"
-                      disabled={processandoPagamento}
-                      onClick={() => cartaoFormRef.current?.submit()}
-                    >
-                      {processandoPagamento ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      ) : (
-                        <ShieldCheck className="mr-2 h-4 w-4" />
-                      )}
-                      {processandoPagamento ? "Processando..." : "Confirmar Pagamento"}
-                    </Button>
-                  </>
-                ) : cartaoAprovado ? (
-                  <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                    <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
-                      <CheckCircle2 className="h-10 w-10 text-success" />
+              <div className="p-6">
+                <DialogHeader className="pb-6">
+                  <DialogTitle className="flex items-center gap-2">
+                    <CreditCard className="h-5 w-5 text-emerald-500" />
+                    Checkout Cartão
+                  </DialogTitle>
+                </DialogHeader>
+
+                <div className="space-y-6">
+                  {cartaoAprovado === null ? (
+                    <>
+                      <CartaoForm
+                        ref={cartaoFormRef}
+                        onSubmit={(data) => handleCartaoSubmit(data, carregando || "basico")}
+                        disabled={processandoPagamento}
+                      />
+                      <Button
+                        className="w-full h-11 rounded-xl font-bold"
+                        disabled={processandoPagamento}
+                        onClick={() => cartaoFormRef.current?.submit()}
+                      >
+                        {processandoPagamento ? (
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        ) : (
+                          <ShieldCheck className="mr-2 h-4 w-4" />
+                        )}
+                        {processandoPagamento ? "Processando..." : "Confirmar Pagamento"}
+                      </Button>
+                    </>
+                  ) : cartaoAprovado ? (
+                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                      <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
+                        <CheckCircle2 className="h-10 w-10 text-success" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
+                        <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
+                      </div>
                     </div>
-                    <div className="text-center">
-                      <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
-                      <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
+                  ) : (
+                    <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
+                      <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
+                        <X className="h-10 w-10 text-destructive" />
+                      </div>
+                      <div className="text-center">
+                        <h3 className="text-lg font-bold">Pagamento Recusado</h3>
+                        <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
+                      </div>
+                      <Button 
+                        variant="outline" 
+                        className="mt-2"
+                        onClick={() => setCartaoAprovado(null)}
+                      >
+                        Tentar Novamente
+                      </Button>
                     </div>
-                  </div>
-                ) : (
-                  <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                    <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
-                      <X className="h-10 w-10 text-destructive" />
-                    </div>
-                    <div className="text-center">
-                      <h3 className="text-lg font-bold">Pagamento Recusado</h3>
-                      <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
-                    </div>
-                    <Button 
-                      variant="outline" 
-                      className="mt-2"
-                      onClick={() => setCartaoAprovado(null)}
-                    >
-                      Tentar Novamente
-                    </Button>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -558,4 +559,5 @@ function PlanoPage() {
     </div>
   );
 }
+
 
