@@ -447,26 +447,27 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
 
       {/* TESTE GRÁTIS */}
       <Secao>
-        <div className="rounded-2xl border border-primary/30 bg-primary/5 p-6 sm:p-10">
-          <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-            Teste o {MARCA.nome} completo por {TESTE_DIAS} dias
-          </h2>
-          <ul className="mt-4 grid gap-2 text-sm text-muted-foreground sm:grid-cols-3">
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success" aria-hidden />
-              Acesso Premium liberado
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success" aria-hidden />
-              Sem limitação dos recursos Premium
-            </li>
-            <li className="flex items-center gap-2">
-              <Check className="h-4 w-4 text-success" aria-hidden />
-              Depois você escolhe o plano
-            </li>
-          </ul>
-          <div className="mt-6">
-            <BotaoTeste />
+        <div className="group relative overflow-hidden rounded-[2.5rem] border border-primary/20 bg-[#06150D] p-10 sm:p-16 text-center">
+          <div className="absolute inset-0 bg-primary/5 blur-3xl" />
+          <div className="relative z-10 space-y-8">
+            <h2 className="text-3xl font-black tracking-tighter text-[#F8FAF9] sm:text-5xl">
+              Teste o {MARCA.nome} completo por {TESTE_DIAS} dias
+            </h2>
+            <div className="flex flex-wrap justify-center gap-6">
+              {[
+                "Acesso Premium liberado",
+                "Sem limitação de recursos",
+                "Depois você escolhe o plano"
+              ].map(item => (
+                <div key={item} className="flex items-center gap-2 rounded-full bg-primary/10 px-5 py-2.5 text-sm font-black text-primary border border-primary/10">
+                  <Check className="h-4 w-4" />
+                  {item}
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 flex justify-center">
+              <BotaoTeste className="rounded-2xl bg-primary px-10 py-8 text-xl font-black shadow-2xl shadow-primary/30 hover:scale-105 active:scale-95 transition-all" />
+            </div>
           </div>
         </div>
       </Secao>
