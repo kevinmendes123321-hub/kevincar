@@ -376,31 +376,24 @@ function PlanoPage() {
         )}>
           <div className="max-h-[90vh] overflow-y-auto custom-scrollbar w-full">
             {etapaCheckout === "metodo" ? (
-              <div className="relative p-6 sm:p-10">
-                <button
-                  onClick={() => setCheckoutAtivo(false)}
-                  className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-primary/10 bg-primary/5 text-muted-foreground transition-all hover:bg-primary/20 hover:text-primary"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-
-                <DialogHeader className="mb-8 space-y-2 text-center sm:text-left">
-                  <div className="flex items-center justify-center sm:justify-start gap-3">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+              <div className="p-0">
+                <DialogHeader className="mb-0 p-6 sm:p-10 pb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <ShieldCheck className="h-7 w-7" />
                     </div>
                     <div>
-                      <DialogTitle className="text-2xl font-black text-foreground">
+                      <DialogTitle className="text-2xl font-black text-foreground pr-4">
                         Assinar plano {PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome}
                       </DialogTitle>
-                      <p className="text-sm text-muted-foreground font-medium">
+                      <p className="text-sm text-muted-foreground font-medium mt-1">
                         Escolha como deseja realizar o pagamento.
                       </p>
                     </div>
                   </div>
                 </DialogHeader>
 
-                <div className="grid gap-4">
+                <div className="grid gap-4 px-6 sm:px-10 pb-10">
                   <button
                     onClick={() => escolherMetodo("cartao")}
                     className="group relative flex items-center justify-between gap-4 rounded-2xl border border-primary/10 bg-card p-6 text-left transition-all hover:border-primary/40 hover:bg-primary/5 hover:shadow-xl hover:shadow-primary/5"
@@ -442,52 +435,67 @@ function PlanoPage() {
                 </div>
               </div>
             ) : etapaCheckout === "pix" ? (
-              pixData ? (
-                <PixCheckout
-                  qrImagem={pixData.qrImagem}
-                  qrPayload={pixData.qrPayload}
-                  valor={pixData.valor}
-                  vencimento={pixData.vencimento}
-                  planoNome={PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome || null}
-                />
-              ) : (
-                <div className="flex flex-col items-center justify-center py-20 px-6 space-y-6">
-                  <div className="relative">
-                    <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse"></div>
-                    <Loader2 className="relative h-12 w-12 text-emerald-500 animate-spin" />
+              <div className="p-0">
+                <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <QrCode className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-xl font-black text-foreground pr-4">
+                        Pagamento via Pix
+                      </DialogTitle>
+                      <p className="text-sm text-muted-foreground font-medium mt-1">
+                        Finalize sua assinatura com Pix.
+                      </p>
+                    </div>
                   </div>
-                  <div className="text-center space-y-2">
-                    <p className="text-base font-bold text-foreground">Gerando cobrança Pix...</p>
-                    <p className="text-xs text-muted-foreground max-w-[200px] mx-auto">
-                      Aguarde um momento enquanto preparamos seu acesso.
-                    </p>
-                  </div>
-                </div>
-              )
-            ) : (
-              <div className="relative p-0">
-                <button
-                  onClick={() => setCheckoutAtivo(false)}
-                  disabled={processandoPagamento}
-                  className="absolute right-4 top-4 z-10 flex h-8 w-8 items-center justify-center rounded-full border border-primary/10 bg-background/50 text-muted-foreground transition-all hover:bg-primary/10 hover:text-primary disabled:opacity-50"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                </DialogHeader>
 
-                <div className="max-h-[85vh] overflow-y-auto custom-scrollbar p-6 sm:p-8">
-                  <DialogHeader className="mb-6 space-y-1 text-left">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                        <CreditCard className="h-5 w-5" />
+                <div className="px-6 sm:px-8 pb-8">
+                  {pixData ? (
+                    <PixCheckout
+                      qrImagem={pixData.qrImagem}
+                      qrPayload={pixData.qrPayload}
+                      valor={pixData.valor}
+                      vencimento={pixData.vencimento}
+                      planoNome={PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome || null}
+                    />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-20 px-6 space-y-6">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-emerald-500/20 rounded-full blur-xl animate-pulse"></div>
+                        <Loader2 className="relative h-12 w-12 text-emerald-500 animate-spin" />
                       </div>
-                      <DialogTitle className="text-xl font-black text-foreground sm:text-2xl">
+                      <div className="text-center space-y-2">
+                        <p className="text-base font-bold text-foreground">Gerando cobrança Pix...</p>
+                        <p className="text-xs text-muted-foreground max-w-[200px] mx-auto">
+                          Aguarde um momento enquanto preparamos seu acesso.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <div className="p-0">
+                <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                      <CreditCard className="h-7 w-7" />
+                    </div>
+                    <div>
+                      <DialogTitle className="text-xl font-black text-foreground sm:text-2xl pr-4">
                         Pagamento com cartão
                       </DialogTitle>
+                      <p className="text-sm text-muted-foreground font-medium mt-1">
+                        Preencha os dados de cobrança e do cartão para concluir a assinatura.
+                      </p>
                     </div>
-                    <p className="text-sm text-muted-foreground font-medium">
-                      Preencha os dados de cobrança e do cartão para concluir a assinatura.
-                    </p>
-                  </DialogHeader>
+                  </div>
+                </DialogHeader>
+
+                <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
 
                   <div className="space-y-8">
                     {cartaoAprovado === null ? (

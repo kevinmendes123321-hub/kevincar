@@ -150,7 +150,7 @@ export function DarAcessoDialog({
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="p-6 pt-0">
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>

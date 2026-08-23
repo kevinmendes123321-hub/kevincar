@@ -242,7 +242,7 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
           )}
         </div>
 
-        <DialogFooter>
+        <DialogFooter className="p-6 pt-0">
           <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
