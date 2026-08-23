@@ -363,7 +363,7 @@ function Painel() {
               <p className="text-[10px] text-muted-foreground mt-1">Período experimental</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-950/50 bg-emerald-950/10">
+          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-destructive">Vencidos</CardTitle>
               <ShieldAlert className="h-4 w-4 text-destructive" />
