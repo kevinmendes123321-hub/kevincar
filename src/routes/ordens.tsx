@@ -1833,7 +1833,7 @@ function ServicosPage() {
                     mode="single"
                     defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
                     selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
-                    onSelect={selecionarData}
+                    onSelect={(data) => selecionarData(data)}
                     numberOfMonths={1}
                     locale={ptBR}
                     className="pointer-events-auto"
