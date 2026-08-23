@@ -738,11 +738,11 @@ function Dashboard() {
               )}
               <Button
                 variant={editando ? "default" : "outline"}
+                size="icon"
                 onClick={() => setEditando((v) => !v)}
-                className="h-9 gap-2 rounded-full border-primary/20 hover:border-primary/50"
+                className="h-9 w-9 rounded-full border-primary/20 hover:border-primary/50"
               >
                 {editando ? <Check className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
-                <span className="text-sm font-medium">{editando ? "Salvar layout" : "Editar layout"}</span>
               </Button>
               {editando && (
                 <Button variant="outline" onClick={restaurarPadrao} className="h-9 gap-2 rounded-full">
