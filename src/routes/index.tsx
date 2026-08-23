@@ -861,9 +861,9 @@ function Dashboard() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
-                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl">
-                            <p className="mb-1 text-xs font-medium text-slate-900 dark:text-muted-foreground">{payload[0].payload.dia}</p>
-                            <p className="text-sm font-bold text-primary">
+                          <div className="rounded-xl border border-primary/10 bg-[#06130D] p-3 shadow-2xl backdrop-blur-md">
+                            <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground/60">{payload[0].payload.dia}</p>
+                            <p className="text-sm font-black text-white">
                               {brl(Number(payload[0].value ?? 0))}
                             </p>
                           </div>
