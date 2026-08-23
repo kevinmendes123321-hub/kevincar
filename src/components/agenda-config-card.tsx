@@ -84,7 +84,7 @@ export function AgendaConfigCard() {
                     setForm((f) => ({ ...f, antecedencia_min_horas: Number(v) }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-border bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus:ring-emerald-500">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -105,7 +105,7 @@ export function AgendaConfigCard() {
                     setForm((f) => ({ ...f, cancelamento_limite_horas: Number(v) }))
                   }
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="border-border bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus:ring-emerald-500">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -144,11 +144,16 @@ export function AgendaConfigCard() {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, sinal_valor_padrao: Number(e.target.value) }))
                 }
+                className="border-border bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
               />
             </div>
 
-            <Button onClick={salvar} disabled={salvando}>
-              {salvando ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
+            <Button 
+              onClick={salvar} 
+              disabled={salvando}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 font-bold"
+            >
+              {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
               Salvar regras
             </Button>
           </>
