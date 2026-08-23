@@ -414,8 +414,8 @@ function ServicosPage() {
       modelo: v.modelo ?? "",
       ano: v.ano ? String(v.ano) : "",
       cor: v.cor ?? "",
-      combustivel: v.combustivel ?? "",
-      categoria: v.categoria ?? "",
+      combustivel: normalizarOpcao("combustivel", v.combustivel ?? ""),
+      categoria: normalizarOpcao("categoria", v.categoria ?? ""),
       uf: v.uf ?? "",
       cliente: v.cliente ?? "",
       veiculo: f.veiculo || v.modelo || v.marca || "",
@@ -463,9 +463,9 @@ function ServicosPage() {
         modelo: f.modelo || d.modelo,
         ano: f.ano || d.ano,
         cor: f.cor || d.cor,
-        combustivel: f.combustivel || d.combustivel,
-        categoria: f.categoria || d.categoria,
-        uf: f.uf || d.uf,
+        combustivel: f.combustivel || normalizarOpcao("combustivel", d.combustivel ?? ""),
+        categoria: f.categoria || normalizarOpcao("categoria", d.categoria ?? ""),
+        uf: f.uf || normalizarOpcao("uf", d.uf ?? ""),
         veiculo: f.veiculo || d.modelo || d.marca || "",
       }));
       toast.success(`Placa lida: ${placa}`);
