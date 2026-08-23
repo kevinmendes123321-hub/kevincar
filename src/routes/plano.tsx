@@ -264,7 +264,7 @@ function PlanoPage() {
                 }`}
               >
                 <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
-                  forma === "pix" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                  forma === "pix" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
                 }`}>
                   <QrCode className="h-4 w-4" />
                 </div>
