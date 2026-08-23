@@ -549,12 +549,14 @@ function AgendaPage() {
     else setDia((d) => somarMeses(d, passo));
   }
 
-  const rotuloPeriodo =
-    visao === "mes"
-      ? mesLongoBR(dia)
-      : visao === "semana"
-        ? `Semana de ${dataLongaBR(diasDaSemana(dia)[0] as string)}`
-        : dataLongaBR(dia);
+  const rotuloPeriodo = useMemo(() => {
+    if (visao === "mes") return mesLongoBR(dia);
+    if (visao === "semana") {
+      const inicio = diasDaSemana(dia)[0] as string;
+      return `Semana de ${new Date(`${inicio}T12:00:00`).toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" })}`;
+    }
+    return dataLongaBR(dia);
+  }, [visao, dia]);
 
   return (
     <div className="space-y-6">
