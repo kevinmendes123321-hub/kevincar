@@ -38,7 +38,7 @@ import {
 } from "date-fns";
 import { ptBR } from "date-fns/locale";
 
-import { cn } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 import { lerPreferencia, gravarPreferencia } from "@/lib/marca";
 import { configSegmento } from "@/lib/segmento-item";
 import { PageHeader } from "@/components/page-header";
@@ -102,7 +102,6 @@ export const Route = createFileRoute("/")({
   component: Dashboard,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 const ORDEM_PREF = "dashboard-kpi-order";
 

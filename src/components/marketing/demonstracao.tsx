@@ -4,7 +4,7 @@
  */
 import { ArrowUpRight, CalendarDays, Link2, Package, TrendingUp } from "lucide-react";
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 const KPIS = [
   { rotulo: "Faturamento total", valor: 8750, variacao: "+12%", barras: [40, 55, 48, 70, 62, 85] },

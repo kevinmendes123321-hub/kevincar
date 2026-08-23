@@ -21,6 +21,7 @@ import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { supabase } from "@/integrations/supabase/client";
 import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
@@ -81,6 +82,14 @@ function ConfiguracoesPage() {
     value: String(form[k] ?? ""),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
       setForm({ ...form, [k]: e.target.value === "" ? 0 : Number(e.target.value) }),
+  });
+
+  const dinheiro = (k: keyof Config) => ({
+    inputMode: "decimal" as const,
+    placeholder: "0,00",
+    value: moedaParaCampo(Number(form[k] ?? 0)),
+    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
+      setForm({ ...form, [k]: parseMoeda(mascaraMoeda(e.target.value)) }),
   });
 
   const txt = (k: keyof Config) => ({
@@ -202,7 +211,7 @@ function ConfiguracoesPage() {
             <div key={item.key} className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">{item.label}</Label>
               <Input 
-                {...num(item.key as keyof Config)} 
+                {...dinheiro(item.key as keyof Config)} 
                 className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500"
               />
             </div>
@@ -227,7 +236,7 @@ function ConfiguracoesPage() {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
-              <Input {...num("valor_km_adicional")} className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
+              <Input {...dinheiro("valor_km_adicional")} className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
@@ -307,13 +316,13 @@ function MetaMensalCard() {
   const [meta, setMeta] = useState<string | null>(null);
   const [salvando, setSalvando] = useState(false);
 
-  const valor = meta ?? (org?.meta_faturamento_mensal != null ? String(org.meta_faturamento_mensal) : "");
+  const valor = meta ?? (org?.meta_faturamento_mensal != null ? moedaParaCampo(org.meta_faturamento_mensal) : "");
 
   async function salvarMeta() {
     if (!org?.id) return;
     setSalvando(true);
     try {
-      await salvarMetaFn({ data: { meta: valor === "" ? null : Number(valor) } });
+      await salvarMetaFn({ data: { meta: valor === "" ? null : parseMoeda(valor) } });
       toast.success("Meta mensal salva.");
       qc.invalidateQueries({ queryKey: ["organizacao-atual"] });
     } catch {
@@ -339,12 +348,10 @@ function MetaMensalCard() {
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
-            type="number"
-            step="0.01"
-            min="0"
+            inputMode="decimal"
             placeholder="Deixe vazio para não usar meta"
             value={valor}
-            onChange={(e) => setMeta(e.target.value)}
+            onChange={(e) => setMeta(mascaraMoeda(e.target.value))}
             className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500"
           />
         </div>

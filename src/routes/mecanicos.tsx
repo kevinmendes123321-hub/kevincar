@@ -6,7 +6,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus, Search } from "lucide-react";
 import { toast } from "sonner";
 
-import { cn } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -51,8 +51,6 @@ export const Route = createFileRoute("/mecanicos")({
   ),
 });
 
-const brl = (v: number) =>
-  v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
 function EquipePage() {
   const { contexto, pode } = useAcesso();

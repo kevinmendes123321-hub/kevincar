@@ -54,7 +54,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { brl } from "@/lib/utils";
+import { brl, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import {
   SUGESTOES,
   TIPOS_NEGOCIO,
@@ -112,7 +112,7 @@ function ServicosCatalogoPage() {
         nome: form.nome.trim(),
         categoria: form.categoria.trim() || null,
         descricao: form.descricao.trim() || null,
-        valor_padrao: Number(String(form.valor_padrao).replace(",", ".")) || 0,
+        valor_padrao: parseMoeda(form.valor_padrao),
         tempo_estimado_min: Number.isFinite(minutos) && minutos > 0 ? Math.round(minutos) : null,
         ativo: form.ativo,
       };
@@ -319,7 +319,7 @@ function ServicosCatalogoPage() {
                                 setForm({
                                   nome: s.nome,
                                   categoria: s.categoria ?? "",
-                                  valor_padrao: s.valor_padrao ? String(s.valor_padrao) : "",
+                                  valor_padrao: s.valor_padrao ? moedaParaCampo(s.valor_padrao) : "",
                                   descricao: s.descricao ?? "",
                                   tempo_estimado_min: s.tempo_estimado_min
                                     ? String(s.tempo_estimado_min)
@@ -401,7 +401,7 @@ function ServicosCatalogoPage() {
                 inputMode="decimal"
                 placeholder="0,00"
                 value={form.valor_padrao}
-                onChange={(e) => setForm({ ...form, valor_padrao: e.target.value })}
+                onChange={(e) => setForm({ ...form, valor_padrao: mascaraMoeda(e.target.value) })}
               />
             </div>
             <div className="space-y-1.5">

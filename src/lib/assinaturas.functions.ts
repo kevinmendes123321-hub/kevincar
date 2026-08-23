@@ -13,6 +13,7 @@ import {
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+import { brl } from "@/lib/utils";
 
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
@@ -578,7 +579,7 @@ export const registrarPagamento = createServerFn({ method: "POST" })
       plano_novo: atual?.plano ?? null,
       status_anterior: atual?.status ?? null,
       status_novo: atual?.status ?? null,
-      detalhes: `Pagamento de R$ ${data.valor.toFixed(2)} em ${data.data_pagamento}.`,
+      detalhes: `Pagamento de ${brl(data.valor)} em ${data.data_pagamento}.`,
     });
 
     return { ok: true };

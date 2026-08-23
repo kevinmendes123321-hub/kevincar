@@ -30,7 +30,7 @@ export const Route = createFileRoute("/emergencia/$token")({
   component: AcompanharChamado,
 });
 
-const brl = (v: number) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+import { brl } from "@/lib/utils";
 
 export const statusLabel: Record<string, string> = {
   aguardando_whatsapp: "Aguardando contato pelo WhatsApp",
@@ -90,7 +90,7 @@ function montarMensagem(c: Record<string, unknown>) {
     "🗺️ Localização:",
     mapa,
     "",
-    `💰 Taxa de deslocamento: R$ ${Number(c["taxa"] ?? 0).toFixed(2).replace(".", ",")}`,
+    `💰 Taxa de deslocamento: ${brl(Number(c["taxa"] ?? 0))}`,
     "",
     `💳 Status do pagamento: ${pagamento}`,
     "",

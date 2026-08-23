@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { cn, moedaParaCampo } from "@/lib/utils";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -455,7 +455,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
                   <div className="mt-6 flex items-baseline gap-1">
                     <span className="text-sm font-medium text-muted-foreground">R$</span>
                     <span className="text-4xl font-black text-foreground">
-                      {p.preco.toFixed(2).replace(".", ",")}
+                      {moedaParaCampo(p.preco)}
                     </span>
                     <span className="text-sm font-medium text-muted-foreground">/mês</span>
                   </div>

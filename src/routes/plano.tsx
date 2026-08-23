@@ -16,7 +16,7 @@ import { PixCheckout } from "@/components/pix-checkout";
 
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
-import { brl, cn } from "@/lib/utils";
+import { brl, cn, moedaParaCampo } from "@/lib/utils";
 import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
 import { useServerFn } from "@tanstack/react-start";
 
@@ -294,7 +294,7 @@ function PlanoPage() {
                 <div className="mt-4 flex items-baseline gap-1">
                   <span className="text-sm font-medium text-muted-foreground">R$</span>
                   <span className="text-4xl font-black text-foreground">
-                    {p.preco.toFixed(2).replace(".", ",")}
+                    {moedaParaCampo(p.preco)}
                   </span>
                   <span className="text-sm font-medium text-muted-foreground">/mês</span>
                 </div>

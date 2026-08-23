@@ -24,6 +24,7 @@ import {
   useAgendaConfig,
   type AgendaConfig,
 } from "@/lib/agenda-config";
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export function AgendaConfigCard() {
   const queryClient = useQueryClient();
@@ -137,12 +138,14 @@ export function AgendaConfigCard() {
               <Label htmlFor="sinal-valor" className="text-slate-900 dark:text-foreground font-semibold">Valor sugerido do sinal (R$)</Label>
               <Input
                 id="sinal-valor"
-                type="number"
-                min={0}
-                step="0.01"
-                value={form.sinal_valor_padrao}
+                inputMode="decimal"
+                placeholder="0,00"
+                value={moedaParaCampo(form.sinal_valor_padrao ?? 0)}
                 onChange={(e) =>
-                  setForm((f) => ({ ...f, sinal_valor_padrao: Number(e.target.value) }))
+                  setForm((f) => ({
+                    ...f,
+                    sinal_valor_padrao: parseMoeda(mascaraMoeda(e.target.value)),
+                  }))
                 }
                 className="border-border bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
               />

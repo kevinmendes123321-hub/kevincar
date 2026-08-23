@@ -89,7 +89,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { supabase } from "@/integrations/supabase/client";
 import { useServicosCatalogo } from "@/lib/servicos-catalogo";
-import { brl, cn } from "@/lib/utils";
+import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 
 
@@ -333,9 +333,9 @@ function ServicosPage() {
       veiculo: l.veiculo ?? "",
       placa: l.placa ?? "",
       servico: l.servico ?? "",
-      valor: String(l.valor ?? ""),
+      valor: l.valor != null ? moedaParaCampo(l.valor) : "",
       usouScanner: Boolean(l.usou_scanner),
-      valorScanner: l.valor_scanner ? String(l.valor_scanner) : "",
+      valorScanner: l.valor_scanner ? moedaParaCampo(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
@@ -347,7 +347,7 @@ function ServicosPage() {
         key: "atual",
         servico_id: null,
         nome: l.servico ?? "",
-        valor: String(l.valor ?? ""),
+        valor: l.valor != null ? moedaParaCampo(l.valor) : "",
         tipo: "servico",
         custo: "",
         quantidade: "1",
@@ -379,9 +379,9 @@ function ServicosPage() {
           key: i.id,
           servico_id: i.servico_id,
           nome: i.nome,
-          valor: String(i.valor),
+          valor: moedaParaCampo(i.valor),
           tipo: (i.tipo === "peca" ? "peca" : "servico") as ItemForm["tipo"],
-          custo: Number(i.custo_unitario) ? String(i.custo_unitario) : "",
+          custo: Number(i.custo_unitario) ? moedaParaCampo(i.custo_unitario) : "",
           quantidade: String(i.quantidade ?? 1),
           produto_id: i.produto_id ?? null,
           salvarNoCatalogo: false,
@@ -424,17 +424,17 @@ function ServicosPage() {
   }
 
 
-  const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
+  const valorServico = itens.reduce((s, i) => s + parseMoeda(i.valor), 0);
   const valorMaoObra = itens
     .filter((i) => i.tipo !== "peca")
-    .reduce((s, i) => s + num(i.valor), 0);
+    .reduce((s, i) => s + parseMoeda(i.valor), 0);
   const valorPecas = itens
     .filter((i) => i.tipo === "peca")
-    .reduce((s, i) => s + num(i.valor), 0);
+    .reduce((s, i) => s + parseMoeda(i.valor), 0);
   const custoPecas = itens
     .filter((i) => i.tipo === "peca")
-    .reduce((s, i) => s + num(i.custo), 0);
-  const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
+    .reduce((s, i) => s + parseMoeda(i.custo), 0);
+  const valorScanner = form.usouScanner ? parseMoeda(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
   const lucroEstimado = totalLancamento - custoPecas;
 
@@ -592,7 +592,7 @@ function ServicosPage() {
         }
         const { data: criado, error: erroCatalogo } = await supabase
           .from("servicos_catalogo")
-          .insert({ nome, valor_padrao: num(item.valor) })
+          .insert({ nome, valor_padrao: parseMoeda(item.valor) })
           .select("id")
           .single();
         if (erroCatalogo) throw erroCatalogo;
@@ -645,9 +645,9 @@ function ServicosPage() {
               lancamento_id: lancamentoId as string,
               servico_id: i.servico_id,
               nome: i.nome.trim(),
-              valor: num(i.valor),
+              valor: parseMoeda(i.valor),
               tipo: i.tipo,
-              custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
+              custo_unitario: i.tipo === "peca" ? parseMoeda(i.custo) : 0,
               quantidade: Math.max(1, Math.round(num(i.quantidade) || 1)),
               produto_id: i.tipo === "peca" ? i.produto_id : null,
             })),
@@ -1362,7 +1362,7 @@ function ServicosPage() {
                                 nome: s?.nome ?? x.nome,
                                 valor:
                                   s && Number(s.valor_padrao) > 0
-                                    ? String(s.valor_padrao)
+                                    ? moedaParaCampo(s.valor_padrao)
                                     : x.valor,
                               };
                             }),
@@ -1426,7 +1426,7 @@ function ServicosPage() {
                         onChange={(e) =>
                           setItens((l) =>
                             l.map((x) =>
-                              x.key === item.key ? { ...x, valor: e.target.value } : x,
+                              x.key === item.key ? { ...x, valor: mascaraMoeda(e.target.value) } : x,
                             ),
                           )
                         }
@@ -1449,8 +1449,8 @@ function ServicosPage() {
                                     ...x,
                                     produto_id: v,
                                     nome: x.nome.trim() || (p?.nome ?? ""),
-                                    valor: x.valor || (p ? String(p.preco_venda) : ""),
-                                    custo: x.custo || (p ? String(p.preco_custo) : ""),
+                                    valor: x.valor || (p ? moedaParaCampo(p.preco_venda) : ""),
+                                    custo: x.custo || (p ? moedaParaCampo(p.preco_custo) : ""),
                                   };
                                 }),
                               )
@@ -1489,7 +1489,7 @@ function ServicosPage() {
                           onChange={(e) =>
                             setItens((l) =>
                               l.map((x) =>
-                                x.key === item.key ? { ...x, custo: e.target.value } : x,
+                                x.key === item.key ? { ...x, custo: mascaraMoeda(e.target.value) } : x,
                               ),
                             )
                           }
@@ -1553,7 +1553,7 @@ function ServicosPage() {
                       inputMode="decimal"
                       placeholder="0,00"
                       value={form.valorScanner}
-                      onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
+                      onChange={(e) => setForm({ ...form, valorScanner: mascaraMoeda(e.target.value) })}
                     />
                   </div>
                 )}

@@ -71,7 +71,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ConfirmDialog, EmptyState, IconButton, ResponsiveTable } from "@/components/ui-padrao";
-import { cn } from "@/lib/utils";
+import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import { useAcesso } from "@/hooks/use-acesso";
 import {
   acaoAssinatura,
@@ -114,8 +114,7 @@ export const Route = createFileRoute("/assinantes")({
   component: AssinantesPage,
 });
 
-const moeda = (v: number) =>
-  new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(v || 0);
+const moeda = (v: number) => brl(v || 0);
 
 const dataBr = (v?: string | null) => {
   if (!v) return "—";
@@ -830,7 +829,7 @@ function DetalheAssinante({
   const org = dados.org ?? {};
   const sub = dados.assinatura ?? {};
   const [plano, setPlano] = useState<Plano>(sub.plano ?? "basico");
-  const [valor, setValor] = useState(String(sub.valor_mensal ?? 0));
+  const [valor, setValor] = useState(moedaParaCampo(sub.valor_mensal ?? 0));
   const [vencimento, setVencimento] = useState(sub.data_vencimento ?? "");
   const [telefone, setTelefone] = useState(org.telefone ?? "");
   const [responsavel, setResponsavel] = useState(org.responsavel ?? "");
@@ -923,8 +922,9 @@ function DetalheAssinante({
           <Label className="text-xs text-slate-400 dark:text-muted-foreground">Valor mensal (R$)</Label>
           <Input
             inputMode="decimal"
+            placeholder="0,00"
             value={valor}
-            onChange={(e) => setValor(e.target.value)}
+            onChange={(e) => setValor(mascaraMoeda(e.target.value))}
             className="h-9 bg-white text-emerald-600 border-slate-200 font-bold dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-emerald-500"
           />
         </div>
@@ -1023,7 +1023,7 @@ function DetalheAssinante({
                 responsavel,
                 telefone,
                 plano,
-                valor_mensal: Number(String(valor).replace(",", ".")) || 0,
+                valor_mensal: parseMoeda(valor),
                 data_vencimento: vencimento || null,
                 observacoes,
               });
@@ -1135,7 +1135,7 @@ function NovoAssinanteDialog({
           </div>
           <div className="space-y-2">
             <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
-            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold" />
+            <Input inputMode="decimal" placeholder="0,00" value={valor} onChange={(e) => setValor(mascaraMoeda(e.target.value))} className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold" />
           </div>
           <div className="space-y-2">
             <Label className="text-xs text-muted-foreground">Vencimento</Label>
@@ -1164,7 +1164,7 @@ function NovoAssinanteDialog({
                   cnpj: cnpj.trim() || null,
                   plano,
                   status,
-                  valor_mensal: Number(valor.replace(",", ".")) || 0,
+                  valor_mensal: parseMoeda(valor),
                   data_vencimento: vencimento || null,
                 });
                 setNome("");
@@ -1172,7 +1172,7 @@ function NovoAssinanteDialog({
                 setTelefone("");
                 setEmail("");
                 setCnpj("");
-                setValor("0");
+                setValor(moedaParaCampo(0));
                 setVencimento("");
               } catch (e) {
                 toast.error((e as Error).message);
@@ -1233,8 +1233,8 @@ function PagamentoDialog({
             <Input
               inputMode="decimal"
               value={valor}
-              placeholder={String(assinante?.assinatura?.valor_mensal ?? "0")}
-              onChange={(e) => setValor(e.target.value)}
+              placeholder={moedaParaCampo(assinante?.assinatura?.valor_mensal ?? 0)}
+              onChange={(e) => setValor(mascaraMoeda(e.target.value))}
               className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
             />
           </div>
@@ -1277,7 +1277,7 @@ function PagamentoDialog({
               try {
                 await onSalvar({
                   organization_id: assinante!.id,
-                  valor: Number(valor.replace(".", "").replace(",", ".")) || 0,
+                  valor: parseMoeda(valor),
                   data_pagamento: data,
                   forma: forma.trim() || null,
                   observacao: observacao.trim() || null,

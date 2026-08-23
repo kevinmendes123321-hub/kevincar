@@ -21,6 +21,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { criarDespesa, excluirDespesa } from "@/lib/despesas.functions";
 import { CATEGORIAS_DESPESA } from "@/lib/despesas";
 import { brl, type Despesa } from "@/lib/financeiro";
+import { mascaraMoeda, parseMoeda } from "@/lib/utils";
 
 type Props = { despesas: Despesa[] };
 
@@ -48,7 +49,7 @@ export function DespesasPainel({ despesas }: Props) {
         data: {
           descricao: descricao.trim(),
           categoria: categoria || null,
-          valor: Number(valor) || 0,
+          valor: parseMoeda(valor),
           data,
           observacao: observacao.trim() || null,
         },
@@ -127,11 +128,10 @@ export function DespesasPainel({ despesas }: Props) {
             <div className="space-y-1.5">
               <Label>Valor (R$)</Label>
               <Input
-                type="number"
-                step="0.01"
-                min="0"
+                inputMode="decimal"
+                placeholder="0,00"
                 value={valor}
-                onChange={(e) => setValor(e.target.value)}
+                onChange={(e) => setValor(mascaraMoeda(e.target.value))}
               />
             </div>
             <div className="space-y-1.5">
