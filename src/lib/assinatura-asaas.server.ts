@@ -247,3 +247,59 @@ export async function criarAssinaturaPix(entrada: {
 
   return { assinaturaId: assinatura.id, url };
 }
+
+/**
+ * Processa o pagamento recorrente via cartão de crédito (Checkout Transparente).
+ */
+export async function processarPagamentoCartao(entrada: {
+  org: OrganizacaoCobranca;
+  plano: Plano;
+  clienteAsaas: string;
+  cartao: {
+    holderName: string;
+    number: string;
+    expiryMonth: string;
+    expiryYear: string;
+    ccv: string;
+  };
+  origem: string;
+}): Promise<{ assinaturaId: string; status: string }> {
+  const { org, plano, clienteAsaas, cartao, origem } = entrada;
+  const valor = valorDoPlano(plano);
+  const pagador = dadosDoPagador(org);
+
+  const payload = {
+    customer: clienteAsaas,
+    billingType: "CREDIT_CARD",
+    cycle: "MONTHLY",
+    value: valor,
+    nextDueDate: hojeIso(),
+    description: descricaoDoPlano(plano).slice(0, 500),
+    externalReference: `${org.id}:${plano}`,
+    creditCard: {
+      holderName: cartao.holderName,
+      number: cartao.number,
+      expiryMonth: cartao.expiryMonth,
+      expiryYear: cartao.expiryYear,
+      ccv: cartao.ccv,
+    },
+    creditCardHolderInfo: {
+      name: pagador.name,
+      email: pagador.email,
+      cpfCnpj: pagador.cpfCnpj,
+      postalCode: pagador.postalCode,
+      addressNumber: pagador.addressNumber,
+      addressComplement: (pagador as any).complement || null,
+      phone: pagador.mobilePhone,
+    },
+  };
+
+  const assinatura = await asaasPost<{ id: string; status: string }>("/subscriptions", payload);
+
+  if (!assinatura?.id) {
+    throw new Error("Não foi possível processar a assinatura do cartão.");
+  }
+
+  return { assinaturaId: assinatura.id, status: assinatura.status };
+}
+
