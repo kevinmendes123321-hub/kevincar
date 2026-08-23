@@ -269,7 +269,7 @@ function EquipePage() {
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
-              className="border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary dark:border-emerald-900/50 dark:bg-emerald-950/30 dark:hover:bg-emerald-950/50"
+              className="border-primary/20 bg-primary/5 hover:bg-primary/10 text-primary dark:border-border dark:bg-muted/5 dark:hover:bg-muted/10"
               onClick={() => {
                 setAcessoAlvo(null);
                 setAcessoAberto(true);
@@ -294,7 +294,7 @@ function EquipePage() {
 
       {podeGerenciar && painel && (
         <Card className={cn(
-          "overflow-hidden border-border bg-card/30 backdrop-blur-sm rounded-2xl dark:border-emerald-900/20 dark:bg-card/50",
+          "overflow-hidden border-border bg-card/30 backdrop-blur-sm rounded-2xl dark:border-border dark:bg-card/50",
           acimaDoLimite && "border-destructive/50"
         )}>
           <CardContent className="space-y-4 p-5">
@@ -309,7 +309,7 @@ function EquipePage() {
               </div>
               <Badge 
                 variant={acimaDoLimite ? "destructive" : "secondary"}
-                className={acimaDoLimite ? "" : "bg-primary/10 text-primary border-primary/20 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900/50"}
+                className={acimaDoLimite ? "" : "bg-primary/10 text-primary border-primary/20 dark:bg-primary/20 dark:text-primary dark:border-primary/30"}
               >
                 {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
               </Badge>
@@ -328,7 +328,7 @@ function EquipePage() {
               {painel.membros.map((m) => (
                 <div
                   key={m.user_id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3 transition-colors hover:bg-muted/40 dark:border-emerald-900/20 dark:bg-emerald-950/10 dark:hover:bg-emerald-950/20"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/20 p-3 transition-colors hover:bg-muted/40 dark:border-border dark:bg-muted/5 dark:hover:bg-muted/10"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="flex h-9 w-9 items-center justify-center rounded-full bg-primary/10 border border-primary/20 text-primary shrink-0">
@@ -372,10 +372,10 @@ function EquipePage() {
               {convites.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/10 p-3 dark:border-emerald-900/30 dark:bg-emerald-950/5"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/10 p-3 dark:border-border dark:bg-muted/5"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/30 border border-border text-muted-foreground shrink-0 dark:bg-emerald-950/30 dark:border-emerald-900/30 dark:text-emerald-600/50">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-muted/30 border border-border text-muted-foreground shrink-0 dark:bg-muted/10 dark:border-border dark:text-muted-foreground/50">
                       <User className="h-4 w-4" />
                     </div>
                     <div className="min-w-0">
@@ -417,7 +417,7 @@ function EquipePage() {
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             placeholder="Buscar por nome ou função"
-            className="pl-9 border-border bg-card/50 focus-visible:ring-primary dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:focus-visible:ring-emerald-500"
+            className="pl-9 border-border bg-card/50 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary"
           />
         </div>
         <Button
@@ -426,7 +426,7 @@ function EquipePage() {
           onClick={() => setMostrarInativos((v) => !v)}
           className={cn(
             "rounded-lg",
-            mostrarInativos ? "bg-primary hover:bg-primary/90" : "border-border bg-card/50 hover:bg-muted dark:border-emerald-900/30 dark:hover:bg-emerald-950/20"
+            mostrarInativos ? "bg-primary hover:bg-primary/90" : "border-border bg-card/50 hover:bg-muted dark:border-border dark:hover:bg-muted/50"
           )}
         >
           {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
@@ -450,24 +450,24 @@ function EquipePage() {
             return (
               <Card 
                 key={f.id} 
-                className={`overflow-hidden border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl transition-all hover:border-emerald-900/40 hover:shadow-lg hover:shadow-emerald-900/5 ${f.ativo ? "" : "opacity-70 grayscale-[0.5]"}`}
+                className={`overflow-hidden border-border bg-card/50 backdrop-blur-sm rounded-2xl transition-all hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 ${f.ativo ? "" : "opacity-70 grayscale-[0.5]"}`}
               >
                 <CardContent className="space-y-4 p-5">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary shrink-0">
                         <User className="h-6 w-6" />
                       </div>
                       <div className="min-w-0">
                         <p className="truncate font-bold text-lg text-foreground leading-tight">{f.nome}</p>
-                        <p className="truncate text-sm text-emerald-500/80 font-medium">
+                        <p className="truncate text-sm text-primary/80 font-medium">
                           {f.funcao ?? "Sem função definida"}
                         </p>
                       </div>
                     </div>
                     <Badge 
                       variant={f.ativo ? "default" : "secondary"}
-                      className={f.ativo ? "bg-emerald-600 hover:bg-emerald-600 rounded-full text-[10px] px-2 py-0" : "rounded-full text-[10px] px-2 py-0"}
+                      className={f.ativo ? "bg-primary hover:bg-primary rounded-full text-[10px] px-2 py-0" : "rounded-full text-[10px] px-2 py-0"}
                     >
                       {f.ativo ? "ATIVO" : "INATIVO"}
                     </Badge>
@@ -477,14 +477,14 @@ function EquipePage() {
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
                       {f.telefone && (
                         <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                          <Phone className="h-3.5 w-3.5 text-emerald-500/70" /> {f.telefone}
+                          <Phone className="h-3.5 w-3.5 text-primary/70" /> {f.telefone}
                         </span>
                       )}
                       <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                         {f.user_id ? (
                           <>
-                            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
-                            <span className="text-emerald-500/90 font-medium">Com acesso</span>
+                            <ShieldCheck className="h-3.5 w-3.5 text-primary" />
+                            <span className="text-primary font-medium">Com acesso</span>
                             {papel ? <span className="text-muted-foreground/60">({papel})</span> : ""}
                           </>
                         ) : (
@@ -496,8 +496,8 @@ function EquipePage() {
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 rounded-lg bg-emerald-950/20 p-2 border border-emerald-900/10">
-                      <Clipboard className="h-3.5 w-3.5 text-emerald-500/70" />
+                    <div className="flex items-center gap-2 rounded-lg bg-primary/5 p-2 border border-primary/10 dark:bg-muted/10 dark:border-border">
+                      <Clipboard className="h-3.5 w-3.5 text-primary/70" />
                       <p className="text-xs font-medium text-foreground">
                         {stats
                           ? `${stats.qtd} OS · ${brl(stats.total)}`
@@ -507,23 +507,23 @@ function EquipePage() {
                   </div>
 
                   {podeGerenciar && (
-                    <div className="flex flex-wrap gap-2 pt-2 border-t border-emerald-900/10">
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-border">
                       <Button
                         size="sm"
                         variant="outline"
-                        className="flex-1 bg-emerald-950/30 border-emerald-900/50 hover:bg-emerald-950/50 text-xs h-8"
+                        className="flex-1 bg-muted/20 border-border hover:bg-muted/40 text-xs h-8 dark:bg-muted/5 dark:border-border dark:hover:bg-muted/10"
                         onClick={() => {
                           setEditando(f);
                           setAberto(true);
                         }}
                       >
-                        <Pencil className="mr-1.5 h-3 w-3 text-emerald-500" /> Editar
+                        <Pencil className="mr-1.5 h-3 w-3 text-primary" /> Editar
                       </Button>
                       
                       <Button
                         size="sm"
                         variant={f.ativo ? "ghost" : "secondary"}
-                        className={`flex-1 text-xs h-8 ${f.ativo ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}`}
+                        className={`flex-1 text-xs h-8 ${f.ativo ? "text-muted-foreground hover:text-destructive hover:bg-destructive/10" : "bg-primary hover:bg-primary/90 text-primary-foreground"}`}
                         onClick={() => alternarAtivo.mutate(f)}
                       >
                         <UserX className="mr-1.5 h-3 w-3" />
@@ -534,7 +534,7 @@ function EquipePage() {
                         <Button
                           size="sm"
                           variant="secondary"
-                          className="w-full bg-emerald-950 border border-emerald-500/30 hover:bg-emerald-900/50 text-emerald-400 text-xs h-8 mt-1"
+                          className="w-full bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary text-xs h-8 mt-1 dark:bg-muted/10 dark:border-border dark:text-muted-foreground dark:hover:bg-muted/20"
                           onClick={() => {
                             setAcessoAlvo(f);
                             setAcessoAberto(true);
