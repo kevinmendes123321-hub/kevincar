@@ -496,11 +496,11 @@ function CriarConta() {
                   </div>
                 </div>
 
-                <div className="rounded-xl bg-primary/5 p-4 ring-1 ring-primary/20">
+                <div className="rounded-xl bg-slate-100 dark:bg-primary/5 p-4 ring-1 ring-slate-200 dark:ring-primary/20">
                   <div className="flex gap-3">
-                    <Info className="h-5 w-5 shrink-0 text-primary" />
-                    <p className="text-xs leading-relaxed text-muted-foreground">
-                      <span className="font-bold text-foreground block mb-1">Dica importante:</span>
+                    <Info className="h-5 w-5 shrink-0 text-slate-700 dark:text-primary" />
+                    <p className="text-xs leading-relaxed text-slate-800 dark:text-muted-foreground">
+                      <span className="font-bold text-slate-900 dark:text-foreground block mb-1">Dica importante:</span>
                       O segmento ajuda a configurar seus primeiros rótulos, mas você pode alterar tudo depois nas configurações.
                     </p>
                   </div>

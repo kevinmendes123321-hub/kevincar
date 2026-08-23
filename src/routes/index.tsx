@@ -642,7 +642,7 @@ function Dashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
-          <p className="text-sm font-medium text-muted-foreground/80">
+          <p className="text-sm font-medium text-slate-900 dark:text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
               : "Visão geral do negócio — todo o período"}
@@ -709,7 +709,7 @@ function Dashboard() {
 
 
       {editando && (
-        <p className="text-xs text-muted-foreground">
+        <p className="text-xs font-semibold text-slate-900 dark:text-muted-foreground">
           Arraste os cards pela alça ou use as setas para reordenar. A ordem fica salva neste
           dispositivo.
         </p>
@@ -738,7 +738,7 @@ function Dashboard() {
               <CardContent className="relative flex flex-col gap-3 p-4 sm:p-5">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-semibold uppercase tracking-wider text-muted-foreground/80">
+                    <p className="truncate text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-muted-foreground/80">
                       {kpi.label}
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
@@ -783,7 +783,7 @@ function Dashboard() {
                 )}
 
                 <div className="flex items-center justify-between">
-                  <p className="truncate text-xs text-muted-foreground/70">{kpi.sub}</p>
+                  <p className="truncate text-xs font-medium text-slate-800 dark:text-muted-foreground/70">{kpi.sub}</p>
                   {editando && (
                     <div className="flex gap-1">
                       <Button
@@ -855,7 +855,7 @@ function Dashboard() {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
                           <div className="rounded-lg border border-border bg-background p-3 shadow-xl backdrop-blur-md">
-                            <p className="mb-1 text-xs font-medium text-muted-foreground">{payload[0].payload.dia}</p>
+                            <p className="mb-1 text-xs font-medium text-slate-900 dark:text-muted-foreground">{payload[0].payload.dia}</p>
                             <p className="text-sm font-bold text-primary">
                               {brl(Number(payload[0].value ?? 0))}
                             </p>

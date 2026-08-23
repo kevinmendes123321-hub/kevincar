@@ -170,7 +170,7 @@ function ConfiguracoesPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 p-5">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-slate-800 dark:text-muted-foreground leading-relaxed">
             Escolha o tema da interface. "Sistema" segue a configuração do seu aparelho.
           </p>
           <TemaSeletor />
@@ -199,10 +199,10 @@ function ConfiguracoesPage() {
             { label: "00:00 às 03:00", key: "taxa_00_03" },
           ].map((item) => (
             <div key={item.key} className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{item.label}</Label>
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">{item.label}</Label>
               <Input 
                 {...num(item.key as keyof Config)} 
-                className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+                className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
               />
             </div>
           ))}
@@ -221,20 +221,20 @@ function ConfiguracoesPage() {
         <CardContent className="space-y-6 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
-              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
+              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
-              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
+              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
-              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
+              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
-              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+              <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
+              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
             </div>
           </div>
           <Button 
@@ -259,16 +259,16 @@ function ConfiguracoesPage() {
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
-            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
+            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
-            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
+            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
-            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
+            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
         </CardContent>
       </Card>
@@ -327,7 +327,7 @@ function MetaMensalCard() {
       </CardHeader>
       <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
+          <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
             type="number"
             step="0.01"
@@ -335,7 +335,7 @@ function MetaMensalCard() {
             placeholder="Deixe vazio para não usar meta"
             value={valor}
             onChange={(e) => setMeta(e.target.value)}
-            className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+            className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
           />
         </div>
         <div className="flex items-end">

@@ -152,7 +152,7 @@ export function ExpedienteCard() {
       </CardHeader>
       <CardContent className="space-y-4 p-0">
         <div className="p-5 pb-2">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-slate-900 dark:text-muted-foreground leading-relaxed font-medium">
             Defina os dias e horários de atendimento. Para ter intervalo, use dois períodos no mesmo
             dia (por exemplo 08:00–12:00 e 14:00–18:00).
             {semConfiguracao && " A sugestão abaixo só é gravada quando você salvar."}
@@ -162,11 +162,11 @@ export function ExpedienteCard() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-y border-emerald-900/10 bg-emerald-950/20">
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Dia da semana</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Status</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Intervalos de atendimento</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider text-right">Ações</th>
+              <tr className="border-y border-emerald-900/10 bg-emerald-950/20 dark:bg-emerald-950/20">
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Dia da semana</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Status</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Intervalos de atendimento</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-emerald-900/10">
@@ -209,18 +209,18 @@ export function ExpedienteCard() {
                                 <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.inicio}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "inicio", e.target.value)}
                                 />
                               </div>
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase">às</span>
+                              <span className="text-[10px] font-bold text-slate-700 dark:text-muted-foreground uppercase">às</span>
                               <div className="relative">
                                 <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.fim}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "fim", e.target.value)}
