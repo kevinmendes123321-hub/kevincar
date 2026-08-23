@@ -141,7 +141,7 @@ function LoginScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="relative w-full max-w-[420px]">
         {/* Efeito de Glow Verde sutil atrás do card */}
         <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
