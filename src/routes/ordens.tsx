@@ -1069,69 +1069,223 @@ function ServicosPage() {
             />
 
           {etapa === 1 ? (
-            <div className="space-y-4">
+            <div className="space-y-6 py-4">
               {cfg.usaPlaca && (
                 <div className="space-y-2">
-                  <Label htmlFor="placa">🔢 Placa (opcional)</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="placa"
-                      placeholder="ABC1D23"
-                      className="font-bold uppercase tracking-widest"
-                      value={form.placa}
-                      onChange={(e) => {
-                        const placa = normalizarPlaca(e.target.value);
-                        setForm((f) => ({ ...f, placa }));
-                        if (placa.length === 7) void preencherPorPlaca(placa);
-                      }}
-                      onBlur={() => void preencherPorPlaca(form.placa)}
-                    />
+                  <Label htmlFor="placa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <CreditCard className="h-3 w-3" /> Placa (opcional)
+                  </Label>
+                  <div className="flex gap-3">
+                    <div className="relative flex-1 group">
+                      <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="placa"
+                        placeholder="ABC1D23"
+                        className="pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                        value={form.placa}
+                        onChange={(e) => {
+                          const placa = normalizarPlaca(e.target.value);
+                          setForm((f) => ({ ...f, placa }));
+                          if (placa.length === 7) void preencherPorPlaca(placa);
+                        }}
+                        onBlur={() => void preencherPorPlaca(form.placa)}
+                      />
+                    </div>
                     {temPlaca && (
                       <Button
                         type="button"
                         disabled={lendoPlaca}
                         onClick={() => inputFoto.current?.click()}
+                        className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm"
                       >
-                        {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-                        Foto
+                        {lendoPlaca ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
+                        <span className="hidden sm:inline">Ler placa por foto</span>
+                        <span className="sm:hidden">Foto</span>
                       </Button>
                     )}
                   </div>
                   {buscandoPlaca && (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Buscando cadastro...
+                    <p className="flex items-center gap-1 text-[10px] text-primary/70 animate-pulse ml-1">
+                      <Loader2 className="h-2 w-2 animate-spin" /> Buscando cadastro...
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {(
-                  [
-                    ["marca", "Marca"],
-                    ["modelo", "Modelo"],
-                    ["ano", "Ano"],
-                    ["cor", "Cor"],
-                    ...(cfg.usaPlaca
-                      ? ([
-                          ["combustivel", "Combustível"],
-                          ["categoria", "Categoria"],
-                          ["uf", "UF"],
-                        ] as const)
-                      : []),
-                    ["cliente", "Cliente"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <div key={key} className="space-y-1.5">
-                    <Label htmlFor={key}>{label}</Label>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados do {cfg.rotulo}</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="marca" className="text-xs font-semibold text-muted-foreground">Marca</Label>
+                    <div className="relative group">
+                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="marca"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.marca}
+                        onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="modelo" className="text-xs font-semibold text-muted-foreground">Modelo</Label>
+                    <div className="relative group">
+                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="modelo"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.modelo}
+                        onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="ano" className="text-xs font-semibold text-muted-foreground">Ano</Label>
+                    <div className="relative group">
+                      <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="ano"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.ano}
+                        onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cor" className="text-xs font-semibold text-muted-foreground">Cor</Label>
+                    <div className="relative group">
+                      <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="cor"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.cor}
+                        onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {cfg.usaPlaca && (
+                  <div className="grid gap-4 grid-cols-3">
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="combustivel" className="text-xs font-semibold text-muted-foreground">Combustível</Label>
+                      <div className="relative group">
+                        <Fuel className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="combustivel"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          value={form.combustivel}
+                          onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="categoria" className="text-xs font-semibold text-muted-foreground">Categoria</Label>
+                      <div className="relative group">
+                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="categoria"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          value={form.categoria}
+                          onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="uf" className="text-xs font-semibold text-muted-foreground">UF</Label>
+                      <div className="relative group">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="uf"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs uppercase"
+                          maxLength={2}
+                          value={form.uf}
+                          onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Cliente vinculado</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex gap-3">
+                    <div className="relative flex-1 group">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
+                      <select
+                        id="cliente-os"
+                        className="flex h-10 w-full rounded-xl border border-primary/10 bg-muted/30 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                        value={clienteId ?? ""}
+                        onChange={(e) => {
+                          const id = e.target.value || null;
+                          setClienteId(id);
+                          const c = clientes.find((x) => x.id === id);
+                          setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
+                        }}
+                      >
+                        <option value="">Sem cliente vinculado (opcional)</option>
+                        {clientes.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nome} {c.telefone ? ` · ${c.telefone}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+                        <ChevronRight className="h-4 w-4 rotate-90" />
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setClienteDialogAberto(true)}
+                      className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span className="hidden sm:inline">Novo cliente</span>
+                      <span className="sm:hidden">Novo</span>
+                    </Button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Identificação do lançamento</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="veiculo" className="text-xs font-semibold text-muted-foreground">Nome do {cfg.rotulo} no lançamento (opcional)</Label>
+                  <div className="relative group">
+                    <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
-                      id={key}
-                      value={form[key]}
-                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                      id="veiculo"
+                      placeholder="Ex.: Onix, CG 160, Caloi Elite..."
+                      className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                      value={form.veiculo}
+                      onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                     />
                   </div>
-                ))}
+                </div>
               </div>
+            </div>
+          ) : (
 
               <div className="space-y-2">
                 <Label htmlFor="cliente-os">Cliente</Label>
