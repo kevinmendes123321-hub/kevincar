@@ -107,7 +107,12 @@ function CheckoutPage() {
       setPix(r as Pix);
       if ((r as Pix).pago) setConfirmado(true);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível gerar a cobrança Pix.");
+      const msg = e instanceof Error ? e.message : "Não foi possível gerar a cobrança Pix.";
+      if (msg.includes("perfil") || msg.includes("CPF") || msg.includes("CEP") || msg.includes("endereço")) {
+        setErro("Dados de cobrança incompletos. Por favor, preencha seu CPF/CNPJ e endereço completo no perfil da empresa para liberar o pagamento.");
+      } else {
+        setErro(msg);
+      }
     } finally {
       setCarregando(false);
     }
