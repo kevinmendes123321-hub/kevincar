@@ -897,19 +897,19 @@ function DetalheAssinante({
       </div>
 
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
         <div className="space-y-2">
-          <Label>Responsável</Label>
-          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+          <Label className="text-xs text-muted-foreground">Responsável</Label>
+          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
         </div>
         <div className="space-y-2">
-          <Label>Telefone</Label>
-          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+          <Label className="text-xs text-muted-foreground">Telefone</Label>
+          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
         </div>
         <div className="space-y-2">
-          <Label>Plano</Label>
+          <Label className="text-xs text-muted-foreground">Plano</Label>
           <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -922,27 +922,30 @@ function DetalheAssinante({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Valor mensal (R$)</Label>
+          <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
           <Input
             inputMode="decimal"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
+            className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
           />
         </div>
         <div className="space-y-2">
-          <Label>Vencimento</Label>
+          <Label className="text-xs text-muted-foreground">Vencimento</Label>
           <Input
             type="date"
             value={vencimento ?? ""}
             onChange={(e) => setVencimento(e.target.value)}
+            className="h-9 bg-emerald-950/20 border-emerald-900/50"
           />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label>Observações</Label>
+          <Label className="text-xs text-muted-foreground">Observações</Label>
           <Textarea
             value={observacoes ?? ""}
             onChange={(e) => setObservacoes(e.target.value)}
             rows={2}
+            className="bg-emerald-950/20 border-emerald-900/50 resize-none"
           />
         </div>
       </div>
