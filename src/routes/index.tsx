@@ -334,7 +334,6 @@ function Dashboard() {
           sub: "No período",
           icon: ArrowDown,
           tone: "success",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.6 })),
         },
         { 
           id: "pendente", 
@@ -342,8 +341,7 @@ function Dashboard() {
           valor: brl(pendente), 
           sub: "Em aberto", 
           icon: RotateCcw, 
-          tone: "warning",
-          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.4 })),
+          tone: "warning" 
         },
         {
           id: "servicos_total",
@@ -787,15 +785,7 @@ function Dashboard() {
                         <p className="truncate text-2xl font-black tracking-tighter text-white sm:text-3xl">
                           {kpi.valor}
                         </p>
-                        {hasSparkline && (
-                          <div className="mt-2 h-8 w-full opacity-80 group-hover:opacity-100 transition-opacity">
-                            <Sparkline 
-                              data={(kpi as any).sparkline} 
-                              height={32} 
-                            />
-                          </div>
-                        )}
-                        <p className="mt-1 truncate text-[10px] font-bold text-muted-foreground/40">
+                        <p className="truncate text-[10px] font-bold text-muted-foreground/40">
                           {kpi.sub}
                         </p>
                       </div>
