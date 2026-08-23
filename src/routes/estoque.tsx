@@ -120,11 +120,6 @@ function EstoquePage() {
     
     return Package;
   };
-  const { pode } = useAcesso();
-  const podeFinanceiro = pode("financeiro.ver");
-  const { data: produtos = [], isLoading } = useProdutos(false);
-  const { data: org } = useOrganizacao();
-  const excluir = useServerFn(excluirOuInativarProduto);
 
 
   const [busca, setBusca] = useState("");
