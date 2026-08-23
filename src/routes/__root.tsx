@@ -184,13 +184,6 @@ function RootComponent() {
                   <Logo variante="simbolo" className="h-8 w-auto sm:hidden" />
                   <Logo variante="completa" className="hidden h-8 w-auto sm:block" />
                 </Link>
-                <Link
-                  to="/"
-                  className="hidden rounded-md border border-border px-2 py-1 text-xs font-medium text-muted-foreground hover:bg-muted sm:inline-flex"
-                >
-                  Dashboard
-                </Link>
-                <EmergenciasButton />
                 <div className="ml-auto flex items-center gap-2">
                   <TemaToggle />
                   <PwaInstallButton />
