@@ -45,7 +45,7 @@ export function TemaSeletor() {
             className={cn(
               "flex-1 min-w-[120px] gap-2.5 h-11 rounded-xl transition-all duration-200",
               ativo 
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20" 
+                ? "bg-primary hover:bg-primary-dark text-white shadow-lg shadow-primary/20" 
                 : "border-slate-200 bg-white hover:bg-slate-50 text-slate-500 hover:text-slate-900 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:hover:bg-emerald-950/30 dark:text-muted-foreground dark:hover:text-foreground"
             )}
           >
