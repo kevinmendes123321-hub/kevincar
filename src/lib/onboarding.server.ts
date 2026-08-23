@@ -23,24 +23,32 @@ export const registroSchema = z.object({
   email: z.string().trim().email("E-mail inválido").max(255),
   senha: senhaForteSchema,
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
-  documento_tipo: z.enum(["cpf", "cnpj"]).nullish(),
+  documento_tipo: z.enum(["cpf", "cnpj"]),
   cnpj: z
     .string()
     .trim()
     .max(30)
     .nullish()
-    .refine((v) => {
-      const d = somenteDigitos(v);
-      return d.length === 0 || d.length === 14;
+    .refine((v, ctx) => {
+      // @ts-ignore
+      if (ctx?.parent?.documento_tipo === "cnpj") {
+        const d = somenteDigitos(v);
+        return d.length === 14;
+      }
+      return true;
     }, CNPJ_INVALIDO),
   cpf: z
     .string()
     .trim()
     .max(20)
     .nullish()
-    .refine((v) => {
-      const d = somenteDigitos(v);
-      return d.length === 0 || cpfValido(d);
+    .refine((v, ctx) => {
+      // @ts-ignore
+      if (ctx?.parent?.documento_tipo === "cpf") {
+        const d = somenteDigitos(v);
+        return cpfValido(d);
+      }
+      return true;
     }, CPF_INVALIDO),
   telefone: z
     .string()
