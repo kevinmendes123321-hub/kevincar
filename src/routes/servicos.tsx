@@ -2,7 +2,27 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Loader2, Pencil, Plus, Sparkles, Trash2 } from "lucide-react";
+import { 
+  Loader2, 
+  Pencil, 
+  Plus, 
+  Sparkles, 
+  Trash2, 
+  Zap, 
+  Snowflake, 
+  Battery, 
+  Gauge, 
+  Fuel, 
+  CircuitBoard, 
+  Lightbulb, 
+  Activity, 
+  Wrench, 
+  Cpu, 
+  Box, 
+  Truck, 
+  Scan, 
+  Settings2
+} from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -173,51 +193,51 @@ function ServicosCatalogoPage() {
         subtitle="Os serviços que aparecem nas ordens de serviço da sua oficina"
         actions={
           <Button
+            className="bg-primary hover:bg-primary/90 text-primary-foreground"
             onClick={() => {
               setForm(vazio);
               setEditandoId(null);
               setAberto(true);
             }}
           >
-            <Plus className="h-4 w-4" /> Novo serviço
+            <Plus className="h-4 w-4 mr-1.5" /> Novo serviço
           </Button>
         }
       />
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Tipo de oficina</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[240px] space-y-1.5">
-            <Label>Segmento</Label>
-            <Select value={tipo} onValueChange={(v) => salvarTipo.mutate(v as TipoNegocio)}>
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione" />
-              </SelectTrigger>
-              <SelectContent>
-                {TIPOS_NEGOCIO.map((t) => (
-                  <SelectItem key={t.value} value={t.value}>
-                    {t.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {sugestoes.length > 0 && (
-            <Button
-              variant="secondary"
-              onClick={() => importarSugestoes.mutate()}
-              disabled={importarSugestoes.isPending}
-            >
-              <Sparkles className="h-4 w-4" /> Adicionar {sugestoes.length} serviços sugeridos
-            </Button>
-          )}
-        </CardContent>
-      </Card>
+      <div className="flex flex-wrap items-center gap-3 bg-card/50 p-3 rounded-xl border border-primary/10 w-fit">
+        <div className="flex items-center gap-2">
+          <Settings2 className="h-4 w-4 text-primary" />
+          <Label className="text-[13px] font-semibold text-muted-foreground whitespace-nowrap">Segmento:</Label>
+          <Select value={tipo} onValueChange={(v) => salvarTipo.mutate(v as TipoNegocio)}>
+            <SelectTrigger className="h-8 min-w-[180px] bg-background border-primary/10 text-[13px]">
+              <SelectValue placeholder="Selecione" />
+            </SelectTrigger>
+            <SelectContent>
+              {TIPOS_NEGOCIO.map((t) => (
+                <SelectItem key={t.value} value={t.value}>
+                  {t.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        
+        {sugestoes.length > 0 && (
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-8 text-[12px] bg-primary/10 hover:bg-primary/20 text-primary border-none"
+            onClick={() => importarSugestoes.mutate()}
+            disabled={importarSugestoes.isPending}
+          >
+            <Sparkles className="h-3.5 w-3.5 mr-1.5" /> Adicionar {sugestoes.length} sugestões
+          </Button>
+        )}
+      </div>
 
-      <Card>
-        <CardContent className="p-4">
+      <Card className="border-primary/5">
+        <CardContent className="p-0">
           {isLoading ? (
             <div className="flex justify-center py-10">
               <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
@@ -227,65 +247,105 @@ function ServicosCatalogoPage() {
               Nenhum serviço cadastrado ainda.
             </p>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-hidden rounded-xl">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Serviço</TableHead>
-                    <TableHead>Categoria</TableHead>
-                    <TableHead className="text-right">Valor padrão</TableHead>
-                    <TableHead className="text-right">Duração</TableHead>
-                    <TableHead>Ativo</TableHead>
-                    <TableHead className="text-right">Ações</TableHead>
+                <TableHeader className="bg-muted/30">
+                  <TableRow className="hover:bg-transparent border-primary/5">
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider">Serviço</TableHead>
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider">Categoria</TableHead>
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider text-right">Valor padrão</TableHead>
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider text-right">Duração</TableHead>
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider">Ativo</TableHead>
+                    <TableHead className="h-9 text-[11px] uppercase tracking-wider text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {servicos.map((s) => (
-                    <TableRow key={s.id}>
-                      <TableCell className="font-medium">{s.nome}</TableCell>
-                      <TableCell className="text-muted-foreground">{s.categoria ?? "—"}</TableCell>
-                      <TableCell className="text-right tabular-nums">
-                        {s.valor_padrao ? brl(Number(s.valor_padrao)) : "—"}
-                      </TableCell>
-                      <TableCell className="text-right tabular-nums text-muted-foreground">
-                        {s.tempo_estimado_min ? `${s.tempo_estimado_min} min` : "—"}
-                      </TableCell>
-                      <TableCell>
-                        <Switch checked={s.ativo} onCheckedChange={() => alternar.mutate(s)} />
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Editar serviço"
-                          onClick={() => {
-                            setForm({
-                              nome: s.nome,
-                              categoria: s.categoria ?? "",
-                              valor_padrao: s.valor_padrao ? String(s.valor_padrao) : "",
-                              descricao: s.descricao ?? "",
-                              tempo_estimado_min: s.tempo_estimado_min
-                                ? String(s.tempo_estimado_min)
-                                : "",
-                              ativo: s.ativo,
-                            });
-                            setEditandoId(s.id);
-                            setAberto(true);
-                          }}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          aria-label="Excluir serviço"
-                          onClick={() => remover.mutate(s.id)}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                  {servicos.map((s) => {
+                    const nomeLower = s.nome.toLowerCase();
+                    let Icon = Wrench;
+                    if (nomeLower.includes("alternador")) Icon = Zap;
+                    else if (nomeLower.includes("ar condicionado") || nomeLower.includes("climat")) Icon = Snowflake;
+                    else if (nomeLower.includes("bateria")) Icon = Battery;
+                    else if (nomeLower.includes("boia") || nomeLower.includes("medidor")) Icon = Gauge;
+                    else if (nomeLower.includes("combust")) Icon = Fuel;
+                    else if (nomeLower.includes("chicote") || nomeLower.includes("elétr")) Icon = CircuitBoard;
+                    else if (nomeLower.includes("farol") || nomeLower.includes("ilumina")) Icon = Lightbulb;
+                    else if (nomeLower.includes("injeção") || nomeLower.includes("pulso")) Icon = Activity;
+                    else if (nomeLower.includes("mão de obra")) Icon = Wrench;
+                    else if (nomeLower.includes("módulo") || nomeLower.includes("chip")) Icon = Cpu;
+                    else if (nomeLower.includes("motor")) Icon = Settings2;
+                    else if (nomeLower.includes("peça") || nomeLower.includes("caixa")) Icon = Box;
+                    else if (nomeLower.includes("reboque") || nomeLower.includes("guincho")) Icon = Truck;
+                    else if (nomeLower.includes("scanner") || nomeLower.includes("diagnóst")) Icon = Scan;
+
+                    return (
+                      <TableRow key={s.id} className="border-primary/5 hover:bg-primary/5 transition-colors group">
+                        <TableCell className="py-2.5 font-bold text-[13px] text-foreground">
+                          <div className="flex items-center gap-2">
+                            <Icon className="h-3.5 w-3.5 text-primary shrink-0" />
+                            {s.nome}
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-2.5">
+                          {s.categoria ? (
+                            <span className="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-tight bg-primary/10 text-primary/80 border border-primary/10">
+                              {s.categoria}
+                            </span>
+                          ) : (
+                            <span className="text-muted-foreground/30">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right tabular-nums text-[13px] font-medium text-foreground">
+                          {s.valor_padrao ? brl(Number(s.valor_padrao)) : <span className="text-muted-foreground/30">—</span>}
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right tabular-nums text-[13px] text-muted-foreground">
+                          {s.tempo_estimado_min ? `${s.tempo_estimado_min} min` : <span className="text-muted-foreground/30">—</span>}
+                        </TableCell>
+                        <TableCell className="py-2.5">
+                          <Switch 
+                            checked={s.ativo} 
+                            onCheckedChange={() => alternar.mutate(s)}
+                            className="scale-75 data-[state=checked]:bg-primary"
+                          />
+                        </TableCell>
+                        <TableCell className="py-2.5 text-right">
+                          <div className="flex justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 bg-muted/30 hover:bg-muted/50 text-muted-foreground"
+                              aria-label="Editar serviço"
+                              onClick={() => {
+                                setForm({
+                                  nome: s.nome,
+                                  categoria: s.categoria ?? "",
+                                  valor_padrao: s.valor_padrao ? String(s.valor_padrao) : "",
+                                  descricao: s.descricao ?? "",
+                                  tempo_estimado_min: s.tempo_estimado_min
+                                    ? String(s.tempo_estimado_min)
+                                    : "",
+                                  ativo: s.ativo,
+                                });
+                                setEditandoId(s.id);
+                                setAberto(true);
+                              }}
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </Button>
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                              aria-label="Excluir serviço"
+                              onClick={() => remover.mutate(s.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
                 </TableBody>
               </Table>
             </div>
