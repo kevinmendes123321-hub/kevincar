@@ -63,8 +63,8 @@ export function AgendaConfigCard() {
           <>
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Label htmlFor="exigir-confirmacao">Exigir confirmação do cliente</Label>
-                <p className="text-xs text-muted-foreground">
+                <Label htmlFor="exigir-confirmacao" className="text-slate-900 dark:text-foreground font-semibold">Exigir confirmação do cliente</Label>
+                <p className="text-xs text-slate-800 dark:text-muted-foreground">
                   Novos horários ficam como “Agendado” até o cliente confirmar pelo link.
                 </p>
               </div>
@@ -77,7 +77,7 @@ export function AgendaConfigCard() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Antecedência mínima para agendar</Label>
+                <Label className="text-slate-900 dark:text-foreground font-semibold">Antecedência mínima para agendar</Label>
                 <Select
                   value={String(form.antecedencia_min_horas)}
                   onValueChange={(v) =>
@@ -98,7 +98,7 @@ export function AgendaConfigCard() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Cancelamento pelo cliente até</Label>
+                <Label className="text-slate-900 dark:text-foreground font-semibold">Cancelamento pelo cliente até</Label>
                 <Select
                   value={String(form.cancelamento_limite_horas)}
                   onValueChange={(v) =>
@@ -121,8 +121,8 @@ export function AgendaConfigCard() {
 
             <div className="flex items-start justify-between gap-4">
               <div>
-                <Label htmlFor="sinal-padrao">Pedir sinal por padrão</Label>
-                <p className="text-xs text-muted-foreground">
+                <Label htmlFor="sinal-padrao" className="text-slate-900 dark:text-foreground font-semibold">Pedir sinal por padrão</Label>
+                <p className="text-xs text-slate-800 dark:text-muted-foreground">
                   Controle interno: o sistema não cobra, apenas registra se o sinal foi recebido.
                 </p>
               </div>
@@ -134,7 +134,7 @@ export function AgendaConfigCard() {
             </div>
 
             <div className="space-y-1.5 sm:max-w-56">
-              <Label htmlFor="sinal-valor">Valor sugerido do sinal (R$)</Label>
+              <Label htmlFor="sinal-valor" className="text-slate-900 dark:text-foreground font-semibold">Valor sugerido do sinal (R$)</Label>
               <Input
                 id="sinal-valor"
                 type="number"
