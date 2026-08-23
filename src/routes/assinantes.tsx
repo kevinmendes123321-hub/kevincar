@@ -322,7 +322,7 @@ function Painel() {
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700">
+          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-primary font-semibold text-white hover:bg-primary-dark">
             <Plus className="h-4 w-4" /> Nova oficina
           </Button>
         </div>
