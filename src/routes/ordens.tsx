@@ -1302,14 +1302,6 @@ function ServicosPage() {
                   </div>
                 </div>
               </div>
-              <div className="rounded-xl bg-muted p-3 text-sm">
-                <p className="font-semibold">
-                  {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
-                </p>
-                <p className="text-muted-foreground">
-                  {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
-                </p>
-              </div>
 
               <div className="space-y-2">
                 <Label htmlFor="data">📅 Data</Label>
