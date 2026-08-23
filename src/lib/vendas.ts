@@ -198,7 +198,7 @@ export const PLANOS_VENDA: PlanoVenda[] = [
   {
     id: "basico",
     nome: PLANO_LABEL.basico,
-    preco: 39.9,
+    preco: 1.0, // TEMPORÁRIO PARA TESTE REAL (Original: 39.9)
     resumo: "Para quem está começando e quer organizar a operação.",
     usuarios: LIMITE_USUARIOS.basico,
     itens: [...BASE_ITENS],
