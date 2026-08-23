@@ -491,7 +491,7 @@ function CriarConta() {
                       value={form.segmento_outro}
                       onChange={(e) => set("segmento_outro", e.target.value)}
                       placeholder="Ex: Lanternagem, Estética..."
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground focus:border-primary/20"
                     />
                   </div>
                 </div>
