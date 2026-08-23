@@ -524,15 +524,15 @@ export function FooterPublico({
   logoEscura?: boolean;
 }) {
   return (
-    <footer className="border-t border-border bg-card">
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="sm:col-span-2">
-          <Logo variante={logoEscura ? "completa-escura" : "completa"} className="h-7 w-auto" />
-          <p className="mt-3 max-w-sm text-sm text-muted-foreground">{MARCA.descricaoCurta}</p>
-          <p className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-            <ShieldCheck className="h-4 w-4 text-success" aria-hidden />
-            Dados separados por empresa e acesso protegido.
-          </p>
+    <footer className="border-t border-white/5 bg-[#020806] text-[#F8FAF9]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="sm:col-span-2 space-y-4">
+          <Logo variante={logoEscura ? "completa-escura" : "completa"} className="h-8 w-auto" />
+          <p className="max-w-sm text-sm font-medium text-[#9CA9A1]">{MARCA.descricaoCurta}</p>
+          <div className="flex items-center gap-2 rounded-xl border border-primary/10 bg-primary/5 px-4 py-2.5 text-xs font-black text-primary uppercase tracking-widest">
+            <ShieldCheck className="h-4 w-4" aria-hidden />
+            Ambiente Seguro & Criptografado
+          </div>
         </div>
 
         <nav aria-label="Institucional">
