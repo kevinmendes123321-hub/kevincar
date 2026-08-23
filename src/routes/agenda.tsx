@@ -603,7 +603,12 @@ function AgendaPage() {
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
                 <span className="truncate whitespace-nowrap text-sm font-medium leading-none sm:text-base">
-                  <span className="sm:hidden">{rotuloPeriodo.replace(/ de [0-9]{4}/, "").replace(" de ", " ")} {dia.slice(0, 4)}</span>
+                  <span className="sm:hidden">
+                    {rotuloPeriodo
+                      .replace(/ de [0-9]{4}/, "")
+                      .replace(" de ", " ")
+                      .replace(" de ", " ")} {dia.slice(0, 4)}
+                  </span>
                   <span className="hidden sm:inline">{rotuloPeriodo}</span>
                 </span>
               </div>
