@@ -1570,12 +1570,17 @@ function ServicosPage() {
                 )}
               </div>
             </div>
+            </div>
           )}
 
-          <DialogFooter>
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
             {etapa === 1 ? (
               <>
-                <Button variant="outline" onClick={() => setAberto(false)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setAberto(false)}
+                  className="rounded-xl border-primary/20 hover:bg-primary/5"
+                >
                   Cancelar
                 </Button>
                 <Button
@@ -1586,19 +1591,25 @@ function ServicosPage() {
                     !form.modelo.trim() &&
                     !form.marca.trim()
                   }
-
+                  className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 gap-2"
                 >
                   Continuar para o serviço
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </>
             ) : (
               <>
-                <Button variant="outline" onClick={() => setEtapa(1)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setEtapa(1)}
+                  className="rounded-xl border-primary/20 hover:bg-primary/5"
+                >
                   Voltar
                 </Button>
                 <Button
                   onClick={() => criar.mutate()}
                   disabled={itens.every((i) => !i.nome.trim()) || criar.isPending}
+                  className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
                   {editandoId ? "Salvar alterações" : "Salvar"}
