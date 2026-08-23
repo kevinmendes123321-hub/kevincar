@@ -65,7 +65,7 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
       submit: () => handleFormSubmit(),
     }));
 
-    const inputClasses = "h-[50px] rounded-[12px] border-gray-100 bg-white pl-11 text-foreground placeholder:text-gray-400 focus-visible:ring-primary/20 focus-visible:border-primary transition-all dark:bg-black/20 dark:border-gray-800";
+    const inputClasses = "safari-input-fix h-[50px] rounded-[12px] border-gray-100 bg-white pl-11 text-base text-foreground placeholder:text-gray-400 focus-visible:ring-primary/20 focus-visible:border-primary transition-all dark:bg-black/20 dark:border-gray-800";
 
     return (
       <form onSubmit={handleFormSubmit} className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
