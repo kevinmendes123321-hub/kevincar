@@ -100,7 +100,7 @@
   --info: oklch(0.5 0.15 250);
   --info-foreground: oklch(1 0 0);
 
-  --sidebar: oklch(0.12 0.04 160); /* Verde escuro profissional para o modo claro */
+  --sidebar: oklch(0.25 0.08 160); /* Verde mais claro e vibrante para a sidebar no modo claro */
   --sidebar-foreground: oklch(0.98 0.01 160);
   --sidebar-primary: oklch(0.627 0.17 149.2);
   --sidebar-primary-foreground: oklch(1 0 0);
