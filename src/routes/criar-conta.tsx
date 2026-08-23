@@ -428,7 +428,7 @@ function CriarConta() {
                       value={mascararCpf(form.cpf)}
                       onChange={(e) => set("cpf", somenteDigitos(e.target.value).slice(0, 11))}
                       placeholder="000.000.000-00"
-                      className="h-12 border-slate-800 bg-slate-900/50 text-white focus:border-primary/50 focus:ring-primary/20"
+                      className="h-12 border-border bg-muted/50 text-foreground focus:border-primary/50 focus:ring-primary/20"
                     />
                     {checandoDoc && <p className="text-[10px] text-primary/70 ml-1">Verificando…</p>}
                     {erroDoc && <p className="text-[10px] font-medium text-destructive ml-1">{erroDoc}</p>}
