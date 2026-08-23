@@ -13,7 +13,10 @@ import {
   ClipboardList,
   Cpu,
   Crown,
+  CreditCard,
   DollarSign,
+  Gift,
+  RefreshCw,
   LayoutGrid,
   Link2,
   ListChecks,
@@ -120,7 +123,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+      <div className={cn("flex h-16 items-center gap-3", LARGURA_HERO)}>
         <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
           <Logo variante="completa-escura" className="h-9 w-auto" />
         </a>
@@ -181,18 +184,24 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
   );
 }
 
+const LARGURA_HERO = "mx-auto w-[calc(100%-2rem)] max-w-[1440px] lg:w-[calc(100%-4rem)]";
+
 function Secao({
   id,
   className,
+  containerClassName,
   children,
 }: {
   id?: string;
   className?: string;
+  containerClassName?: string;
   children: React.ReactNode;
 }) {
   return (
     <section id={id} className={className}>
-      <div className="mx-auto max-w-6xl px-4 py-14 sm:py-20">{children}</div>
+      <div className={cn("mx-auto max-w-6xl px-4 py-14 sm:py-20", containerClassName)}>
+        {children}
+      </div>
     </section>
   );
 }
@@ -222,37 +231,54 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       <Header {...(aoEntrar ? { aoEntrar } : {})} />
 
       {/* HERO */}
-      <Secao>
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)] lg:items-center">
+      <Secao containerClassName={cn(LARGURA_HERO, "px-0 py-10 sm:py-14 lg:py-16")}>
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,0.68fr)_minmax(0,1fr)] lg:items-center lg:gap-14">
           <div>
-            <Badge variant="secondary" className="mb-4">
-              {TESTE_DIAS} dias grátis · sem cartão de crédito
-            </Badge>
-            <h1 className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+            <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/10 px-3.5 py-1.5 text-xs font-medium text-muted-foreground">
+              <Gift className="h-3.5 w-3.5 text-primary" aria-hidden />
+              <span className="font-bold text-primary">{TESTE_DIAS} dias grátis</span>
+              <span aria-hidden>·</span>
+              sem cartão de crédito
+            </span>
+            <h1
+              className="mt-5 font-extrabold tracking-tight"
+              style={{ fontSize: "clamp(2.5rem, 3.9vw, 4.25rem)", lineHeight: 1.02 }}
+            >
               Gestão simples.
               <br />
               <span className="text-primary">Negócio organizado.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground lg:text-[1.15rem]">
               O {MARCA.nome} centraliza clientes, serviços, ordens de serviço, financeiro, equipe e
               estoque em um só lugar — no computador e no celular.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <BotaoTeste />
-              <Button asChild size="lg" variant="outline">
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <BotaoTeste className="h-14 rounded-xl px-8 text-base font-bold shadow-lg shadow-primary/20 sm:min-w-[18rem]" />
+              <Button
+                asChild
+                size="lg"
+                variant="outline"
+                className="h-14 rounded-xl border-primary/40 bg-transparent px-8 text-base font-semibold text-foreground hover:bg-primary/10 sm:min-w-[10rem]"
+              >
                 <a href="#planos">{CTA_SECUNDARIO}</a>
               </Button>
             </div>
-            <ul className="mt-6 grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
+            <ul className="mt-9 grid grid-cols-2 gap-y-5 border-t border-primary/10 pt-6 text-xs text-muted-foreground sm:text-sm lg:grid-cols-4 lg:gap-0">
               {[
-                `${TESTE_DIAS} dias com o Premium completo`,
-                "Sem cartão de crédito",
-                "Funciona no celular",
-                "Cancelamento quando quiser",
-              ].map((t) => (
-                <li key={t} className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-success" aria-hidden />
-                  {t}
+                { t: `${TESTE_DIAS} dias com o Premium completo`, icone: ShieldCheck },
+                { t: "Sem cartão de crédito", icone: CreditCard },
+                { t: "Funciona no celular", icone: Smartphone },
+                { t: "Cancelamento quando quiser", icone: RefreshCw },
+              ].map((b, i) => (
+                <li
+                  key={b.t}
+                  className={cn(
+                    "flex flex-col items-center gap-2 px-2 text-center leading-tight",
+                    i > 0 && "lg:border-l lg:border-primary/10"
+                  )}
+                >
+                  <b.icone className="h-5 w-5 text-primary" aria-hidden />
+                  {b.t}
                 </li>
               ))}
             </ul>
@@ -260,6 +286,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
           <Demonstracao />
         </div>
       </Secao>
+
 
       {/* BENEFÍCIOS */}
       <Secao className="bg-muted/40">
