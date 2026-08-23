@@ -297,9 +297,27 @@ function CheckoutPage() {
                 )}
 
                 {erro && (
-                  <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                    <p className="text-sm text-foreground">{erro}</p>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                      <p className="text-sm text-foreground">{erro}</p>
+                    </div>
+                    {erro.includes("Dados de cobrança incompletos") && (
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          const el = document.getElementById("cob-responsavel");
+                          if (el) {
+                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            (el as HTMLInputElement).focus();
+                          } else {
+                            navigate({ to: "/plano" });
+                          }
+                        }}
+                      >
+                        Completar perfil agora
+                      </Button>
+                    )}
                   </div>
                 )}
 
