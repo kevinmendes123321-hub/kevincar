@@ -824,7 +824,7 @@ function DetalheAssinante({
         </div>
         <div className="space-y-1 text-sm">
           <p className="text-muted-foreground">Status</p>
-          <StatusPill status={sub.status ?? null} />
+          <StatusBadge status={sub.status ?? null} />
         </div>
         <div className="space-y-1 text-sm">
           <p className="text-muted-foreground">Início</p>
