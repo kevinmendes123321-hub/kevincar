@@ -2,7 +2,7 @@
   "name": "Gestor Pro - Gestão de serviços",
   "short_name": "Gestor Pro",
   "description": "Gestor Pro: clientes, itens atendidos, ordens de serviço, estoque e financeiro.",
-  "start_url": "/",
+  "start_url": "/?app=1",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
