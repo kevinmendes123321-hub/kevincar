@@ -161,11 +161,14 @@ export function LeituraPlacaDialog({
     if (manterPlaca && d["placa"]) novos["placa"] = normalizarPlaca(d["placa"]);
     for (const k of ["marca", "modelo", "ano", "cor", "combustivel", "categoria", "municipio", "uf"]) {
       const v = d[k];
-      if (v) novos[k] = v;
+      if (!v) continue;
+      const valor = normalizarOpcao(k, v);
+      if (valor) novos[k] = valor;
     }
     setVarios(novos);
     return Object.keys(novos).filter((k) => k !== "placa").length;
   }
+
 
   async function consultarNaWeb(placaBruta: string, silencioso = false) {
     const placa = normalizarPlaca(placaBruta);
