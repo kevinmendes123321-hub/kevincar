@@ -721,7 +721,7 @@ function Dashboard() {
           >
             <Link to="/ordens">
               <Plus className="h-4 w-4" strokeWidth={3} />
-              <span className="text-[13px] sm:text-sm">Novo</span>
+              <span className="text-[13px] sm:text-sm">Novo lançamento</span>
             </Link>
           </Button>
         </div>
