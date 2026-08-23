@@ -861,33 +861,35 @@ function AgendaPage() {
 
           <div className="grid gap-4">
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20 sm:grid-cols-3">
-              <div className="space-y-1.5 sm:col-span-1 sm:row-span-1">
+              <div className="min-w-0 space-y-1.5 sm:col-span-1">
                 <Label htmlFor="ag-dia" className="text-[11px] font-semibold text-muted-foreground sm:text-xs">Data</Label>
                 <Input
                   id="ag-dia"
                   type="date"
-                  className="text-sm sm:text-base"
+                  className="w-full max-width-full text-sm sm:text-base"
                   value={form.dia}
                   onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
                   <Input
                     id="ag-hora"
                     type="time"
+                    className="w-full max-width-full"
                     value={form.hora}
                     onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
                   <Input
                     id="ag-dur"
                     type="number"
                     min={5}
                     step={5}
+                    className="w-full max-width-full"
                     value={form.duracao}
                     onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
                   />
@@ -1085,31 +1087,33 @@ function AgendaPage() {
 
           <div className="grid gap-4">
             <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20 sm:grid-cols-3">
-              <div className="space-y-1.5">
+              <div className="min-w-0 space-y-1.5">
                 <Label htmlFor="bl-dia" className="text-[11px] font-semibold text-muted-foreground sm:text-xs">Data</Label>
                 <Input
                   id="bl-dia"
                   type="date"
-                  className="text-sm sm:text-base"
+                  className="w-full max-width-full text-sm sm:text-base"
                   value={formBloqueio.dia}
                   onChange={(e) => setFormBloqueio((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
               <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
                   <Input
                     id="bl-ini"
                     type="time"
+                    className="w-full max-width-full"
                     value={formBloqueio.inicio}
                     onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
                   />
                 </div>
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
                   <Input
                     id="bl-fim"
                     type="time"
+                    className="w-full max-width-full"
                     value={formBloqueio.fim}
                     onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
                   />
