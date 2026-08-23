@@ -4,17 +4,32 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import {
   ArchiveRestore,
+  Award,
+  Briefcase,
   Building2,
+  CheckCircle,
+  Crown,
+  Eye,
+  FlaskConical,
   Loader2,
+  PauseCircle,
   Pencil,
   Plus,
   Search,
   ShieldAlert,
   Trash2,
+  TrendingUp,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
 
+import { Badge } from "@/components/ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -138,18 +153,48 @@ function rotuloPlano(a: Assinante["assinatura"]) {
   return testeValido ? "Teste Premium" : planoLabel[a.plano];
 }
 
-function StatusPill({ status }: { status: StatusAssinatura | null }) {
+function PlanoBadge({ assinatura }: { assinatura: Assinante["assinatura"] }) {
+  if (!assinatura) return <span>—</span>;
+  const plano = assinatura.plano;
+  const testeValido =
+    assinatura.status === "teste" &&
+    (!assinatura.teste_fim || new Date(`${assinatura.teste_fim}T23:59:59`) >= new Date());
 
-  if (!status) return <span className="text-xs text-muted-foreground">—</span>;
+  const Icon = testeValido || plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
+  const cor =
+    testeValido || plano === "premium"
+      ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
+      : plano === "profissional"
+        ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
+        : "border-emerald-500/50 bg-emerald-500/10 text-emerald-500";
+
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
-        statusClasse[status],
-      )}
-    >
-      {statusLabel[status]}
-    </span>
+    <Badge variant="outline" className={cn("gap-1 font-medium", cor)}>
+      <Icon className="h-3 w-3" />
+      {rotuloPlano(assinatura)}
+    </Badge>
+  );
+}
+
+function StatusBadge({ status }: { status: StatusAssinatura | null }) {
+  if (!status) return <span className="text-xs text-muted-foreground">—</span>;
+
+  const config: Record<StatusAssinatura, { cor: string; label: string; icon: any }> = {
+    ativa: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Ativa", icon: CheckCircle },
+    teste: { cor: "border-blue-500/50 bg-blue-500/10 text-blue-500", label: "Teste", icon: FlaskConical },
+    vencida: { cor: "border-destructive/50 bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
+    suspensa: { cor: "border-amber-500/50 bg-amber-500/10 text-amber-500", label: "Suspensa", icon: PauseCircle },
+    cancelada: { cor: "border-muted-foreground/50 bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
+  };
+
+  const c = config[status] || { cor: "bg-muted", label: status, icon: CheckCircle };
+  const Icon = c.icon;
+
+  return (
+    <Badge variant="outline" className={cn("gap-1 font-medium", c.cor)}>
+      <Icon className="h-3 w-3" />
+      {c.label}
+    </Badge>
   );
 }
 
@@ -264,80 +309,122 @@ function Painel() {
     queryFn: () => detalhar({ data: { organization_id: detalheId! } }) as Promise<any>,
   });
 
-  const cards = [
-    { titulo: "Total de assinantes", valor: String(resumo?.total ?? 0) },
-    { titulo: "Ativos", valor: String(resumo?.ativas ?? 0), cor: "text-success" },
-    { titulo: "Em teste", valor: String(resumo?.teste ?? 0), cor: "text-primary" },
-    { titulo: "Vencidos", valor: String(resumo?.vencidas ?? 0), cor: "text-destructive" },
-    { titulo: "Suspensos", valor: String(resumo?.suspensas ?? 0), cor: "text-warning" },
-  ];
 
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Controle de Assinantes"
-        subtitle="Oficinas que utilizam o sistema, planos e vencimentos."
-        actions={
-          <Button onClick={() => setNovoAberto(true)}>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Controle de Assinantes</h1>
+            <p className="text-sm text-muted-foreground">Oficinas que utilizam o sistema, planos e vencimentos.</p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-emerald-600 font-semibold text-white hover:bg-emerald-700">
             <Plus className="h-4 w-4" /> Nova oficina
           </Button>
-        }
-      />
+        </div>
+      </div>
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {cards.map((c) => (
-            <Card key={c.titulo}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
-                  {c.titulo}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className={cn("text-2xl font-bold tracking-tight", c.cor)}>{c.valor}</p>
-              </CardContent>
-            </Card>
-          ))}
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Assinantes</CardTitle>
+              <Building2 className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-white">{resumo?.total ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Total de estabelecimentos</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-emerald-500">Ativos</CardTitle>
+              <CheckCircle className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-emerald-500">{resumo?.ativas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Assinaturas vigentes</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-blue-500">Teste</CardTitle>
+              <FlaskConical className="h-4 w-4 text-blue-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-blue-500">{resumo?.teste ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Período experimental</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-destructive">Vencidos</CardTitle>
+              <ShieldAlert className="h-4 w-4 text-destructive" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-destructive">{resumo?.vencidas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Pagamento pendente</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-amber-500">Suspensos</CardTitle>
+              <PauseCircle className="h-4 w-4 text-amber-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-amber-500">{resumo?.suspensas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Acesso bloqueado</p>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Receita deste mês</CardTitle>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Receita deste mês</CardTitle>
+              <Wallet className="h-4 w-4 text-emerald-500" />
             </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-3xl font-bold tracking-tight text-success">
-                {moeda(Number(resumo?.receita_mes ?? 0))}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                {resumo?.pagamentos_mes
-                  ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
-                  : "Nenhum pagamento registrado neste mês."}
-              </p>
+            <CardContent className="p-4 pt-0">
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-bold text-emerald-500">
+                  {moeda(Number(resumo?.receita_mes ?? 0))}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {resumo?.pagamentos_mes
+                    ? `${resumo.pagamentos_mes} pagamento(s) registrado(s) neste mês.`
+                    : "Nenhum pagamento registrado neste mês."}
+                </p>
+              </div>
             </CardContent>
           </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">
-                Previsão próximo mês (faturamento)
-              </CardTitle>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Previsão próximo mês</CardTitle>
+              <TrendingUp className="h-4 w-4 text-blue-500" />
             </CardHeader>
-            <CardContent className="space-y-1">
-              <p className="text-3xl font-bold tracking-tight text-primary">
-                {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
-              </p>
-              <p className="text-xs text-muted-foreground">
-                Só assinaturas ativas. Em atraso:{" "}
-                <span className="font-medium text-destructive">
-                  {moeda(Number(resumo?.em_atraso_valor ?? 0))}
-                </span>{" "}
-                ({resumo?.em_atraso_qtd ?? 0} assinante(s)).
-              </p>
+            <CardContent className="p-4 pt-0">
+              <div className="flex flex-col gap-1">
+                <p className="text-2xl font-bold text-blue-500">
+                  {moeda(Number(resumo?.previsao_proximo_mes ?? 0))}
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  Só assinaturas ativas. Em atraso:{" "}
+                  <span className="font-medium text-destructive">
+                    {moeda(Number(resumo?.em_atraso_valor ?? 0))}
+                  </span>{" "}
+                  ({resumo?.em_atraso_qtd ?? 0}).
+                </p>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -346,25 +433,29 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Assinantes por plano</h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-          {(resumo?.por_plano ?? []).map((p: any) => (
-            <Card key={p.plano}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-medium">
-                  {planoLabel[p.plano as Plano]}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-2xl font-bold tracking-tight">{p.ativos} ativos</p>
-                <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
-              </CardContent>
-            </Card>
-          ))}
+          {(resumo?.por_plano ?? []).map((p: any) => {
+            const plano = p.plano as Plano;
+            const Icon = plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
+            const cor = plano === "premium" ? "text-amber-500" : plano === "profissional" ? "text-blue-500" : "text-emerald-500";
+            return (
+              <Card key={p.plano} className="border-emerald-950/50 bg-emerald-950/10">
+                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+                  <CardTitle className="text-xs font-medium">{planoLabel[plano]}</CardTitle>
+                  <Icon className={cn("h-4 w-4", cor)} />
+                </CardHeader>
+                <CardContent className="p-4 pt-0">
+                  <p className="text-2xl font-bold">{p.ativos} ativos</p>
+                  <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
 
-      <Card>
-        <CardHeader className="gap-3">
+      <Card className="border-emerald-900/20 bg-emerald-950/5">
+        <CardHeader className="p-4 border-b border-emerald-900/20">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -372,49 +463,51 @@ function Painel() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por oficina, responsável, telefone ou e-mail"
-                className="pl-9"
+                className="h-9 pl-9 bg-emerald-950/20 border-emerald-900/50 focus-visible:ring-emerald-500"
               />
             </div>
-            <Select
-              value={filtroPlano}
-              onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
-            >
-              <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Plano" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os planos</SelectItem>
-                {PLANOS.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {planoLabel[p]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={filtroStatus}
-              onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
-            >
-              <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os status</SelectItem>
-                {STATUS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {statusLabel[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <label className="flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm">
-              <Switch
-                checked={verArquivados}
-                onCheckedChange={setVerArquivados}
-                aria-label="Mostrar assinantes arquivados"
-              />
-              Arquivados {resumo?.arquivados ? `(${resumo.arquivados})` : ""}
-            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={filtroPlano}
+                onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
+              >
+                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                  <SelectValue placeholder="Plano" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os planos</SelectItem>
+                  {PLANOS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {planoLabel[p]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={filtroStatus}
+                onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
+              >
+                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os status</SelectItem>
+                  {STATUS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {statusLabel[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <label className="flex h-9 items-center gap-2 rounded-md border border-emerald-900/50 bg-emerald-950/20 px-3 text-xs text-muted-foreground transition-colors hover:bg-emerald-950/40">
+                <Switch
+                  checked={verArquivados}
+                  onCheckedChange={setVerArquivados}
+                  className="scale-75"
+                />
+                Arquivados {resumo?.arquivados ? `(${resumo.arquivados})` : ""}
+              </label>
+            </div>
           </div>
         </CardHeader>
 
@@ -456,53 +549,94 @@ function Painel() {
                       {filtrados.map((o) => (
                         <TableRow key={o.id}>
                           <TableCell
-                            className="cursor-pointer font-medium"
+                            className="cursor-pointer group"
                             onClick={() => setDetalheId(o.id)}
                           >
-                            {o.nome}
+                            <div className="flex items-center gap-2">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                                <Building2 className="h-4 w-4" />
+                              </div>
+                              <span className="font-semibold text-white">{o.nome}</span>
+                            </div>
                           </TableCell>
-                          <TableCell>{o.responsavel ?? "—"}</TableCell>
-                          <TableCell>{o.telefone ?? "—"}</TableCell>
+                          <TableCell className="text-muted-foreground">{o.responsavel ?? "—"}</TableCell>
+                          <TableCell className="text-muted-foreground">{o.telefone ?? "—"}</TableCell>
                           <TableCell>
-                            {rotuloPlano(o.assinatura)}
+                            <PlanoBadge assinatura={o.assinatura} />
                           </TableCell>
                           <TableCell>
-                            <StatusPill status={o.assinatura?.status ?? null} />
+                            <StatusBadge status={o.assinatura?.status ?? null} />
                           </TableCell>
-                          <TableCell className="text-right">
+                          <TableCell className="text-right font-medium text-white">
                             {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
                           </TableCell>
-                          <TableCell>{dataBr(o.assinatura?.data_vencimento)}</TableCell>
-                          <TableCell>{dataBr(o.created_at)}</TableCell>
+                          <TableCell className="text-muted-foreground">
+                            {dataBr(o.assinatura?.data_vencimento)}
+                          </TableCell>
+                          <TableCell className="text-muted-foreground text-xs">{dataBr(o.created_at)}</TableCell>
                           <TableCell>
-                            <div className="flex items-center justify-end gap-1">
-                              <IconButton
-                                label="Registrar pagamento"
-                                onClick={() => setPagamentoOrg(o)}
-                              >
-                                <Wallet className="h-4 w-4" />
-                              </IconButton>
-                              <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
-                                <Pencil className="h-4 w-4" />
-                              </IconButton>
-                              <IconButton
-                                label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
-                                className={o.arquivada_em ? "" : "text-destructive"}
-                                onClick={() =>
-                                  o.arquivada_em
-                                    ? mArquivar.mutate({
-                                        organization_id: o.id,
-                                        arquivar: false,
-                                      })
-                                    : setArquivarAlvo(o)
-                                }
-                              >
-                                {o.arquivada_em ? (
-                                  <ArchiveRestore className="h-4 w-4" />
-                                ) : (
-                                  <Trash2 className="h-4 w-4" />
-                                )}
-                              </IconButton>
+                            <div className="flex items-center justify-end gap-1.5">
+                              <TooltipProvider>
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      onClick={() => setPagamentoOrg(o)}
+                                    >
+                                      <Wallet className="h-4 w-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Registrar pagamento</TooltipContent>
+                                </Tooltip>
+
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      onClick={() => setDetalheId(o.id)}
+                                    >
+                                      <Pencil className="h-4 w-4" />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>Editar assinante</TooltipContent>
+                                </Tooltip>
+
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="outline"
+                                      size="icon"
+                                      className={cn(
+                                        "h-8 w-8 rounded-lg transition-colors",
+                                        o.arquivada_em
+                                          ? "border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+                                          : "border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
+                                      )}
+                                      onClick={() =>
+                                        o.arquivada_em
+                                          ? mArquivar.mutate({
+                                              organization_id: o.id,
+                                              arquivar: false,
+                                            })
+                                          : setArquivarAlvo(o)
+                                      }
+                                    >
+                                      {o.arquivada_em ? (
+                                        <ArchiveRestore className="h-4 w-4" />
+                                      ) : (
+                                        <Trash2 className="h-4 w-4" />
+                                      )}
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent>
+                                    {o.arquivada_em ? "Restaurar" : "Arquivar"}
+                                  </TooltipContent>
+                                </Tooltip>
+                              </TooltipProvider>
                             </div>
                           </TableCell>
                         </TableRow>
@@ -517,52 +651,76 @@ function Painel() {
                 {filtrados.map((o) => (
                   <div
                     key={o.id}
-                    className="w-full rounded-xl border border-border bg-card p-4 text-left"
+                    className="w-full rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30"
                   >
                     <button className="w-full text-left" onClick={() => setDetalheId(o.id)}>
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <p className="font-semibold">{o.nome}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {o.responsavel ?? "Sem responsável"} · {o.telefone ?? "sem telefone"}
-                          </p>
+                        <div className="flex items-center gap-2">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50">
+                            <Building2 className="h-4 w-4" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-white leading-tight">{o.nome}</p>
+                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                              {o.responsavel ?? "Sem responsável"}
+                            </p>
+                          </div>
                         </div>
-                        <StatusPill status={o.assinatura?.status ?? null} />
+                        <StatusBadge status={o.assinatura?.status ?? null} />
                       </div>
-                      <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-muted-foreground">
-                        <span>Plano: {rotuloPlano(o.assinatura)}</span>
-                        <span className="text-right">
-                          {moeda(Number(o.assinatura?.valor_mensal ?? 0))}/mês
-                        </span>
-                        <span>Vence: {dataBr(o.assinatura?.data_vencimento)}</span>
-                        <span className="text-right">Desde {dataBr(o.created_at)}</span>
+                      <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px] text-muted-foreground">
+                        <div className="flex flex-col">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Plano</span>
+                          <PlanoBadge assinatura={o.assinatura} />
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Mensalidade</span>
+                          <span className="text-white font-medium">
+                            {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
+                          </span>
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Vencimento</span>
+                          <span className="text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
+                        </div>
+                        <div className="flex flex-col text-right">
+                          <span className="text-[9px] uppercase tracking-wider opacity-50">Cadastro</span>
+                          <span>{dataBr(o.created_at)}</span>
+                        </div>
                       </div>
                     </button>
-                    <div className="mt-2 flex justify-end gap-1 border-t border-border pt-2">
-                      <IconButton
-                        label="Registrar pagamento"
+                    <div className="mt-3 flex justify-end gap-2 border-t border-emerald-900/20 pt-3">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
                         onClick={() => setPagamentoOrg(o)}
                       >
-                        <Wallet className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton label="Editar" onClick={() => setDetalheId(o.id)}>
-                        <Pencil className="h-4 w-4" />
-                      </IconButton>
-                      <IconButton
-                        label={o.arquivada_em ? "Restaurar assinante" : "Remover assinante"}
-                        className={o.arquivada_em ? "" : "text-destructive"}
+                        <Wallet className="h-3.5 w-3.5" /> Pago
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        onClick={() => setDetalheId(o.id)}
+                      >
+                        <Pencil className="h-3.5 w-3.5" /> Editar
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className={cn(
+                          "h-8 gap-1 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white text-[11px]",
+                        )}
                         onClick={() =>
                           o.arquivada_em
                             ? mArquivar.mutate({ organization_id: o.id, arquivar: false })
                             : setArquivarAlvo(o)
                         }
                       >
-                        {o.arquivada_em ? (
-                          <ArchiveRestore className="h-4 w-4" />
-                        ) : (
-                          <Trash2 className="h-4 w-4" />
-                        )}
-                      </IconButton>
+                        <ArchiveRestore className="h-3.5 w-3.5" />
+                        {o.arquivada_em ? "Restaurar" : "Arquivar"}
+                      </Button>
                     </div>
                   </div>
                 ))}
@@ -682,34 +840,41 @@ function DetalheAssinante({
   const [salvando, setSalvando] = useState(false);
 
   return (
-    <>
+    <div className="space-y-6">
       <DialogHeader>
-        <DialogTitle>{org.nome}</DialogTitle>
-        <DialogDescription>
-          Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
-        </DialogDescription>
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <div>
+            <DialogTitle className="text-xl font-bold text-white">{org.nome}</DialogTitle>
+            <DialogDescription className="text-xs">
+              Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
+            </DialogDescription>
+          </div>
+        </div>
       </DialogHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">E-mail</p>
-          <p className="font-medium">{org.email ?? "—"}</p>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">E-mail de Acesso</p>
+          <p className="text-sm font-medium text-white">{org.email ?? "—"}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Status</p>
-          <StatusPill status={sub.status ?? null} />
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
+          <StatusBadge status={sub.status ?? null} />
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Início</p>
-          <p className="font-medium">{dataBr(sub.data_inicio)}</p>
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Início</p>
+          <p className="text-sm font-medium text-white">{dataBr(sub.data_inicio)}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Próxima cobrança</p>
-          <p className="font-medium">{dataBr(sub.proxima_cobranca)}</p>
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Próxima cobrança</p>
+          <p className="text-sm font-medium text-white">{dataBr(sub.proxima_cobranca)}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Pagamento</p>
-          <p className="font-medium">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Pagamento</p>
+          <p className="text-sm font-medium text-white">
             {(sub as any).status_pagamento === "confirmado"
               ? "Confirmado"
               : (sub as any).status_pagamento === "vencido"
@@ -722,9 +887,9 @@ function DetalheAssinante({
               : ""}
           </p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Cobrança</p>
-          <p className="font-medium">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Cobrança</p>
+          <p className="text-sm font-medium text-white">
             {(sub as any).provedor === "asaas" ? "Asaas (automática)" : "Manual"}
             {(sub as any).metodo_pagamento ? ` · ${(sub as any).metodo_pagamento}` : ""}
           </p>
@@ -732,19 +897,19 @@ function DetalheAssinante({
       </div>
 
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
         <div className="space-y-2">
-          <Label>Responsável</Label>
-          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+          <Label className="text-xs text-muted-foreground">Responsável</Label>
+          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
         </div>
         <div className="space-y-2">
-          <Label>Telefone</Label>
-          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+          <Label className="text-xs text-muted-foreground">Telefone</Label>
+          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
         </div>
         <div className="space-y-2">
-          <Label>Plano</Label>
+          <Label className="text-xs text-muted-foreground">Plano</Label>
           <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-            <SelectTrigger>
+            <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -757,90 +922,102 @@ function DetalheAssinante({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label>Valor mensal (R$)</Label>
+          <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
           <Input
             inputMode="decimal"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
+            className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
           />
         </div>
         <div className="space-y-2">
-          <Label>Vencimento</Label>
+          <Label className="text-xs text-muted-foreground">Vencimento</Label>
           <Input
             type="date"
             value={vencimento ?? ""}
             onChange={(e) => setVencimento(e.target.value)}
+            className="h-9 bg-emerald-950/20 border-emerald-900/50"
           />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label>Observações</Label>
+          <Label className="text-xs text-muted-foreground">Observações</Label>
           <Textarea
             value={observacoes ?? ""}
             onChange={(e) => setObservacoes(e.target.value)}
             rows={2}
+            className="bg-emerald-950/20 border-emerald-900/50 resize-none"
           />
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 pt-2">
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
           onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
         >
-          Ativar
+          <CheckCircle className="h-4 w-4 mr-2" /> Ativar
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-blue-900/50 bg-blue-950/20 text-blue-500 hover:bg-blue-500 hover:text-white"
           onClick={() => onAcao("renovar", "Deseja renovar por mais 1 mês?")}
         >
-          Renovar
+          <TrendingUp className="h-4 w-4 mr-2" /> Renovar
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-amber-900/50 bg-amber-950/20 text-amber-500 hover:bg-amber-500 hover:text-white"
           onClick={() => onAcao("suspender", "Tem certeza que deseja suspender esta assinatura?")}
         >
-          Suspender
+          <PauseCircle className="h-4 w-4 mr-2" /> Suspender
         </Button>
         <Button
-          variant="destructive"
+          variant="outline"
           size="sm"
+          className="h-9 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
           onClick={() => onAcao("cancelar", "Tem certeza que deseja cancelar esta assinatura?")}
         >
-          Cancelar
+          <ArchiveRestore className="h-4 w-4 mr-2" /> Cancelar
         </Button>
       </div>
 
-      <div className="rounded-lg border border-border p-3">
-        <p className="mb-2 text-sm font-semibold">Histórico</p>
+      <div className="rounded-xl border border-emerald-900/20 bg-emerald-950/5 p-4">
+        <p className="mb-3 text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Histórico de Atividades</p>
         {dados.historico.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nenhuma alteração registrada.</p>
+          <p className="text-xs text-muted-foreground italic">Nenhuma alteração registrada.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {dados.historico.map((h: any) => (
-              <li key={h.id} className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">
-                  {acaoLabel[h.acao] ?? h.acao}
-                </span>{" "}
-                — {new Date(h.created_at).toLocaleString("pt-BR")}
-                {h.plano_anterior && h.plano_novo && h.plano_anterior !== h.plano_novo
-                  ? ` · plano ${planoLabel[h.plano_anterior as Plano]} → ${planoLabel[h.plano_novo as Plano]}`
-                  : ""}
-                {h.status_anterior && h.status_novo && h.status_anterior !== h.status_novo
-                  ? ` · status ${statusLabel[h.status_anterior as StatusAssinatura]} → ${statusLabel[h.status_novo as StatusAssinatura]}`
-                  : ""}
-                {h.admin_email ? ` · por ${h.admin_email}` : ""}
+              <li key={h.id} className="text-xs text-muted-foreground border-l-2 border-emerald-900/50 pl-3 py-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">
+                    {acaoLabel[h.acao] ?? h.acao}
+                  </span>
+                  <span className="text-[10px] opacity-70">{new Date(h.created_at).toLocaleString("pt-BR")}</span>
+                </div>
+                <div className="mt-1 opacity-80">
+                  {h.plano_anterior && h.plano_novo && h.plano_anterior !== h.plano_novo
+                    ? `Plano: ${planoLabel[h.plano_anterior as Plano]} → ${planoLabel[h.plano_novo as Plano]}`
+                    : ""}
+                  {h.status_anterior && h.status_novo && h.status_anterior !== h.status_novo
+                    ? ` · Status: ${statusLabel[h.status_anterior as StatusAssinatura]} → ${statusLabel[h.status_novo as StatusAssinatura]}`
+                    : ""}
+                  {h.admin_email ? ` · Por: ${h.admin_email}` : ""}
+                </div>
               </li>
             ))}
           </ul>
         )}
       </div>
 
-      <DialogFooter>
+      <DialogFooter className="border-t border-emerald-900/20 pt-4">
         <Button
           disabled={salvando}
+          className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
           onClick={async () => {
             setSalvando(true);
             try {
@@ -862,7 +1039,7 @@ function DetalheAssinante({
           {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Salvar alterações"}
         </Button>
       </DialogFooter>
-    </>
+    </div>
   );
 }
 
@@ -888,41 +1065,50 @@ function NovoAssinanteDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Nova oficina assinante</DialogTitle>
-          <DialogDescription>Cadastre a oficina e a assinatura inicial.</DialogDescription>
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-xl">
+        <DialogHeader className="border-b border-emerald-900/20 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+              <Plus className="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-bold text-white">Nova oficina assinante</DialogTitle>
+              <DialogDescription className="text-emerald-500/60 text-xs">Cadastre a oficina e a assinatura inicial.</DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <div className="grid gap-3 sm:grid-cols-2 mt-4 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
           <div className="space-y-2 sm:col-span-2">
-            <Label>Nome da oficina</Label>
-            <Input value={nome} onChange={(e) => setNome(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Nome da oficina</Label>
+            <Input value={nome} onChange={(e) => setNome(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>Responsável</Label>
-            <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Responsável</Label>
+            <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>Telefone</Label>
-            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Telefone</Label>
+            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>E-mail</Label>
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">E-mail</Label>
+            <Input value={email} onChange={(e) => setEmail(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>CNPJ (opcional)</Label>
+            <Label className="text-xs text-muted-foreground">CNPJ (opcional)</Label>
             <Input
               inputMode="numeric"
               placeholder="00.000.000/0000-00"
               value={cnpj}
               onChange={(e) => setCnpj(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50"
             />
           </div>
           <div className="space-y-2">
-            <Label>Plano</Label>
+            <Label className="text-xs text-muted-foreground">Plano</Label>
             <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -935,9 +1121,9 @@ function NovoAssinanteDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Status</Label>
+            <Label className="text-xs text-muted-foreground">Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as StatusAssinatura)}>
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -950,20 +1136,25 @@ function NovoAssinanteDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Valor mensal (R$)</Label>
-            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
+            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold" />
           </div>
           <div className="space-y-2">
-            <Label>Vencimento</Label>
-            <Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Vencimento</Label>
+            <Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onFechar}>
+        <DialogFooter className="border-t border-emerald-900/20 pt-4">
+          <Button
+            variant="outline"
+            className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+            onClick={onFechar}
+          >
             Cancelar
           </Button>
           <Button
             disabled={salvando || nome.trim().length < 2}
+            className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
             onClick={async () => {
               setSalvando(true);
               try {
@@ -992,7 +1183,7 @@ function NovoAssinanteDialog({
               }
             }}
           >
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cadastrar"}
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Cadastrar oficina"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -1023,50 +1214,66 @@ function PagamentoDialog({
         if (!v) onFechar();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Registrar pagamento</DialogTitle>
-          <DialogDescription>
-            {assinante?.nome} · o valor entra na receita do mês do pagamento.
-          </DialogDescription>
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-md">
+        <DialogHeader className="border-b border-emerald-900/20 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+              <Wallet className="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-bold text-white">Registrar pagamento</DialogTitle>
+              <DialogDescription className="text-emerald-500/60 text-xs">
+                {assinante?.nome} · receita do mês do pagamento.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <div className="grid gap-3 sm:grid-cols-2 mt-4 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
           <div className="space-y-2">
-            <Label>Valor recebido (R$)</Label>
+            <Label className="text-xs text-muted-foreground">Valor recebido (R$)</Label>
             <Input
               inputMode="decimal"
               value={valor}
               placeholder={String(assinante?.assinatura?.valor_mensal ?? "0")}
               onChange={(e) => setValor(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
             />
           </div>
           <div className="space-y-2">
-            <Label>Data do pagamento</Label>
-            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Data do pagamento</Label>
+            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
-          <div className="space-y-2">
-            <Label>Forma (opcional)</Label>
+          <div className="space-y-2 sm:col-span-2">
+            <Label className="text-xs text-muted-foreground">Forma (opcional)</Label>
             <Input
               value={forma}
               placeholder="Pix, cartão, boleto…"
               onChange={(e) => setForma(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50"
             />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label>Observação (opcional)</Label>
+            <Label className="text-xs text-muted-foreground">Observação (opcional)</Label>
             <Textarea
               rows={2}
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
+              className="bg-emerald-950/20 border-emerald-900/50 resize-none"
             />
           </div>
         </div>
-        <DialogFooter>
-          <Button variant="outline" onClick={onFechar}>
+        <DialogFooter className="border-t border-emerald-900/20 pt-4">
+          <Button
+            variant="outline"
+            className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+            onClick={onFechar}
+          >
             Cancelar
           </Button>
           <Button
             disabled={salvando || !assinante || !valor.trim() || !data}
+            className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
             onClick={async () => {
               setSalvando(true);
               try {
@@ -1088,7 +1295,7 @@ function PagamentoDialog({
               }
             }}
           >
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar"}
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar pagamento"}
           </Button>
         </DialogFooter>
       </DialogContent>
