@@ -28,7 +28,7 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight, CreditCard, Calendar as CalendarIcon, Palette, Fuel, Tag, MapPin, User, Camera, Info, ArrowRight, CarFront, Car } from "lucide-react";
 import { Sparkline } from "@/components/dashboard/sparkline";
 
 
@@ -1027,151 +1027,281 @@ function ServicosPage() {
       </div>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle>
-              {editandoId ? "Editar lançamento" : "Novo lançamento"} —{" "}
-              {etapa === 1 ? `1. ${cfg.rotulo}` : "2. Serviço"}
-            </DialogTitle>
-            <DialogDescription>
-              {etapa === 1
-                ? cfg.usaPlaca
-                  ? "A placa é opcional: informe digitando ou por foto, ou identifique pelo nome do item."
-                  : "Identifique o item atendido pelo nome, marca ou modelo."
-                : "Registre o serviço realizado, o scanner e o valor."}
+        <DialogContent className="max-h-[90vh] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+          <DialogHeader className="p-6 pb-2">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Car className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-xl font-bold flex items-center gap-2">
+                  {editandoId ? "Editar lançamento" : "Novo lançamento"}
+                </DialogTitle>
+                <p className="text-xs font-medium text-primary uppercase tracking-wider">
+                  Etapa {etapa} de 2 — {etapa === 1 ? cfg.rotulo : "Serviço"}
+                </p>
+              </div>
+            </div>
+            <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+              <AlertCircle className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                {etapa === 1
+                  ? cfg.usaPlaca
+                    ? "Informe os dados do veículo. A placa é opcional: digite ou leia por foto."
+                    : "Identifique o item atendido pelo nome, marca ou modelo."
+                  : "Registre o serviço realizado, o scanner e o valor."}
+              </span>
             </DialogDescription>
           </DialogHeader>
 
-          <input
-            ref={inputFoto}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              if (file) void aoEscolherFoto(file);
-            }}
-          />
+          <div className="flex-1 overflow-y-auto px-6 py-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+
+            {/* Input de arquivo invisível mantido para a funcionalidade de foto */}
+            <input
+              ref={inputFoto}
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) void aoEscolherFoto(file);
+              }}
+            />
 
           {etapa === 1 ? (
-            <div className="space-y-4">
+            <div className="space-y-6 py-4">
               {cfg.usaPlaca && (
                 <div className="space-y-2">
-                  <Label htmlFor="placa">🔢 Placa (opcional)</Label>
-                  <div className="flex gap-2">
-                    <Input
-                      id="placa"
-                      placeholder="ABC1D23"
-                      className="font-bold uppercase tracking-widest"
-                      value={form.placa}
-                      onChange={(e) => {
-                        const placa = normalizarPlaca(e.target.value);
-                        setForm((f) => ({ ...f, placa }));
-                        if (placa.length === 7) void preencherPorPlaca(placa);
-                      }}
-                      onBlur={() => void preencherPorPlaca(form.placa)}
-                    />
+                  <Label htmlFor="placa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    <CreditCard className="h-3 w-3" /> Placa (opcional)
+                  </Label>
+                  <div className="flex gap-3">
+                    <div className="relative flex-1 group">
+                      <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="placa"
+                        placeholder="ABC1D23"
+                        className="pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                        value={form.placa}
+                        onChange={(e) => {
+                          const placa = normalizarPlaca(e.target.value);
+                          setForm((f) => ({ ...f, placa }));
+                          if (placa.length === 7) void preencherPorPlaca(placa);
+                        }}
+                        onBlur={() => void preencherPorPlaca(form.placa)}
+                      />
+                    </div>
                     {temPlaca && (
                       <Button
                         type="button"
                         disabled={lendoPlaca}
                         onClick={() => inputFoto.current?.click()}
+                        className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm"
                       >
-                        {lendoPlaca ? <Loader2 className="animate-spin" /> : <ScanLine />}
-                        Foto
+                        {lendoPlaca ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
+                        <span className="hidden sm:inline">Ler placa por foto</span>
+                        <span className="sm:hidden">Foto</span>
                       </Button>
                     )}
                   </div>
                   {buscandoPlaca && (
-                    <p className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Loader2 className="h-3 w-3 animate-spin" /> Buscando cadastro...
+                    <p className="flex items-center gap-1 text-[10px] text-primary/70 animate-pulse ml-1">
+                      <Loader2 className="h-2 w-2 animate-spin" /> Buscando cadastro...
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                {(
-                  [
-                    ["marca", "Marca"],
-                    ["modelo", "Modelo"],
-                    ["ano", "Ano"],
-                    ["cor", "Cor"],
-                    ...(cfg.usaPlaca
-                      ? ([
-                          ["combustivel", "Combustível"],
-                          ["categoria", "Categoria"],
-                          ["uf", "UF"],
-                        ] as const)
-                      : []),
-                    ["cliente", "Cliente"],
-                  ] as const
-                ).map(([key, label]) => (
-                  <div key={key} className="space-y-1.5">
-                    <Label htmlFor={key}>{label}</Label>
-                    <Input
-                      id={key}
-                      value={form[key]}
-                      onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
-                    />
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados do {cfg.rotulo}</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="marca" className="text-xs font-semibold text-muted-foreground">Marca</Label>
+                    <div className="relative group">
+                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="marca"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.marca}
+                        onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
+                      />
+                    </div>
                   </div>
-                ))}
+                  <div className="space-y-2">
+                    <Label htmlFor="modelo" className="text-xs font-semibold text-muted-foreground">Modelo</Label>
+                    <div className="relative group">
+                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="modelo"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.modelo}
+                        onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="space-y-2">
+                    <Label htmlFor="ano" className="text-xs font-semibold text-muted-foreground">Ano</Label>
+                    <div className="relative group">
+                      <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="ano"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.ano}
+                        onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="cor" className="text-xs font-semibold text-muted-foreground">Cor</Label>
+                    <div className="relative group">
+                      <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                      <Input
+                        id="cor"
+                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        value={form.cor}
+                        onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {cfg.usaPlaca && (
+                  <div className="grid gap-4 grid-cols-3">
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="combustivel" className="text-xs font-semibold text-muted-foreground">Combustível</Label>
+                      <div className="relative group">
+                        <Fuel className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="combustivel"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          value={form.combustivel}
+                          onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="categoria" className="text-xs font-semibold text-muted-foreground">Categoria</Label>
+                      <div className="relative group">
+                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="categoria"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          value={form.categoria}
+                          onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                    <div className="space-y-2 col-span-1">
+                      <Label htmlFor="uf" className="text-xs font-semibold text-muted-foreground">UF</Label>
+                      <div className="relative group">
+                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                        <Input
+                          id="uf"
+                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs uppercase"
+                          maxLength={2}
+                          value={form.uf}
+                          onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="cliente-os">Cliente</Label>
-                <div className="flex gap-2">
-                  <select
-                    id="cliente-os"
-                    className="h-10 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
-                    value={clienteId ?? ""}
-                    onChange={(e) => {
-                      const id = e.target.value || null;
-                      setClienteId(id);
-                      const c = clientes.find((x) => x.id === id);
-                      setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
-                    }}
-                  >
-                    <option value="">Sem cliente vinculado</option>
-                    {clientes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                        {c.telefone ? ` · ${c.telefone}` : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setClienteDialogAberto(true)}
-                  >
-                    <Plus className="h-4 w-4" /> Novo
-                  </Button>
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Cliente vinculado</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="space-y-2">
+                  <div className="flex gap-3">
+                    <div className="relative flex-1 group">
+                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
+                      <select
+                        id="cliente-os"
+                        className="flex h-10 w-full rounded-xl border border-primary/10 bg-muted/30 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                        value={clienteId ?? ""}
+                        onChange={(e) => {
+                          const id = e.target.value || null;
+                          setClienteId(id);
+                          const c = clientes.find((x) => x.id === id);
+                          setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
+                        }}
+                      >
+                        <option value="">Sem cliente vinculado (opcional)</option>
+                        {clientes.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.nome} {c.telefone ? ` · ${c.telefone}` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+                        <ChevronRight className="h-4 w-4 rotate-90" />
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      onClick={() => setClienteDialogAberto(true)}
+                      className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2"
+                    >
+                      <Plus className="h-4 w-4" />
+                      <span className="hidden sm:inline">Novo cliente</span>
+                      <span className="sm:hidden">Novo</span>
+                    </Button>
+                  </div>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="veiculo">Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
-                <Input
-                  id="veiculo"
-                  placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                  value={form.veiculo}
-                  onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
-                />
+              <div className="space-y-4">
+                <div className="flex items-center gap-2 px-1">
+                  <div className="h-px flex-1 bg-border/50" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Identificação do lançamento</span>
+                  <div className="h-px flex-1 bg-border/50" />
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="veiculo" className="text-xs font-semibold text-muted-foreground">Nome do {cfg.rotulo} no lançamento (opcional)</Label>
+                  <div className="relative group">
+                    <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                    <Input
+                      id="veiculo"
+                      placeholder="Ex.: Onix, CG 160, Caloi Elite..."
+                      className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                      value={form.veiculo}
+                      onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
+                    />
+                  </div>
+                </div>
               </div>
-
             </div>
           ) : (
-
-            <div className="space-y-4">
-              <div className="rounded-xl bg-muted p-3 text-sm">
-                <p className="font-semibold">
-                  {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
-                </p>
-                <p className="text-muted-foreground">
-                  {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
-                </p>
+            <div className="space-y-4 py-4">
+              <div className="rounded-xl bg-primary/5 border border-primary/10 p-4 shadow-inner">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <CarFront className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-foreground">
+                      {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
+                    </p>
+                  </div>
+                </div>
               </div>
 
               <div className="space-y-2">
@@ -1557,11 +1687,15 @@ function ServicosPage() {
               </div>
             </div>
           )}
-
-          <DialogFooter>
+        </div>
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
             {etapa === 1 ? (
               <>
-                <Button variant="outline" onClick={() => setAberto(false)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setAberto(false)}
+                  className="rounded-xl border-primary/20 hover:bg-primary/5"
+                >
                   Cancelar
                 </Button>
                 <Button
@@ -1572,19 +1706,25 @@ function ServicosPage() {
                     !form.modelo.trim() &&
                     !form.marca.trim()
                   }
-
+                  className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20 gap-2"
                 >
                   Continuar para o serviço
+                  <ArrowRight className="h-4 w-4" />
                 </Button>
               </>
             ) : (
               <>
-                <Button variant="outline" onClick={() => setEtapa(1)}>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setEtapa(1)}
+                  className="rounded-xl border-primary/20 hover:bg-primary/5"
+                >
                   Voltar
                 </Button>
                 <Button
                   onClick={() => criar.mutate()}
                   disabled={itens.every((i) => !i.nome.trim()) || criar.isPending}
+                  className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
                   {editandoId ? "Salvar alterações" : "Salvar"}
@@ -1693,7 +1833,7 @@ function ServicosPage() {
                     mode="single"
                     defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
                     selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
-                    onSelect={selecionarData}
+                    onSelect={(data) => selecionarData(data)}
                     numberOfMonths={1}
                     locale={ptBR}
                     className="pointer-events-auto"
