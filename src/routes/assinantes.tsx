@@ -455,7 +455,7 @@ function Painel() {
 
 
       <Card>
-        <CardHeader className="gap-3">
+        <CardHeader className="p-4 border-b border-emerald-900/20">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -463,49 +463,51 @@ function Painel() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por oficina, responsável, telefone ou e-mail"
-                className="pl-9"
+                className="h-9 pl-9 bg-emerald-950/20 border-emerald-900/50 focus-visible:ring-emerald-500"
               />
             </div>
-            <Select
-              value={filtroPlano}
-              onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
-            >
-              <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Plano" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os planos</SelectItem>
-                {PLANOS.map((p) => (
-                  <SelectItem key={p} value={p}>
-                    {planoLabel[p]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <Select
-              value={filtroStatus}
-              onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
-            >
-              <SelectTrigger className="w-[160px]">
-                <SelectValue placeholder="Status" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="todos">Todos os status</SelectItem>
-                {STATUS.map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {statusLabel[s]}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <label className="flex min-h-11 items-center gap-2 rounded-md border border-border px-3 text-sm">
-              <Switch
-                checked={verArquivados}
-                onCheckedChange={setVerArquivados}
-                aria-label="Mostrar assinantes arquivados"
-              />
-              Arquivados {resumo?.arquivados ? `(${resumo.arquivados})` : ""}
-            </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <Select
+                value={filtroPlano}
+                onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
+              >
+                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                  <SelectValue placeholder="Plano" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os planos</SelectItem>
+                  {PLANOS.map((p) => (
+                    <SelectItem key={p} value={p}>
+                      {planoLabel[p]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <Select
+                value={filtroStatus}
+                onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
+              >
+                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                  <SelectValue placeholder="Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="todos">Todos os status</SelectItem>
+                  {STATUS.map((s) => (
+                    <SelectItem key={s} value={s}>
+                      {statusLabel[s]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <label className="flex h-9 items-center gap-2 rounded-md border border-emerald-900/50 bg-emerald-950/20 px-3 text-xs text-muted-foreground transition-colors hover:bg-emerald-950/40">
+                <Switch
+                  checked={verArquivados}
+                  onCheckedChange={setVerArquivados}
+                  className="scale-75"
+                />
+                Arquivados {resumo?.arquivados ? `(${resumo.arquivados})` : ""}
+              </label>
+            </div>
           </div>
         </CardHeader>
 
