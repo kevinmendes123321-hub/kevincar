@@ -1154,7 +1154,7 @@ function ServicosPage() {
                       <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="ano"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="pl-10 bg-muted/20 border-border rounded-xl"
                         value={form.ano}
                         onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
                       />
@@ -1166,7 +1166,7 @@ function ServicosPage() {
                       <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="cor"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="pl-10 bg-muted/20 border-border rounded-xl"
                         value={form.cor}
                         onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
                       />
@@ -1182,7 +1182,7 @@ function ServicosPage() {
                         <Fuel className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="combustivel"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
                           value={form.combustivel}
                           onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}
                         />
@@ -1194,7 +1194,7 @@ function ServicosPage() {
                         <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="categoria"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
                           value={form.categoria}
                           onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
                         />
@@ -1206,7 +1206,7 @@ function ServicosPage() {
                         <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                         <Input
                           id="uf"
-                          className="pl-10 bg-muted/30 border-primary/10 rounded-xl text-xs uppercase"
+                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs uppercase"
                           maxLength={2}
                           value={form.uf}
                           onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))}
@@ -1230,7 +1230,7 @@ function ServicosPage() {
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
                       <select
                         id="cliente-os"
-                        className="flex h-10 w-full rounded-xl border border-primary/10 bg-muted/30 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                        className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
                         value={clienteId ?? ""}
                         onChange={(e) => {
                           const id = e.target.value || null;
