@@ -378,12 +378,12 @@ function PlanoPage() {
             {etapaCheckout === "metodo" ? (
               <div className="p-0">
                 <DialogHeader className="mb-0 p-6 sm:p-10 pb-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <ShieldCheck className="h-7 w-7" />
                     </div>
-                    <div>
-                      <DialogTitle className="text-2xl font-black text-foreground pr-4">
+                    <div className="flex-1 pt-0.5">
+                      <DialogTitle className="text-2xl font-black text-foreground">
                         Assinar plano {PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome}
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
