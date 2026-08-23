@@ -135,7 +135,8 @@ export function AgendaMes({
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold uppercase text-muted-foreground">
           {DIAS_SEMANA.map((d) => (
             <span key={d.valor} className="py-1">
-              {d.curto}
+              <span className="hidden sm:inline">{d.curto}</span>
+              <span className="sm:hidden">{d.curto.slice(0, 1)}</span>
             </span>
           ))}
         </div>
@@ -158,8 +159,8 @@ export function AgendaMes({
                 <span className="text-xs font-semibold">{d.slice(8, 10)}</span>
                 {bloqueado && <Ban className="h-3 w-3 text-destructive" />}
                 {doDia.length > 0 && (
-                  <span className="mt-auto inline-flex items-center gap-1 rounded-full bg-primary/15 px-1.5 text-[10px] font-semibold text-primary">
-                    <Clock className="h-2.5 w-2.5" />
+                  <span className="mt-auto inline-flex items-center gap-1 rounded-full bg-primary/15 px-1 sm:px-1.5 py-0.5 text-[9px] sm:text-[10px] font-semibold text-primary">
+                    <Clock className="h-2 w-2 sm:h-2.5 sm:w-2.5" />
                     {doDia.length}
                   </span>
                 )}
