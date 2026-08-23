@@ -319,7 +319,7 @@ function RelatoriosPage() {
       </Card>
 
       <Card className="border-border bg-card shadow-sm overflow-hidden dark:border-emerald-900/20 dark:bg-card/50 dark:backdrop-blur-sm">
-        <CardHeader className="border-b border-emerald-900/10 pb-4">
+        <CardHeader className="border-b border-border pb-4">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
               <TrendingUp className="h-5 w-5" />
