@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { ArrowLeft, Eye, EyeOff, Info, Loader2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Info, Loader2, ArrowRight, Mail, User, Lock, Building2, Phone, Briefcase } from "lucide-react";
 import { toast } from "sonner";
 
 import { Logo } from "@/components/logo";
