@@ -76,27 +76,27 @@ function ConfiguracoesPage() {
     );
   }
 
-  const num = (k: keyof Config) => ({
+  const num = useMemo(() => (k: keyof Config) => ({
     type: "number",
     step: "0.01",
-    value: String(form[k] ?? ""),
+    value: String(form?.[k] ?? ""),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm({ ...form, [k]: e.target.value === "" ? 0 : Number(e.target.value) }),
-  });
+      setForm((f) => f ? { ...f, [k]: e.target.value === "" ? 0 : Number(e.target.value) } : null),
+  }), [form]);
 
-  const dinheiro = (k: keyof Config) => ({
+  const dinheiro = useMemo(() => (k: keyof Config) => ({
     inputMode: "decimal" as const,
     placeholder: "0,00",
-    value: moedaParaCampo(Number(form[k] ?? 0)),
+    value: moedaParaCampo(Number(form?.[k] ?? 0)),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm({ ...form, [k]: parseMoeda(mascaraMoeda(e.target.value)) }),
-  });
+      setForm((f) => f ? { ...f, [k]: parseMoeda(mascaraMoeda(e.target.value)) } : null),
+  }), [form]);
 
-  const txt = (k: keyof Config) => ({
-    value: String(form[k] ?? ""),
+  const txt = useMemo(() => (k: keyof Config) => ({
+    value: String(form?.[k] ?? ""),
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm({ ...form, [k]: e.target.value }),
-  });
+      setForm((f) => f ? { ...f, [k]: e.target.value } : null),
+  }), [form]);
 
   async function enviar() {
     if (!form) return;
