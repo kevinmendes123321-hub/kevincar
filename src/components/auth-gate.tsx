@@ -14,14 +14,39 @@ import { PaginaVendas } from "@/components/marketing/pagina-vendas";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { useAcesso } from "@/hooks/use-acesso";
 
+/** Detecta se o app está aberto instalado (PWA/standalone) ou veio do atalho. */
+function useModoAplicativo() {
+  const [instalado, setInstalado] = useState(false);
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const veioDoAtalho = params.get("app") === "1";
+      if (veioDoAtalho) sessionStorage.setItem("gestorpro:app", "1");
+      const standalone =
+        window.matchMedia?.("(display-mode: standalone)").matches ||
+        window.matchMedia?.("(display-mode: fullscreen)").matches ||
+        window.matchMedia?.("(display-mode: minimal-ui)").matches ||
+        (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+      setInstalado(
+        Boolean(standalone) || veioDoAtalho || sessionStorage.getItem("gestorpro:app") === "1",
+      );
+    } catch {
+      setInstalado(false);
+    }
+  }, []);
+  return instalado;
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [mostrarLogin, setMostrarLogin] = useState(false);
+  const modoAplicativo = useModoAplicativo();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const querLogin = useRouterState({
     select: (r) => (r.location.search as Record<string, unknown> | undefined)?.["login"] === "1",
   });
+
 
   useEffect(() => {
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
