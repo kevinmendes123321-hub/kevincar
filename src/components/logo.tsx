@@ -25,11 +25,31 @@ export function Logo({
   className?: string;
 }) {
   const { escuro } = useTema();
-  const final: LogoVariante =
-    variante === "completa" && escuro ? "completa-escura" : variante;
+  
+  // Se for variante completa, separamos o símbolo do texto
+  if (variante === "completa" || variante === "completa-escura") {
+    return (
+      <div className={cn("flex items-center gap-2", className)}>
+        <img
+          src={LOGO_URL.simbolo}
+          alt=""
+          className="h-full object-contain"
+          loading="eager"
+          decoding="async"
+        />
+        <span className={cn(
+          "font-extrabold tracking-tight text-xl leading-none",
+          escuro || variante === "completa-escura" ? "text-white" : "text-slate-900"
+        )}>
+          Gestor <span className="text-primary">Pro</span>
+        </span>
+      </div>
+    );
+  }
+
   return (
     <img
-      src={LOGO_URL[final]}
+      src={LOGO_URL[variante]}
       alt={MARCA.nome}
       className={cn("object-contain", className)}
       loading="eager"
