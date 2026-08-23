@@ -514,7 +514,8 @@ function Dashboard() {
         .map((id) => kpis.find((k) => k.id === id)!)
         .filter(Boolean)
         .filter((k) => financeiroAvancado || !KPIS_AVANCADOS.includes(k.id))
-        .filter((k) => podeFinanceiro || !KPIS_FINANCEIROS.includes(k.id)),
+        .filter((k) => podeFinanceiro || !KPIS_FINANCEIROS.includes(k.id))
+        .filter((k) => !("mini" in k && !!k.mini)),
     [idsOrdenados, kpis, financeiroAvancado, podeFinanceiro],
   );
 
