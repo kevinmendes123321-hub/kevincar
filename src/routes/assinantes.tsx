@@ -864,17 +864,17 @@ function DetalheAssinante({
           <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
           <StatusBadge status={sub.status ?? null} />
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Início</p>
-          <p className="font-medium">{dataBr(sub.data_inicio)}</p>
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Início</p>
+          <p className="text-sm font-medium text-white">{dataBr(sub.data_inicio)}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Próxima cobrança</p>
-          <p className="font-medium">{dataBr(sub.proxima_cobranca)}</p>
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Próxima cobrança</p>
+          <p className="text-sm font-medium text-white">{dataBr(sub.proxima_cobranca)}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Pagamento</p>
-          <p className="font-medium">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Pagamento</p>
+          <p className="text-sm font-medium text-white">
             {(sub as any).status_pagamento === "confirmado"
               ? "Confirmado"
               : (sub as any).status_pagamento === "vencido"
@@ -887,9 +887,9 @@ function DetalheAssinante({
               : ""}
           </p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Cobrança</p>
-          <p className="font-medium">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Cobrança</p>
+          <p className="text-sm font-medium text-white">
             {(sub as any).provedor === "asaas" ? "Asaas (automática)" : "Manual"}
             {(sub as any).metodo_pagamento ? ` · ${(sub as any).metodo_pagamento}` : ""}
           </p>
