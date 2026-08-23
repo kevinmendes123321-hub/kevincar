@@ -123,7 +123,7 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+      <div className={cn("flex h-16 items-center gap-3", LARGURA_HERO)}>
         <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
           <Logo variante="completa-escura" className="h-9 w-auto" />
         </a>
