@@ -392,8 +392,9 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
                     <span className="text-sm font-black text-[#9CA9A1]">/mês</span>
                   </div>
 
-                  <div className="mt-2 text-[10px] font-medium text-muted-foreground uppercase tracking-wider">
-                    Até {p.usuarios} usuários com login · OS ILIMITADAS
+                  <div className="mt-3 flex items-center gap-2 rounded-lg bg-white/5 px-3 py-2 text-[10px] font-black uppercase tracking-widest text-primary">
+                    <Users className="h-3.5 w-3.5" />
+                    Até {p.usuarios} usuários · OS ILIMITADAS
                   </div>
 
                   <ul className="mt-8 flex-1 space-y-3">
