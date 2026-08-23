@@ -170,7 +170,7 @@ function ConfiguracoesPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 p-5">
-          <p className="text-sm text-muted-foreground leading-relaxed">
+          <p className="text-sm text-slate-800 dark:text-muted-foreground leading-relaxed">
             Escolha o tema da interface. "Sistema" segue a configuração do seu aparelho.
           </p>
           <TemaSeletor />
