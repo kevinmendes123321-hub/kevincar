@@ -275,10 +275,14 @@ function CheckoutPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {carregando && !pix && (
-                  <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Gerando seu QR Code...
+                {carregando && !pix && !erro && (
+                  <div className="flex flex-col gap-4 py-8">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Gerando seu QR Code...
+                    </div>
+                    <div className="h-56 w-56 self-center rounded-lg bg-muted animate-pulse" />
+                    <div className="h-10 w-full rounded-lg bg-muted animate-pulse" />
                   </div>
                 )}
 
