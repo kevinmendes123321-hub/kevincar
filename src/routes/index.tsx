@@ -946,7 +946,7 @@ function Dashboard() {
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
-        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
+        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between pb-6">
             <div>
               <CardTitle className="text-xl font-black tracking-tight">Faturamento</CardTitle>
@@ -1013,7 +1013,7 @@ function Dashboard() {
 
         )}
 
-        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg font-black tracking-tight">Últimos serviços</CardTitle>
             <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Atividades recentes</CardDescription>
@@ -1059,7 +1059,7 @@ function Dashboard() {
         </Card>
       </div>
 
-      <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+      <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg font-black tracking-tight">{cfgItem.rotuloPlural} em atendimento</CardTitle>
           <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Status operacional em tempo real</CardDescription>
