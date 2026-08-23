@@ -334,6 +334,8 @@ function Dashboard() {
           sub: "No período",
           icon: ArrowDown,
           tone: "success",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.8 })),
+
         },
         { 
           id: "pendente", 
