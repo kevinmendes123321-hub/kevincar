@@ -343,7 +343,9 @@ function Dashboard() {
           valor: brl(pendente), 
           sub: "Em aberto", 
           icon: RotateCcw, 
-          tone: "warning" 
+          tone: "warning",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.2 })),
+
         },
         {
           id: "servicos_total",
