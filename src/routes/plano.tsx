@@ -16,7 +16,7 @@ import { PixCheckout } from "@/components/pix-checkout";
 
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
-import { brl, cn } from "@/lib/utils";
+import { brl, cn, moedaParaCampo } from "@/lib/utils";
 import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
 import { useServerFn } from "@tanstack/react-start";
 

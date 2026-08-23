@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
+import { brl } from "@/lib/utils";
   parseAcao,
   parseArquivar,
   parseEditarAssinatura,
