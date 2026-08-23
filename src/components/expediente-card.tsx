@@ -196,7 +196,7 @@ export function ExpedienteCard() {
                           disabled={!podeEditar}
                           onCheckedChange={(v) => atualizarDia(dia.valor, { aberto: v })}
                           aria-label={`${dia.nome} aberto`}
-                          className="data-[state=checked]:bg-emerald-600 scale-75"
+                          className="data-[state=checked]:bg-primary scale-75"
                         />
                       </div>
                     </td>
