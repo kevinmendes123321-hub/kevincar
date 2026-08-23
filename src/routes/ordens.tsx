@@ -416,7 +416,7 @@ function ServicosPage() {
       cor: v.cor ?? "",
       combustivel: normalizarOpcao("combustivel", v.combustivel ?? ""),
       categoria: normalizarOpcao("categoria", v.categoria ?? ""),
-      uf: v.uf ?? "",
+      uf: normalizarOpcao("uf", v.uf ?? ""),
       cliente: v.cliente ?? "",
       veiculo: f.veiculo || v.modelo || v.marca || "",
     }));
