@@ -1038,9 +1038,9 @@ function AgendaPage() {
           </DialogHeader>
 
           <div className="grid gap-4">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-3 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
               <div className="space-y-1.5">
-                <Label htmlFor="bl-dia">Data</Label>
+                <Label htmlFor="bl-dia" className="text-xs font-semibold text-muted-foreground">Data</Label>
                 <Input
                   id="bl-dia"
                   type="date"
@@ -1049,7 +1049,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bl-ini">Início</Label>
+                <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
                 <Input
                   id="bl-ini"
                   type="time"
@@ -1058,7 +1058,7 @@ function AgendaPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bl-fim">Fim</Label>
+                <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
                 <Input
                   id="bl-fim"
                   type="time"
@@ -1069,7 +1069,7 @@ function AgendaPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label>Motivo</Label>
+              <Label className="text-xs font-semibold text-muted-foreground">Motivo</Label>
               <Select
                 value={formBloqueio.motivo}
                 onValueChange={(v) => setFormBloqueio((f) => ({ ...f, motivo: v }))}
