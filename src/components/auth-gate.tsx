@@ -164,7 +164,7 @@ function LoginScreen() {
               <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
                 E-mail
               </Label>
-              <div className="relative group">
+              <div className="relative group/input">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                   <Mail className="h-5 w-5" />
                 </div>
@@ -188,7 +188,7 @@ function LoginScreen() {
                   Senha
                 </Label>
               </div>
-              <div className="relative group">
+              <div className="relative group/input">
                 <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                   <Lock className="h-5 w-5" />
                 </div>
