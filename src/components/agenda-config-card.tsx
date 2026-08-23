@@ -16,7 +16,6 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
-import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
   AGENDA_CONFIG_PADRAO,
   CHAVE_AGENDA_CONFIG,
   OPCOES_ANTECEDENCIA,
@@ -25,6 +24,7 @@ import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
   useAgendaConfig,
   type AgendaConfig,
 } from "@/lib/agenda-config";
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export function AgendaConfigCard() {
   const queryClient = useQueryClient();

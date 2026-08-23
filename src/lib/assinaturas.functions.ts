@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { CNPJ_DUPLICADO, normalizarCnpj } from "@/lib/cnpj";
 import {
-import { brl } from "@/lib/utils";
   parseAcao,
   parseArquivar,
   parseEditarAssinatura,
@@ -14,6 +13,7 @@ import { brl } from "@/lib/utils";
   type Plano,
   type StatusAssinatura,
 } from "@/lib/assinaturas.server";
+import { brl } from "@/lib/utils";
 
 
 type Ctx = { supabase: any; userId: string; claims: Record<string, unknown> };
