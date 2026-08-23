@@ -124,9 +124,9 @@
   --card-foreground: oklch(0.984 0.004 160);
   --popover: oklch(0.19 0.03 158);
   --popover-foreground: oklch(0.984 0.004 160);
-  --primary: oklch(0.723 0.192 149.6);
-  --primary-foreground: oklch(0.15 0.03 160);
-  --primary-dark: oklch(0.627 0.17 149.2);
+  --primary: #16A34A; /* Verde exato do botão de referência */
+  --primary-foreground: #ffffff;
+  --primary-dark: #15803d; /* Versão hover (ligeiramente mais escura) */
   --navy: oklch(0.13 0.018 160);
   --info: oklch(0.777 0.152 163.2);
   --info-foreground: oklch(0.15 0.03 160);
