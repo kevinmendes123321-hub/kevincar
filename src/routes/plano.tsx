@@ -91,6 +91,7 @@ function PlanoPage() {
     }
     
     setCarregando(plano);
+    setPlanoEmCheckout(plano);
     
     if (forma === "pix") {
       setCheckoutAtivo(true);
