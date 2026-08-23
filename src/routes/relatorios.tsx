@@ -258,58 +258,140 @@ function RelatoriosPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
+      <div className="flex items-center gap-3">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+          <BarChart3 className="h-6 w-6" />
+        </div>
+        <PageHeader title="Financeiro" subtitle="Fechamento, despesas e resultado da oficina" />
+      </div>
 
-      <Card>
-        <CardContent className="flex flex-wrap items-end gap-3 pt-6">
-          <div className="space-y-1.5">
-            <Label>Início</Label>
-            <Input type="date" value={inicio} onChange={(e) => setInicio(e.target.value)} />
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm">
+        <CardContent className="flex flex-wrap items-end gap-4 pt-6">
+          <div className="space-y-1.5 flex-1 min-w-[160px]">
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50" />
+              <Input 
+                type="date" 
+                value={inicio} 
+                onChange={(e) => setInicio(e.target.value)} 
+                className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label>Fim</Label>
-            <Input type="date" value={fim} onChange={(e) => setFim(e.target.value)} />
+          <div className="space-y-1.5 flex-1 min-w-[160px]">
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
+            <div className="relative">
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50" />
+              <Input 
+                type="date" 
+                value={fim} 
+                onChange={(e) => setFim(e.target.value)} 
+                className="pl-9 border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+              />
+            </div>
           </div>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setInicio(format(hoje, "yyyy-MM-dd"));
-              setFim(format(hoje, "yyyy-MM-dd"));
-            }}
-          >
-            Hoje
-          </Button>
-          <Button
-            variant="outline"
-            onClick={() => {
-              setInicio(format(startOfMonth(hoje), "yyyy-MM-dd"));
-              setFim(format(hoje, "yyyy-MM-dd"));
-            }}
-          >
-            Mês atual
-          </Button>
+          <div className="flex gap-2 w-full sm:w-auto">
+            <Button
+              variant="default"
+              size="sm"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex-1 sm:flex-none"
+              onClick={() => {
+                setInicio(format(hoje, "yyyy-MM-dd"));
+                setFim(format(hoje, "yyyy-MM-dd"));
+              }}
+            >
+              Hoje
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-400 flex-1 sm:flex-none"
+              onClick={() => {
+                setInicio(format(startOfMonth(hoje), "yyyy-MM-dd"));
+                setFim(format(hoje, "yyyy-MM-dd"));
+              }}
+            >
+              Mês atual
+            </Button>
+          </div>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Fechamento do período</CardTitle>
-          <p className="text-sm text-muted-foreground">
-            Orçamentos, recusados e cancelados não entram no faturamento.
-          </p>
-        </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-2">
-          {(avancado ? linhas : linhasBasicas).map((l) => (
-            <div
-              key={l.label}
-              className={`flex items-center justify-between rounded-md px-3 py-2 ${
-                l.destaque ? "bg-muted font-semibold" : ""
-              }`}
-            >
-              <span className="text-sm text-muted-foreground">{l.label}</span>
-              <span className="text-sm">{l.valor}</span>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <TrendingUp className="h-5 w-5" />
             </div>
-          ))}
+            <div>
+              <CardTitle className="text-base font-bold">Fechamento do período</CardTitle>
+              <p className="text-xs text-muted-foreground">
+                Orçamentos, recusados e cancelados não entram no faturamento.
+              </p>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="p-5">
+          {avancado ? (
+            <div className="grid gap-x-8 gap-y-2 lg:grid-cols-2">
+              <div className="space-y-1">
+                {linhasEsquerda.map((l) => (
+                  <div
+                    key={l.label}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
+                      l.destaque 
+                        ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" 
+                        : "hover:bg-emerald-950/10 border border-transparent"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <l.icone className={`h-4 w-4 ${l.destaque ? "text-emerald-500" : "text-emerald-500/50"}`} />
+                      <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
+                    </div>
+                    <span className={`text-sm ${l.destaque ? "font-bold text-emerald-400" : "font-medium"}`}>{l.valor}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="space-y-1">
+                {linhasDireita.map((l) => (
+                  <div
+                    key={l.label}
+                    className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
+                      l.destaque 
+                        ? (resumo.resultado >= 0 ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" : "bg-destructive/10 border border-destructive/20 text-destructive")
+                        : "hover:bg-emerald-950/10 border border-transparent"
+                    }`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <l.icone className={`h-4 w-4 ${l.destaque ? (resumo.resultado >= 0 ? "text-emerald-500" : "text-destructive") : "text-emerald-500/50"}`} />
+                      <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
+                    </div>
+                    <span className={`text-sm ${l.destaque ? "font-bold" : "font-medium"}`}>{l.valor}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {linhasBasicas.map((l) => (
+                <div
+                  key={l.label}
+                  className={`flex items-center justify-between rounded-xl px-3 py-2.5 transition-colors ${
+                    l.destaque 
+                      ? "bg-emerald-950/40 border border-emerald-900/30 text-emerald-400" 
+                      : "hover:bg-emerald-950/10 border border-transparent"
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5">
+                    <l.icone className={`h-4 w-4 ${l.destaque ? "text-emerald-500" : "text-emerald-500/50"}`} />
+                    <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
+                  </div>
+                  <span className={`text-sm ${l.destaque ? "font-bold text-emerald-400" : "font-medium"}`}>{l.valor}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 
@@ -348,30 +430,39 @@ function RelatoriosPage() {
       )}
 
       {avancado && (
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Mês atual x mês anterior</CardTitle>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <BarChart3 className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-base font-bold">Mês atual x mês anterior</CardTitle>
+          </div>
         </CardHeader>
-        <CardContent className="grid gap-2 sm:grid-cols-2">
+        <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
           {comparacoes.map((c) => {
             const v = variacao(c.atual, c.anterior);
             const fmt = (n: number) => (c.moeda ? brl(n) : String(n));
+            const isPositivo = v != null && v >= 0;
             return (
-              <div key={c.label} className="rounded-md px-3 py-2">
-                <p className="text-sm text-muted-foreground">{c.label}</p>
-                <p className="text-sm">
-                  {fmt(c.atual)}{" "}
-                  <span className="text-muted-foreground">· anterior {fmt(c.anterior)}</span>
-                </p>
-                <p
-                  className={`text-xs ${
-                    v == null ? "text-muted-foreground" : v >= 0 ? "text-success" : "text-destructive"
-                  }`}
-                >
-                  {v == null
-                    ? "Sem base de comparação no mês anterior"
-                    : `${v >= 0 ? "+" : ""}${v.toFixed(1)}%`}
-                </p>
+              <div key={c.label} className="rounded-2xl border border-emerald-900/20 bg-emerald-950/10 p-4 transition-all hover:bg-emerald-950/20">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">{c.label}</p>
+                <div className="flex items-end justify-between gap-2">
+                  <div>
+                    <p className="text-xl font-bold text-foreground leading-none">{fmt(c.atual)}</p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      anterior <span className="font-medium text-muted-foreground/80">{fmt(c.anterior)}</span>
+                    </p>
+                  </div>
+                  {v != null && (
+                    <div className={`flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                      isPositivo ? "bg-emerald-500/10 text-emerald-500" : "bg-destructive/10 text-destructive"
+                    }`}>
+                      {isPositivo ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
+                      {isPositivo ? "+" : ""}{v.toFixed(1)}%
+                    </div>
+                  )}
+                </div>
               </div>
             );
           })}
