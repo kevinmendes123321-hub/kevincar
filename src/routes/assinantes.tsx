@@ -17,6 +17,7 @@ import {
   Plus,
   Search,
   ShieldAlert,
+  Trash2,
   TrendingUp,
   Wallet,
 } from "lucide-react";
