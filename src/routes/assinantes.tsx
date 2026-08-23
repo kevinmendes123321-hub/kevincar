@@ -153,18 +153,48 @@ function rotuloPlano(a: Assinante["assinatura"]) {
   return testeValido ? "Teste Premium" : planoLabel[a.plano];
 }
 
-function StatusPill({ status }: { status: StatusAssinatura | null }) {
+function PlanoBadge({ assinatura }: { assinatura: Assinante["assinatura"] }) {
+  if (!assinatura) return <span>—</span>;
+  const plano = assinatura.plano;
+  const testeValido =
+    assinatura.status === "teste" &&
+    (!assinatura.teste_fim || new Date(`${assinatura.teste_fim}T23:59:59`) >= new Date());
 
-  if (!status) return <span className="text-xs text-muted-foreground">—</span>;
+  const Icon = testeValido || plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
+  const cor =
+    testeValido || plano === "premium"
+      ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
+      : plano === "profissional"
+        ? "border-blue-500/50 bg-blue-500/10 text-blue-500"
+        : "border-emerald-500/50 bg-emerald-500/10 text-emerald-500";
+
   return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold",
-        statusClasse[status],
-      )}
-    >
-      {statusLabel[status]}
-    </span>
+    <Badge variant="outline" className={cn("gap-1 font-medium", cor)}>
+      <Icon className="h-3 w-3" />
+      {rotuloPlano(assinatura)}
+    </Badge>
+  );
+}
+
+function StatusBadge({ status }: { status: StatusAssinatura | null }) {
+  if (!status) return <span className="text-xs text-muted-foreground">—</span>;
+
+  const config: Record<StatusAssinatura, { cor: string; label: string; icon: any }> = {
+    ativo: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Ativo", icon: CheckCircle },
+    teste: { cor: "border-blue-500/50 bg-blue-500/10 text-blue-500", label: "Teste", icon: FlaskConical },
+    vencido: { cor: "border-destructive/50 bg-destructive/10 text-destructive", label: "Vencido", icon: ShieldAlert },
+    suspenso: { cor: "border-amber-500/50 bg-amber-500/10 text-amber-500", label: "Suspenso", icon: PauseCircle },
+    cancelado: { cor: "border-muted-foreground/50 bg-muted/10 text-muted-foreground", label: "Cancelado", icon: ArchiveRestore },
+  };
+
+  const c = config[status] || { cor: "bg-muted", label: status, icon: CheckCircle };
+  const Icon = c.icon;
+
+  return (
+    <Badge variant="outline" className={cn("gap-1 font-medium", c.cor)}>
+      <Icon className="h-3 w-3" />
+      {c.label}
+    </Badge>
   );
 }
 
