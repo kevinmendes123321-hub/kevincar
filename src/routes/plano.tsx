@@ -59,6 +59,7 @@ function PlanoPage() {
   } = useAcesso();
 
   const [carregando, setCarregando] = useState<Plano | null>(null);
+  const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [forma, setForma] = useState<"cartao" | "pix">("cartao");
 
