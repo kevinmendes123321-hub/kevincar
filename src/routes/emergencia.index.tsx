@@ -188,8 +188,11 @@ function EmergenciaPage() {
                 required
                 inputMode="tel"
                 placeholder="(00) 00000-0000"
-                maxLength={25}
-                {...campo("whatsapp")}
+                maxLength={16}
+                value={mascararTelefone(form.whatsapp)}
+                onChange={(e) =>
+                  setForm((f) => ({ ...f, whatsapp: normalizarTelefoneEntrada(e.target.value) }))
+                }
               />
             </div>
           </div>

@@ -105,7 +105,7 @@ function ConfiguracoesPage() {
           oficina_lng: form.oficina_lng != null ? Number(form.oficina_lng) : null,
           pix_chave: form.pix_chave || null,
           pix_nome: form.pix_nome || null,
-          whatsapp_oficina: form.whatsapp_oficina || null,
+          whatsapp_oficina: normalizarTelefoneEntrada(form.whatsapp_oficina) || null,
         },
       });
       toast.success("Configurações salvas.");
@@ -268,7 +268,16 @@ function ConfiguracoesPage() {
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
-            <Input {...txt("whatsapp_oficina")} className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
+            <Input
+              {...txt("whatsapp_oficina")}
+              value={mascararTelefone(form.whatsapp_oficina)}
+              inputMode="tel"
+              maxLength={16}
+              onChange={(e) =>
+                setForm({ ...form, whatsapp_oficina: normalizarTelefoneEntrada(e.target.value) })
+              }
+              placeholder="(00) 00000-0000"
+              className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500" />
           </div>
         </CardContent>
       </Card>

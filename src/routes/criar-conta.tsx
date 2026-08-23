@@ -8,6 +8,12 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
 import { CPF_INVALIDO, cpfValido, mascararCnpj, mascararCpf } from "@/lib/cpf";
+import {
+  TELEFONE_INVALIDO,
+  mascararTelefone,
+  normalizarTelefoneEntrada,
+  telefoneValido,
+} from "@/lib/telefone";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -212,7 +218,7 @@ function CriarConta() {
           documento_tipo: docTipo === "nenhum" ? null : docTipo,
           cnpj: docTipo === "cnpj" ? somenteDigitos(form.cnpj) || null : null,
           cpf: docTipo === "cpf" ? somenteDigitos(form.cpf) || null : null,
-          telefone: form.telefone.trim() || null,
+          telefone: normalizarTelefoneEntrada(form.telefone) || null,
           segmento: form.segmento,
           segmento_outro: form.segmento_outro.trim() || null,
         },
@@ -447,8 +453,10 @@ function CriarConta() {
                     </div>
                     <Input
                       id="telefone"
-                      value={form.telefone}
-                      onChange={(e) => set("telefone", e.target.value)}
+                      value={mascararTelefone(form.telefone)}
+                      inputMode="tel"
+                      maxLength={16}
+                      onChange={(e) => set("telefone", normalizarTelefoneEntrada(e.target.value))}
                       placeholder="(00) 00000-0000"
                       className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground focus:border-primary/50 focus:ring-primary/20"
                     />

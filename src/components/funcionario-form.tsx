@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { rotuloPapel } from "@/lib/equipe";
+import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 import type { MembroOrg } from "@/lib/equipe.functions";
 
 export type FuncionarioRow = {
@@ -141,8 +142,12 @@ export function FuncionarioFormDialog({
               <Label htmlFor="func-tel">Telefone</Label>
               <Input
                 id="func-tel"
-                value={form.telefone}
-                onChange={(e) => setForm({ ...form, telefone: e.target.value })}
+                value={mascararTelefone(form.telefone)}
+                inputMode="tel"
+                maxLength={16}
+                onChange={(e) =>
+                  setForm({ ...form, telefone: normalizarTelefoneEntrada(e.target.value) })
+                }
                 placeholder="(00) 00000-0000"
               />
             </div>

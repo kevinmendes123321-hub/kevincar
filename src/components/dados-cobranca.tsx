@@ -30,6 +30,7 @@ import {
   validarCobranca,
   type DadosCobranca,
 } from "@/lib/cobranca";
+import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 import {
   obterDadosCobranca,
   salvarDadosCobranca,
@@ -221,8 +222,12 @@ export function DadosCobranca({ onStatus }: Props) {
               label="Telefone com DDD"
               icon={Phone}
               className="sm:col-span-2"
-              value={form.telefone}
-              onChange={(e: any) => setForm(f => ({ ...f, telefone: e.target.value }))}
+              value={mascararTelefone(form.telefone)}
+              inputMode="tel"
+              maxLength={16}
+              onChange={(e: any) =>
+                setForm(f => ({ ...f, telefone: normalizarTelefoneEntrada(e.target.value) }))
+              }
               error={erros.telefone}
               inputMode="tel"
             />
