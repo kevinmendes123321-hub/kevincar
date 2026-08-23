@@ -1539,7 +1539,7 @@ function ServicosPage() {
                 ))}
               </div>
 
-              <div className="space-y-2 rounded-xl border p-3">
+              <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
                 <Label>☑ Utilizou scanner?</Label>
                 <div className="flex gap-2">
                   {[true, false].map((op) => (
@@ -1547,7 +1547,7 @@ function ServicosPage() {
                       key={String(op)}
                       type="button"
                       size="sm"
-                      variant={form.usouScanner === op ? "default" : "outline"}
+                      variant={form.usouScanner === op ? "default" : "secondary"}
                       onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
                     >
                       {op ? "Sim" : "Não"}
