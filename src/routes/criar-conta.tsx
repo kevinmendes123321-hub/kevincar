@@ -266,7 +266,8 @@ function CriarConta() {
                       value={form.nome}
                       onChange={(e) => set("nome", e.target.value)}
                       placeholder="Seu nome"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+
                       required
                     />
                   </div>
