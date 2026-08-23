@@ -289,8 +289,8 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
 
       {/* RECURSOS */}
       <Secao id="recursos">
-        <h2 className="text-3xl font-bold tracking-tight">Tudo o que já está pronto para usar</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">Tudo o que já está pronto para usar</h2>
+        <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Recursos disponíveis hoje no {MARCA.nome}, conforme o plano contratado.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
