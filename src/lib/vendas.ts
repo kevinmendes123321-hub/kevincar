@@ -5,6 +5,7 @@
  * Não anunciar Agenda, IA técnica, Emergência ou qualquer item futuro.
  */
 
+import { brl } from "@/lib/utils";
 import { LIMITE_USUARIOS, PLANO_LABEL, type Plano } from "@/lib/planos";
 
 /** Dias do teste grátis (espelha DIAS_TESTE do cadastro, que é server-only). */
