@@ -84,7 +84,11 @@ const ICONES: Record<string, typeof Wrench> = {
 
 const Icone = ({ nome, className }: { nome: string; className?: string }) => {
   const Comp = ICONES[nome] ?? Sparkles;
-  return <Comp className={className} aria-hidden />;
+  return (
+    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 transition-transform group-hover:scale-110">
+      <Comp className={cn("h-5 w-5 text-primary", className)} aria-hidden />
+    </div>
+  );
 };
 
 const LINKS_NAV = [
