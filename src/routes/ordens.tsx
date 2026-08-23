@@ -1278,7 +1278,7 @@ function ServicosPage() {
                     <Input
                       id="veiculo"
                       placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                      className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                      className="pl-10 bg-muted/20 border-border rounded-xl"
                       value={form.veiculo}
                       onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                     />
@@ -1288,9 +1288,9 @@ function ServicosPage() {
             </div>
           ) : (
             <div className="space-y-4 py-4">
-              <div className="rounded-xl bg-primary/5 border border-primary/10 p-4 shadow-inner">
+              <div className="rounded-xl bg-muted/20 border border-border p-4 shadow-inner">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 border border-primary/20 text-primary">
                     <CarFront className="h-5 w-5" />
                   </div>
                   <div>
