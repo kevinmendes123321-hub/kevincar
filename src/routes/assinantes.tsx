@@ -1012,7 +1012,7 @@ function DetalheAssinante({
         )}
       </div>
 
-      <DialogFooter className="border-t border-emerald-900/20 pt-4">
+      <DialogFooter className="border-t border-slate-100 pt-4 dark:border-emerald-900/20">
         <Button
           disabled={salvando}
           className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
