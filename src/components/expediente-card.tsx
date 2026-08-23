@@ -4,6 +4,7 @@ import { Loader2, Plus, Save, Trash2, Clock, Calendar as CalendarIcon } from "lu
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
