@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 import { createFileRoute } from "@tanstack/react-router";
-import { Plus, Search, Pencil, Trash2, Users, History, EyeOff, RotateCcw } from "lucide-react";
+import { Plus, Search, Pencil, Trash2, Users, History, EyeOff, RotateCcw, User, Phone, Mail, MapPin } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -146,36 +147,43 @@ function ClientesPage() {
           clientes.length - ativos.length > 0 ? ` · ${clientes.length - ativos.length} inativos` : ""
         }`}
         actions={
-          <Button onClick={abrirNovo}>
-            <Plus /> Novo cliente
+          <Button onClick={abrirNovo} className="h-11 px-6 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+            <Plus className="mr-2 h-5 w-5" /> Novo cliente
           </Button>
         }
       />
 
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[220px] flex-1 sm:max-w-sm">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Buscar por nome, telefone ou cidade"
-                className="pl-9"
-                value={busca}
-                onChange={(e) => setBusca(e.target.value)}
-              />
-            </div>
-            <Button
-              variant={mostrarInativos ? "default" : "outline"}
-              size="sm"
-              onClick={() => setMostrarInativos((v) => !v)}
-            >
-              <EyeOff className="h-4 w-4" /> Mostrar inativos
-            </Button>
-          </div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between bg-card/50 backdrop-blur-sm p-4 rounded-2xl border border-border/50">
+        <div className="relative flex-1 sm:max-w-md">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
+          <Input
+            placeholder="Buscar por nome, telefone ou cidade..."
+            className="pl-10 h-11 bg-background/50 border-border/50 focus:border-primary/50 focus:ring-primary/20 transition-all rounded-xl"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+          />
+        </div>
+        <Button
+          variant={mostrarInativos ? "default" : "outline"}
+          size="sm"
+          onClick={() => setMostrarInativos((v) => !v)}
+          className="h-11 px-4 rounded-xl border-border/50 hover:bg-primary/10 hover:text-primary transition-all"
+        >
+          {mostrarInativos ? <EyeOff className="h-4 w-4 mr-2" /> : <Users className="h-4 w-4 mr-2" />}
+          {mostrarInativos ? "Ocultar inativos" : "Mostrar inativos"}
+        </Button>
+      </div>
+
+      <Card className="border-border/50 bg-card/30 backdrop-blur-sm overflow-hidden rounded-2xl shadow-xl shadow-black/5">
+        <CardContent className="p-0">
+
 
           {filtrados.length === 0 ? (
-            <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed py-12 text-center">
-              <Users className="h-8 w-8 text-muted-foreground" />
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/50 py-20 text-center m-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground mb-2">
+                <Users className="h-8 w-8" />
+              </div>
+
               <p className="text-sm text-muted-foreground">
                 {isLoading
                   ? "Carregando clientes..."
@@ -184,82 +192,127 @@ function ClientesPage() {
                     : "Nenhum cliente cadastrado ainda."}
               </p>
               {!isLoading && !termo && (
-                <Button onClick={abrirNovo}>
-                  <Plus /> Cadastrar primeiro cliente
+                <Button onClick={abrirNovo} className="h-11 px-6 rounded-xl font-bold shadow-lg shadow-primary/20 transition-all hover:scale-[1.02] active:scale-[0.98]">
+                  <Plus className="mr-2 h-5 w-5" /> Cadastrar primeiro cliente
                 </Button>
               )}
+
             </div>
           ) : (
-            <div className="mt-4 overflow-x-auto">
+            <div className="overflow-x-auto">
               <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Nome</TableHead>
-                    <TableHead>Telefone</TableHead>
-                    <TableHead className="hidden md:table-cell">E-mail</TableHead>
-                    <TableHead className="hidden sm:table-cell">Cidade</TableHead>
-                    <TableHead className="text-right">Ações</TableHead>
+                <TableHeader className="bg-muted/30">
+                  <TableRow className="hover:bg-transparent border-border/50">
+                    <TableHead className="w-[300px] py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground pl-6">Cliente</TableHead>
+                    <TableHead className="py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Contato</TableHead>
+                    <TableHead className="hidden sm:table-cell py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground">Localização</TableHead>
+                    <TableHead className="text-right py-4 text-xs font-bold uppercase tracking-wider text-muted-foreground pr-6">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
+
                 <TableBody>
-                  {filtrados.map((c) => (
-                    <TableRow key={c.id} className={c.ativo === false ? "opacity-60" : undefined}>
-                      <TableCell className="font-medium">
-                        {c.nome}
-                        {c.ativo === false && (
-                          <span className="ml-2 rounded-full bg-muted px-2 py-0.5 text-xs font-semibold text-muted-foreground">
-                            Inativo
-                          </span>
+                    {filtrados.map((c) => (
+                      <TableRow 
+                        key={c.id} 
+                        className={cn(
+                          "group transition-colors border-border/50 hover:bg-primary/5",
+                          c.ativo === false ? "opacity-60 grayscale-[0.5]" : ""
                         )}
-                        {c.observacoes && (
-                          <span className="block text-xs text-muted-foreground">{c.observacoes}</span>
-                        )}
-                      </TableCell>
-                      <TableCell>{c.telefone ?? "—"}</TableCell>
-                      <TableCell className="hidden md:table-cell text-muted-foreground">
-                        {c.email ?? "—"}
-                      </TableCell>
-                      <TableCell className="hidden sm:table-cell">{c.cidade ?? "—"}</TableCell>
-                      <TableCell>
-                        <div className="flex justify-end gap-2">
-                          <Button
-                            variant="outline"
-                            size="icon"
-                            aria-label={`Histórico de ${c.nome}`}
-                            onClick={() => setHistorico(c)}
-                          >
-                            <History />
-                          </Button>
-                          <Button
-                            variant="warning"
-                            size="icon"
-                            aria-label={`Editar ${c.nome}`}
-                            onClick={() => abrirEdicao(c)}
-                          >
-                            <Pencil />
-                          </Button>
-                          <Button
-                            variant="secondary"
-                            size="icon"
-                            aria-label={
-                              c.ativo === false ? `Reativar ${c.nome}` : `Inativar ${c.nome}`
-                            }
-                            onClick={() => void alternarAtivo(c)}
-                          >
-                            {c.ativo === false ? <RotateCcw /> : <EyeOff />}
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="icon"
-                            aria-label={`Excluir ${c.nome}`}
-                            onClick={() => void tentarExcluir(c)}
-                          >
-                            <Trash2 />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
+                      >
+                        <TableCell className="py-4 pl-6">
+                          <div className="flex items-center gap-3">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                              <User className="h-5 w-5" />
+                            </div>
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-semibold text-foreground truncate">
+                                {c.nome}
+                                {c.ativo === false && (
+                                  <span className="ml-2 inline-flex items-center rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold uppercase text-muted-foreground">
+                                    Inativo
+                                  </span>
+                                )}
+                              </span>
+                              {c.observacoes && (
+                                <span className="text-xs text-muted-foreground truncate max-w-[200px]" title={c.observacoes}>
+                                  {c.observacoes}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </TableCell>
+                        <TableCell className="py-4">
+                          <div className="flex flex-col gap-1">
+                            {c.telefone && (
+                              <div className="flex items-center gap-1.5 text-sm text-foreground">
+                                <Phone className="h-3.5 w-3.5 text-primary/70" />
+                                {c.telefone}
+                              </div>
+                            )}
+                            {c.email && (
+                              <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                                <Mail className="h-3.5 w-3.5 text-primary/70" />
+                                {c.email}
+                              </div>
+                            )}
+                            {!c.telefone && !c.email && <span className="text-muted-foreground text-sm">—</span>}
+                          </div>
+                        </TableCell>
+                        <TableCell className="hidden sm:table-cell py-4">
+                          {c.cidade ? (
+                            <div className="flex items-center gap-1.5 text-sm text-foreground">
+                              <MapPin className="h-3.5 w-3.5 text-primary/70" />
+                              {c.cidade}
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground text-sm">—</span>
+                          )}
+                        </TableCell>
+                        <TableCell className="py-4 pr-6">
+                          <div className="flex justify-end gap-1.5 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-lg hover:bg-primary/20 hover:text-primary"
+                              aria-label={`Histórico de ${c.nome}`}
+                              onClick={() => setHistorico(c)}
+                            >
+                              <History className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-lg hover:bg-warning/20 hover:text-warning"
+                              aria-label={`Editar ${c.nome}`}
+                              onClick={() => abrirEdicao(c)}
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-lg hover:bg-muted-foreground/20"
+                              aria-label={
+                                c.ativo === false ? `Reativar ${c.nome}` : `Inativar ${c.nome}`
+                              }
+                              onClick={() => void alternarAtivo(c)}
+                            >
+                              {c.ativo === false ? <RotateCcw className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 rounded-lg hover:bg-destructive/20 hover:text-destructive"
+                              aria-label={`Excluir ${c.nome}`}
+                              onClick={() => void tentarExcluir(c)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+
                 </TableBody>
               </Table>
             </div>
@@ -277,7 +330,7 @@ function ClientesPage() {
       <HistoricoCliente cliente={historico} onOpenChange={(o) => !o && setHistorico(null)} />
 
       <AlertDialog open={excluir !== null} onOpenChange={(o) => !o && setExcluir(null)}>
-        <AlertDialogContent>
+        <AlertDialogContent className="bg-card border-border/50 rounded-2xl">
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir cliente</AlertDialogTitle>
             <AlertDialogDescription>
@@ -285,9 +338,9 @@ function ClientesPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel className="rounded-xl border-border/50 font-semibold">Cancelar</AlertDialogCancel>
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90 rounded-xl px-6 font-bold"
               onClick={confirmarExclusao}
             >
               Excluir
