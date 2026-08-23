@@ -1068,7 +1068,7 @@ function ServicosPage() {
                 if (file) void aoEscolherFoto(file);
               }}
             />
-
+          </div>
           {etapa === 1 ? (
             <div className="space-y-6 py-4">
               {cfg.usaPlaca && (
