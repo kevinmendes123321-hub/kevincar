@@ -985,25 +985,29 @@ function DetalheAssinante({
         </Button>
       </div>
 
-      <div className="rounded-lg border border-border p-3">
-        <p className="mb-2 text-sm font-semibold">Histórico</p>
+      <div className="rounded-xl border border-emerald-900/20 bg-emerald-950/5 p-4">
+        <p className="mb-3 text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Histórico de Atividades</p>
         {dados.historico.length === 0 ? (
-          <p className="text-xs text-muted-foreground">Nenhuma alteração registrada.</p>
+          <p className="text-xs text-muted-foreground italic">Nenhuma alteração registrada.</p>
         ) : (
-          <ul className="space-y-2">
+          <ul className="space-y-3">
             {dados.historico.map((h: any) => (
-              <li key={h.id} className="text-xs text-muted-foreground">
-                <span className="font-medium text-foreground">
-                  {acaoLabel[h.acao] ?? h.acao}
-                </span>{" "}
-                — {new Date(h.created_at).toLocaleString("pt-BR")}
-                {h.plano_anterior && h.plano_novo && h.plano_anterior !== h.plano_novo
-                  ? ` · plano ${planoLabel[h.plano_anterior as Plano]} → ${planoLabel[h.plano_novo as Plano]}`
-                  : ""}
-                {h.status_anterior && h.status_novo && h.status_anterior !== h.status_novo
-                  ? ` · status ${statusLabel[h.status_anterior as StatusAssinatura]} → ${statusLabel[h.status_novo as StatusAssinatura]}`
-                  : ""}
-                {h.admin_email ? ` · por ${h.admin_email}` : ""}
+              <li key={h.id} className="text-xs text-muted-foreground border-l-2 border-emerald-900/50 pl-3 py-0.5">
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-white">
+                    {acaoLabel[h.acao] ?? h.acao}
+                  </span>
+                  <span className="text-[10px] opacity-70">{new Date(h.created_at).toLocaleString("pt-BR")}</span>
+                </div>
+                <div className="mt-1 opacity-80">
+                  {h.plano_anterior && h.plano_novo && h.plano_anterior !== h.plano_novo
+                    ? `Plano: ${planoLabel[h.plano_anterior as Plano]} → ${planoLabel[h.plano_novo as Plano]}`
+                    : ""}
+                  {h.status_anterior && h.status_novo && h.status_anterior !== h.status_novo
+                    ? ` · Status: ${statusLabel[h.status_anterior as StatusAssinatura]} → ${statusLabel[h.status_novo as StatusAssinatura]}`
+                    : ""}
+                  {h.admin_email ? ` · Por: ${h.admin_email}` : ""}
+                </div>
               </li>
             ))}
           </ul>
