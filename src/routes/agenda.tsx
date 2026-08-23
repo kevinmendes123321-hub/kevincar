@@ -650,8 +650,6 @@ function AgendaPage() {
                 </span>
               )}
             </div>
-              </Tabs>
-            </div>
           </div>
         </CardContent>
       </Card>
