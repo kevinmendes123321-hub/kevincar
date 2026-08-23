@@ -238,13 +238,13 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
               <br />
               <span className="text-primary">Negócio organizado.</span>
             </h1>
-            <p className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg">
+            <p className="mt-6 max-w-xl text-base font-medium text-[#9CA9A1] sm:text-lg">
               O {MARCA.nome} centraliza clientes, serviços, ordens de serviço, financeiro, equipe e
               estoque em um só lugar — no computador e no celular.
             </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <BotaoTeste />
-              <Button asChild size="lg" variant="outline">
+            <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+              <BotaoTeste className="rounded-2xl bg-primary px-8 py-7 text-lg font-black shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all" />
+              <Button asChild size="lg" variant="outline" className="rounded-2xl border-primary/30 bg-[#06150D] py-7 text-lg font-black text-white hover:bg-primary/5 hover:border-primary/50 transition-all">
                 <a href="#planos">{CTA_SECUNDARIO}</a>
               </Button>
             </div>
