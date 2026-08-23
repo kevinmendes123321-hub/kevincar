@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
 import { CPF_INVALIDO, cpfValido } from "@/lib/cpf";
+import { senhaForteSchema } from "@/lib/senha-forte";
 
 export const SEGMENTOS = [
   { value: "mecanica", label: "Mecânica de carros" },
