@@ -36,10 +36,12 @@ import {
   CAMPOS_POR_TIPO,
   TIPOS_ITEM,
   configSegmento,
+  normalizarOpcao,
   normalizarPlaca,
   placaOuNulo,
   type TipoItem,
 } from "@/lib/segmento-item";
+
 
 export type VeiculoInicial = Tables<"veiculos">;
 
@@ -161,11 +163,14 @@ export function LeituraPlacaDialog({
     if (manterPlaca && d["placa"]) novos["placa"] = normalizarPlaca(d["placa"]);
     for (const k of ["marca", "modelo", "ano", "cor", "combustivel", "categoria", "municipio", "uf"]) {
       const v = d[k];
-      if (v) novos[k] = v;
+      if (!v) continue;
+      const valor = normalizarOpcao(k, v);
+      if (valor) novos[k] = valor;
     }
     setVarios(novos);
     return Object.keys(novos).filter((k) => k !== "placa").length;
   }
+
 
   async function consultarNaWeb(placaBruta: string, silencioso = false) {
     const placa = normalizarPlaca(placaBruta);
@@ -227,7 +232,12 @@ export function LeituraPlacaDialog({
         municipio: d.municipio,
         uf: d.uf,
       };
-      for (const [k, v] of Object.entries(mapa)) if (v) novos[k] = v;
+      for (const [k, v] of Object.entries(mapa)) {
+        if (!v) continue;
+        const valor = normalizarOpcao(k, v);
+        if (valor) novos[k] = valor;
+      }
+
       setVarios(novos);
       toast.success(`Placa lida: ${placa}`);
       const jaExiste = await buscarNoBanco(placa);
@@ -518,21 +528,47 @@ export function LeituraPlacaDialog({
                 {campos.map((c) => (
                   <div key={c.key} className="space-y-2">
                     <Label htmlFor={c.key} className="text-xs font-semibold text-muted-foreground ml-1">{c.label}</Label>
-                    <div className="relative group">
-                      <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors">
-                        {getIconForField(c.key)}
-                      </span>
-                      <Input
-                        id={c.key}
-                        value={g(c.key)}
-                        inputMode={c.numero ? "numeric" : undefined}
-                        onChange={(e) => set(c.key, e.target.value)}
-                        placeholder={c.placeholder}
-                        className="h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
-                      />
-                    </div>
+                    {c.opcoes ? (
+                      <Select
+                        value={g(c.key) || "__vazio"}
+                        onValueChange={(v) => set(c.key, v === "__vazio" ? "" : v)}
+                      >
+                        <SelectTrigger
+                          id={c.key}
+                          className="h-11 pl-11 relative bg-muted/30 border-primary/10 rounded-xl focus:ring-primary/20 focus:border-primary/50 transition-all"
+                        >
+                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+                            {getIconForField(c.key)}
+                          </span>
+                          <SelectValue placeholder={`Selecionar ${c.label.toLowerCase()}`} />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-64">
+                          <SelectItem value="__vazio">Não informado</SelectItem>
+                          {c.opcoes.map((o) => (
+                            <SelectItem key={o.value} value={o.value}>
+                              {o.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    ) : (
+                      <div className="relative group">
+                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors">
+                          {getIconForField(c.key)}
+                        </span>
+                        <Input
+                          id={c.key}
+                          value={g(c.key)}
+                          inputMode={c.numero ? "numeric" : undefined}
+                          onChange={(e) => set(c.key, e.target.value)}
+                          placeholder={c.placeholder}
+                          className="h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                        />
+                      </div>
+                    )}
                   </div>
                 ))}
+
               </div>
             </div>
 
