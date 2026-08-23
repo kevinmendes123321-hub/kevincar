@@ -724,40 +724,42 @@ function Dashboard() {
                 }}
               >
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="gap-2">
+                  <Button variant="outline" className="h-9 gap-2 rounded-full border-primary/20 hover:border-primary/50">
                     <CalendarIcon className="h-4 w-4" />
-                    {labelFiltro}
+                    <span className="text-sm font-medium">{labelFiltro}</span>
                   </Button>
                 </PopoverTrigger>
                 {conteudoCalendario}
               </Popover>
 
               {range && (
-                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data">
+                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data" className="h-9 w-9 rounded-full hover:bg-destructive/10 hover:text-destructive">
                   <X className="h-4 w-4" />
                 </Button>
               )}
               <Button
                 variant={editando ? "default" : "outline"}
                 onClick={() => setEditando((v) => !v)}
+                className="h-9 gap-2 rounded-full border-primary/20 hover:border-primary/50"
               >
-                {editando ? <Check /> : <LayoutGrid />}
-                {editando ? "Salvar layout" : "Editar layout"}
+                {editando ? <Check className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
+                <span className="text-sm font-medium">{editando ? "Salvar layout" : "Editar layout"}</span>
               </Button>
               {editando && (
-                <Button variant="outline" onClick={restaurarPadrao}>
-                  <RotateCcw /> Padrão
+                <Button variant="outline" onClick={restaurarPadrao} className="h-9 gap-2 rounded-full">
+                  <RotateCcw className="h-4 w-4" /> <span className="text-sm">Padrão</span>
                 </Button>
               )}
               <Button
                 variant="warning"
                 onClick={() => toast.info("Notificações por WhatsApp em breve")}
+                className="h-9 gap-2 rounded-full shadow-sm transition-transform active:scale-95"
               >
-                <Bell /> Avisar prontos
+                <Bell className="h-4 w-4" /> <span className="text-sm font-medium">Avisar prontos</span>
               </Button>
-              <Button asChild>
+              <Button asChild className="h-9 gap-2 rounded-full bg-success shadow-sm hover:bg-success/90 transition-transform active:scale-95">
                 <Link to="/ordens">
-                  <Plus /> Nova ordem
+                  <Plus className="h-4 w-4" /> <span className="text-sm font-medium">Nova ordem</span>
                 </Link>
               </Button>
             </div>
@@ -801,7 +803,7 @@ function Dashboard() {
                     </p>
                     <div className="mt-1 flex items-baseline gap-2">
                       <p className={cn(
-                        "truncate font-bold tracking-tight text-foreground",
+                        "truncate font-bold tracking-tight text-foreground drop-shadow-sm",
                         isLarge ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
                       )}>
                         {kpi.valor}
@@ -811,15 +813,15 @@ function Dashboard() {
                   {!editando && (
                     <div
                       className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-10 sm:w-10",
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
                         kpi.tone === "primary"
-                          ? "bg-primary/10 text-success"
+                          ? "bg-success/15 text-success"
                           : kpi.tone === "warning"
                             ? "bg-warning/15 text-warning-foreground"
                             : "bg-accent/15 text-accent-foreground",
                       )}
                     >
-                      <kpi.icon className="h-5 w-5" />
+                      <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
                     </div>
                   )}
                   {editando && (
@@ -950,30 +952,37 @@ function Dashboard() {
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="rounded-xl border border-border bg-background/60 p-3">
+              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-semibold text-foreground">{s.data}</span>
+                  <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
-                    className={
+                    className={cn(
+                      "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
                       s.pago
-                        ? "rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-success"
-                        : "rounded-full bg-destructive/15 px-2 py-0.5 text-xs font-semibold text-destructive"
-                    }
+                        ? "bg-success/15 text-success"
+                        : "bg-destructive/15 text-destructive"
+                    )}
                   >
-                    {s.pago ? "Pago" : "Pendente"}
+                    {s.pago ? "Concluído" : "Pendente"}
                   </span>
                 </div>
-                <p className="mt-1 text-sm text-foreground">{s.descricao}</p>
-                <p className="text-xs text-muted-foreground">
-                  {podeFinanceiro ? `${s.tipo} · ${brl(s.valor)}` : s.tipo}
-                </p>
+                <p className="mt-2 text-sm font-semibold leading-tight text-foreground group-hover/item:text-primary transition-colors">{s.descricao}</p>
+                <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-muted-foreground/80">
+                  <span>{s.tipo}</span>
+                  {podeFinanceiro && (
+                    <>
+                      <span className="h-1 w-1 rounded-full bg-border" />
+                      <span className="font-bold text-foreground/80">{brl(s.valor)}</span>
+                    </>
+                  )}
+                </div>
               </div>
             ))}
             <Link
               to="/ordens"
-              className="block pt-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex w-full items-center justify-center pt-2 text-[13px] font-bold text-primary transition-opacity hover:opacity-80"
             >
-              Ver todas as ordens
+              Ver todos os registros →
             </Link>
           </CardContent>
         </Card>
@@ -984,10 +993,12 @@ function Dashboard() {
           <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
         </CardHeader>
         {emAndamento.length === 0 ? (
-          <CardContent className="flex min-h-[140px] flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-background/60 py-8 text-center">
-            <Car className="h-8 w-8 text-muted-foreground/60" />
-            <p className="text-sm font-medium text-muted-foreground">
-              Nenhum registro em atendimento no momento
+          <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-background/30 py-10 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50">
+              <Car className="h-6 w-6 text-muted-foreground/40" />
+            </div>
+            <p className="text-sm font-semibold text-muted-foreground/60">
+              Nenhum registro em atendimento
             </p>
           </CardContent>
         ) : (
@@ -995,15 +1006,15 @@ function Dashboard() {
             {emAndamento.slice(0, 10).map((l) => (
               <div
                 key={l.id}
-                className="flex items-center justify-between gap-3 rounded-xl border border-border bg-background/60 p-3"
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{l.descricao}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-muted-foreground/80">
                     {[l.veiculo, l.placa].filter(Boolean).join(" · ") || "Sem item vinculado"}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
+                <span className="shrink-0 text-[10px] font-bold tracking-tight text-muted-foreground/60">
                   {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
                 </span>
               </div>
