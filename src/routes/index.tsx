@@ -862,8 +862,9 @@ function Dashboard() {
                   )}
                 </div>
 
-                {hasSparkline && (
+                {hasSparkline ? (
                   <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
+
                     <Sparkline
                       data={(kpi as any).sparkline}
                       color="#22C55E"
