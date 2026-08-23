@@ -65,7 +65,10 @@ const gestaoBase: ItemMenu[] = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const fecharNoMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { isSuperAdmin, contexto, temRecurso } = useAcesso();
@@ -95,7 +98,10 @@ export function AppSidebar() {
             {travado ? (
               <SidebarMenuButton
                 tooltip={`${item.title} (plano superior)`}
-                onClick={() => setBloqueado(item.feature!)}
+                onClick={() => {
+                  fecharNoMobile();
+                  setBloqueado(item.feature!);
+                }}
                 className="text-sidebar-foreground/80"
               >
                 <item.icon className="h-4 w-4" />
@@ -108,7 +114,7 @@ export function AppSidebar() {
               </SidebarMenuButton>
             ) : (
               <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
-                <Link to={item.url} className="flex items-center gap-3">
+                <Link to={item.url} className="flex items-center gap-3" onClick={fecharNoMobile}>
                   <item.icon className="h-4 w-4" />
                   {!collapsed && <span>{item.title}</span>}
                 </Link>
