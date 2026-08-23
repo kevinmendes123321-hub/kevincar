@@ -36,10 +36,12 @@ import {
   CAMPOS_POR_TIPO,
   TIPOS_ITEM,
   configSegmento,
+  normalizarOpcao,
   normalizarPlaca,
   placaOuNulo,
   type TipoItem,
 } from "@/lib/segmento-item";
+
 
 export type VeiculoInicial = Tables<"veiculos">;
 
@@ -230,7 +232,12 @@ export function LeituraPlacaDialog({
         municipio: d.municipio,
         uf: d.uf,
       };
-      for (const [k, v] of Object.entries(mapa)) if (v) novos[k] = v;
+      for (const [k, v] of Object.entries(mapa)) {
+        if (!v) continue;
+        const valor = normalizarOpcao(k, v);
+        if (valor) novos[k] = valor;
+      }
+
       setVarios(novos);
       toast.success(`Placa lida: ${placa}`);
       const jaExiste = await buscarNoBanco(placa);
