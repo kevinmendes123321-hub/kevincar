@@ -14,6 +14,23 @@ import {
   endOfMonth,
   subMonths,
 } from "date-fns";
+import { 
+  BarChart3, 
+  Calendar, 
+  CircleDollarSign, 
+  Clock, 
+  Package, 
+  Wallet, 
+  ClipboardList, 
+  FileText, 
+  CheckCircle2, 
+  Wrench, 
+  Settings, 
+  TrendingUp, 
+  CreditCard,
+  ArrowUpRight,
+  ArrowDownRight
+} from "lucide-react";
 
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -183,28 +200,32 @@ function RelatoriosPage() {
   const maisRealizados = [...ranking].sort((a, b) => b.quantidade - a.quantidade).slice(0, 5);
   const maiorFaturamento = [...ranking].sort((a, b) => b.valor - a.valor).slice(0, 5);
 
-  const linhasBasicas: { label: string; valor: string; destaque?: boolean }[] = [
-    { label: "Faturado", valor: brl(resumo.faturamento), destaque: true },
-    { label: "Recebido", valor: brl(resumo.recebido) },
-    { label: "Pendente", valor: brl(resumo.pendente) },
-    { label: "Ordens de serviço", valor: String(resumo.quantidade) },
+  const linhasBasicas: { label: string; valor: string; destaque?: boolean; icone: any }[] = [
+    { label: "Faturado", valor: brl(resumo.faturamento), destaque: true, icone: CircleDollarSign },
+    { label: "Recebido", valor: brl(resumo.recebido), icone: CheckCircle2 },
+    { label: "Pendente", valor: brl(resumo.pendente), icone: Clock },
+    { label: "Ordens de serviço", valor: String(resumo.quantidade), icone: ClipboardList },
   ];
 
-  const linhas: { label: string; valor: string; destaque?: boolean }[] = [
-    { label: "Faturamento", valor: brl(resumo.faturamento), destaque: true },
-    { label: "Recebido", valor: brl(resumo.recebido) },
-    { label: "Pendente", valor: brl(resumo.pendente) },
-    { label: "Mão de obra", valor: brl(resumo.maoDeObra) },
-    { label: "Peças vendidas", valor: brl(resumo.pecasVendidas) },
-    { label: "Custo das peças", valor: brl(resumo.custoPecas) },
-    { label: "Despesas", valor: brl(resumo.despesas) },
-    { label: "Resultado estimado", valor: brl(resumo.resultado), destaque: true },
-    { label: "Ordens de serviço", valor: String(resumo.quantidade) },
-    { label: "Ticket médio", valor: brl(resumo.ticketMedio) },
+  const linhasEsquerda: { label: string; valor: string; destaque?: boolean; icone: any }[] = [
+    { label: "Faturamento", valor: brl(resumo.faturamento), destaque: true, icone: CircleDollarSign },
+    { label: "Pendente", valor: brl(resumo.pendente), icone: Clock },
+    { label: "Peças vendidas", valor: brl(resumo.pecasVendidas), icone: Package },
+    { label: "Despesas", valor: brl(resumo.despesas), icone: Wallet },
+    { label: "Ordens de serviço", valor: String(resumo.quantidade), icone: ClipboardList },
     {
       label: "Em orçamento (não conta no faturamento)",
       valor: `${brl(resumo.emOrcamentoValor)} · ${resumo.emOrcamentoQtd} OS`,
+      icone: FileText,
     },
+  ];
+
+  const linhasDireita: { label: string; valor: string; destaque?: boolean; icone: any }[] = [
+    { label: "Recebido", valor: brl(resumo.recebido), icone: CheckCircle2 },
+    { label: "Mão de obra", valor: brl(resumo.maoDeObra), icone: Wrench },
+    { label: "Custo das peças", valor: brl(resumo.custoPecas), icone: Settings },
+    { label: "Resultado estimado", valor: brl(resumo.resultado), destaque: true, icone: TrendingUp },
+    { label: "Ticket médio", valor: brl(resumo.ticketMedio), icone: CreditCard },
   ];
 
   const comparacoes: { label: string; atual: number; anterior: number; moeda?: boolean }[] = [
