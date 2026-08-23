@@ -689,7 +689,7 @@ function Dashboard() {
           </p>
         </div>
 
-        <div className="grid grid-cols-[32%_40%_28%] items-center gap-2 sm:flex sm:grid-cols-none">
+        <div className="grid grid-cols-[55%_45%] items-center gap-2 sm:flex sm:grid-cols-none">
           <Popover 
             open={desktopCalendarOpen} 
             onOpenChange={(aberto) => {
@@ -714,21 +714,6 @@ function Dashboard() {
             </PopoverTrigger>
             {conteudoCalendario}
           </Popover>
-
-          <Button
-            variant="outline"
-            onClick={() => setEditando(!editando)}
-            className={cn(
-              "h-11 justify-between gap-1.5 rounded-xl border-primary/20 bg-[#071A11] px-3 font-medium text-[#F8FAF9] transition-all hover:bg-[#0A2619] sm:h-12 sm:px-4",
-              editando && "border-primary/60 bg-[#0A2619] ring-1 ring-primary/30"
-            )}
-          >
-            <div className="flex items-center gap-1.5 min-w-0">
-              <LayoutGrid className="h-4 w-4 shrink-0 text-[#4ADE80]" />
-              <span className="truncate text-[13px] sm:text-sm">Visão geral</span>
-            </div>
-            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/70" />
-          </Button>
 
           <Button 
             asChild
