@@ -840,21 +840,28 @@ function DetalheAssinante({
   const [salvando, setSalvando] = useState(false);
 
   return (
-    <>
+    <div className="space-y-6">
       <DialogHeader>
-        <DialogTitle>{org.nome}</DialogTitle>
-        <DialogDescription>
-          Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
-        </DialogDescription>
+        <div className="flex items-center gap-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+            <Building2 className="h-6 w-6" />
+          </div>
+          <div>
+            <DialogTitle className="text-xl font-bold text-white">{org.nome}</DialogTitle>
+            <DialogDescription className="text-xs">
+              Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
+            </DialogDescription>
+          </div>
+        </div>
       </DialogHeader>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">E-mail</p>
-          <p className="font-medium">{org.email ?? "—"}</p>
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">E-mail de Acesso</p>
+          <p className="text-sm font-medium text-white">{org.email ?? "—"}</p>
         </div>
-        <div className="space-y-1 text-sm">
-          <p className="text-muted-foreground">Status</p>
+        <div className="space-y-1.5">
+          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
           <StatusBadge status={sub.status ?? null} />
         </div>
         <div className="space-y-1 text-sm">
