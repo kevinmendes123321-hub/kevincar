@@ -403,11 +403,11 @@ function parseCheckoutCartao(entrada: unknown): {
   return {
     plano: plano as Plano,
     cartao: {
-      holderName: texto(c.holderName),
-      number: digitos(c.number),
-      expiryMonth: digitos(c.expiryMonth),
-      expiryYear: digitos(c.expiryYear),
-      ccv: digitos(c.ccv),
+      holderName: texto(c["holderName"]),
+      number: digitos(c["number"]),
+      expiryMonth: digitos(c["expiryMonth"]),
+      expiryYear: digitos(c["expiryYear"]),
+      ccv: digitos(c["ccv"]),
     },
   };
 }
