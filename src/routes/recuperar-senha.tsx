@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Loader2, Mail } from "lucide-react";
+import { ArrowLeft, Loader2, Mail, ArrowRight } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/recuperar-senha")({
@@ -46,61 +47,102 @@ function RecuperarSenha() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sidebar px-4">
-      <div className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-lg">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-            aria-label="Voltar"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <h1 className="flex-1 text-center text-base font-semibold text-foreground">
-            {enviado ? "Verifique seu e-mail" : "Recuperar senha"}
-          </h1>
-          <span className="w-6" />
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+      <div className="relative w-full max-w-[420px]">
+        {/* Glow Verde sutil */}
+        <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
-        {enviado ? (
-          <div className="mt-8 flex flex-col items-center gap-4 text-center">
-            <span className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10">
-              <Mail className="h-8 w-8 text-primary" />
-            </span>
-            <p className="text-sm text-muted-foreground">
-              Enviamos um link para
-              <br />
-              <span className="font-semibold text-foreground">{email}</span>
-            </p>
-            <p className="text-xs text-muted-foreground">
-              Verifique sua caixa de entrada e spam.
-            </p>
-            <Button asChild variant="outline" className="w-full">
-              <Link to="/">Voltar para o login</Link>
-            </Button>
+        <div className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="rounded-full bg-slate-800/50 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-all"
+              aria-label="Voltar"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h1 className="flex-1 text-center text-lg font-bold text-white">
+              {enviado ? "Verifique seu e-mail" : "Recuperar senha"}
+            </h1>
+            <div className="w-9" />
           </div>
-        ) : (
-          <form onSubmit={enviar} className="mt-6 space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Digite seu e-mail para receber o link de redefinição de senha.
-            </p>
-            <div className="space-y-2">
-              <Label htmlFor="email">E-mail</Label>
-              <Input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Digite seu e-mail"
-                required
-              />
-            </div>
-            {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-            <Button type="submit" className="w-full" disabled={carregando}>
-              {carregando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Enviar link"}
-            </Button>
-          </form>
-        )}
+
+          <div className="mt-8 flex flex-col items-center text-center">
+            <Logo variante="completa-escura" className="mb-8 h-10 w-auto" />
+            
+            {enviado ? (
+              <div className="flex flex-col items-center gap-6">
+                <div className="flex h-20 w-20 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/20">
+                  <Mail className="h-8 w-8 text-primary" />
+                </div>
+                <div className="space-y-2">
+                  <p className="text-sm text-slate-300">
+                    Enviamos um link para redefinir sua senha:
+                    <br />
+                    <span className="mt-2 block font-bold text-white underline decoration-primary/50 underline-offset-4">{email}</span>
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Não recebeu? Verifique sua caixa de spam ou lixo eletrônico.
+                  </p>
+                </div>
+                <Button asChild className="h-12 w-full rounded-xl bg-slate-800 font-bold text-white hover:bg-slate-700">
+                  <Link to="/">Voltar para o login</Link>
+                </Button>
+              </div>
+            ) : (
+              <form onSubmit={enviar} className="w-full space-y-6">
+                <p className="text-sm text-slate-400">
+                  Digite seu e-mail abaixo e enviaremos as instruções para você voltar a acessar sua conta.
+                </p>
+                <div className="space-y-2 text-left">
+                  <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                    E-mail cadastrado
+                  </Label>
+                  <div className="relative group">
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                      <Mail className="h-5 w-5" />
+                    </div>
+                    <Input
+                      id="email"
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="exemplo@email.com"
+                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      required
+                    />
+                  </div>
+                </div>
+                
+                {erro && (
+                  <div className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                    {erro}
+                  </div>
+                )}
+
+                <Button 
+                  type="submit" 
+                  className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
+                  disabled={carregando}
+                >
+                  {carregando ? (
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                  ) : (
+                    <>
+                      Enviar link <ArrowRight className="ml-2 h-5 w-5" />
+                    </>
+                  )}
+                </Button>
+                
+                <div className="text-center">
+                  <Button asChild variant="link" className="text-sm font-semibold text-slate-500 hover:text-white">
+                    <Link to="/">Lembrei a senha, entrar</Link>
+                  </Button>
+                </div>
+              </form>
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

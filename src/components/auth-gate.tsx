@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { Eye, EyeOff, Loader2, LogIn } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, LogIn, Mail, Lock } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 
@@ -141,95 +141,135 @@ function LoginScreen() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sidebar px-4 py-8">
-      <form
-        onSubmit={entrar}
-        className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-lg"
-      >
-        <div className="flex flex-col items-center gap-2 text-center">
-          <Logo variante="completa" className="h-12 w-auto" />
-          <h1 className="sr-only">{MARCA.nome}</h1>
-          <p className="text-sm text-muted-foreground">{MARCA.slogan}</p>
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+      <div className="relative w-full max-w-[420px]">
+        {/* Efeito de Glow Verde sutil atrás do card */}
+        <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
-        <div className="mt-6 space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="email">E-mail</Label>
-            <Input
-              id="email"
-              type="email"
-              autoComplete="username"
-              placeholder="Digite seu e-mail"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
+        <form
+          onSubmit={entrar}
+          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+        >
+          {/* Logo e Título */}
+          <div className="mb-8 flex flex-col items-center text-center">
+            <Logo variante="completa-escura" className="h-12 w-auto" />
+            <p className="mt-4 text-sm font-medium text-slate-400">
+              Seu negócio mais organizado, simples e lucrativo.
+            </p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="senha">Senha</Label>
-            <div className="relative">
-              <Input
-                id="senha"
-                type={verSenha ? "text" : "password"}
-                autoComplete="current-password"
-                placeholder="Digite sua senha"
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setVerSenha((v) => !v)}
-                className="absolute inset-y-0 right-2 flex items-center text-muted-foreground"
-                aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
-              >
-                {verSenha ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+
+          <div className="space-y-5">
+            {/* Campo E-mail */}
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                E-mail
+              </Label>
+              <div className="relative group">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <Input
+                  id="email"
+                  type="email"
+                  autoComplete="username"
+                  placeholder="Digite seu e-mail"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  required
+                />
+              </div>
+            </div>
+
+            {/* Campo Senha */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <Label htmlFor="senha" className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                  Senha
+                </Label>
+              </div>
+              <div className="relative group">
+                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                  <Lock className="h-5 w-5" />
+                </div>
+                <Input
+                  id="senha"
+                  type={verSenha ? "text" : "password"}
+                  autoComplete="current-password"
+                  placeholder="Digite sua senha"
+                  value={senha}
+                  onChange={(e) => setSenha(e.target.value)}
+                  className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  required
+                />
+                <button
+                  type="button"
+                  onClick={() => setVerSenha((v) => !v)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                  aria-label={verSenha ? "Ocultar senha" : "Mostrar senha"}
+                >
+                  {verSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                </button>
+              </div>
+            </div>
+
+            {/* Checkbox e Esqueci Senha */}
+            <div className="flex items-center justify-between">
+              <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-400 select-none">
+                <Checkbox
+                  checked={lembrar}
+                  onCheckedChange={(v) => setLembrar(v === true)}
+                  className="border-slate-700 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
+                />
+                Lembrar de mim
+              </label>
+              <Link to="/recuperar-senha" title="Esqueceu sua senha?" className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors">
+                Esqueceu sua senha?
+              </Link>
+            </div>
+
+            {erro && (
+              <div className="rounded-lg bg-destructive/10 p-3 text-center text-sm font-medium text-destructive animate-in fade-in zoom-in duration-200">
+                {erro}
+              </div>
+            )}
+
+            {/* Botão Entrar */}
+            <Button 
+              type="submit" 
+              className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
+              disabled={carregando}
+            >
+              {carregando ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  Entrar <ArrowRight className="ml-2 h-5 w-5" />
+                </>
+              )}
+            </Button>
+
+            {/* Divisor */}
+            <div className="flex items-center gap-3 py-2">
+              <span className="h-px flex-1 bg-slate-800" />
+              <span className="text-[10px] font-bold uppercase tracking-widest text-slate-500">ou</span>
+              <span className="h-px flex-1 bg-slate-800" />
+            </div>
+
+            {/* Rodapé do Card */}
+            <div className="text-center">
+              <p className="text-sm text-slate-400">Ainda não tem uma conta?</p>
+              <Button asChild variant="link" className="mt-1 text-primary font-bold hover:no-underline hover:text-primary/80">
+                <Link to="/criar-conta">Criar conta grátis</Link>
+              </Button>
+            </div>
+
+            <div className="pt-2">
+              <PwaInstallButton />
             </div>
           </div>
-
-          <div className="flex items-center justify-between">
-            <label className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Checkbox
-                checked={lembrar}
-                onCheckedChange={(v) => setLembrar(v === true)}
-              />
-              Lembrar de mim
-            </label>
-            <Link to="/recuperar-senha" className="text-sm font-medium text-primary">
-              Esqueceu sua senha?
-            </Link>
-          </div>
-
-          {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-          <Button type="submit" className="w-full" disabled={carregando}>
-            {carregando ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <LogIn className="h-4 w-4" /> Entrar
-              </>
-            )}
-          </Button>
-
-          <div className="flex items-center gap-3 pt-1">
-            <span className="h-px flex-1 bg-border" />
-            <span className="text-xs text-muted-foreground">ou</span>
-            <span className="h-px flex-1 bg-border" />
-          </div>
-
-          <div className="text-center">
-            <p className="text-sm text-muted-foreground">Ainda não tem uma conta?</p>
-            <Button asChild variant="outline" className="mt-2 w-full border-primary text-primary">
-              <Link to="/criar-conta">Criar minha conta</Link>
-            </Button>
-          </div>
-
-          <div className="pt-2">
-            <PwaInstallButton />
-          </div>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

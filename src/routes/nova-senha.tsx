@@ -1,11 +1,12 @@
 import { useState } from "react";
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { ArrowLeft, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, Eye, EyeOff, Loader2, ArrowRight, Lock } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { marcarConviteAceito } from "@/lib/convites.functions";
@@ -62,59 +63,107 @@ function NovaSenha() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-sidebar px-4">
-      <form onSubmit={salvar} className="w-full max-w-sm rounded-2xl bg-card p-6 shadow-lg">
-        <div className="flex items-center gap-3">
-          <Link
-            to="/"
-            className="rounded-md p-1 text-muted-foreground hover:bg-muted"
-            aria-label="Voltar"
-          >
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-          <h1 className="flex-1 text-center text-base font-semibold text-foreground">Nova senha</h1>
-          <span className="w-6" />
-        </div>
+    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+      <div className="relative w-full max-w-[420px]">
+        {/* Glow Verde sutil */}
+        <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
-        <div className="mt-6 space-y-4">
-          <div className="space-y-2">
-            <Label htmlFor="senha">Nova senha</Label>
-            <div className="relative">
-              <Input
-                id="senha"
-                type={ver ? "text" : "password"}
-                value={senha}
-                onChange={(e) => setSenha(e.target.value)}
-                placeholder="Digite sua nova senha"
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setVer((v) => !v)}
-                className="absolute inset-y-0 right-2 flex items-center text-muted-foreground"
-                aria-label="Mostrar senha"
+        <form
+          onSubmit={salvar}
+          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+        >
+          <div className="flex items-center gap-3">
+            <Link
+              to="/"
+              className="rounded-full bg-slate-800/50 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-all"
+              aria-label="Voltar"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Link>
+            <h1 className="flex-1 text-center text-lg font-bold text-white">Nova senha</h1>
+            <div className="w-9" />
+          </div>
+
+          <div className="mt-8 flex flex-col items-center text-center">
+            <Logo variante="completa-escura" className="mb-8 h-10 w-auto" />
+            <p className="mb-8 text-sm text-slate-400">
+              Crie uma senha forte e segura para proteger sua conta.
+            </p>
+
+            <div className="w-full space-y-5 text-left">
+              {/* Nova Senha */}
+              <div className="space-y-2">
+                <Label htmlFor="senha" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  Nova senha
+                </Label>
+                <div className="relative group">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <Input
+                    id="senha"
+                    type={ver ? "text" : "password"}
+                    value={senha}
+                    onChange={(e) => setSenha(e.target.value)}
+                    placeholder="Mínimo 6 caracteres"
+                    className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                    required
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setVer((v) => !v)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                    aria-label="Mostrar senha"
+                  >
+                    {ver ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                  </button>
+                </div>
+              </div>
+
+              {/* Confirmar Senha */}
+              <div className="space-y-2">
+                <Label htmlFor="confirmar" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  Confirmar senha
+                </Label>
+                <div className="relative group">
+                  <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
+                    <Lock className="h-5 w-5" />
+                  </div>
+                  <Input
+                    id="confirmar"
+                    type={ver ? "text" : "password"}
+                    value={confirmar}
+                    onChange={(e) => setConfirmar(e.target.value)}
+                    placeholder="Repita a nova senha"
+                    className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                    required
+                  />
+                </div>
+              </div>
+
+              {erro && (
+                <div className="rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                  {erro}
+                </div>
+              )}
+
+              <Button 
+                type="submit" 
+                className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
+                disabled={carregando}
               >
-                {ver ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
+                {carregando ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
+                  <>
+                    Redefinir senha <ArrowRight className="ml-2 h-5 w-5" />
+                  </>
+                )}
+              </Button>
             </div>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="confirmar">Confirmar nova senha</Label>
-            <Input
-              id="confirmar"
-              type={ver ? "text" : "password"}
-              value={confirmar}
-              onChange={(e) => setConfirmar(e.target.value)}
-              placeholder="Confirme sua nova senha"
-              required
-            />
-          </div>
-          {erro && <p className="text-sm font-medium text-destructive">{erro}</p>}
-          <Button type="submit" className="w-full" disabled={carregando}>
-            {carregando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Redefinir senha"}
-          </Button>
-        </div>
-      </form>
+        </form>
+      </div>
     </div>
   );
 }
