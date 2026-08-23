@@ -354,6 +354,8 @@ function Dashboard() {
           sub: "Lançamentos",
           icon: Wrench,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 5 + Math.random() * 15 })),
+
           mini: true,
           variacao: 15,
         },
