@@ -270,7 +270,7 @@ export function ExpedienteCard() {
               type="button" 
               onClick={salvar} 
               disabled={salvando || isLoading}
-              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-lg px-6 font-bold"
+              className="bg-primary hover:bg-primary-dark text-white rounded-lg px-6 font-bold"
             >
               {salvando ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />

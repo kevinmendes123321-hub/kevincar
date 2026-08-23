@@ -279,7 +279,7 @@ function ConfiguracoesPage() {
         <Button 
           onClick={enviar} 
           disabled={salvando}
-          className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg px-8 h-12 shadow-lg shadow-primary/20 dark:bg-emerald-600 dark:hover:bg-emerald-700 dark:shadow-emerald-900/20"
+          className="bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg px-8 h-12 shadow-lg shadow-primary/20 dark:shadow-emerald-900/20"
         >
           {salvando ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
           <span className="font-bold">Salvar todas as configurações</span>

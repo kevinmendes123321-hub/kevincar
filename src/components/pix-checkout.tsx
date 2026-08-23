@@ -78,10 +78,10 @@ export function PixCheckout({ qrImagem, qrPayload, valor, vencimento, planoNome 
         <Button 
           onClick={copiar}
           className={cn(
-            "w-full h-12 rounded-xl text-sm font-bold transition-all duration-300 shadow-lg shadow-emerald-500/10",
+            "w-full h-12 rounded-xl text-sm font-bold transition-all duration-300 shadow-lg shadow-primary/10",
             copiou 
-              ? "bg-emerald-600 hover:bg-emerald-600 text-white" 
-              : "bg-emerald-500 hover:bg-emerald-600 text-white"
+              ? "bg-primary-dark text-white" 
+              : "bg-primary hover:bg-primary-dark text-white"
           )}
         >
           <AnimatePresence mode="wait">
