@@ -604,12 +604,13 @@ function AgendaPage() {
                   onChange={(e) => setDia(e.target.value || hojeISO())}
                   className="absolute inset-0 cursor-pointer opacity-0"
                 />
-                <span className="truncate whitespace-nowrap text-sm font-medium leading-none sm:text-base">
+                <span className="flex min-w-0 flex-1 items-center justify-center truncate whitespace-nowrap px-1 text-sm font-bold leading-none sm:text-base">
                   <span className="sm:hidden">
                     {rotuloPeriodo
+                      .replace(/,.*$/, "") // Remove o dia da semana se houver
                       .replace(/ de [0-9]{4}/, "")
-                      .replace(" de ", " ")
-                      .replace(" de ", " ")} {dia.slice(0, 4)}
+                      .replace(/ de /g, " ")
+                      .trim()} {dia.slice(0, 4)}
                   </span>
                   <span className="hidden sm:inline">{rotuloPeriodo}</span>
                 </span>
