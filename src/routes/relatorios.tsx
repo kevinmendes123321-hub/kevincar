@@ -282,7 +282,7 @@ function RelatoriosPage() {
           <div className="space-y-1.5 flex-1 min-w-[160px]">
             <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
             <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500/50" />
+              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
               <Input 
                 type="date" 
                 value={fim} 
@@ -295,7 +295,7 @@ function RelatoriosPage() {
             <Button
               variant="default"
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg flex-1 sm:flex-none"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-lg flex-1 sm:flex-none"
               onClick={() => {
                 setInicio(format(hoje, "yyyy-MM-dd"));
                 setFim(format(hoje, "yyyy-MM-dd"));
