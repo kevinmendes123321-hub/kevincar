@@ -105,7 +105,7 @@ export function ClienteDialog({
     setSalvando(true);
     const payload = {
       nome: nome.slice(0, 120),
-      telefone: form.telefone.trim().slice(0, 40) || null,
+      telefone: telefoneDigitos || null,
       email: form.email.trim().slice(0, 160) || null,
       cidade: form.cidade.trim().slice(0, 80) || null,
       observacoes: form.observacoes.trim().slice(0, 500) || null,
