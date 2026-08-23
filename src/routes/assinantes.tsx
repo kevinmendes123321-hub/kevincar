@@ -353,13 +353,13 @@ function Painel() {
               <p className="text-[10px] text-muted-foreground mt-1">Assinaturas vigentes</p>
             </CardContent>
           </Card>
-          <Card className="border-emerald-950/50 bg-emerald-950/10">
+          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
-              <CardTitle className="text-xs font-medium text-blue-500">Teste</CardTitle>
-              <FlaskConical className="h-4 w-4 text-blue-500" />
+              <CardTitle className="text-xs font-medium text-emerald-500">Teste</CardTitle>
+              <FlaskConical className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="text-2xl font-bold text-blue-500">{resumo?.teste ?? 0}</p>
+              <p className="text-2xl font-bold text-emerald-500">{resumo?.teste ?? 0}</p>
               <p className="text-[10px] text-muted-foreground mt-1">Período experimental</p>
             </CardContent>
           </Card>
