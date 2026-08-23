@@ -124,8 +124,8 @@ export function AppSidebar() {
     <Sidebar collapsible="icon">
       <SidebarHeader className="border-b border-sidebar-border px-3 py-4">
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent">
-            <Logo variante="simbolo" className="h-7 w-7" />
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-sidebar-accent shadow-sm">
+            <Logo variante="simbolo" className="h-7 w-7 brightness-110 contrast-125" />
           </span>
           {!collapsed && (
             <div className="min-w-0 leading-tight">
