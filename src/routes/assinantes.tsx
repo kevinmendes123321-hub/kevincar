@@ -1065,41 +1065,50 @@ function NovoAssinanteDialog({
 
   return (
     <Dialog open={aberto} onOpenChange={(v) => !v && onFechar()}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Nova oficina assinante</DialogTitle>
-          <DialogDescription>Cadastre a oficina e a assinatura inicial.</DialogDescription>
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-xl">
+        <DialogHeader className="border-b border-emerald-900/20 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+              <Plus className="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-bold text-white">Nova oficina assinante</DialogTitle>
+              <DialogDescription className="text-emerald-500/60 text-xs">Cadastre a oficina e a assinatura inicial.</DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <div className="grid gap-3 sm:grid-cols-2 mt-4 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
           <div className="space-y-2 sm:col-span-2">
-            <Label>Nome da oficina</Label>
-            <Input value={nome} onChange={(e) => setNome(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Nome da oficina</Label>
+            <Input value={nome} onChange={(e) => setNome(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>Responsável</Label>
-            <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Responsável</Label>
+            <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>Telefone</Label>
-            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Telefone</Label>
+            <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>E-mail</Label>
-            <Input value={email} onChange={(e) => setEmail(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">E-mail</Label>
+            <Input value={email} onChange={(e) => setEmail(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
           <div className="space-y-2">
-            <Label>CNPJ (opcional)</Label>
+            <Label className="text-xs text-muted-foreground">CNPJ (opcional)</Label>
             <Input
               inputMode="numeric"
               placeholder="00.000.000/0000-00"
               value={cnpj}
               onChange={(e) => setCnpj(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50"
             />
           </div>
           <div className="space-y-2">
-            <Label>Plano</Label>
+            <Label className="text-xs text-muted-foreground">Plano</Label>
             <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1112,9 +1121,9 @@ function NovoAssinanteDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Status</Label>
+            <Label className="text-xs text-muted-foreground">Status</Label>
             <Select value={status} onValueChange={(v) => setStatus(v as StatusAssinatura)}>
-              <SelectTrigger>
+              <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1127,15 +1136,15 @@ function NovoAssinanteDialog({
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Valor mensal (R$)</Label>
-            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
+            <Input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold" />
           </div>
           <div className="space-y-2">
-            <Label>Vencimento</Label>
-            <Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Vencimento</Label>
+            <Input type="date" value={vencimento} onChange={(e) => setVencimento(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="border-t border-emerald-900/20 pt-4">
           <Button variant="outline" onClick={onFechar}>
             Cancelar
           </Button>
