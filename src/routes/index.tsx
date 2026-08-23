@@ -394,6 +394,8 @@ function Dashboard() {
           sub: "Total em scanner",
           icon: Laptop,
           tone: "accent",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: Math.random() * 5000 })),
+
         },
         {
           id: "veiculos",
