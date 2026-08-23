@@ -21,6 +21,7 @@ import { getConfigAdmin, salvarConfig } from "@/lib/emergencia.functions";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { supabase } from "@/integrations/supabase/client";
 import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({

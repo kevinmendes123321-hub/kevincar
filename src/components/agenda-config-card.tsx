@@ -16,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import {
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
   AGENDA_CONFIG_PADRAO,
   CHAVE_AGENDA_CONFIG,
   OPCOES_ANTECEDENCIA,
