@@ -52,9 +52,9 @@ export function AgendaConfigCard() {
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-base">Regras da agenda</CardTitle>
+    <Card className="border-border bg-card dark:border-emerald-900/20 dark:bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden shadow-sm">
+      <CardHeader className="border-b border-border dark:border-emerald-900/10 pb-4">
+        <CardTitle className="text-base font-bold">Regras da agenda</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         {isLoading ? (
