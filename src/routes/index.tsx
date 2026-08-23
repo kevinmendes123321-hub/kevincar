@@ -414,6 +414,9 @@ function Dashboard() {
           sub: despesasTodas.length === 0 ? "Nenhuma despesa lançada" : "No período",
           icon: AlertTriangle,
           tone: "accent",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.15 })),
+
+          tone: "accent",
         },
         {
           id: "resultado",
