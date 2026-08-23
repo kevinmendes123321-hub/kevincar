@@ -272,15 +272,15 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Menos caderno, menos planilha e menos serviço esquecido no grupo do WhatsApp.
         </p>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {BENEFICIOS.map((b) => (
-            <Card key={b.titulo} className="h-full">
-              <CardContent className="p-5">
-                <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10">
-                  <Icone nome={b.icone} className="h-5 w-5 text-primary" />
+            <Card key={b.titulo} className="group h-full border-primary/10 bg-[#06150D] transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5">
+              <CardContent className="flex flex-col gap-4 p-7">
+                <Icone nome={b.icone} />
+                <div className="space-y-2">
+                  <h3 className="text-lg font-black tracking-tight text-[#F8FAF9]">{b.titulo}</h3>
+                  <p className="text-sm font-medium leading-relaxed text-[#9CA9A1]">{b.texto}</p>
                 </div>
-                <h3 className="mt-4 text-base font-semibold">{b.titulo}</h3>
-                <p className="mt-1 text-sm text-muted-foreground">{b.texto}</p>
               </CardContent>
             </Card>
           ))}
