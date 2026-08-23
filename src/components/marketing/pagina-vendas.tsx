@@ -474,12 +474,14 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
 
       {/* FAQ */}
       <Secao id="duvidas" className="bg-muted/40">
-        <h2 className="text-3xl font-bold tracking-tight">Dúvidas frequentes</h2>
-        <Accordion type="single" collapsible className="mt-6">
+        <h2 className="text-3xl font-black tracking-tight text-[#F8FAF9] sm:text-4xl">Dúvidas frequentes</h2>
+        <Accordion type="single" collapsible className="mt-10 space-y-4">
           {FAQ.map((f) => (
-            <AccordionItem key={f.pergunta} value={f.pergunta}>
-              <AccordionTrigger className="text-left text-base">{f.pergunta}</AccordionTrigger>
-              <AccordionContent className="text-sm text-muted-foreground">
+            <AccordionItem key={f.pergunta} value={f.pergunta} className="rounded-2xl border border-primary/5 bg-[#06150D] px-6 transition-all hover:border-primary/20">
+              <AccordionTrigger className="py-5 text-left text-base font-black tracking-tight text-[#F8FAF9] hover:no-underline">
+                {f.pergunta}
+              </AccordionTrigger>
+              <AccordionContent className="pb-5 text-sm font-medium leading-relaxed text-[#9CA9A1]">
                 {f.resposta}
               </AccordionContent>
             </AccordionItem>
