@@ -358,7 +358,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
         <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Comece com {TESTE_DIAS} dias grátis no Premium e escolha depois o plano ideal.
         </p>
-        <div className="mt-8 grid items-stretch gap-6 lg:grid-cols-3">
+        <div className="mt-12 grid items-stretch gap-6 lg:grid-cols-3">
           {PLANOS_VENDA.map((p) => {
             const Icon = p.id === "basico" ? BarChart3 : p.id === "profissional" ? Briefcase : Crown;
 
@@ -366,12 +366,12 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
               <Card
                 key={p.id}
                 className={cn(
-                  "relative flex h-full flex-col overflow-hidden border-border/50 bg-card/40 transition-all hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5",
-                  p.destaque ? "ring-2 ring-primary shadow-lg shadow-primary/10" : ""
+                  "relative flex h-full flex-col overflow-hidden border-primary/10 bg-[#06150D] transition-all hover:border-primary/30 hover:shadow-2xl hover:shadow-primary/5",
+                  p.destaque ? "ring-2 ring-primary shadow-xl shadow-primary/10 scale-105 z-10" : ""
                 )}
               >
                 {p.destaque && (
-                  <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                  <div className="absolute right-0 top-0 bg-primary px-4 py-1.5 text-[10px] font-black text-primary-foreground uppercase tracking-widest rounded-bl-xl shadow-lg">
                     MAIS ESCOLHIDO
                   </div>
                 )}
