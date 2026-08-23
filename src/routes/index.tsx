@@ -390,6 +390,8 @@ function Dashboard() {
           sub: "Ticket médio",
           icon: LayoutGrid,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor / 5 })),
+
           mini: true,
           variacao: 20,
         },
