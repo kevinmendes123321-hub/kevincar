@@ -61,6 +61,7 @@ export function dataLongaBR(dia: string) {
     weekday: "long",
     day: "2-digit",
     month: "long",
+    year: "numeric",
   });
 }
 
