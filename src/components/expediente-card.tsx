@@ -176,7 +176,7 @@ export function ExpedienteCard() {
                   <tr key={dia.valor} className="group hover:bg-muted/50 dark:hover:bg-emerald-950/5 transition-colors">
                     <td className="px-5 py-4 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <CalendarIcon className="h-3.5 w-3.5 text-primary/70 dark:text-emerald-500/70" />
+                        <CalendarIcon className="h-3.5 w-3.5 text-emerald-600/70 dark:text-emerald-500/70" />
                         <span className="font-semibold text-sm text-foreground">{dia.nome}</span>
                       </div>
                     </td>
@@ -206,10 +206,10 @@ export function ExpedienteCard() {
                           {atual.periodos.map((linha, i) => (
                             <div key={i} className="flex items-center gap-2">
                               <div className="relative">
-                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-primary/50 dark:text-emerald-500/50" />
+                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-600/50 dark:text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-border bg-muted/50 dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-primary dark:focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-slate-200 bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.inicio}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "inicio", e.target.value)}
@@ -217,10 +217,10 @@ export function ExpedienteCard() {
                               </div>
                               <span className="text-[10px] font-bold text-slate-700 dark:text-muted-foreground uppercase">às</span>
                               <div className="relative">
-                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-primary/50 dark:text-emerald-500/50" />
+                                <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-600/50 dark:text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-border bg-muted/50 dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-primary dark:focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-slate-200 bg-white dark:border-emerald-900/30 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.fim}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "fim", e.target.value)}
@@ -250,7 +250,7 @@ export function ExpedienteCard() {
                           type="button"
                           variant="ghost"
                           size="sm"
-                          className="h-8 text-xs text-primary hover:bg-primary/10 dark:text-emerald-500 dark:hover:bg-emerald-500/10"
+                          className="h-8 text-xs text-emerald-600 hover:bg-emerald-50 dark:text-emerald-500 dark:hover:bg-emerald-500/10"
                           onClick={() => adicionarPeriodo(dia.valor)}
                         >
                           <Plus className="mr-1 h-3 w-3" /> Intervalo
@@ -270,7 +270,7 @@ export function ExpedienteCard() {
               type="button" 
               onClick={salvar} 
               disabled={salvando || isLoading}
-              className="bg-primary hover:bg-primary/90 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-lg px-6"
+              className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white rounded-lg px-6 font-bold"
             >
               {salvando ? (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
