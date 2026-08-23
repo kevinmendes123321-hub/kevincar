@@ -1648,117 +1648,104 @@ function ServicosPage() {
         />
       </div>
 
-      <Card>
+      <Card className="border-border/50 bg-card/40 backdrop-blur-sm">
         <CardContent className="p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[220px] flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative min-w-[280px] flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder={`Buscar por nº da OS, cliente, ${cfg.usaPlaca ? "placa, " : ""}${cfg.rotulo.toLowerCase()}, serviço ou data`}
-                className="pl-9"
+                placeholder={`Buscar por nº da OS, cliente, ${cfg.usaPlaca ? "placa, " : ""}${cfg.rotulo.toLowerCase()}, serviço ou data...`}
+                className="h-10 border-border/50 bg-background/50 pl-9 transition-colors focus:bg-background"
               />
             </div>
-            <Popover
-              open={calendarioAberto}
-              onOpenChange={(aberto) => {
-                setCalendarioAberto(aberto);
-                if (aberto) setCampoData("inicio");
-                else setRascunho(undefined);
-              }}
-            >
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                  <span className="hidden sm:inline">{labelPeriodo}</span>
-                  <span className="sm:hidden">Período</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto max-w-[92vw] p-0" align="start">
-                <div className="grid grid-cols-2 gap-2 border-b p-3">
-                  {atalhos.map((a) => (
-                    <Button
-                      key={a.label}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => aplicarPeriodo(a.de, a.ate)}
-                    >
-                      {a.label}
-                    </Button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-2 px-3 pt-3">
-                  <Button
-                    type="button"
-                    variant={campoData === "inicio" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("inicio")}
-                  >
-                    <span className="text-xs opacity-75">Data inicial</span>
-                    <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={campoData === "fim" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("fim")}
-                  >
-                    <span className="text-xs opacity-75">Data final</span>
-                    <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                </div>
-                <Calendar
-                  mode="single"
-                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
-                  selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
-                  onSelect={selecionarData}
-                  numberOfMonths={1}
-                  locale={ptBR}
-                  className="pointer-events-auto"
-                />
-                <div className="flex items-center justify-between gap-2 border-t p-3">
-                  <Button size="sm" variant="ghost" onClick={limparPeriodo}>
-                    Todo o período
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={!selecionado?.from}
-                    onClick={() => {
-                      if (!selecionado?.from) return;
-                      aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
-                    }}
-                  >
-                    Aplicar
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-            {periodo?.from && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setPeriodo(undefined)}
-                aria-label="Limpar filtro de data"
+            
+            <div className="flex flex-wrap items-center gap-2">
+              <Popover
+                open={calendarioAberto}
+                onOpenChange={(aberto) => {
+                  setCalendarioAberto(aberto);
+                  if (aberto) setCampoData("inicio");
+                  else setRascunho(undefined);
+                }}
               >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="h-10 gap-2 border-border/50 bg-background/50 px-4 hover:bg-background">
+                    <CalendarDays className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium">{labelPeriodo}</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <div className="grid grid-cols-2 gap-2 border-b p-3">
+                    {atalhos.map((a) => (
+                      <Button
+                        key={a.label}
+                        size="sm"
+                        variant="outline"
+                        onClick={() => aplicarPeriodo(a.de, a.ate)}
+                      >
+                        {a.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <Calendar
+                    mode="single"
+                    defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
+                    selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
+                    onSelect={selecionarData}
+                    numberOfMonths={1}
+                    locale={ptBR}
+                    className="pointer-events-auto"
+                  />
+                  <div className="flex items-center justify-between gap-2 border-t p-3">
+                    <Button size="sm" variant="ghost" onClick={limparPeriodo}>
+                      Todo o período
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={!selecionado?.from}
+                      onClick={() => {
+                        if (!selecionado?.from) return;
+                        aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
+                      }}
+                    >
+                      Aplicar
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
-            <div className="flex flex-wrap gap-2">
-              {(["todos", "pagos", "pendentes"] as const).map((f) => (
+              {periodo?.from && (
                 <Button
-                  key={f}
-                  size="sm"
-                  variant={filtro === f ? "default" : "outline"}
-                  onClick={() => setFiltro(f)}
-                  className="capitalize"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setPeriodo(undefined)}
+                  className="h-10 w-10 text-muted-foreground hover:text-destructive"
                 >
-                  {f}
+                  <X className="h-4 w-4" />
                 </Button>
-              ))}
+              )}
+
+              <div className="flex rounded-xl bg-background/50 p-1 shadow-inner border border-border/50">
+                {(["todos", "pagos", "pendentes"] as const).map((f) => (
+                  <Button
+                    key={f}
+                    size="sm"
+                    variant={filtro === f ? "default" : "ghost"}
+                    onClick={() => setFiltro(f)}
+                    className={cn(
+                      "h-8 rounded-lg px-4 text-xs font-bold capitalize transition-all",
+                      filtro === f ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"
+                    )}
+                  >
+                    {f}
+                  </Button>
+                ))}
+              </div>
+
               <Select value={filtroStatus} onValueChange={setFiltroStatus}>
-                <SelectTrigger className="h-9 w-[200px]">
+                <SelectTrigger className="h-10 w-[200px] border-border/50 bg-background/50 focus:bg-background">
                   <SelectValue placeholder="Situação" />
                 </SelectTrigger>
                 <SelectContent>
