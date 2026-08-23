@@ -963,9 +963,9 @@ function Dashboard() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
-                          <div className="rounded-2xl border border-primary/20 bg-[#06130D]/90 p-4 shadow-2xl backdrop-blur-xl ring-1 ring-white/5">
-                            <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground/60">{payload[0].payload.dia}</p>
-                            <p className="text-sm font-black text-white">
+                          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-lg dark:border-primary/20 dark:bg-[#06130D]/90 dark:backdrop-blur-xl dark:ring-1 dark:ring-white/5">
+                            <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/60">{payload[0].payload.dia}</p>
+                            <p className="text-sm font-black text-slate-900 dark:text-white">
                               {brl(Number(payload[0].value ?? 0))}
                             </p>
                           </div>
@@ -994,10 +994,10 @@ function Dashboard() {
 
         )}
 
-        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
+        <Card className="group border-slate-200 bg-white shadow-sm dark:border-primary/5 dark:bg-[#06130D]/40 dark:shadow-2xl dark:backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
           <CardHeader className="pb-4">
-            <CardTitle className="text-lg font-black tracking-tight">Últimos serviços</CardTitle>
-            <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Atividades recentes</CardDescription>
+            <CardTitle className="text-lg font-black tracking-tight text-slate-900 dark:text-white">Últimos serviços</CardTitle>
+            <CardDescription className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/40">Atividades recentes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {ultimos.length === 0 && (
@@ -1007,10 +1007,10 @@ function Dashboard() {
               <motion.div 
                 key={s.id} 
                 whileHover={{ x: 4 }}
-                className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40"
+                className="group/item relative rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:bg-slate-50 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
+                  <span className="text-xs font-bold tracking-tight text-slate-400 dark:text-muted-foreground">{s.data}</span>
                   <span
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
@@ -1022,8 +1022,8 @@ function Dashboard() {
                     {s.pago ? "Concluído" : "Pendente"}
                   </span>
                 </div>
-                <p className="mt-2 text-sm font-semibold leading-tight text-foreground group-hover/item:text-primary transition-colors">{s.descricao}</p>
-                <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-muted-foreground/80">
+                <p className="mt-2 text-sm font-semibold leading-tight text-slate-900 group-hover/item:text-primary transition-colors dark:text-foreground">{s.descricao}</p>
+                <div className="mt-1 flex items-center gap-2 text-[11px] font-medium text-slate-500/80 dark:text-muted-foreground/80">
                   <span>{s.tipo}</span>
                   {podeFinanceiro && (
                     <>
@@ -1044,10 +1044,10 @@ function Dashboard() {
         </Card>
       </div>
 
-      <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
+      <Card className="group border-slate-200 bg-white shadow-sm dark:border-primary/5 dark:bg-[#06130D]/40 dark:shadow-2xl dark:backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
         <CardHeader className="pb-4">
-          <CardTitle className="text-lg font-black tracking-tight">{cfgItem.rotuloPlural} em atendimento</CardTitle>
-          <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Status operacional em tempo real</CardDescription>
+          <CardTitle className="text-lg font-black tracking-tight text-slate-900 dark:text-white">{cfgItem.rotuloPlural} em atendimento</CardTitle>
+          <CardDescription className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/40">Status operacional em tempo real</CardDescription>
         </CardHeader>
         {emAndamento.length === 0 ? (
           <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/10 py-10 text-center dark:bg-background/30">
@@ -1064,11 +1064,11 @@ function Dashboard() {
               <motion.div
                 key={l.id}
                 whileHover={{ x: 4 }}
-                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-card/40 dark:hover:bg-card/60"
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition-all hover:bg-slate-50 dark:border-white/5 dark:bg-card/40 dark:hover:bg-card/60"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
-                  <p className="mt-0.5 text-[11px] font-medium text-muted-foreground/80">
+                  <p className="truncate text-sm font-semibold text-slate-900 group-hover/item:text-primary transition-colors dark:text-foreground">{l.descricao}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-slate-500/80 dark:text-muted-foreground/80">
                     {[l.veiculo, l.placa].filter(Boolean).join(" · ") || "Sem item vinculado"}
                   </p>
                 </div>
