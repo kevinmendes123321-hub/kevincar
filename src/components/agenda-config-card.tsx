@@ -151,7 +151,7 @@ export function AgendaConfigCard() {
             <Button 
               onClick={salvar} 
               disabled={salvando}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white dark:bg-emerald-600 dark:hover:bg-emerald-700 font-bold"
+              className="bg-primary hover:bg-primary-dark text-white font-bold"
             >
               {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
               Salvar regras
