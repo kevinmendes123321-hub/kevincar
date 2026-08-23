@@ -1014,9 +1014,10 @@ function DetalheAssinante({
         )}
       </div>
 
-      <DialogFooter>
+      <DialogFooter className="border-t border-emerald-900/20 pt-4">
         <Button
           disabled={salvando}
+          className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
           onClick={async () => {
             setSalvando(true);
             try {
