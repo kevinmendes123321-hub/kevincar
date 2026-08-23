@@ -184,9 +184,9 @@ function RootComponent() {
                   <Logo variante="completa" className="h-8 w-auto" />
                 </Link>
                 <div className="ml-auto flex items-center gap-2">
-                  <TemaToggle />
-                  <PwaInstallButton />
-                  <SairButton />
+                  <TemaToggle className="text-white hover:bg-white/10 hover:text-white" />
+                  <PwaInstallButton className="text-white border-white/20 hover:bg-white/10 hover:text-white" />
+                  <SairButton className="text-white hover:bg-white/10 hover:text-white" />
                 </div>
               </header>
               <main className="flex-1 p-4 sm:p-6">

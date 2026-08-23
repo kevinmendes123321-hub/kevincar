@@ -10,7 +10,7 @@ type InstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed" }>;
 };
 
-export function PwaInstallButton() {
+export function PwaInstallButton({ className }: { className?: string }) {
   const [prompt, setPrompt] = useState<InstallPromptEvent | null>(null);
 
   useEffect(() => {
@@ -55,6 +55,7 @@ export function PwaInstallButton() {
     <Button
       variant="outline"
       size="sm"
+      className={className}
       onClick={async () => {
         await prompt.prompt();
         await prompt.userChoice;
@@ -66,9 +67,9 @@ export function PwaInstallButton() {
   );
 }
 
-export function SairButton() {
+export function SairButton({ className }: { className?: string }) {
   return (
-    <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()}>
+    <Button variant="ghost" size="sm" onClick={() => supabase.auth.signOut()} className={className}>
       <LogOut className="h-4 w-4" /> Sair
     </Button>
   );
