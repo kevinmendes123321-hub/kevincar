@@ -1264,11 +1264,16 @@ function PagamentoDialog({
           </div>
         </div>
         <DialogFooter className="border-t border-emerald-900/20 pt-4">
-          <Button variant="outline" onClick={onFechar}>
+          <Button
+            variant="outline"
+            className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+            onClick={onFechar}
+          >
             Cancelar
           </Button>
           <Button
             disabled={salvando || !assinante || !valor.trim() || !data}
+            className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
             onClick={async () => {
               setSalvando(true);
               try {
@@ -1290,7 +1295,7 @@ function PagamentoDialog({
               }
             }}
           >
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar"}
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : "Registrar pagamento"}
           </Button>
         </DialogFooter>
       </DialogContent>
