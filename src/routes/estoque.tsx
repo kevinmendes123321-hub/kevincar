@@ -227,13 +227,13 @@ function EstoquePage() {
         )}
       </div>
 
-      <Card className="border-primary/10 bg-card/30 backdrop-blur-sm rounded-xl overflow-hidden">
-        <CardHeader className="p-4 border-b border-primary/10">
+      <Card className="border-border bg-card shadow-sm rounded-xl overflow-hidden">
+        <CardHeader className="p-4 border-b border-border">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="relative flex-1 max-w-sm">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary" />
               <Input
-                className="pl-9 bg-card border-primary/10 focus-visible:ring-primary/20 focus-visible:border-primary/30 h-10 rounded-lg"
+                className="pl-9 bg-muted/20 border-border focus-visible:ring-primary h-10 rounded-lg dark:bg-card dark:border-primary/10"
                 placeholder="Buscar por nome, SKU ou categoria"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
@@ -243,7 +243,7 @@ function EstoquePage() {
               <Button
                 variant={soBaixo ? "default" : "outline"}
                 size="sm"
-                className={`rounded-lg h-9 gap-2 ${soBaixo ? "bg-primary" : "border-primary/10 bg-transparent text-muted-foreground hover:bg-primary/10"}`}
+                className={`rounded-lg h-9 gap-2 ${soBaixo ? "bg-primary" : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 dark:border-primary/10 dark:bg-transparent"}`}
                 onClick={() => setSoBaixo((v) => !v)}
               >
                 <AlertTriangle className="h-4 w-4" /> 
@@ -252,7 +252,7 @@ function EstoquePage() {
               <Button
                 variant={soAtivos ? "default" : "outline"}
                 size="sm"
-                className={`rounded-lg h-9 ${soAtivos ? "bg-primary" : "border-primary/10 bg-transparent text-muted-foreground hover:bg-primary/10"}`}
+                className={`rounded-lg h-9 ${soAtivos ? "bg-primary" : "border-border bg-muted/20 text-muted-foreground hover:bg-muted/40 dark:border-primary/10 dark:bg-transparent"}`}
                 onClick={() => setSoAtivos((v) => !v)}
               >
                 Somente ativos
