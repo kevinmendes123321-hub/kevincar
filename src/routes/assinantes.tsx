@@ -389,7 +389,7 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Financeiro</h2>
         <div className="grid gap-3 sm:grid-cols-2">
-          <Card className="border-emerald-950/50 bg-emerald-950/10">
+          <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium">Receita deste mês</CardTitle>
               <Wallet className="h-4 w-4 text-emerald-500" />
