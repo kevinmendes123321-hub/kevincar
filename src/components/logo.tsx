@@ -3,7 +3,7 @@ import * as React from "react";
 
 export interface LogoProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   symbolOnly?: boolean;
-  variante?: "completa" | "simbolo";
+  variante?: "completa" | "simbolo" | "completa-escura";
 }
 
 export function Logo({ symbolOnly = false, variante, className, ...props }: LogoProps) {
