@@ -128,6 +128,10 @@ function EmergenciaPage() {
       toast.error("É preciso aceitar as condições do atendimento.");
       return;
     }
+    if (!telefoneValido(form.whatsapp)) {
+      toast.error(TELEFONE_INVALIDO);
+      return;
+    }
     setEnviando(true);
     try {
       const res = await enviar({

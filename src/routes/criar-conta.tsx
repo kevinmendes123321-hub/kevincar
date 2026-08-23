@@ -200,6 +200,7 @@ function CriarConta() {
       const d = somenteDigitos(form.cpf);
       if (d && !cpfValido(d)) return setErroDoc(CPF_INVALIDO);
     }
+    if (form.telefone && !telefoneValido(form.telefone)) return setErro(TELEFONE_INVALIDO);
     setEtapa(3);
   }
 
