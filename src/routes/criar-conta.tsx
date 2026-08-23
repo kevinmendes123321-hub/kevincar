@@ -446,7 +446,7 @@ function CriarConta() {
                       value={form.telefone}
                       onChange={(e) => set("telefone", e.target.value)}
                       placeholder="(00) 00000-0000"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/50 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground focus:border-primary/50 focus:ring-primary/20"
                     />
                   </div>
                 </div>
