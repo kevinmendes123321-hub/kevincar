@@ -672,10 +672,15 @@ function Dashboard() {
   }
 
   return (
-    <div className="space-y-8">
+    <motion.div 
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      className="space-y-10 px-2 pb-10 sm:px-0"
+    >
       <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-1">
-          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Dashboard</h1>
+        <div className="space-y-1.5">
+          <h1 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-7xl">Dashboard</h1>
           <p className="text-sm font-medium text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
@@ -757,41 +762,47 @@ function Dashboard() {
 
           if (isCompact) {
             return (
-              <Card
+              <motion.div
                 key={kpi.id}
-                className="group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]"
+                layoutId={`kpi-${kpi.id}`}
+                className="group relative overflow-hidden rounded-3xl border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5"
               >
-                <CardContent className="flex items-center gap-4 p-5">
-                  <div
-                    className={cn(
-                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                      "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
-                    )}
-                  >
-                    <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
-                      {kpi.label}
-                    </p>
-                    <p className="truncate text-xl font-black tracking-tighter text-white">
-                      {kpi.valor}
-                    </p>
-                    <p className="truncate text-[10px] font-bold text-muted-foreground/40">
-                      {kpi.sub}
-                    </p>
-                  </div>
-                  <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
-                </CardContent>
-              </Card>
+                <div className="relative h-full w-full rounded-[23px] bg-[#06130D]/60 backdrop-blur-xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+                  <Card className="border-none bg-transparent shadow-none">
+                    <CardContent className="flex items-center gap-4 p-5">
+                      <div
+                        className={cn(
+                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                          "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
+                        )}
+                      >
+                        <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
+                          {kpi.label}
+                        </p>
+                        <p className="truncate text-2xl font-black tracking-tighter text-white sm:text-3xl">
+                          {kpi.valor}
+                        </p>
+                        <p className="truncate text-[10px] font-bold text-muted-foreground/40">
+                          {kpi.sub}
+                        </p>
+                      </div>
+                      <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                    </CardContent>
+                  </Card>
+                </div>
+              </motion.div>
             );
           }
 
           return (
-            <Card
+            <motion.div
               key={kpi.id}
+              layoutId={`kpi-${kpi.id}`}
               className={cn(
-                "group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]",
+                "group relative overflow-hidden rounded-[2.5rem] border border-primary/10 bg-[#06130D]/40 p-[1px] shadow-2xl transition-all duration-500 hover:border-primary/30 dark:border-white/5",
                 isLarge && "sm:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
@@ -802,11 +813,13 @@ function Dashboard() {
               }}
               onDrop={() => soltarEm(kpi.id)}
             >
+              <div className="relative h-full w-full rounded-[2.4rem] bg-[#06130D]/60 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
+                  <Card className="border-none bg-transparent shadow-none">
               {isLarge && (
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
               )}
 
-              <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
+                <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
@@ -884,6 +897,8 @@ function Dashboard() {
                 </div>
               </CardContent>
             </Card>
+          </div>
+        </motion.div>
           );
         })}
 
@@ -897,10 +912,14 @@ function Dashboard() {
           {kpis
             .filter((k) => "mini" in k && !!k.mini)
             .map((kpi) => (
-              <Card 
-                key={kpi.id} 
-                className="group border-primary/5 bg-[#06130D]/40 backdrop-blur-sm transition-all hover:bg-[#06130D]/60 dark:border-white/5"
+              <motion.div
+                key={kpi.id}
+                whileHover={{ y: -4 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="group relative overflow-hidden rounded-2xl border border-primary/5 bg-[#06130D]/40 p-[1px] transition-all hover:border-primary/20 dark:border-white/5"
               >
+                <div className="h-full w-full rounded-[15px] bg-[#06130D]/60 backdrop-blur-md transition-colors group-hover:bg-[#0A1F15]/80">
+                  <Card className="border-none bg-transparent shadow-none">
                 <CardContent className="flex items-center gap-3 p-4">
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
                     <kpi.icon className="h-5 w-5" />
@@ -917,15 +936,17 @@ function Dashboard() {
                       </span>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                </div>
+              </motion.div>
             ))}
         </div>
       </div>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
-        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
+        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
           <CardHeader className="flex flex-row items-center justify-between pb-6">
             <div>
               <CardTitle className="text-xl font-black tracking-tight">Faturamento</CardTitle>
@@ -961,7 +982,7 @@ function Dashboard() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
-                          <div className="rounded-xl border border-primary/10 bg-[#06130D] p-3 shadow-2xl backdrop-blur-md">
+                          <div className="rounded-2xl border border-primary/20 bg-[#06130D]/90 p-4 shadow-2xl backdrop-blur-xl ring-1 ring-white/5">
                             <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground/60">{payload[0].payload.dia}</p>
                             <p className="text-sm font-black text-white">
                               {brl(Number(payload[0].value ?? 0))}
@@ -992,7 +1013,7 @@ function Dashboard() {
 
         )}
 
-        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+        <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
           <CardHeader className="pb-4">
             <CardTitle className="text-lg font-black tracking-tight">Últimos serviços</CardTitle>
             <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Atividades recentes</CardDescription>
@@ -1002,7 +1023,11 @@ function Dashboard() {
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40">
+              <motion.div 
+                key={s.id} 
+                whileHover={{ x: 4 }}
+                className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
@@ -1026,7 +1051,7 @@ function Dashboard() {
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))}
             <Link
               to="/ordens"
@@ -1038,7 +1063,7 @@ function Dashboard() {
         </Card>
       </div>
 
-      <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+      <Card className="group border-primary/5 bg-[#06130D]/40 shadow-2xl backdrop-blur-md dark:border-white/5 dark:bg-[#06130D]">
         <CardHeader className="pb-4">
           <CardTitle className="text-lg font-black tracking-tight">{cfgItem.rotuloPlural} em atendimento</CardTitle>
           <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Status operacional em tempo real</CardDescription>
@@ -1055,9 +1080,10 @@ function Dashboard() {
         ) : (
           <CardContent className="space-y-3">
             {emAndamento.slice(0, 10).map((l) => (
-              <div
+              <motion.div
                 key={l.id}
-                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:hover:bg-card/60"
+                whileHover={{ x: 4 }}
+                className="group/item flex items-center justify-between gap-3 rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-card/40 dark:hover:bg-card/60"
               >
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
@@ -1068,11 +1094,11 @@ function Dashboard() {
                 <span className="shrink-0 text-[10px] font-bold tracking-tight text-muted-foreground/60">
                   {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
                 </span>
-              </div>
+              </motion.div>
             ))}
           </CardContent>
         )}
       </Card>
-    </div>
+    </motion.div>
   );
 }

@@ -7,7 +7,7 @@ interface SparklineProps {
   height?: number;
 }
 
-export function Sparkline({ data, color = "#16A34A", height = 40 }: SparklineProps) {
+export function Sparkline({ data, color = "#22C55E", height = 40 }: SparklineProps) {
   const chartData = useMemo(() => {
     // Se não houver dados, criar uma linha flat
     if (!data.length) return Array(10).fill({ valor: 0 });
