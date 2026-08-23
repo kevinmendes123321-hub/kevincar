@@ -346,7 +346,7 @@ export function LeituraPlacaDialog({
         }
       }}
     >
-      <DialogContent className="max-h-[95vh] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+      <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
         <DialogHeader className="p-6 pb-2">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -458,7 +458,7 @@ export function LeituraPlacaDialog({
                       onChange={(e) => set("placa", normalizarPlaca(e.target.value))}
                       onBlur={() => void buscarNoBanco(g("placa"))}
                       placeholder="ABC1D23"
-                      className="h-11 pl-11 font-bold tracking-widest uppercase bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                      className="safari-input-fix h-11 pl-11 font-bold tracking-widest uppercase bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                     />
                   </div>
                   <Button
