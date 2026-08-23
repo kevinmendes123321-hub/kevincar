@@ -162,11 +162,11 @@ export function ExpedienteCard() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-y border-emerald-900/10 bg-emerald-950/20">
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Dia da semana</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Status</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider">Intervalos de atendimento</th>
-                <th className="px-5 py-3 text-xs font-bold text-muted-foreground uppercase tracking-wider text-right">Ações</th>
+              <tr className="border-y border-emerald-900/10 bg-emerald-950/20 dark:bg-emerald-950/20">
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Dia da semana</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Status</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Intervalos de atendimento</th>
+                <th className="px-5 py-3 text-xs font-bold text-slate-900 dark:text-muted-foreground uppercase tracking-wider text-right">Ações</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-emerald-900/10">
