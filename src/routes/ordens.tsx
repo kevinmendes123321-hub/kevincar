@@ -2180,7 +2180,7 @@ function Kpi({
   const isPos = (variacao ?? 0) >= 0;
   
   return (
-    <Card className="overflow-hidden border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60">
+    <Card className="overflow-hidden border-border bg-card shadow-sm transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60">
       <CardContent className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-1 flex-col gap-1.5 min-w-0">
