@@ -307,24 +307,26 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       </Secao>
 
       {/* COMO FUNCIONA */}
-      <Secao id="como-funciona" className="bg-navy text-foreground">
-        <h2 className="text-3xl font-bold tracking-tight text-foreground">Como funciona</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <Secao id="como-funciona" className="bg-[#04100B]">
+        <h2 className="text-3xl font-black tracking-tight text-[#F8FAF9] sm:text-4xl">Como funciona</h2>
+        <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Três passos para colocar o negócio no lugar.
         </p>
-        <ol className="mt-8 grid gap-4 md:grid-cols-3">
+        <div className="mt-12 grid gap-6 md:grid-cols-3">
           {PASSOS.map((p) => (
-            <li key={p.numero} className="rounded-xl border border-border p-5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+            <div key={p.numero} className="group relative flex flex-col items-center text-center gap-5 rounded-3xl border border-primary/5 bg-[#06150D] p-8 transition-all hover:border-primary/20">
+              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary font-black text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:scale-110">
                 {p.numero}
-              </span>
-              <h3 className="mt-4 text-base font-semibold text-foreground">{p.titulo}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{p.texto}</p>
-            </li>
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-xl font-black tracking-tight text-[#F8FAF9]">{p.titulo}</h3>
+                <p className="text-sm font-medium leading-relaxed text-[#9CA9A1]">{p.texto}</p>
+              </div>
+            </div>
           ))}
-        </ol>
-        <div className="mt-8">
-          <BotaoTeste />
+        </div>
+        <div className="mt-12 flex justify-center">
+          <BotaoTeste className="rounded-2xl bg-primary px-8 py-7 text-lg font-black shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all" />
         </div>
       </Secao>
 
