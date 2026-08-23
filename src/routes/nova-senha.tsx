@@ -150,6 +150,7 @@ function NovaSenha() {
                     required
                   />
                 </div>
+                <RequisitosSenha senha={senha} confirmar={confirmar} className="ml-1 pt-1" />
               </div>
 
               {erro && (
