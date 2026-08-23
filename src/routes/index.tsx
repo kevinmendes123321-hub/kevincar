@@ -808,6 +808,7 @@ function Dashboard() {
                     <Sparkline
                       data={(kpi as any).sparkline}
                       color="#22C55E"
+                      height={56}
                     />
                   </div>
                 )}
