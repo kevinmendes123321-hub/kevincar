@@ -168,33 +168,35 @@ function VeiculosPage() {
             {cfg.usaPlaca && (
               <Button
                 variant="outline"
+                className="bg-card border-primary/20 hover:bg-card/80 hover:border-primary/40"
                 onClick={() => {
                   setEditando(null);
                   setAberto(true);
                 }}
               >
-                <ScanLine /> Ler placa
+                <ScanLine className="h-4 w-4" /> Ler placa
               </Button>
             )}
             <Button
+              className="bg-primary hover:bg-primary/90 text-primary-foreground font-semibold"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
               }}
             >
-              <Plus /> Novo {cfg.rotulo.toLowerCase()}
+              <Plus className="h-4 w-4" /> Novo {cfg.rotulo.toLowerCase()}
             </Button>
           </div>
         }
       />
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/50" />
         <Input
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por placa, nome, modelo ou cliente"
-          className="pl-9"
+          className="pl-9 bg-card border-primary/10 focus-visible:ring-primary/20 focus-visible:border-primary/30 h-9 rounded-lg"
         />
       </div>
 
