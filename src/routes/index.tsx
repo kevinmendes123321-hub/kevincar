@@ -724,9 +724,8 @@ function Dashboard() {
                 }}
               >
                 <PopoverTrigger asChild>
-                  <Button variant="outline" className="h-9 gap-2 rounded-full border-primary/20 hover:border-primary/50">
+                  <Button variant="outline" size="icon" className="h-9 w-9 rounded-full border-primary/20 hover:border-primary/50">
                     <CalendarIcon className="h-4 w-4" />
-                    <span className="text-sm font-medium">{labelFiltro}</span>
                   </Button>
                 </PopoverTrigger>
                 {conteudoCalendario}
