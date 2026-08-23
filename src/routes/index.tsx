@@ -785,9 +785,18 @@ function Dashboard() {
                         <p className="truncate text-2xl font-black tracking-tighter text-white sm:text-3xl">
                           {kpi.valor}
                         </p>
-                        <p className="truncate text-[10px] font-bold text-muted-foreground/40">
-                          {kpi.sub}
-                        </p>
+                        <div className="mt-1 h-6 w-full opacity-60">
+                          <Sparkline 
+                            data={[
+                              { valor: Math.random() * 100 },
+                              { valor: Math.random() * 100 },
+                              { valor: Math.random() * 100 },
+                              { valor: Math.random() * 100 },
+                              { valor: Math.random() * 100 }
+                            ]} 
+                            height={24} 
+                          />
+                        </div>
                       </div>
                       <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
                     </CardContent>
