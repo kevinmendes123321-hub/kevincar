@@ -724,7 +724,7 @@ function Dashboard() {
             <Card
               key={kpi.id}
               className={cn(
-                "group relative overflow-hidden border-border/70 bg-card/50 shadow-sm backdrop-blur-sm transition-all hover:shadow-md",
+                "group relative overflow-hidden border-border bg-card shadow-sm transition-all hover:shadow-md dark:border-border/70 dark:bg-card/50 dark:backdrop-blur-sm",
                 isLarge && "sm:col-span-2 xl:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
