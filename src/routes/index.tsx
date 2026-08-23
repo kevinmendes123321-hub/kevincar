@@ -814,16 +814,7 @@ function Dashboard() {
               onDrop={() => soltarEm(kpi.id)}
             >
               <div className="relative h-full w-full rounded-[2.4rem] bg-[#06130D]/60 backdrop-blur-2xl transition-colors duration-500 group-hover:bg-[#0A1F15]/80">
-                <Card className="border-none bg-transparent shadow-none">
-                editando && "cursor-move ring-1 ring-dashed ring-primary/40"
-              )}
-              draggable={editando}
-              onDragStart={() => setArrastando(kpi.id)}
-              onDragOver={(e) => {
-                if (editando) e.preventDefault();
-              }}
-              onDrop={() => soltarEm(kpi.id)}
-            >
+                  <Card className="border-none bg-transparent shadow-none">
               {isLarge && (
                 <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
               )}
