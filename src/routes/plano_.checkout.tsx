@@ -107,7 +107,12 @@ function CheckoutPage() {
       setPix(r as Pix);
       if ((r as Pix).pago) setConfirmado(true);
     } catch (e) {
-      setErro(e instanceof Error ? e.message : "Não foi possível gerar a cobrança Pix.");
+      const msg = e instanceof Error ? e.message : "Não foi possível gerar a cobrança Pix.";
+      if (msg.includes("perfil") || msg.includes("CPF") || msg.includes("CEP") || msg.includes("endereço")) {
+        setErro("Dados de cobrança incompletos. Por favor, preencha seu CPF/CNPJ e endereço completo no perfil da empresa para liberar o pagamento.");
+      } else {
+        setErro(msg);
+      }
     } finally {
       setCarregando(false);
     }
@@ -158,11 +163,17 @@ function CheckoutPage() {
 
   async function pagarComCartao() {
     setCarregando(true);
+    setErro(null);
     try {
       const { url } = await checkoutCartao({ data: { plano, forma: "cartao" } });
       window.location.href = url;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      const msg = e instanceof Error ? e.message : "Não foi possível abrir o pagamento.";
+      if (msg.includes("perfil") || msg.includes("CPF") || msg.includes("CEP") || msg.includes("endereço")) {
+        setErro("Dados de cobrança incompletos. Por favor, preencha seu CPF/CNPJ e endereço completo no perfil da empresa para liberar o pagamento.");
+      } else {
+        toast.error(msg);
+      }
       setCarregando(false);
     }
   }
@@ -251,8 +262,12 @@ function CheckoutPage() {
                   Por segurança, os dados do cartão são digitados na página oficial do Asaas.
                   O Gestor Pro nunca recebe número, validade ou CVV.
                 </p>
-                <Button className="w-full" disabled={carregando} onClick={() => void pagarComCartao()}>
-                  {carregando ? (
+                <Button 
+                  className="w-full" 
+                  disabled={carregando && !erro} 
+                  onClick={() => void pagarComCartao()}
+                >
+                  {carregando && !erro ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
                     <CreditCard className="h-4 w-4" />
@@ -270,17 +285,39 @@ function CheckoutPage() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
-                {carregando && !pix && (
-                  <div className="flex items-center gap-2 py-8 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Gerando seu QR Code...
+                {carregando && !pix && !erro && (
+                  <div className="flex flex-col gap-4 py-8">
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Gerando seu QR Code...
+                    </div>
+                    <div className="h-56 w-56 self-center rounded-lg bg-muted animate-pulse" />
+                    <div className="h-10 w-full rounded-lg bg-muted animate-pulse" />
                   </div>
                 )}
 
                 {erro && (
-                  <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                    <p className="text-sm text-foreground">{erro}</p>
+                  <div className="flex flex-col gap-4">
+                    <div className="flex items-start gap-2 rounded-lg border border-destructive/40 bg-destructive/10 p-3">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+                      <p className="text-sm text-foreground">{erro}</p>
+                    </div>
+                    {erro.includes("Dados de cobrança incompletos") && (
+                      <Button 
+                        variant="outline" 
+                        onClick={() => {
+                          const el = document.getElementById("cob-responsavel");
+                          if (el) {
+                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                            (el as HTMLInputElement).focus();
+                          } else {
+                            navigate({ to: "/plano" });
+                          }
+                        }}
+                      >
+                        Completar perfil agora
+                      </Button>
+                    )}
                   </div>
                 )}
 
