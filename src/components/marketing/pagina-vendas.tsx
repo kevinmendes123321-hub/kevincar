@@ -123,10 +123,10 @@ function Header({ aoEntrar }: { aoEntrar?: () => void }) {
   );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/5 bg-[#020806]/80 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
-        <a href="#inicio" className="flex items-center" aria-label={`${MARCA.nome} — início`}>
-          <Logo variante="completa-escura" className="h-9 w-auto" />
+        <a href="#inicio" className="flex items-center transition-opacity hover:opacity-80" aria-label={`${MARCA.nome} — início`}>
+          <Logo variante="completa-escura" className="h-8 w-auto" />
         </a>
 
         <nav aria-label="Navegação principal" className="ml-6 hidden items-center gap-1 md:flex">
