@@ -2033,28 +2033,63 @@ function Kpi({
   label,
   valor,
   tone,
+  variacao,
+  sparkline = [],
 }: {
   icon: React.ElementType;
   label: string;
   valor: string;
-  tone: "default" | "success" | "danger";
+  tone: "default" | "success" | "danger" | "warning";
+  variacao?: number;
+  sparkline?: { valor: number }[];
 }) {
+  const isPos = (variacao ?? 0) >= 0;
+  
   return (
-    <Card>
-      <CardContent className="flex items-center gap-3 p-4">
-        <span
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl",
-            tone === "success" && "bg-primary/15 text-success",
-            tone === "danger" && "bg-destructive/10 text-destructive",
-            tone === "default" && "bg-muted text-foreground",
+    <Card className="overflow-hidden border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-1 flex-col gap-1.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-2xl shadow-inner",
+                tone === "success" && "bg-success/15 text-success",
+                tone === "danger" && "bg-destructive/15 text-destructive",
+                tone === "warning" && "bg-warning/15 text-warning-foreground",
+                tone === "default" && "bg-accent/15 text-accent-foreground",
+              )}>
+                <Icon className="h-5 w-5" strokeWidth={2.5} />
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">{label}</p>
+            </div>
+            
+            <div className="mt-1 flex items-baseline gap-2">
+              <p className="truncate text-2xl font-bold tracking-tight text-foreground drop-shadow-sm">
+                {valor}
+              </p>
+            </div>
+
+            {variacao !== undefined && (
+              <div className={cn(
+                "flex items-center gap-1 text-[11px] font-bold tracking-tight",
+                isPos ? "text-success" : "text-destructive"
+              )}>
+                {isPos ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                <span>{Math.abs(variacao).toFixed(1)}%</span>
+                <span className="font-medium text-muted-foreground/60 ml-0.5">vs período anterior</span>
+              </div>
+            )}
+          </div>
+
+          {sparkline.length > 0 && (
+            <div className="hidden w-24 h-12 pt-6 sm:block">
+              <Sparkline 
+                data={sparkline} 
+                color={tone === "success" ? "#22C55E" : tone === "danger" ? "#EF4444" : "#2563EB"} 
+                height={32} 
+              />
+            </div>
           )}
-        >
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-          <p className="text-xl font-bold tabular-nums">{valor}</p>
         </div>
       </CardContent>
     </Card>
