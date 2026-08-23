@@ -454,7 +454,7 @@ function Painel() {
       </section>
 
 
-      <Card>
+      <Card className="border-emerald-900/20 bg-emerald-950/5">
         <CardHeader className="p-4 border-b border-emerald-900/20">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
