@@ -850,10 +850,10 @@ function AgendaPage() {
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[95vh] w-[95vw] overflow-y-auto sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle>{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
-            <DialogDescription>
+            <DialogTitle className="text-lg sm:text-xl">{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
+            <DialogDescription className="text-xs leading-relaxed sm:text-sm">
               Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos
               antes de salvar.
             </DialogDescription>
@@ -871,28 +871,30 @@ function AgendaPage() {
                   onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
-                  <Input
-                    id="ag-hora"
-                    type="time"
-                    className="w-full"
-                    value={form.hora}
-                    onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
-                  <Input
-                    id="ag-dur"
-                    type="number"
-                    min={5}
-                    step={5}
-                    className="w-full"
-                    value={form.duracao}
-                    onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
-                  />
+              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
+                <div className="flex gap-3 sm:contents">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground">Hora</Label>
+                    <Input
+                      id="ag-hora"
+                      type="time"
+                      className="w-full"
+                      value={form.hora}
+                      onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground">Duração (min)</Label>
+                    <Input
+                      id="ag-dur"
+                      type="number"
+                      min={5}
+                      step={5}
+                      className="w-full"
+                      value={form.duracao}
+                      onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
@@ -1097,26 +1099,28 @@ function AgendaPage() {
                   onChange={(e) => setFormBloqueio((f) => ({ ...f, dia: e.target.value }))}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:contents">
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
-                  <Input
-                    id="bl-ini"
-                    type="time"
-                    className="w-full"
-                    value={formBloqueio.inicio}
-                    onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
-                  />
-                </div>
-                <div className="min-w-0 space-y-1.5">
-                  <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
-                  <Input
-                    id="bl-fim"
-                    type="time"
-                    className="w-full"
-                    value={formBloqueio.fim}
-                    onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
-                  />
+              <div className="grid grid-cols-1 gap-3 sm:contents sm:grid-cols-2">
+                <div className="flex gap-3 sm:contents">
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="bl-ini" className="text-xs font-semibold text-muted-foreground">Início</Label>
+                    <Input
+                      id="bl-ini"
+                      type="time"
+                      className="w-full"
+                      value={formBloqueio.inicio}
+                      onChange={(e) => setFormBloqueio((f) => ({ ...f, inicio: e.target.value }))}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1.5">
+                    <Label htmlFor="bl-fim" className="text-xs font-semibold text-muted-foreground">Fim</Label>
+                    <Input
+                      id="bl-fim"
+                      type="time"
+                      className="w-full"
+                      value={formBloqueio.fim}
+                      onChange={(e) => setFormBloqueio((f) => ({ ...f, fim: e.target.value }))}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
