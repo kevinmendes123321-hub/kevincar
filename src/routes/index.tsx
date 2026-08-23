@@ -891,6 +891,38 @@ function Dashboard() {
 
 
 
+      <div className="space-y-4">
+        <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resumo do Período</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {kpis
+            .filter((k) => "mini" in k && !!k.mini)
+            .map((kpi) => (
+              <Card 
+                key={kpi.id} 
+                className="group border-primary/5 bg-[#06130D]/40 backdrop-blur-sm transition-all hover:bg-[#06130D]/60 dark:border-white/5"
+              >
+                <CardContent className="flex items-center gap-3 p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
+                    <kpi.icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-sm font-black text-white">{kpi.valor}</span>
+                      <span className="truncate text-[10px] font-bold text-muted-foreground/40">{kpi.sub}</span>
+                    </div>
+                    {"variacao" in kpi && (
+                      <span className="flex items-center text-[9px] font-bold text-primary">
+                        <ArrowUp className="mr-0.5 h-2.5 w-2.5" />
+                        {(kpi as any).variacao}%
+                      </span>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+        </div>
+      </div>
+
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
         <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
