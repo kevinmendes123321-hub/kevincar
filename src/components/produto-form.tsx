@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { categoriasPara, type Produto } from "@/lib/estoque";
+import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 const vazio = {
   nome: "",

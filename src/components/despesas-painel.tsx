@@ -21,6 +21,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { criarDespesa, excluirDespesa } from "@/lib/despesas.functions";
 import { CATEGORIAS_DESPESA } from "@/lib/despesas";
 import { brl, type Despesa } from "@/lib/financeiro";
+import { mascaraMoeda, parseMoeda } from "@/lib/utils";
 
 type Props = { despesas: Despesa[] };
 

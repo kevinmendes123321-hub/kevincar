@@ -54,7 +54,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { supabase } from "@/integrations/supabase/client";
-import { brl } from "@/lib/utils";
+import { brl, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import {
   SUGESTOES,
   TIPOS_NEGOCIO,
