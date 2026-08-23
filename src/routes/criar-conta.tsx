@@ -234,20 +234,20 @@ function CriarConta() {
         {/* Glow Verde sutil */}
         <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
-        <div className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="relative w-full overflow-hidden rounded-[24px] border border-border bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => (etapa === 1 ? router.navigate({ to: "/" }) : setEtapa(etapa - 1))}
-              className="rounded-full bg-slate-800/50 p-2 text-slate-400 hover:bg-slate-800 hover:text-white transition-all"
+              className="rounded-full bg-muted p-2 text-muted-foreground hover:bg-muted/80 hover:text-foreground transition-all"
               aria-label="Voltar"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
-            <h1 className="flex-1 text-center text-lg font-bold text-white">
+            <h1 className="flex-1 text-center text-lg font-bold text-foreground">
               {etapa === 1 ? "Criar conta" : etapa === 2 ? "Sobre sua empresa" : "Segmento"}
             </h1>
-            <Logo variante="simbolo" className="h-8 w-auto" />
+            <Logo variante="simbolo" className="h-8 w-auto brightness-110 contrast-125" />
           </div>
 
           <div className="mt-8">
@@ -274,7 +274,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  <Label htmlFor="email" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
                     E-mail profissional
                   </Label>
                   <div className="relative group">
@@ -299,7 +299,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="senha" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  <Label htmlFor="senha" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
                     Senha de acesso
                   </Label>
                   <div className="relative group">
@@ -318,7 +318,7 @@ function CriarConta() {
                     <button
                       type="button"
                       onClick={() => setVerSenha((v) => !v)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300"
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       {verSenha ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                     </button>
@@ -326,7 +326,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="confirmar" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  <Label htmlFor="confirmar" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
                     Confirmar senha
                   </Label>
                   <div className="relative group">
@@ -361,7 +361,7 @@ function CriarConta() {
             {etapa === 2 && (
               <form onSubmit={avancar2} className="space-y-5">
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="empresa" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
+                  <Label htmlFor="empresa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">
                     Nome da Empresa
                   </Label>
                   <div className="relative group">
@@ -380,7 +380,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Documento (opcional)</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Documento (opcional)</Label>
                   <Select
                     value={docTipo}
                     onValueChange={(v) => {
@@ -404,7 +404,7 @@ function CriarConta() {
 
                 {docTipo === "cnpj" && (
                   <div className="space-y-2 text-left">
-                    <Label htmlFor="cnpj" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">CNPJ</Label>
+                    <Label htmlFor="cnpj" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">CNPJ</Label>
                     <Input
                       id="cnpj"
                       inputMode="numeric"
@@ -421,7 +421,7 @@ function CriarConta() {
 
                 {docTipo === "cpf" && (
                   <div className="space-y-2 text-left">
-                    <Label htmlFor="cpf" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">CPF</Label>
+                    <Label htmlFor="cpf" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">CPF</Label>
                     <Input
                       id="cpf"
                       inputMode="numeric"
@@ -436,7 +436,7 @@ function CriarConta() {
                 )}
 
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="telefone" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">WhatsApp / Telefone</Label>
+                  <Label htmlFor="telefone" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">WhatsApp / Telefone</Label>
                   <div className="relative group">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                       <Phone className="h-5 w-5" />
@@ -465,7 +465,7 @@ function CriarConta() {
             {etapa === 3 && (
               <form onSubmit={finalizar} className="space-y-6">
                 <div className="space-y-2 text-left">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Segmento Principal</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Segmento Principal</Label>
                   <Select value={form.segmento} onValueChange={(v) => set("segmento", v)}>
                     <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
                       <SelectValue placeholder="Selecione seu segmento" />
@@ -481,7 +481,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label htmlFor="outro" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Outro (especifique)</Label>
+                  <Label htmlFor="outro" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Outro (especifique)</Label>
                   <div className="relative group">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
                       <Briefcase className="h-5 w-5" />
@@ -499,8 +499,8 @@ function CriarConta() {
                 <div className="rounded-xl bg-primary/5 p-4 ring-1 ring-primary/20">
                   <div className="flex gap-3">
                     <Info className="h-5 w-5 shrink-0 text-primary" />
-                    <p className="text-xs leading-relaxed text-slate-300">
-                      <span className="font-bold text-white block mb-1">Dica importante:</span>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      <span className="font-bold text-foreground block mb-1">Dica importante:</span>
                       O segmento ajuda a configurar seus primeiros rótulos, mas você pode alterar tudo depois nas configurações.
                     </p>
                   </div>
@@ -521,7 +521,7 @@ function CriarConta() {
         </div>
 
         <div className="mt-6 text-center">
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-muted-foreground">
             Já tem uma conta?{" "}
             <Link to="/" className="font-bold text-primary hover:text-primary/80">
               Entrar agora
