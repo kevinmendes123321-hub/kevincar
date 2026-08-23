@@ -12,7 +12,7 @@ import { useAcesso } from "@/hooks/use-acesso";
 
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
-import { brl } from "@/lib/utils";
+import { brl, cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/plano")({
   head: () => ({
