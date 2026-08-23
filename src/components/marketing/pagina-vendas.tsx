@@ -536,20 +536,20 @@ export function FooterPublico({
         </div>
 
         <nav aria-label="Institucional">
-          <h2 className="text-sm font-semibold">Gestor Pro</h2>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <h2 className="text-sm font-black uppercase tracking-widest text-[#F8FAF9]">Gestor Pro</h2>
+          <ul className="mt-6 space-y-3 text-sm font-semibold text-[#9CA9A1]">
             <li>
-              <a href="/inicio#recursos" className="hover:text-foreground">
+              <a href="/inicio#recursos" className="transition-colors hover:text-white">
                 Recursos
               </a>
             </li>
             <li>
-              <a href="/inicio#planos" className="hover:text-foreground">
+              <a href="/inicio#planos" className="transition-colors hover:text-white">
                 Planos
               </a>
             </li>
             <li>
-              <a href="/inicio#duvidas" className="hover:text-foreground">
+              <a href="/inicio#duvidas" className="transition-colors hover:text-white">
                 Dúvidas
               </a>
             </li>
@@ -557,26 +557,26 @@ export function FooterPublico({
         </nav>
 
         <nav aria-label="Suporte e legal">
-          <h2 className="text-sm font-semibold">Ajuda</h2>
-          <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+          <h2 className="text-sm font-black uppercase tracking-widest text-[#F8FAF9]">Ajuda</h2>
+          <ul className="mt-6 space-y-3 text-sm font-semibold text-[#9CA9A1]">
             <li>
               <a
                 href={linkSuporte()}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 hover:text-foreground"
+                className="inline-flex items-center gap-2 transition-colors hover:text-white"
               >
-                <MessageCircle className="h-4 w-4" aria-hidden />
-                Suporte no WhatsApp
+                <MessageCircle className="h-4 w-4 text-primary" aria-hidden />
+                Suporte WhatsApp
               </a>
             </li>
             <li>
-              <Link to="/termos" className="hover:text-foreground">
+              <Link to="/termos" className="transition-colors hover:text-white">
                 Termos de Uso
               </Link>
             </li>
             <li>
-              <Link to="/privacidade" className="hover:text-foreground">
+              <Link to="/privacidade" className="transition-colors hover:text-white">
                 Política de Privacidade
               </Link>
             </li>
