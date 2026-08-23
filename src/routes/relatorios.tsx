@@ -364,7 +364,7 @@ function RelatoriosPage() {
                     }`}
                   >
                     <div className="flex items-center gap-2.5">
-                      <l.icone className={`h-4 w-4 ${l.destaque ? (resumo.resultado >= 0 ? "text-emerald-500" : "text-destructive") : "text-emerald-500/50"}`} />
+                      <l.icone className={`h-4 w-4 ${l.destaque ? (resumo.resultado >= 0 ? "text-primary" : "text-destructive") : "text-primary/50"}`} />
                       <span className={`text-sm ${l.destaque ? "font-bold" : "text-muted-foreground"}`}>{l.label}</span>
                     </div>
                     <span className={`text-sm ${l.destaque ? "font-bold" : "font-medium"}`}>{l.valor}</span>
