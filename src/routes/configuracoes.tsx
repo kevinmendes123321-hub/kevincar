@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, MapPin, Save } from "lucide-react";
+import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
@@ -127,32 +127,50 @@ function ConfiguracoesPage() {
   }
 
   return (
-    <div className="space-y-4">
-      <PageHeader
-        title="Configurações"
-        subtitle="Taxa de deslocamento do atendimento emergencial"
-      />
+    <div className="space-y-6 pb-10">
+      <div className="flex items-center gap-3">
+        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+          <Settings className="h-6 w-6" />
+        </div>
+        <PageHeader
+          title="Configurações"
+          subtitle="Taxa de deslocamento do atendimento emergencial"
+        />
+      </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Plano e assinatura</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">
-            Veja a situação da sua assinatura, compare os planos e faça upgrade.
-          </p>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/plano">Ver meu plano</Link>
+      <Card className="overflow-hidden border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl">
+        <CardContent className="flex flex-wrap items-center justify-between gap-4 p-5">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+              <Crown className="h-6 w-6" />
+            </div>
+            <div>
+              <p className="font-bold text-foreground">Plano e assinatura</p>
+              <p className="text-sm text-muted-foreground">
+                Veja a situação da sua assinatura, compare os planos e faça upgrade.
+              </p>
+            </div>
+          </div>
+          <Button asChild variant="outline" size="sm" className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50 text-emerald-400 group">
+            <Link to="/plano" className="flex items-center gap-2">
+              Ver meu plano
+              <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </Button>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Aparência</CardTitle>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <Monitor className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-base font-bold">Aparência</CardTitle>
+          </div>
         </CardHeader>
-        <CardContent className="space-y-2">
-          <p className="text-sm text-muted-foreground">
+        <CardContent className="space-y-4 p-5">
+          <p className="text-sm text-muted-foreground leading-relaxed">
             Escolha o tema da interface. "Sistema" segue a configuração do seu aparelho.
           </p>
           <TemaSeletor />
