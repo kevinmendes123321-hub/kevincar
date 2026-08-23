@@ -188,9 +188,9 @@ function EstoquePage() {
       />
 
       <div className={`grid gap-4 ${podeFinanceiro ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
-        <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
               <Package className="h-6 w-6" />
             </div>
             <div>
@@ -200,9 +200,9 @@ function EstoquePage() {
           </CardContent>
         </Card>
 
-        <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
           <CardContent className="p-4 flex items-center gap-4">
-            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${totais.baixo > 0 ? "bg-amber-500/10 text-amber-500" : "bg-primary/10 text-primary"}`}>
+            <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${totais.baixo > 0 ? "bg-amber-500/10 text-amber-500 border-amber-500/20" : "bg-primary/10 text-primary border-primary/20"}`}>
               <AlertTriangle className="h-6 w-6" />
             </div>
             <div>
@@ -213,9 +213,9 @@ function EstoquePage() {
         </Card>
 
         {podeFinanceiro && (
-          <Card className="border-primary/5 bg-card/30 backdrop-blur-sm rounded-2xl overflow-hidden">
+          <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden">
             <CardContent className="p-4 flex items-center gap-4">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary border border-primary/20">
                 <Coins className="h-6 w-6" />
               </div>
               <div>
