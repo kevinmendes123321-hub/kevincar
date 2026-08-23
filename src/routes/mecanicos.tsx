@@ -292,39 +292,57 @@ function EquipePage() {
       </div>
 
       {podeGerenciar && painel && (
-        <Card className={acimaDoLimite ? "border-destructive" : ""}>
-          <CardContent className="space-y-3 p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-sm font-medium">
-                Acessos ao sistema: {ocupacao} de {limite} do plano
-              </p>
-              <Badge variant={acimaDoLimite ? "destructive" : "secondary"}>
+        <Card className={`overflow-hidden border-emerald-900/30 bg-card/50 backdrop-blur-sm rounded-2xl ${acimaDoLimite ? "border-destructive/50" : ""}`}>
+          <CardContent className="space-y-4 p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+                  <Users className="h-5 w-5" />
+                </div>
+                <p className="font-semibold text-foreground">
+                  Acessos ao sistema: <span className="text-emerald-500">{ocupacao} de {limite}</span> do plano
+                </p>
+              </div>
+              <Badge 
+                variant={acimaDoLimite ? "destructive" : "secondary"}
+                className={acimaDoLimite ? "" : "bg-emerald-950/40 text-emerald-400 border-emerald-900/50"}
+              >
                 {acimaDoLimite ? "Acima do limite" : "Dentro do limite"}
               </Badge>
             </div>
+            
             {acimaDoLimite && (
-              <p className="text-xs text-destructive">
-                Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
-                escolha quais acessos permanecem ativos ou faça upgrade do plano.
-              </p>
+              <div className="rounded-lg bg-destructive/10 p-3 border border-destructive/20">
+                <p className="text-xs text-destructive leading-relaxed">
+                  Sua oficina tem mais acessos ativos do que o plano permite. Nada foi apagado:
+                  escolha quais acessos permanecem ativos ou faça upgrade do plano.
+                </p>
+              </div>
             )}
-            <div className="space-y-2">
+
+            <div className="grid gap-2">
               {painel.membros.map((m) => (
                 <div
                   key={m.user_id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-3 transition-colors hover:bg-emerald-950/20"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate">{m.email ?? m.user_id.slice(0, 8)}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {rotuloPapel(m.role)} · {m.ativo ? "Ativo" : "Suspenso"}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/50 border border-emerald-900/50 text-emerald-500 shrink-0">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-medium text-foreground">{m.email ?? m.user_id.slice(0, 8)}</p>
+                      <p className="text-xs text-muted-foreground">
+                        {rotuloPapel(m.role)} · <span className={m.ativo ? "text-emerald-500" : "text-amber-500"}>{m.ativo ? "Ativo" : "Suspenso"}</span>
+                      </p>
+                    </div>
                   </div>
                   {m.role !== "owner" && (
                     <div className="flex gap-2">
                       <Button
                         size="sm"
                         variant={m.ativo ? "ghost" : "secondary"}
+                        className={m.ativo ? "text-amber-500 hover:text-amber-600 hover:bg-amber-500/10" : "bg-emerald-600 hover:bg-emerald-700 text-white"}
                         disabled={alternarAcesso.isPending}
                         onClick={() =>
                           alternarAcesso.mutate({ user_id: m.user_id, ativo: !m.ativo })
@@ -335,6 +353,7 @@ function EquipePage() {
                       <Button
                         size="sm"
                         variant="ghost"
+                        className="text-muted-foreground hover:text-destructive hover:bg-destructive/10"
                         disabled={removerAcessoMut.isPending}
                         onClick={() => removerAcessoMut.mutate(m.user_id)}
                       >
@@ -347,19 +366,34 @@ function EquipePage() {
               {convites.map((c) => (
                 <div
                   key={c.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-dashed p-2 text-sm"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-emerald-900/30 bg-emerald-950/5 p-3"
                 >
-                  <div className="min-w-0">
-                    <p className="truncate">{c.email}</p>
-                    <p className="text-xs text-muted-foreground">
-                      Convite pendente · {rotuloPapel(c.role)}
-                    </p>
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-950/30 border border-emerald-900/30 text-emerald-600/50 shrink-0">
+                      <User className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate text-muted-foreground">{c.email}</p>
+                      <p className="text-xs text-muted-foreground/60">
+                        Convite pendente · {rotuloPapel(c.role)}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex gap-2">
-                    <Button size="sm" variant="ghost" onClick={() => reenviar.mutate(c.id)}>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="text-emerald-500 hover:bg-emerald-500/10"
+                      onClick={() => reenviar.mutate(c.id)}
+                    >
                       Reenviar
                     </Button>
-                    <Button size="sm" variant="ghost" onClick={() => cancelar.mutate(c.id)}>
+                    <Button 
+                      size="sm" 
+                      variant="ghost" 
+                      className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                      onClick={() => cancelar.mutate(c.id)}
+                    >
                       Cancelar
                     </Button>
                   </div>
