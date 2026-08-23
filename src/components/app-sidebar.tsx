@@ -17,7 +17,7 @@ import {
   CalendarDays,
   BarChart3,
   HardHat,
-  Siren,
+  
   Settings,
   Building2,
   CreditCard,
