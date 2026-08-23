@@ -427,7 +427,7 @@ function Dashboard() {
     ],
   );
 
-  const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
+  const idsOrdenadosTotal = useMemo(() => kpis.map((k) => k.id), [kpis]);
   const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
   const [editando, setEditando] = useState(false);
   const [arrastando, setArrastando] = useState<string | null>(null);
@@ -454,10 +454,10 @@ function Dashboard() {
   }
 
   const idsOrdenados = useMemo(() => {
-    const validos = ordem.filter((id) => ordemPadrao.includes(id as (typeof ordemPadrao)[number]));
-    const faltando = ordemPadrao.filter((id) => !validos.includes(id));
+    const validos = ordem.filter((id) => idsOrdenadosTotal.includes(id as (typeof idsOrdenadosTotal)[number]));
+    const faltando = idsOrdenadosTotal.filter((id) => !validos.includes(id));
     return [...validos, ...faltando];
-  }, [ordem, ordemPadrao]);
+  }, [ordem, idsOrdenadosTotal]);
 
   // Cards avançados exigem o recurso financeiro_avancado; faturado/recebido/pendente
   // continuam visíveis em qualquer plano.
@@ -505,7 +505,7 @@ function Dashboard() {
   }
 
   function restaurarPadrao() {
-    salvarOrdem([...ordemPadrao]);
+    salvarOrdem([...idsOrdenadosTotal]);
   }
 
   function aplicarPeriodo(de: Date, ate: Date) {
@@ -638,11 +638,11 @@ function Dashboard() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
-          <p className="text-sm font-medium text-slate-900 dark:text-muted-foreground/80">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Dashboard</h1>
+          <p className="text-sm font-medium text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
               : "Visão geral do negócio — todo o período"}
@@ -662,7 +662,7 @@ function Dashboard() {
                 variant="outline" 
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-border bg-background transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:hover:bg-card/60",
+                  "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
                   range && "text-primary border-primary/30 bg-primary/5"
                 )}
               >
@@ -688,7 +688,7 @@ function Dashboard() {
             size="icon"
             onClick={() => setEditando(!editando)}
             className={cn(
-              "h-10 w-10 rounded-xl border-border/50 bg-background transition-all hover:bg-muted dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
+              "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
               editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 dark:bg-primary dark:text-primary-foreground"
             )}
           >
@@ -816,13 +816,13 @@ function Dashboard() {
 
 
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-4">
+        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-6">
             <div>
-              <CardTitle className="text-lg font-bold">Faturamento</CardTitle>
-              <CardDescription>Evolução financeira do período</CardDescription>
+              <CardTitle className="text-xl font-black tracking-tight">Faturamento</CardTitle>
+              <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground/40">Evolução financeira do período</CardDescription>
             </div>
           </CardHeader>
 
@@ -883,16 +883,17 @@ function Dashboard() {
 
         )}
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Últimos serviços</CardTitle>
+        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg font-black tracking-tight">Últimos serviços</CardTitle>
+            <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Atividades recentes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {ultimos.length === 0 && (
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background p-4 transition-colors hover:bg-muted/30 dark:bg-background/40 dark:hover:bg-background/80">
+              <div key={s.id} className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
@@ -928,9 +929,10 @@ function Dashboard() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
+      <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg font-black tracking-tight">{cfgItem.rotuloPlural} em atendimento</CardTitle>
+          <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Status operacional em tempo real</CardDescription>
         </CardHeader>
         {emAndamento.length === 0 ? (
           <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/10 py-10 text-center dark:bg-background/30">
