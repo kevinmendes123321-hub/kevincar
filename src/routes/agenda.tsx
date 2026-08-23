@@ -581,33 +581,63 @@ function AgendaPage() {
         }
       />
 
-      <Card>
-        <CardContent className="flex flex-wrap items-center gap-2 p-4">
-          <Button variant="outline" size="icon" onClick={() => navegar(-1)} aria-label="Anterior">
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
-          <Input
-            type="date"
-            value={dia}
-            onChange={(e) => setDia(e.target.value || hojeISO())}
-            className="w-[170px]"
-          />
-          <Button variant="outline" size="icon" onClick={() => navegar(1)} aria-label="Próximo">
-            <ChevronRight className="h-4 w-4" />
-          </Button>
-          <Button variant="ghost" onClick={() => setDia(hojeISO())}>
-            Hoje
-          </Button>
-          <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="ml-auto">
-            <TabsList>
-              <TabsTrigger value="dia">Dia</TabsTrigger>
-              <TabsTrigger value="semana">Semana</TabsTrigger>
-              <TabsTrigger value="mes">Mês</TabsTrigger>
-            </TabsList>
-          </Tabs>
-          <span className="w-full text-sm capitalize text-muted-foreground sm:w-auto">
-            {rotuloPeriodo}
-          </span>
+      <Card className="border-border/40 shadow-sm">
+        <CardContent className="p-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="grid w-full grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2 sm:w-auto">
+              <Button 
+                variant="outline" 
+                size="icon" 
+                onClick={() => navegar(-1)} 
+                aria-label="Anterior"
+                className="h-9 w-9 shrink-0"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+              
+              <div className="relative flex min-w-0 flex-1 items-center justify-center rounded-md border border-input bg-background px-3 h-9 text-center">
+                <input
+                  type="date"
+                  value={dia}
+                  onChange={(e) => setDia(e.target.value || hojeISO())}
+                  className="absolute inset-0 cursor-pointer opacity-0"
+                />
+                <span className="truncate whitespace-nowrap text-sm font-medium leading-none sm:text-base">
+                  <span className="sm:hidden">{rotuloPeriodo.replace(/ de [0-9]{4}/, "").replace(" de ", " ")} {dia.slice(0, 4)}</span>
+                  <span className="hidden sm:inline">{rotuloPeriodo}</span>
+                </span>
+              </div>
+
+              <Button 
+                variant="outline" 
+                size="icon" 
+                onClick={() => navegar(1)} 
+                aria-label="Próximo"
+                className="h-9 w-9 shrink-0"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div className="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+              <Button 
+                variant="ghost" 
+                size="sm"
+                onClick={() => setDia(hojeISO())}
+                className="h-9 font-medium"
+              >
+                Hoje
+              </Button>
+              <div className="h-6 w-[1px] bg-border/60 mx-1 hidden sm:block" />
+              <Tabs value={visao} onValueChange={(v) => setVisao(v as Visao)} className="ml-auto sm:ml-0">
+                <TabsList className="h-9">
+                  <TabsTrigger value="dia" className="h-7 text-xs px-3">Dia</TabsTrigger>
+                  <TabsTrigger value="semana" className="h-7 text-xs px-3">Semana</TabsTrigger>
+                  <TabsTrigger value="mes" className="h-7 text-xs px-3">Mês</TabsTrigger>
+                </TabsList>
+              </Tabs>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
