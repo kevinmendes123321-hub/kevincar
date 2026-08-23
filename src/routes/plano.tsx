@@ -439,12 +439,12 @@ function PlanoPage() {
             ) : etapaCheckout === "pix" ? (
               <div className="p-0">
                 <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <QrCode className="h-7 w-7" />
                     </div>
-                    <div>
-                      <DialogTitle className="text-xl font-black text-foreground pr-4">
+                    <div className="flex-1 pt-0.5">
+                      <DialogTitle className="text-xl font-black text-foreground">
                         Pagamento via Pix
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
@@ -482,12 +482,12 @@ function PlanoPage() {
             ) : (
               <div className="p-0">
                 <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-start gap-3">
                     <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
                       <CreditCard className="h-7 w-7" />
                     </div>
-                    <div>
-                      <DialogTitle className="text-xl font-black text-foreground sm:text-2xl pr-4">
+                    <div className="flex-1 pt-0.5">
+                      <DialogTitle className="text-xl font-black text-foreground sm:text-2xl">
                         Pagamento com cartão
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
