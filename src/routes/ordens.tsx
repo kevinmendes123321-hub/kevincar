@@ -1027,7 +1027,7 @@ function ServicosPage() {
       </div>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
           <DialogHeader className="p-6 pb-2">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -1082,7 +1082,7 @@ function ServicosPage() {
                       <Input
                         id="placa"
                         placeholder="ABC1D23"
-                        className="pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                        className="safari-input-fix pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                         value={form.placa}
                         onChange={(e) => {
                           const placa = normalizarPlaca(e.target.value);
@@ -1127,7 +1127,7 @@ function ServicosPage() {
                       <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="marca"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="safari-input-fix pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
                         value={form.marca}
                         onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
                       />
@@ -1139,7 +1139,7 @@ function ServicosPage() {
                       <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="modelo"
-                        className="pl-10 bg-muted/30 border-primary/10 rounded-xl"
+                        className="safari-input-fix pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
                         value={form.modelo}
                         onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
                       />
@@ -1154,7 +1154,7 @@ function ServicosPage() {
                       <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="ano"
-                        className="pl-10 bg-muted/20 border-border rounded-xl"
+                        className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
                         value={form.ano}
                         onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
                       />
@@ -1166,7 +1166,7 @@ function ServicosPage() {
                       <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="cor"
-                        className="pl-10 bg-muted/20 border-border rounded-xl"
+                        className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
                         value={form.cor}
                         onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
                       />
@@ -1221,7 +1221,7 @@ function ServicosPage() {
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
                       <select
                         id="cliente-os"
-                        className="flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                        className="safari-input-fix flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
                         value={clienteId ?? ""}
                         onChange={(e) => {
                           const id = e.target.value || null;
@@ -1269,7 +1269,7 @@ function ServicosPage() {
                     <Input
                       id="veiculo"
                       placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                      className="pl-10 bg-muted/20 border-border rounded-xl"
+                      className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
                       value={form.veiculo}
                       onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
                     />
