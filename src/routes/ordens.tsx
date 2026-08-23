@@ -1823,7 +1823,7 @@ function ServicosPage() {
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
                                   <button type="button" className="transition-opacity hover:opacity-80 focus:outline-none">
-                                    <StatusBadge status={item.status ?? ""} className="h-6 text-[10px] font-bold uppercase tracking-wider" />
+                                    <StatusBadge status={item.status ?? ""} />
                                   </button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="start" className="w-48">
@@ -1839,7 +1839,7 @@ function ServicosPage() {
                                 </DropdownMenuContent>
                               </DropdownMenu>
                             ) : (
-                              <StatusBadge status={item.status ?? ""} className="h-6 text-[10px]" />
+                              <StatusBadge status={item.status ?? ""} />
                             )}
                           </TableCell>
                           
