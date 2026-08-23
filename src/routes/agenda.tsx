@@ -999,14 +999,17 @@ function AgendaPage() {
               </Select>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="ag-obs">Observação</Label>
-              <Textarea
-                id="ag-obs"
-                rows={3}
-                value={form.observacao}
-                onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
-              />
+            <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4 shadow-inner">
+              <div className="space-y-1.5">
+                <Label htmlFor="ag-obs" className="text-xs font-semibold text-muted-foreground">Observação</Label>
+                <Textarea
+                  id="ag-obs"
+                  rows={3}
+                  className="resize-none border-border bg-card"
+                  value={form.observacao}
+                  onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
+                />
+              </div>
             </div>
           </div>
 
