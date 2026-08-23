@@ -662,7 +662,7 @@ function Dashboard() {
                 variant="outline" 
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-border bg-background transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
+                  "h-10 w-10 rounded-xl border-border bg-background transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:hover:bg-card/60",
                   range && "text-primary border-primary/30 bg-primary/5"
                 )}
               >
@@ -755,10 +755,10 @@ function Dashboard() {
                       className={cn(
                         "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
                         kpi.tone === "primary"
-                          ? "bg-primary/10 text-primary dark:bg-primary/20 dark:text-primary"
+                          ? "bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
                           : kpi.tone === "warning"
-                            ? "bg-warning/10 text-warning-foreground dark:bg-warning/20"
-                            : "bg-accent/10 text-accent-foreground dark:bg-accent/20",
+                            ? "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"
+                            : "bg-slate-500/10 text-slate-600 dark:bg-slate-500/20 dark:text-slate-400",
                       )}
                     >
                       <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
@@ -854,7 +854,7 @@ function Dashboard() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
-                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl dark:backdrop-blur-md">
+                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl">
                             <p className="mb-1 text-xs font-medium text-slate-900 dark:text-muted-foreground">{payload[0].payload.dia}</p>
                             <p className="text-sm font-bold text-primary">
                               {brl(Number(payload[0].value ?? 0))}

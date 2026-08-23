@@ -113,7 +113,7 @@
 .dark {
   color-scheme: dark;
   /* MODO ESCURO MANTIDO INTEGRALMENTE */
-  --background: oklch(0.08 0.02 160); /* Cor neutra Grafite/Navy */
+  --background: #0f172a; /* Navy Profissional */
   --foreground: oklch(0.984 0.004 160);
   --card: oklch(0.19 0.03 158);
   --card-foreground: oklch(0.984 0.004 160);
