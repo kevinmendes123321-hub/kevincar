@@ -813,15 +813,15 @@ function Dashboard() {
                   {!editando && (
                     <div
                       className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-colors sm:h-10 sm:w-10",
+                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
                         kpi.tone === "primary"
-                          ? "bg-primary/10 text-success"
+                          ? "bg-success/15 text-success"
                           : kpi.tone === "warning"
                             ? "bg-warning/15 text-warning-foreground"
                             : "bg-accent/15 text-accent-foreground",
                       )}
                     >
-                      <kpi.icon className="h-5 w-5" />
+                      <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
                     </div>
                   )}
                   {editando && (
