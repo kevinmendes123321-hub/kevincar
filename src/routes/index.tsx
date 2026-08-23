@@ -435,6 +435,8 @@ function Dashboard() {
               : "Defina em Configurações",
           icon: LayoutGrid,
           tone: "accent",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: Math.random() * meta })),
+
         },
         {
           id: "comparacao",
