@@ -467,7 +467,7 @@ function CriarConta() {
                 <div className="space-y-2 text-left">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Segmento Principal</Label>
                   <Select value={form.segmento} onValueChange={(v) => set("segmento", v)}>
-                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                    <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
                       <SelectValue placeholder="Selecione seu segmento" />
                     </SelectTrigger>
                     <SelectContent className="bg-slate-900 border-slate-800 text-white">
