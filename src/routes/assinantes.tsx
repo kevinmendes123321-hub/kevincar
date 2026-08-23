@@ -163,10 +163,8 @@ function PlanoBadge({ assinatura }: { assinatura: Assinante["assinatura"] }) {
   const Icon = testeValido || plano === "premium" ? Crown : plano === "profissional" ? Briefcase : Award;
   const cor =
     testeValido || plano === "premium"
-      ? "border-amber-500/50 bg-amber-500/10 text-amber-500"
-      : plano === "profissional"
-        ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-500"
-        : "border-emerald-500/50 bg-emerald-500/10 text-emerald-500";
+      ? "border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-500 border-amber-300 dark:border-amber-500/50"
+      : "border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500 border-emerald-300 dark:border-emerald-500/50";
 
   return (
     <Badge variant="outline" className={cn("gap-1 font-medium", cor)}>
@@ -180,11 +178,11 @@ function StatusBadge({ status }: { status: StatusAssinatura | null }) {
   if (!status) return <span className="text-xs text-muted-foreground">—</span>;
 
   const config: Record<StatusAssinatura, { cor: string; label: string; icon: any }> = {
-    ativa: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Ativa", icon: CheckCircle },
-    teste: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Teste", icon: FlaskConical },
-    vencida: { cor: "border-destructive/50 bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
-    suspensa: { cor: "border-amber-500/50 bg-amber-500/10 text-amber-500", label: "Suspensa", icon: PauseCircle },
-    cancelada: { cor: "border-muted-foreground/50 bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
+    ativa: { cor: "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500", label: "Ativa", icon: CheckCircle },
+    teste: { cor: "border-emerald-300 dark:border-emerald-500/50 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-500", label: "Teste", icon: FlaskConical },
+    vencida: { cor: "border-destructive/30 dark:border-destructive/50 bg-destructive/5 dark:bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
+    suspensa: { cor: "border-amber-300 dark:border-amber-500/50 bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-500", label: "Suspensa", icon: PauseCircle },
+    cancelada: { cor: "border-muted-foreground/30 dark:border-muted-foreground/50 bg-muted/5 dark:bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
   };
 
   const c = config[status] || { cor: "bg-muted", label: status, icon: CheckCircle };
@@ -444,8 +442,8 @@ function Painel() {
                   <Icon className={cn("h-4 w-4", cor)} />
                 </CardHeader>
                 <CardContent className="p-4 pt-0">
-                  <p className="text-2xl font-bold">{p.ativos} ativos</p>
-                  <p className="text-xs text-muted-foreground">{p.teste} em teste</p>
+                  <p className="text-2xl font-bold text-slate-900 dark:text-white">{p.ativos} ativos</p>
+                  <p className="text-xs text-slate-500 dark:text-muted-foreground">{p.teste} em teste</p>
                 </CardContent>
               </Card>
             );
@@ -454,16 +452,16 @@ function Painel() {
       </section>
 
 
-      <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20 overflow-hidden">
-        <CardHeader className="p-4 border-b border-border bg-muted/30 dark:border-emerald-900/20 dark:bg-emerald-950/30">
+      <Card className="border-slate-200 bg-white shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20 overflow-hidden">
+        <CardHeader className="p-4 border-b border-slate-100 bg-slate-50 dark:border-emerald-900/20 dark:bg-emerald-950/30">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 dark:text-muted-foreground" />
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por oficina, responsável, telefone ou e-mail"
-                className="h-9 pl-9 bg-background border-border focus-visible:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus-visible:ring-emerald-500"
+                className="h-9 pl-9 bg-white text-slate-900 border-slate-200 focus-visible:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus-visible:ring-emerald-500"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -471,7 +469,7 @@ function Painel() {
                 value={filtroPlano}
                 onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-white text-slate-900 border-slate-200 focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Plano" />
                 </SelectTrigger>
                 <SelectContent>
@@ -487,7 +485,7 @@ function Painel() {
                 value={filtroStatus}
                 onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-white text-slate-900 border-slate-200 focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -499,7 +497,7 @@ function Painel() {
                   ))}
                 </SelectContent>
               </Select>
-              <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:bg-muted dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
+              <label className="flex h-9 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 text-xs text-slate-600 transition-colors hover:bg-slate-50 dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-muted-foreground dark:hover:bg-emerald-950/40">
                 <Switch
                   checked={verArquivados}
                   onCheckedChange={setVerArquivados}
@@ -651,17 +649,17 @@ function Painel() {
                 {filtrados.map((o) => (
                   <div
                     key={o.id}
-                    className="w-full rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30"
+                    className="w-full rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm group transition-all hover:border-emerald-500/30 dark:border-emerald-900/20 dark:bg-emerald-950/10"
                   >
                     <button className="w-full text-left" onClick={() => setDetalheId(o.id)}>
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-2">
-                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50">
+                          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-500 dark:border-emerald-900/50">
                             <Building2 className="h-4 w-4" />
                           </div>
                           <div>
-                            <p className="font-semibold text-white leading-tight">{o.nome}</p>
-                            <p className="text-[10px] text-muted-foreground mt-0.5">
+                            <p className="font-semibold text-slate-900 leading-tight dark:text-white">{o.nome}</p>
+                            <p className="text-[10px] text-slate-500 mt-0.5 dark:text-muted-foreground">
                               {o.responsavel ?? "Sem responsável"}
                             </p>
                           </div>
@@ -670,30 +668,30 @@ function Painel() {
                       </div>
                       <div className="mt-3 grid grid-cols-2 gap-y-2 gap-x-4 text-[11px] text-muted-foreground">
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Plano</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Plano</span>
                           <PlanoBadge assinatura={o.assinatura} />
                         </div>
                         <div className="flex flex-col text-right">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Mensalidade</span>
-                          <span className="text-white font-medium">
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Mensalidade</span>
+                          <span className="text-slate-900 font-medium dark:text-white">
                             {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
                           </span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Vencimento</span>
-                          <span className="text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Vencimento</span>
+                          <span className="text-slate-900 dark:text-white">{dataBr(o.assinatura?.data_vencimento)}</span>
                         </div>
                         <div className="flex flex-col text-right">
-                          <span className="text-[9px] uppercase tracking-wider opacity-50">Cadastro</span>
-                          <span>{dataBr(o.created_at)}</span>
+                          <span className="text-[9px] uppercase tracking-wider text-slate-400 dark:text-muted-foreground dark:opacity-50">Cadastro</span>
+                          <span className="text-slate-600 dark:text-muted-foreground">{dataBr(o.created_at)}</span>
                         </div>
                       </div>
                     </button>
-                    <div className="mt-3 flex justify-end gap-2 border-t border-emerald-900/20 pt-3">
+                    <div className="mt-3 flex justify-end gap-2 border-t border-slate-100 pt-3 dark:border-emerald-900/20">
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        className="h-8 gap-1 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
                         onClick={() => setPagamentoOrg(o)}
                       >
                         <Wallet className="h-3.5 w-3.5" /> Pago
@@ -701,7 +699,7 @@ function Painel() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white text-[11px]"
+                        className="h-8 gap-1 border-slate-200 bg-white text-emerald-600 hover:bg-slate-50 text-[11px] dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
                         onClick={() => setDetalheId(o.id)}
                       >
                         <Pencil className="h-3.5 w-3.5" /> Editar
@@ -843,11 +841,11 @@ function DetalheAssinante({
     <div className="space-y-6">
       <DialogHeader>
         <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-900/50 bg-emerald-950/40 text-emerald-500 shadow-lg shadow-emerald-950/20">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-600 shadow-sm dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-500 dark:shadow-lg dark:shadow-emerald-950/20">
             <Building2 className="h-6 w-6" />
           </div>
           <div>
-            <DialogTitle className="text-xl font-bold text-white">{org.nome}</DialogTitle>
+            <DialogTitle className="text-xl font-bold text-slate-900 dark:text-white">{org.nome}</DialogTitle>
             <DialogDescription className="text-xs">
               Cadastro em {dataBr(org.created_at)} · {dados.usuarios} usuário(s)
             </DialogDescription>
@@ -857,24 +855,24 @@ function DetalheAssinante({
 
       <div className="grid gap-6 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">E-mail de Acesso</p>
-          <p className="text-sm font-medium text-white">{org.email ?? "—"}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">E-mail de Acesso</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{org.email ?? "—"}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Status da Conta</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Status da Conta</p>
           <StatusBadge status={sub.status ?? null} />
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Início</p>
-          <p className="text-sm font-medium text-white">{dataBr(sub.data_inicio)}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Início</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{dataBr(sub.data_inicio)}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Próxima cobrança</p>
-          <p className="text-sm font-medium text-white">{dataBr(sub.proxima_cobranca)}</p>
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Próxima cobrança</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">{dataBr(sub.proxima_cobranca)}</p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Pagamento</p>
-          <p className="text-sm font-medium text-white">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Pagamento</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">
             {(sub as any).status_pagamento === "confirmado"
               ? "Confirmado"
               : (sub as any).status_pagamento === "vencido"
@@ -888,8 +886,8 @@ function DetalheAssinante({
           </p>
         </div>
         <div className="space-y-1.5">
-          <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-semibold">Cobrança</p>
-          <p className="text-sm font-medium text-white">
+          <p className="text-[10px] uppercase tracking-wider text-slate-400 font-semibold dark:text-muted-foreground">Cobrança</p>
+          <p className="text-sm font-medium text-slate-900 dark:text-white">
             {(sub as any).provedor === "asaas" ? "Asaas (automática)" : "Manual"}
             {(sub as any).metodo_pagamento ? ` · ${(sub as any).metodo_pagamento}` : ""}
           </p>
@@ -897,19 +895,19 @@ function DetalheAssinante({
       </div>
 
 
-      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
+      <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-emerald-900/20 dark:bg-emerald-950/10">
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Responsável</Label>
-          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Responsável</Label>
+          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white" />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Telefone</Label>
-          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Telefone</Label>
+          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white" />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Plano</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Plano</Label>
           <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-            <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
+            <SelectTrigger className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -922,30 +920,30 @@ function DetalheAssinante({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Valor mensal (R$)</Label>
           <Input
             inputMode="decimal"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
+            className="h-9 bg-white text-emerald-600 border-slate-200 font-bold dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-emerald-500"
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Vencimento</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Vencimento</Label>
           <Input
             type="date"
             value={vencimento ?? ""}
             onChange={(e) => setVencimento(e.target.value)}
-            className="h-9 bg-emerald-950/20 border-emerald-900/50"
+            className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white"
           />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label className="text-xs text-muted-foreground">Observações</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Observações</Label>
           <Textarea
             value={observacoes ?? ""}
             onChange={(e) => setObservacoes(e.target.value)}
             rows={2}
-            className="bg-emerald-950/20 border-emerald-900/50 resize-none"
+            className="bg-white text-slate-900 border-slate-200 resize-none dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white"
           />
         </div>
       </div>
@@ -954,7 +952,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
+          className="h-9 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
           onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
         >
           <CheckCircle className="h-4 w-4 mr-2" /> Ativar
@@ -962,7 +960,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-blue-900/50 bg-blue-950/20 text-blue-500 hover:bg-blue-500 hover:text-white"
+          className="h-9 border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-600 hover:text-white dark:border-blue-900/50 dark:bg-blue-950/20 dark:text-blue-500 dark:hover:bg-blue-500 dark:hover:text-white"
           onClick={() => onAcao("renovar", "Deseja renovar por mais 1 mês?")}
         >
           <TrendingUp className="h-4 w-4 mr-2" /> Renovar
@@ -970,7 +968,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-amber-900/50 bg-amber-950/20 text-amber-500 hover:bg-amber-500 hover:text-white"
+          className="h-9 border-amber-200 bg-amber-50 text-amber-600 hover:bg-amber-600 hover:text-white dark:border-amber-900/50 dark:bg-amber-950/20 dark:text-amber-500 dark:hover:bg-amber-500 dark:hover:text-white"
           onClick={() => onAcao("suspender", "Tem certeza que deseja suspender esta assinatura?")}
         >
           <PauseCircle className="h-4 w-4 mr-2" /> Suspender
@@ -978,23 +976,23 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
+          className="h-9 border-red-200 bg-red-50 text-red-600 hover:bg-red-600 hover:text-white dark:border-red-900/50 dark:bg-red-950/20 dark:text-red-500 dark:hover:bg-red-500 dark:hover:text-white"
           onClick={() => onAcao("cancelar", "Tem certeza que deseja cancelar esta assinatura?")}
         >
           <ArchiveRestore className="h-4 w-4 mr-2" /> Cancelar
         </Button>
       </div>
 
-      <div className="rounded-xl border border-emerald-900/20 bg-emerald-950/5 p-4">
-        <p className="mb-3 text-[10px] uppercase tracking-wider text-muted-foreground font-bold">Histórico de Atividades</p>
+      <div className="rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-emerald-900/20 dark:bg-emerald-950/5">
+        <p className="mb-3 text-[10px] uppercase tracking-wider text-slate-400 font-bold dark:text-muted-foreground">Histórico de Atividades</p>
         {dados.historico.length === 0 ? (
           <p className="text-xs text-muted-foreground italic">Nenhuma alteração registrada.</p>
         ) : (
           <ul className="space-y-3">
             {dados.historico.map((h: any) => (
-              <li key={h.id} className="text-xs text-muted-foreground border-l-2 border-emerald-900/50 pl-3 py-0.5">
+              <li key={h.id} className="text-xs text-slate-500 border-l-2 border-slate-200 pl-3 py-0.5 dark:text-muted-foreground dark:border-emerald-900/50">
                 <div className="flex items-center justify-between">
-                  <span className="font-semibold text-white">
+                  <span className="font-semibold text-slate-900 dark:text-white">
                     {acaoLabel[h.acao] ?? h.acao}
                   </span>
                   <span className="text-[10px] opacity-70">{new Date(h.created_at).toLocaleString("pt-BR")}</span>
@@ -1014,7 +1012,7 @@ function DetalheAssinante({
         )}
       </div>
 
-      <DialogFooter className="border-t border-emerald-900/20 pt-4">
+      <DialogFooter className="border-t border-slate-100 pt-4 dark:border-emerald-900/20">
         <Button
           disabled={salvando}
           className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
