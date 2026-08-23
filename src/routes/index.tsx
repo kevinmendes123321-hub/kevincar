@@ -718,7 +718,7 @@ function Dashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpisOrdenados.map((kpi, index) => {
           const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
-          const isLarge = kpi.id === "faturamento";
+          const isLarge = kpi.id === "faturamento" || kpi.id === "hoje";
 
           return (
             <Card
