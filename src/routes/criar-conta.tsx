@@ -523,7 +523,11 @@ function CriarConta() {
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
             Já tem uma conta?{" "}
-            <Link to="/" className="font-bold text-primary hover:text-primary/80">
+            <Link
+              to="/"
+              search={{ login: "1" } as never}
+              className="relative z-10 inline-block cursor-pointer font-bold text-primary hover:text-primary/80"
+            >
               Entrar agora
             </Link>
           </p>
