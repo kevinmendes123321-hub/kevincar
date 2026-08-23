@@ -7,6 +7,107 @@ export const TIPOS_ITEM: { value: TipoItem; label: string }[] = [
   { value: "outro", label: "Item / Equipamento" },
 ];
 
+export type OpcaoCampo = { value: string; label: string };
+
+export const COMBUSTIVEIS: OpcaoCampo[] = [
+  { value: "Gasolina", label: "Gasolina" },
+  { value: "Etanol", label: "Etanol" },
+  { value: "Flex", label: "Flex" },
+  { value: "Diesel", label: "Diesel" },
+  { value: "Elétrico", label: "Elétrico" },
+  { value: "Híbrido", label: "Híbrido" },
+  { value: "GNV", label: "GNV" },
+  { value: "Outro", label: "Outro" },
+];
+
+export const TIPOS_VEICULO: OpcaoCampo[] = [
+  { value: "Carro", label: "Carro" },
+  { value: "Moto", label: "Moto" },
+  { value: "Caminhonete", label: "Caminhonete" },
+  { value: "Caminhão", label: "Caminhão" },
+  { value: "Van", label: "Van" },
+  { value: "Ônibus", label: "Ônibus" },
+  { value: "Bicicleta", label: "Bicicleta" },
+  { value: "Outro", label: "Outro" },
+];
+
+export const UFS: OpcaoCampo[] = [
+  "AC", "AL", "AP", "AM", "BA", "CE", "DF", "ES", "GO", "MA", "MT", "MS", "MG",
+  "PA", "PB", "PR", "PE", "PI", "RJ", "RN", "RS", "RO", "RR", "SC", "SP", "SE", "TO",
+].map((uf) => ({ value: uf, label: uf }));
+
+const semAcento = (v: string) =>
+  v.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+const APELIDOS: Record<string, Record<string, string>> = {
+  combustivel: {
+    alcool: "Etanol",
+    "alcool/gasolina": "Flex",
+    "gasolina/alcool": "Flex",
+    "gasolina/etanol": "Flex",
+    "etanol/gasolina": "Flex",
+    biocombustivel: "Flex",
+    "flex fuel": "Flex",
+    eletrico: "Elétrico",
+    hibrido: "Híbrido",
+    "gas natural": "GNV",
+    gnv: "GNV",
+    "gasolina c": "Gasolina",
+  },
+  categoria: {
+    automovel: "Carro",
+    carro: "Carro",
+    passageiro: "Carro",
+    motocicleta: "Moto",
+    motoneta: "Moto",
+    ciclomotor: "Moto",
+    picape: "Caminhonete",
+    pickup: "Caminhonete",
+    camioneta: "Caminhonete",
+    caminhonete: "Caminhonete",
+    utilitario: "Caminhonete",
+    suv: "Carro",
+    caminhao: "Caminhão",
+    "caminhao trator": "Caminhão",
+    onibus: "Ônibus",
+    microonibus: "Van",
+    van: "Van",
+    furgao: "Van",
+    bicicleta: "Bicicleta",
+    bike: "Bicicleta",
+  },
+};
+
+/** Converte um valor livre (API/IA) na opção correspondente do seletor. */
+export function normalizarOpcao(key: string, valor: string): string {
+  const bruto = valor.trim();
+  if (!bruto) return "";
+  const lista =
+    key === "combustivel" ? COMBUSTIVEIS : key === "categoria" ? TIPOS_VEICULO : key === "uf" ? UFS : null;
+  if (!lista) return bruto;
+
+  if (key === "uf") {
+    const up = semAcento(bruto).toUpperCase().replace(/[^A-Z]/g, "");
+    const direto = UFS.find((o) => o.value === up.slice(0, 2));
+    return direto ? direto.value : "";
+  }
+
+  const alvo = semAcento(bruto);
+  const exata = lista.find((o) => semAcento(o.value) === alvo);
+  if (exata) return exata.value;
+
+  const apelido = APELIDOS[key]?.[alvo];
+  if (apelido) return apelido;
+
+  const parcialApelido = Object.entries(APELIDOS[key] ?? {}).find(([k]) => alvo.includes(k));
+  if (parcialApelido) return parcialApelido[1];
+
+  const parcial = lista.find((o) => alvo.includes(semAcento(o.value)));
+  if (parcial) return parcial.value;
+
+  return "Outro";
+}
+
 export type CampoItem = {
   /** coluna da tabela veiculos ou chave dentro de atributos */
   key: string;
@@ -15,6 +116,8 @@ export type CampoItem = {
   atributo?: boolean;
   numero?: boolean;
   placeholder?: string;
+  /** quando presente, o campo vira um seletor com opções predefinidas */
+  opcoes?: OpcaoCampo[];
 };
 
 /** Campos exibidos por tipo de item. Placa é tratada à parte e é sempre opcional. */
@@ -25,13 +128,15 @@ export const CAMPOS_POR_TIPO: Record<TipoItem, CampoItem[]> = {
     { key: "ano", label: "Ano", numero: true },
     { key: "cor", label: "Cor" },
     { key: "km", label: "Quilometragem", numero: true },
-    { key: "combustivel", label: "Combustível" },
+    { key: "combustivel", label: "Combustível", opcoes: COMBUSTIVEIS },
+    { key: "categoria", label: "Tipo de veículo", opcoes: TIPOS_VEICULO },
     { key: "motor", label: "Motor", atributo: true, placeholder: "1.0, 1.6..." },
     { key: "chassi", label: "Chassi" },
     { key: "renavam", label: "Renavam" },
     { key: "municipio", label: "Município" },
-    { key: "uf", label: "UF" },
+    { key: "uf", label: "UF", opcoes: UFS },
   ],
+
   moto: [
     { key: "marca", label: "Marca" },
     { key: "modelo", label: "Modelo" },
