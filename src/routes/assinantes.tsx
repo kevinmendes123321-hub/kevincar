@@ -691,7 +691,7 @@ function Painel() {
                       <Button
                         variant="outline"
                         size="sm"
-                        className="h-8 gap-1 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white text-[11px] dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
+                        className="h-8 gap-1 border-primary/20 bg-primary/5 text-primary hover:bg-primary hover:text-white text-[11px] dark:border-primary/50 dark:bg-primary/20 dark:text-primary dark:hover:bg-primary dark:hover:text-white"
                         onClick={() => setPagamentoOrg(o)}
                       >
                         <Wallet className="h-3.5 w-3.5" /> Pago
@@ -952,7 +952,7 @@ function DetalheAssinante({
         <Button
           variant="outline"
           size="sm"
-          className="h-9 border-emerald-200 bg-emerald-50 text-emerald-600 hover:bg-emerald-600 hover:text-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white"
+          className="h-9 border-primary/20 bg-primary/5 text-primary hover:bg-primary hover:text-white dark:border-primary/50 dark:bg-primary/20 dark:text-primary dark:hover:bg-primary dark:hover:text-white"
           onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
         >
           <CheckCircle className="h-4 w-4 mr-2" /> Ativar
@@ -1015,7 +1015,7 @@ function DetalheAssinante({
       <DialogFooter className="border-t border-slate-100 pt-4 dark:border-emerald-900/20">
         <Button
           disabled={salvando}
-          className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+          className="h-9 bg-primary font-semibold text-white hover:bg-primary-dark"
           onClick={async () => {
             setSalvando(true);
             try {
@@ -1066,7 +1066,7 @@ function NovoAssinanteDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-xl">
         <DialogHeader className="border-b border-emerald-900/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-primary">
               <Plus className="h-5 w-5" />
             </div>
             <div>
@@ -1152,7 +1152,7 @@ function NovoAssinanteDialog({
           </Button>
           <Button
             disabled={salvando || nome.trim().length < 2}
-            className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+            className="h-9 bg-primary font-semibold text-white hover:bg-primary-dark"
             onClick={async () => {
               setSalvando(true);
               try {
@@ -1215,7 +1215,7 @@ function PagamentoDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-md">
         <DialogHeader className="border-b border-emerald-900/20 pb-4">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/20 text-primary">
               <Wallet className="h-5 w-5" />
             </div>
             <div>
@@ -1271,7 +1271,7 @@ function PagamentoDialog({
           </Button>
           <Button
             disabled={salvando || !assinante || !valor.trim() || !data}
-            className="h-9 bg-emerald-600 font-semibold text-white hover:bg-emerald-700"
+            className="h-9 bg-primary font-semibold text-white hover:bg-primary-dark"
             onClick={async () => {
               setSalvando(true);
               try {
