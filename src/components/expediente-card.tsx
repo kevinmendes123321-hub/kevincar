@@ -209,18 +209,18 @@ export function ExpedienteCard() {
                                 <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.inicio}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "inicio", e.target.value)}
                                 />
                               </div>
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase">às</span>
+                              <span className="text-[10px] font-bold text-slate-700 dark:text-muted-foreground uppercase">às</span>
                               <div className="relative">
                                 <Clock className="absolute right-2 top-1/2 -translate-y-1/2 h-3 w-3 text-emerald-500/50" />
                                 <Input
                                   type="time"
-                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/20 focus-visible:ring-emerald-500 pr-6"
+                                  className="w-[90px] h-8 text-xs px-2 border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/20 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500 pr-6"
                                   value={linha.fim}
                                   disabled={!podeEditar}
                                   onChange={(e) => atualizarLinha(dia.valor, i, "fim", e.target.value)}
