@@ -259,16 +259,16 @@ function ConfiguracoesPage() {
         </CardHeader>
         <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
-            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
+            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
-            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
+            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
-            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
+            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500" />
           </div>
         </CardContent>
       </Card>
