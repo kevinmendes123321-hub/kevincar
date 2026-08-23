@@ -24,7 +24,7 @@ Este plano visa simplificar a página de Planos, removendo os formulários expos
 - Se **Pix** for escolhido: Seguir para o componente `PixCheckout` (já modernizado).
 - Se **Cartão** for escolhido: Seguir para o formulário de dados de cobrança e cartão.
   - O formulário de dados de cobrança (ex-`DadosCobranca`) agora será parte do modal de checkout de cartão.
-  - Título do modal: "7 Pagamento com cartão" (ou similar conforme mockup).
+  - Título do modal: "Pagamento com cartão" conforme mockup.
   - Incluir campos de cobrança (Nome, CPF/CNPJ, E-mail, Telefone) e endereço (CEP, Endereço, etc.) integrados ao fluxo do cartão.
 
 ## Detalhes Técnicos
