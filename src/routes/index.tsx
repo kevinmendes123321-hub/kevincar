@@ -980,9 +980,9 @@ function Dashboard() {
             ))}
             <Link
               to="/ordens"
-              className="block pt-1 text-sm font-medium text-primary underline-offset-4 hover:underline"
+              className="inline-flex w-full items-center justify-center pt-2 text-[13px] font-bold text-primary transition-opacity hover:opacity-80"
             >
-              Ver todas as ordens
+              Ver todos os registros →
             </Link>
           </CardContent>
         </Card>
