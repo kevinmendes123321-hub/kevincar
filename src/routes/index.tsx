@@ -810,7 +810,15 @@ function Dashboard() {
                           {kpi.sub}
                         </p>
                       </div>
-                      <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                      <div className="h-10 w-16 opacity-40 group-hover:opacity-100 transition-opacity">
+                        <Sparkline
+                          data={(kpi as any).sparkline}
+                          color="#22C55E"
+                          height={40}
+                        />
+                      </div>
+                      <MoreHorizontal className="h-4 w-4 shrink-0 text-muted-foreground/30" />
+
                     </CardContent>
                   </Card>
                 </div>
