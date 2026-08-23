@@ -724,8 +724,8 @@ function Dashboard() {
             <Card
               key={kpi.id}
               className={cn(
-                "group relative overflow-hidden border-border bg-card shadow-sm transition-all hover:shadow-md dark:border-border/70 dark:bg-card/50",
-                isLarge && "sm:col-span-2 xl:col-span-2",
+                "group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]",
+                isLarge && "sm:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
               draggable={editando}
@@ -735,16 +735,20 @@ function Dashboard() {
               }}
               onDrop={() => soltarEm(kpi.id)}
             >
-              <CardContent className="relative flex flex-col gap-3 p-4 sm:p-5">
+              {isLarge && (
+                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+              )}
+
+              <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-muted-foreground/80">
+                    <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
                       {kpi.label}
                     </p>
-                    <div className="mt-1 flex items-baseline gap-2">
+                    <div className="mt-2 flex items-baseline gap-2">
                       <p className={cn(
-                        "truncate font-bold tracking-tight text-foreground drop-shadow-sm",
-                        isLarge ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+                        "truncate font-black tracking-tighter text-white",
+                        isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
                       )}>
                         {kpi.valor}
                       </p>
@@ -753,15 +757,11 @@ function Dashboard() {
                   {!editando && (
                     <div
                       className={cn(
-                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
-                        kpi.tone === "primary"
-                          ? "bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
-                          : kpi.tone === "warning"
-                            ? "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"
-                            : "bg-slate-500/10 text-slate-600 dark:bg-slate-500/20 dark:text-slate-400",
+                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                        "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
                       )}
                     >
-                      <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
+                      <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
                     </div>
                   )}
                   {editando && (
@@ -770,27 +770,34 @@ function Dashboard() {
                 </div>
 
                 {hasSparkline && (
-                  <div className="mt-2 h-10 w-full opacity-60 transition-opacity group-hover:opacity-100">
+                  <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
                     <Sparkline
                       data={(kpi as any).sparkline}
-                      color={
-                        kpi.tone === "primary" ? "var(--primary)" :
-                        kpi.tone === "warning" ? "var(--warning)" :
-                        "var(--accent-foreground)"
-                      }
+                      color="#22C55E"
                     />
                   </div>
                 )}
 
-                <div className="flex items-center justify-between">
-                  <p className="truncate text-xs font-medium text-slate-800 dark:text-muted-foreground/70">{kpi.sub}</p>
+                <div className="flex items-center justify-between border-t border-primary/5 pt-3">
+                  <div className="flex items-center gap-2">
+                    {kpi.id === "comparacao" && varFaturamento != null && (
+                      <span className={cn(
+                        "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
+                        varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
+                      )}>
+                        {varFaturamento >= 0 ? <ArrowUp className="mr-0.5 h-3 w-3" /> : <ArrowDown className="mr-0.5 h-3 w-3" />}
+                        {Math.abs(varFaturamento).toFixed(1)}%
+                      </span>
+                    )}
+                    <p className="truncate text-[11px] font-bold text-muted-foreground/50">{kpi.sub}</p>
+                  </div>
                   {editando && (
                     <div className="flex gap-1">
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => mover(index, -1)}
+                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                        onClick={(e) => { e.stopPropagation(); mover(index, -1); }}
                         aria-label="Mover para trás"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
@@ -798,8 +805,8 @@ function Dashboard() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => mover(index, 1)}
+                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                        onClick={(e) => { e.stopPropagation(); mover(index, 1); }}
                         aria-label="Mover para frente"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
