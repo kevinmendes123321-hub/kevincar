@@ -13,7 +13,7 @@ const URL_PRODUCAO = "https://api.asaas.com/v3";
 
 export type AsaasAmbiente = "sandbox" | "production";
 
-/** Ambiente atual: sandbox por padrão; produção só com ASAAS_ENV=production. */
+/** Ambiente atual: production se ASAAS_ENV=production, caso contrário sandbox. */
 export function asaasAmbiente(): AsaasAmbiente {
   return process.env["ASAAS_ENV"] === "production" ? "production" : "sandbox";
 }

@@ -63,14 +63,14 @@ function NovaSenha() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="relative w-full max-w-[420px]">
         {/* Glow Verde sutil */}
         <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
         <form
           onSubmit={salvar}
-          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
         >
           <div className="flex items-center gap-3">
             <Link
@@ -106,7 +106,8 @@ function NovaSenha() {
                     value={senha}
                     onChange={(e) => setSenha(e.target.value)}
                     placeholder="Mínimo 6 caracteres"
-                    className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                    className="h-12 w-full border-border bg-muted/50 pl-11 pr-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+
                     required
                   />
                   <button
@@ -135,7 +136,7 @@ function NovaSenha() {
                     value={confirmar}
                     onChange={(e) => setConfirmar(e.target.value)}
                     placeholder="Repita a nova senha"
-                    className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                    className="h-12 w-full border-border bg-muted/50 pl-11 pr-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                     required
                   />
                 </div>

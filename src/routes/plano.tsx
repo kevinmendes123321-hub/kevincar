@@ -237,7 +237,7 @@ function PlanoPage() {
                 }`}
               >
                 <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
-                  forma === "cartao" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                  forma === "cartao" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
                 }`}>
                   <CreditCard className="h-4 w-4" />
                 </div>
@@ -264,7 +264,7 @@ function PlanoPage() {
                 }`}
               >
                 <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
-                  forma === "pix" ? "bg-primary text-white" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
+                  forma === "pix" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
                 }`}>
                   <QrCode className="h-4 w-4" />
                 </div>
@@ -310,7 +310,7 @@ function PlanoPage() {
               }`}
             >
               {p.destaque && (
-                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-white uppercase tracking-wider rounded-bl-lg">
+                <div className="absolute right-0 top-0 bg-primary px-3 py-1 text-[10px] font-bold text-primary-foreground uppercase tracking-wider rounded-bl-lg">
                   MAIS ESCOLHIDO
                 </div>
               )}

@@ -175,7 +175,7 @@ function LoginScreen() {
                   placeholder="Digite seu e-mail"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="h-12 w-full border-slate-800 bg-background/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                   required
                 />
               </div>
@@ -199,7 +199,7 @@ function LoginScreen() {
                   placeholder="Digite sua senha"
                   value={senha}
                   onChange={(e) => setSenha(e.target.value)}
-                  className="h-12 w-full border-slate-800 bg-background/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                  className="h-12 w-full border-border bg-muted/50 pl-11 pr-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                   required
                 />
                 <button

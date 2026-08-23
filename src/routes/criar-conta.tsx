@@ -229,12 +229,12 @@ function CriarConta() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#0B0F1A] px-4 py-8">
+    <div className="flex min-h-screen items-center justify-center bg-background px-4 py-8">
       <div className="relative w-full max-w-[420px]">
         {/* Glow Verde sutil */}
         <div className="absolute -inset-1 rounded-[24px] bg-primary/5 blur-xl" />
 
-        <div className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
+        <div className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -266,7 +266,8 @@ function CriarConta() {
                       value={form.nome}
                       onChange={(e) => set("nome", e.target.value)}
                       placeholder="Seu nome"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+
                       required
                     />
                   </div>
@@ -289,7 +290,8 @@ function CriarConta() {
                         if (erroEmail) setErroEmail(null);
                       }}
                       placeholder="exemplo@email.com"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+
                       required
                     />
                   </div>
@@ -310,7 +312,7 @@ function CriarConta() {
                       value={form.senha}
                       onChange={(e) => set("senha", e.target.value)}
                       placeholder="Mínimo 6 caracteres"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 pr-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 pr-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                       required
                     />
                     <button
@@ -337,7 +339,8 @@ function CriarConta() {
                       value={form.confirmar}
                       onChange={(e) => set("confirmar", e.target.value)}
                       placeholder="Repita a senha"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+
                       required
                     />
                   </div>
@@ -370,7 +373,7 @@ function CriarConta() {
                       value={form.empresa}
                       onChange={(e) => set("empresa", e.target.value)}
                       placeholder="Ex: Oficina do João"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                       required
                     />
                   </div>
@@ -386,10 +389,12 @@ function CriarConta() {
                       ultimoDocChecado.current = "";
                     }}
                   >
-                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                    <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
+
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                    <SelectContent className="bg-popover border-border text-popover-foreground">
+
                       <SelectItem value="cpf">CPF</SelectItem>
                       <SelectItem value="cnpj">CNPJ</SelectItem>
                       <SelectItem value="nenhum">Não informar agora</SelectItem>
@@ -406,7 +411,8 @@ function CriarConta() {
                       value={mascararCnpj(form.cnpj)}
                       onChange={(e) => set("cnpj", somenteDigitos(e.target.value).slice(0, 14))}
                       placeholder="00.000.000/0000-00"
-                      className="h-12 border-slate-800 bg-slate-900/50 text-white focus:border-primary/50 focus:ring-primary/20"
+                      className="h-12 border-border bg-muted/50 text-foreground focus:border-primary/50 focus:ring-primary/20"
+
                     />
                     {checandoDoc && <p className="text-[10px] text-primary/70 ml-1">Verificando…</p>}
                     {erroDoc && <p className="text-[10px] font-medium text-destructive ml-1">{erroDoc}</p>}
@@ -422,7 +428,7 @@ function CriarConta() {
                       value={mascararCpf(form.cpf)}
                       onChange={(e) => set("cpf", somenteDigitos(e.target.value).slice(0, 11))}
                       placeholder="000.000.000-00"
-                      className="h-12 border-slate-800 bg-slate-900/50 text-white focus:border-primary/50 focus:ring-primary/20"
+                      className="h-12 border-border bg-muted/50 text-foreground focus:border-primary/50 focus:ring-primary/20"
                     />
                     {checandoDoc && <p className="text-[10px] text-primary/70 ml-1">Verificando…</p>}
                     {erroDoc && <p className="text-[10px] font-medium text-destructive ml-1">{erroDoc}</p>}
@@ -440,7 +446,7 @@ function CriarConta() {
                       value={form.telefone}
                       onChange={(e) => set("telefone", e.target.value)}
                       placeholder="(00) 00000-0000"
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/50 focus:ring-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground focus:border-primary/50 focus:ring-primary/20"
                     />
                   </div>
                 </div>
@@ -461,10 +467,10 @@ function CriarConta() {
                 <div className="space-y-2 text-left">
                   <Label className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">Segmento Principal</Label>
                   <Select value={form.segmento} onValueChange={(v) => set("segmento", v)}>
-                    <SelectTrigger className="h-12 border-slate-800 bg-slate-900/50 text-white focus:ring-primary/20">
+                    <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
                       <SelectValue placeholder="Selecione seu segmento" />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                    <SelectContent className="bg-popover border-border text-popover-foreground">
                       {SEGMENTOS.map((s) => (
                         <SelectItem key={s.value} value={s.value}>
                           {s.label}
@@ -485,7 +491,7 @@ function CriarConta() {
                       value={form.segmento_outro}
                       onChange={(e) => set("segmento_outro", e.target.value)}
                       placeholder="Ex: Lanternagem, Estética..."
-                      className="h-12 w-full border-slate-800 bg-slate-900/50 pl-11 text-white focus:border-primary/20"
+                      className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground focus:border-primary/20"
                     />
                   </div>
                 </div>
