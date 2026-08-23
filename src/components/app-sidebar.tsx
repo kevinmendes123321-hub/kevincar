@@ -17,7 +17,7 @@ import {
   CalendarDays,
   BarChart3,
   HardHat,
-  Siren,
+  
   Settings,
   Building2,
   CreditCard,
@@ -51,7 +51,7 @@ const operacao: ItemMenu[] = [
   { title: "Veículos", url: "/veiculos", icon: Car },
   { title: "Ordens de serviço", url: "/ordens", icon: Wrench },
   { title: "Agenda", url: "/agenda", icon: CalendarDays, feature: "agenda" },
-  { title: "Emergências", url: "/emergencias", icon: Siren },
+  
 ];
 
 const gestaoBase: ItemMenu[] = [
