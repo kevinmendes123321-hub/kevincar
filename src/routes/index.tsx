@@ -717,9 +717,9 @@ function Dashboard() {
             {/* Desktop */}
             <div className="hidden flex-wrap gap-2 sm:flex">
               <Popover
-                open={calendarOpen}
+                open={desktopCalendarOpen}
                 onOpenChange={(aberto) => {
-                  setCalendarOpen(aberto);
+                  setDesktopCalendarOpen(aberto);
                   if (aberto) setCampoData("inicio");
                   else setRascunho(undefined);
                 }}
