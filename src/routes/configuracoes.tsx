@@ -182,87 +182,109 @@ function ConfiguracoesPage() {
       <AgendaConfigCard />
 
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Taxa por faixa de horário (R$)</CardTitle>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <Clock className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-base font-bold">Taxa por faixa de horário (R$)</CardTitle>
+          </div>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label>Até 18:00</Label>
-            <Input {...num("taxa_ate_18")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>18:00 às 22:00</Label>
-            <Input {...num("taxa_18_22")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>22:00 às 00:00</Label>
-            <Input {...num("taxa_22_00")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>00:00 às 03:00</Label>
-            <Input {...num("taxa_00_03")} />
-          </div>
+        <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
+          {[
+            { label: "Até 18:00", key: "taxa_ate_18" },
+            { label: "18:00 às 22:00", key: "taxa_18_22" },
+            { label: "22:00 às 00:00", key: "taxa_22_00" },
+            { label: "00:00 às 03:00", key: "taxa_00_03" },
+          ].map((item) => (
+            <div key={item.key} className="space-y-1.5">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">{item.label}</Label>
+              <Input 
+                {...num(item.key as keyof Config)} 
+                className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+              />
+            </div>
+          ))}
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Distância</CardTitle>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <MapPin className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-base font-bold">Distância e Localização</CardTitle>
+          </div>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1.5">
-            <Label>Distância incluída (km)</Label>
-            <Input {...num("km_incluido")} />
+        <CardContent className="space-y-6 p-5">
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Distância incluída (km)</Label>
+              <Input {...num("km_incluido")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Valor por km adicional (R$)</Label>
+              <Input {...num("valor_km_adicional")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Latitude da oficina</Label>
+              <Input {...num("oficina_lat")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Longitude da oficina</Label>
+              <Input {...num("oficina_lng")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label>Valor por km adicional (R$)</Label>
-            <Input {...num("valor_km_adicional")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Latitude da oficina</Label>
-            <Input {...num("oficina_lat")} />
-          </div>
-          <div className="space-y-1.5">
-            <Label>Longitude da oficina</Label>
-            <Input {...num("oficina_lng")} />
-          </div>
-          <div className="sm:col-span-2">
-            <Button type="button" variant="secondary" onClick={usarLocalizacaoAtual}>
-              <MapPin className="h-4 w-4" /> Usar minha localização como oficina
-            </Button>
-          </div>
+          <Button 
+            type="button" 
+            variant="secondary" 
+            onClick={usarLocalizacaoAtual}
+            className="w-full sm:w-auto bg-emerald-950/50 border border-emerald-900/50 text-emerald-400 hover:bg-emerald-900/50"
+          >
+            <MapPin className="mr-2 h-4 w-4" /> Usar minha localização como oficina
+          </Button>
         </CardContent>
       </Card>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">Pagamento (Pix)</CardTitle>
+      <Card className="border-emerald-900/20 bg-card/50 backdrop-blur-sm rounded-2xl overflow-hidden">
+        <CardHeader className="border-b border-emerald-900/10 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+              <Save className="h-5 w-5" />
+            </div>
+            <CardTitle className="text-base font-bold">Pagamento (Pix)</CardTitle>
+          </div>
         </CardHeader>
-        <CardContent className="grid gap-3 sm:grid-cols-2">
+        <CardContent className="grid gap-4 p-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-1.5">
-            <Label>Chave Pix</Label>
-            <Input {...txt("pix_chave")} />
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Chave Pix</Label>
+            <Input {...txt("pix_chave")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label>Nome do recebedor</Label>
-            <Input {...txt("pix_nome")} />
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Nome do recebedor</Label>
+            <Input {...txt("pix_nome")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
           </div>
           <div className="space-y-1.5">
-            <Label>WhatsApp da oficina</Label>
-            <Input {...txt("whatsapp_oficina")} />
+            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">WhatsApp da oficina</Label>
+            <Input {...txt("whatsapp_oficina")} className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500" />
           </div>
         </CardContent>
       </Card>
 
       <MetaMensalCard />
 
-
-
-      <Button onClick={enviar} disabled={salvando}>
-        {salvando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-        Salvar configurações
-      </Button>
+      <div className="flex justify-end pt-4">
+        <Button 
+          onClick={enviar} 
+          disabled={salvando}
+          className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-8 h-12 shadow-lg shadow-emerald-900/20"
+        >
+          {salvando ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : <Save className="mr-2 h-5 w-5" />}
+          <span className="font-bold">Salvar todas as configurações</span>
+        </Button>
+      </div>
     </div>
   );
 }
