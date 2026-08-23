@@ -415,8 +415,6 @@ function Dashboard() {
           icon: AlertTriangle,
           tone: "accent",
           sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.15 })),
-
-          tone: "accent",
         },
         {
           id: "resultado",
