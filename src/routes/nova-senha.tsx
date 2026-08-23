@@ -70,7 +70,7 @@ function NovaSenha() {
 
         <form
           onSubmit={salvar}
-          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-[#0F172A]/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
+          className="relative w-full overflow-hidden rounded-[24px] border border-primary/10 bg-card/80 p-8 shadow-2xl backdrop-blur-xl sm:p-10"
         >
           <div className="flex items-center gap-3">
             <Link
