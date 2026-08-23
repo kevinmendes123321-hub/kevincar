@@ -427,7 +427,7 @@ function Dashboard() {
     ],
   );
 
-  const ordemPadrao = useMemo(() => kpis.map((k) => k.id), [kpis]);
+  const idsOrdenadosTotal = useMemo(() => kpis.map((k) => k.id), [kpis]);
   const [ordem, setOrdem] = useState<string[]>(() => kpis.map((k) => k.id));
   const [editando, setEditando] = useState(false);
   const [arrastando, setArrastando] = useState<string | null>(null);
@@ -454,10 +454,10 @@ function Dashboard() {
   }
 
   const idsOrdenados = useMemo(() => {
-    const validos = ordem.filter((id) => ordemPadrao.includes(id as (typeof ordemPadrao)[number]));
-    const faltando = ordemPadrao.filter((id) => !validos.includes(id));
+    const validos = ordem.filter((id) => idsOrdenadosTotal.includes(id as (typeof idsOrdenadosTotal)[number]));
+    const faltando = idsOrdenadosTotal.filter((id) => !validos.includes(id));
     return [...validos, ...faltando];
-  }, [ordem, ordemPadrao]);
+  }, [ordem, idsOrdenadosTotal]);
 
   // Cards avançados exigem o recurso financeiro_avancado; faturado/recebido/pendente
   // continuam visíveis em qualquer plano.
@@ -505,7 +505,7 @@ function Dashboard() {
   }
 
   function restaurarPadrao() {
-    salvarOrdem([...ordemPadrao]);
+    salvarOrdem([...idsOrdenadosTotal]);
   }
 
   function aplicarPeriodo(de: Date, ate: Date) {
@@ -638,11 +638,11 @@ function Dashboard() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
-          <p className="text-sm font-medium text-slate-900 dark:text-muted-foreground/80">
+    <div className="space-y-8">
+      <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1">
+          <h1 className="text-3xl font-extrabold tracking-tight text-foreground sm:text-4xl">Dashboard</h1>
+          <p className="text-sm font-medium text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
               : "Visão geral do negócio — todo o período"}
@@ -662,7 +662,7 @@ function Dashboard() {
                 variant="outline" 
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-border bg-background transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:hover:bg-card/60",
+                  "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
                   range && "text-primary border-primary/30 bg-primary/5"
                 )}
               >
@@ -688,7 +688,7 @@ function Dashboard() {
             size="icon"
             onClick={() => setEditando(!editando)}
             className={cn(
-              "h-10 w-10 rounded-xl border-border/50 bg-background transition-all hover:bg-muted dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
+              "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
               editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 dark:bg-primary dark:text-primary-foreground"
             )}
           >
@@ -715,17 +715,17 @@ function Dashboard() {
         </p>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {kpisOrdenados.map((kpi, index) => {
           const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
-          const isLarge = kpi.id === "faturamento";
+          const isLarge = kpi.id === "faturamento" || kpi.id === "hoje";
 
           return (
             <Card
               key={kpi.id}
               className={cn(
-                "group relative overflow-hidden border-border bg-card shadow-sm transition-all hover:shadow-md dark:border-border/70 dark:bg-card/50",
-                isLarge && "sm:col-span-2 xl:col-span-2",
+                "group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]",
+                isLarge && "sm:col-span-2",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
               draggable={editando}
@@ -735,16 +735,20 @@ function Dashboard() {
               }}
               onDrop={() => soltarEm(kpi.id)}
             >
-              <CardContent className="relative flex flex-col gap-3 p-4 sm:p-5">
+              {isLarge && (
+                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+              )}
+
+              <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
                 <div className="flex items-start justify-between">
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-muted-foreground/80">
+                    <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
                       {kpi.label}
                     </p>
-                    <div className="mt-1 flex items-baseline gap-2">
+                    <div className="mt-2 flex items-baseline gap-2">
                       <p className={cn(
-                        "truncate font-bold tracking-tight text-foreground drop-shadow-sm",
-                        isLarge ? "text-2xl sm:text-3xl" : "text-xl sm:text-2xl"
+                        "truncate font-black tracking-tighter text-white",
+                        isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
                       )}>
                         {kpi.valor}
                       </p>
@@ -753,15 +757,11 @@ function Dashboard() {
                   {!editando && (
                     <div
                       className={cn(
-                        "flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-colors",
-                        kpi.tone === "primary"
-                          ? "bg-blue-500/10 text-blue-600 dark:bg-blue-500/20 dark:text-blue-400"
-                          : kpi.tone === "warning"
-                            ? "bg-amber-500/10 text-amber-600 dark:bg-amber-500/20 dark:text-amber-400"
-                            : "bg-slate-500/10 text-slate-600 dark:bg-slate-500/20 dark:text-slate-400",
+                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                        "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
                       )}
                     >
-                      <kpi.icon className="h-5 w-5" strokeWidth={2.5} />
+                      <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
                     </div>
                   )}
                   {editando && (
@@ -770,27 +770,34 @@ function Dashboard() {
                 </div>
 
                 {hasSparkline && (
-                  <div className="mt-2 h-10 w-full opacity-60 transition-opacity group-hover:opacity-100">
+                  <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
                     <Sparkline
                       data={(kpi as any).sparkline}
-                      color={
-                        kpi.tone === "primary" ? "var(--primary)" :
-                        kpi.tone === "warning" ? "var(--warning)" :
-                        "var(--accent-foreground)"
-                      }
+                      color="#22C55E"
                     />
                   </div>
                 )}
 
-                <div className="flex items-center justify-between">
-                  <p className="truncate text-xs font-medium text-slate-800 dark:text-muted-foreground/70">{kpi.sub}</p>
+                <div className="flex items-center justify-between border-t border-primary/5 pt-3">
+                  <div className="flex items-center gap-2">
+                    {kpi.id === "comparacao" && varFaturamento != null && (
+                      <span className={cn(
+                        "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
+                        varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
+                      )}>
+                        {varFaturamento >= 0 ? <ArrowUp className="mr-0.5 h-3 w-3" /> : <ArrowDown className="mr-0.5 h-3 w-3" />}
+                        {Math.abs(varFaturamento).toFixed(1)}%
+                      </span>
+                    )}
+                    <p className="truncate text-[11px] font-bold text-muted-foreground/50">{kpi.sub}</p>
+                  </div>
                   {editando && (
                     <div className="flex gap-1">
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => mover(index, -1)}
+                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                        onClick={(e) => { e.stopPropagation(); mover(index, -1); }}
                         aria-label="Mover para trás"
                       >
                         <ArrowUp className="h-3.5 w-3.5" />
@@ -798,8 +805,8 @@ function Dashboard() {
                       <Button
                         size="icon"
                         variant="ghost"
-                        className="h-6 w-6"
-                        onClick={() => mover(index, 1)}
+                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                        onClick={(e) => { e.stopPropagation(); mover(index, 1); }}
                         aria-label="Mover para frente"
                       >
                         <ArrowDown className="h-3.5 w-3.5" />
@@ -816,13 +823,13 @@ function Dashboard() {
 
 
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between pb-4">
+        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D] lg:col-span-2">
+          <CardHeader className="flex flex-row items-center justify-between pb-6">
             <div>
-              <CardTitle className="text-lg font-bold">Faturamento</CardTitle>
-              <CardDescription>Evolução financeira do período</CardDescription>
+              <CardTitle className="text-xl font-black tracking-tight">Faturamento</CardTitle>
+              <CardDescription className="text-xs font-bold uppercase tracking-wider text-muted-foreground/40">Evolução financeira do período</CardDescription>
             </div>
           </CardHeader>
 
@@ -832,8 +839,8 @@ function Dashboard() {
                 <AreaChart data={faturamentoMensal} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.2} />
-                      <stop offset="95%" stopColor="var(--primary)" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#22C55E" stopOpacity={0.2} />
+                      <stop offset="95%" stopColor="#22C55E" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="var(--border)" opacity={0.5} />
@@ -854,9 +861,9 @@ function Dashboard() {
                     content={({ active, payload }) => {
                       if (active && payload && payload.length && payload[0]?.payload) {
                         return (
-                          <div className="rounded-lg border border-border bg-background p-3 shadow-xl">
-                            <p className="mb-1 text-xs font-medium text-slate-900 dark:text-muted-foreground">{payload[0].payload.dia}</p>
-                            <p className="text-sm font-bold text-primary">
+                          <div className="rounded-xl border border-primary/10 bg-[#06130D] p-3 shadow-2xl backdrop-blur-md">
+                            <p className="mb-1 text-[10px] font-black uppercase tracking-wider text-muted-foreground/60">{payload[0].payload.dia}</p>
+                            <p className="text-sm font-black text-white">
                               {brl(Number(payload[0].value ?? 0))}
                             </p>
                           </div>
@@ -869,11 +876,13 @@ function Dashboard() {
                   <Area
                     type="monotone"
                     dataKey="valor"
-                    stroke="var(--primary)"
-                    strokeWidth={3}
+                    stroke="#22C55E"
+                    strokeWidth={4}
                     fillOpacity={1}
                     fill="url(#chartGradient)"
                     animationDuration={1500}
+                    dot={{ r: 0 }}
+                    activeDot={{ r: 6, fill: "#22C55E", stroke: "#020B07", strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -883,16 +892,17 @@ function Dashboard() {
 
         )}
 
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Últimos serviços</CardTitle>
+        <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-lg font-black tracking-tight">Últimos serviços</CardTitle>
+            <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Atividades recentes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {ultimos.length === 0 && (
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="group/item relative rounded-2xl border border-border/50 bg-background p-4 transition-colors hover:bg-muted/30 dark:bg-background/40 dark:hover:bg-background/80">
+              <div key={s.id} className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
@@ -928,9 +938,10 @@ function Dashboard() {
         </Card>
       </div>
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">{cfgItem.rotuloPlural} em atendimento</CardTitle>
+      <Card className="border-primary/5 bg-[#06130D]/40 backdrop-blur-sm dark:border-white/5 dark:bg-[#06130D]">
+        <CardHeader className="pb-4">
+          <CardTitle className="text-lg font-black tracking-tight">{cfgItem.rotuloPlural} em atendimento</CardTitle>
+          <CardDescription className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/40">Status operacional em tempo real</CardDescription>
         </CardHeader>
         {emAndamento.length === 0 ? (
           <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/10 py-10 text-center dark:bg-background/30">
