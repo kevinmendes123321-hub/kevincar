@@ -68,9 +68,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }
 
   if (!session) {
-    if (pathname === "/" && !mostrarLogin && !querLogin) {
+    if (pathname === "/" && !mostrarLogin && !querLogin && !modoAplicativo) {
       return <PaginaVendas aoEntrar={() => setMostrarLogin(true)} />;
     }
+
     return <LoginScreen />;
   }
 
