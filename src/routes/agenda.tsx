@@ -1028,6 +1028,7 @@ function AgendaPage() {
               <Label htmlFor="ag-titulo" className="text-xs font-semibold text-muted-foreground">Título</Label>
               <Input
                 id="ag-titulo"
+                className="text-base"
                 value={form.titulo}
                 placeholder="Ex.: revisão, avaliação, orçamento"
                 onChange={(e) => setForm((f) => ({ ...f, titulo: e.target.value }))}
@@ -1082,7 +1083,7 @@ function AgendaPage() {
       </Dialog>
 
       <Dialog open={abertoBloqueio} onOpenChange={setAbertoBloqueio}>
-        <DialogContent className="sm:max-w-md">
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Bloquear período</DialogTitle>
             <DialogDescription>
@@ -1173,6 +1174,7 @@ function AgendaPage() {
               <Label htmlFor="bl-desc">Descrição</Label>
               <Input
                 id="bl-desc"
+                className="text-base"
                 value={formBloqueio.descricao}
                 placeholder="Opcional"
                 onChange={(e) => setFormBloqueio((f) => ({ ...f, descricao: e.target.value }))}
