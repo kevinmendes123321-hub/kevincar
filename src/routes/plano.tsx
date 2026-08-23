@@ -493,12 +493,27 @@ function PlanoPage() {
                 </div>
               )
             ) : (
-              <div className="p-6">
-                <DialogHeader className="pb-6">
-                  <DialogTitle className="flex items-center gap-2">
-                    <CreditCard className="h-5 w-5 text-emerald-500" />
-                    Checkout Cartão
-                  </DialogTitle>
+              <div className="relative p-6 sm:p-8">
+                <button
+                  onClick={() => setCheckoutAtivo(false)}
+                  disabled={processandoPagamento}
+                  className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-white/50 text-gray-400 transition-all hover:bg-gray-100 hover:text-gray-600 disabled:opacity-50 dark:border-gray-800 dark:bg-black/50 dark:hover:bg-gray-900"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+
+                <DialogHeader className="mb-8 space-y-1 text-left">
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <CreditCard className="h-5 w-5" />
+                    </div>
+                    <DialogTitle className="text-xl font-bold text-foreground sm:text-2xl">
+                      Checkout Cartão
+                    </DialogTitle>
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    Preencha os dados do cartão para concluir o pagamento com segurança.
+                  </p>
                 </DialogHeader>
 
                 <div className="space-y-6">
@@ -506,21 +521,41 @@ function PlanoPage() {
                     <>
                       <CartaoForm
                         ref={cartaoFormRef}
-                        onSubmit={(data) => handleCartaoSubmit(data, carregando || "basico")}
                         disabled={processandoPagamento}
+                        onSubmit={(data) => planoEmCheckout && handleCartaoSubmit(data, planoEmCheckout)}
                       />
-                      <Button
-                        className="w-full h-11 rounded-xl font-bold"
-                        disabled={processandoPagamento}
-                        onClick={() => cartaoFormRef.current?.submit()}
-                      >
-                        {processandoPagamento ? (
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        ) : (
-                          <ShieldCheck className="mr-2 h-4 w-4" />
-                        )}
-                        {processandoPagamento ? "Processando..." : "Confirmar Pagamento"}
-                      </Button>
+
+                      <div className="rounded-xl border border-primary/10 bg-primary/5 p-4 dark:bg-primary/10">
+                        <div className="flex items-start gap-3">
+                          <ShieldCheck className="h-5 w-5 shrink-0 text-primary mt-0.5" />
+                          <div className="space-y-0.5">
+                            <p className="text-sm font-bold text-foreground">Pagamento 100% seguro</p>
+                            <p className="text-xs text-muted-foreground leading-relaxed">
+                              Seus dados estão protegidos durante o pagamento.
+                            </p>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="pt-2">
+                        <Button
+                          onClick={() => cartaoFormRef.current?.submit()}
+                          disabled={processandoPagamento}
+                          className="h-[52px] w-full rounded-xl bg-primary text-base font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
+                        >
+                          {processandoPagamento ? (
+                            <>
+                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                              Processando...
+                            </>
+                          ) : (
+                            <>
+                              <ShieldCheck className="mr-2 h-5 w-5" />
+                              Confirmar Pagamento
+                            </>
+                          )}
+                        </Button>
+                      </div>
                     </>
                   ) : cartaoAprovado ? (
                     <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
@@ -543,7 +578,7 @@ function PlanoPage() {
                       </div>
                       <Button 
                         variant="outline" 
-                        className="mt-2"
+                        className="mt-2 rounded-xl"
                         onClick={() => setCartaoAprovado(null)}
                       >
                         Tentar Novamente
@@ -559,5 +594,6 @@ function PlanoPage() {
     </div>
   );
 }
+
 
 
