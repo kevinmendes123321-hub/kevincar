@@ -181,7 +181,7 @@ function StatusBadge({ status }: { status: StatusAssinatura | null }) {
 
   const config: Record<StatusAssinatura, { cor: string; label: string; icon: any }> = {
     ativa: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Ativa", icon: CheckCircle },
-    teste: { cor: "border-blue-500/50 bg-blue-500/10 text-blue-500", label: "Teste", icon: FlaskConical },
+    teste: { cor: "border-emerald-500/50 bg-emerald-500/10 text-emerald-500", label: "Teste", icon: FlaskConical },
     vencida: { cor: "border-destructive/50 bg-destructive/10 text-destructive", label: "Vencida", icon: ShieldAlert },
     suspensa: { cor: "border-amber-500/50 bg-amber-500/10 text-amber-500", label: "Suspensa", icon: PauseCircle },
     cancelada: { cor: "border-muted-foreground/50 bg-muted/10 text-muted-foreground", label: "Cancelada", icon: ArchiveRestore },
