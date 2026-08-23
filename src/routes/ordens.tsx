@@ -1879,6 +1879,8 @@ function ServicosPage() {
                                 >
                                   <ThumbsUp className="h-3.5 w-3.5" />
                                 </Button>
+                              )}
+                              
                               {item.dbId && (
                                 <>
                                   <DropdownMenu>
@@ -1952,6 +1954,8 @@ function ServicosPage() {
                                   </Button>
                                 </>
                               )}
+                            </div>
+                          </TableCell>
                         </TableCell>
                       </TableRow>
                       );
