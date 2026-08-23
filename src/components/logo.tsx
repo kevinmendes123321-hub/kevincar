@@ -46,7 +46,7 @@ export function Logo({
           "font-extrabold tracking-tight text-xl leading-none",
           corTexto
         )}>
-          Gestor <span className="text-primary">Pro</span>
+          Gestor <span className="text-emerald-500">Pro</span>
         </span>
       </div>
     );
