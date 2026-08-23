@@ -65,7 +65,10 @@ const gestaoBase: ItemMenu[] = [
 ];
 
 export function AppSidebar() {
-  const { state } = useSidebar();
+  const { state, isMobile, setOpenMobile } = useSidebar();
+  const fecharNoMobile = () => {
+    if (isMobile) setOpenMobile(false);
+  };
   const collapsed = state === "collapsed";
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const { isSuperAdmin, contexto, temRecurso } = useAcesso();
