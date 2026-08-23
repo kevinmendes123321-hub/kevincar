@@ -311,6 +311,8 @@ function Dashboard() {
           icon: Sun,
           tone: "warning",
           sparkline: faturamentoMensal.slice(-5),
+          variacao: 0, // Placeholder
+          variacaoLabel: "vs ontem",
         },
         {
           id: "faturamento",
@@ -322,25 +324,64 @@ function Dashboard() {
           icon: DollarSign,
           tone: "primary",
           sparkline: faturamentoMensal,
+          variacao: varFaturamento ?? 0,
+          variacaoLabel: "vs período anterior",
         },
         {
           id: "recebido",
           label: "Recebido",
           valor: brl(recebido),
-          sub: `${totalServicos} lançamentos`,
-          icon: Wrench,
-          tone: "warning",
+          sub: "No período",
+          icon: ArrowDown,
+          tone: "success",
         },
-        { id: "pendente", label: "Pendente", valor: brl(pendente), sub: "A receber", icon: AlertTriangle, tone: "accent" },
+        { 
+          id: "pendente", 
+          label: "Pendente", 
+          valor: brl(pendente), 
+          sub: "Em aberto", 
+          icon: RotateCcw, 
+          tone: "warning" 
+        },
         {
-          id: "servicos",
-          label: "Total de serviços",
+          id: "servicos_total",
+          label: "Lançamentos",
           valor: String(totalServicos),
-          sub: range
-            ? `${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
-            : "Todo o período",
+          sub: "Lançamentos",
           icon: Wrench,
           tone: "primary",
+          mini: true,
+          variacao: 15,
+        },
+        {
+          id: "clientes",
+          label: "Clientes",
+          valor: String(resumo.quantidade || 0), // Simplificado
+          sub: "Clientes",
+          icon: Car,
+          tone: "primary",
+          mini: true,
+          variacao: 12,
+        },
+        {
+          id: "servicos_andamento",
+          label: "Serviços",
+          valor: String(emAndamento.length),
+          sub: "Serviços",
+          icon: Wrench,
+          tone: "primary",
+          mini: true,
+          variacao: 8,
+        },
+        {
+          id: "ticket",
+          label: "Ticket médio",
+          valor: brl(resumo.ticketMedio),
+          sub: "Ticket médio",
+          icon: LayoutGrid,
+          tone: "primary",
+          mini: true,
+          variacao: 20,
         },
         {
           id: "scanner",
@@ -374,14 +415,6 @@ function Dashboard() {
           icon: DollarSign,
           tone: "primary",
           sparkline: faturamentoMensal.map(d => ({ ...d, valor: d.valor * 0.7 })),
-        },
-        {
-          id: "ticket",
-          label: "Ticket médio",
-          valor: brl(resumo.ticketMedio),
-          sub: `${resumo.quantidade} OS no período`,
-          icon: Wrench,
-          tone: "warning",
         },
         {
           id: "meta",
@@ -481,7 +514,8 @@ function Dashboard() {
         .map((id) => kpis.find((k) => k.id === id)!)
         .filter(Boolean)
         .filter((k) => financeiroAvancado || !KPIS_AVANCADOS.includes(k.id))
-        .filter((k) => podeFinanceiro || !KPIS_FINANCEIROS.includes(k.id)),
+        .filter((k) => podeFinanceiro || !KPIS_FINANCEIROS.includes(k.id))
+        .filter((k) => !("mini" in k && !!k.mini)),
     [idsOrdenados, kpis, financeiroAvancado, podeFinanceiro],
   );
 
@@ -719,6 +753,39 @@ function Dashboard() {
         {kpisOrdenados.map((kpi, index) => {
           const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
           const isLarge = kpi.id === "faturamento" || kpi.id === "hoje";
+          const isCompact = kpi.id === "recebido" || kpi.id === "pendente";
+
+          if (isCompact) {
+            return (
+              <Card
+                key={kpi.id}
+                className="group relative overflow-hidden border-primary/10 bg-[#06130D]/60 backdrop-blur-sm transition-all hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 dark:border-white/5 dark:bg-[#06130D]"
+              >
+                <CardContent className="flex items-center gap-4 p-5">
+                  <div
+                    className={cn(
+                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                      "bg-[#0A1C13] text-primary dark:bg-primary/10 dark:text-primary",
+                    )}
+                  >
+                    <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
+                      {kpi.label}
+                    </p>
+                    <p className="truncate text-xl font-black tracking-tighter text-white">
+                      {kpi.valor}
+                    </p>
+                    <p className="truncate text-[10px] font-bold text-muted-foreground/40">
+                      {kpi.sub}
+                    </p>
+                  </div>
+                  <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                </CardContent>
+              </Card>
+            );
+          }
 
           return (
             <Card
@@ -774,6 +841,7 @@ function Dashboard() {
                     <Sparkline
                       data={(kpi as any).sparkline}
                       color="#22C55E"
+                      height={56}
                     />
                   </div>
                 )}
@@ -822,6 +890,38 @@ function Dashboard() {
       </div>
 
 
+
+      <div className="space-y-4">
+        <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resumo do Período</h2>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {kpis
+            .filter((k) => "mini" in k && !!k.mini)
+            .map((kpi) => (
+              <Card 
+                key={kpi.id} 
+                className="group border-primary/5 bg-[#06130D]/40 backdrop-blur-sm transition-all hover:bg-[#06130D]/60 dark:border-white/5"
+              >
+                <CardContent className="flex items-center gap-3 p-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
+                    <kpi.icon className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline gap-1.5">
+                      <span className="text-sm font-black text-white">{kpi.valor}</span>
+                      <span className="truncate text-[10px] font-bold text-muted-foreground/40">{kpi.sub}</span>
+                    </div>
+                    {"variacao" in kpi && (
+                      <span className="flex items-center text-[9px] font-bold text-primary">
+                        <ArrowUp className="mr-0.5 h-2.5 w-2.5" />
+                        {(kpi as any).variacao}%
+                      </span>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+        </div>
+      </div>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
         {podeFinanceiro && (
