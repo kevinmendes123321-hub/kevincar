@@ -9,7 +9,7 @@ import {
   origemOS,
   origemOSItens,
 } from "@/lib/os-consulta";
-import { configSegmento } from "@/lib/segmento-item";
+import { configSegmento, COMBUSTIVEIS, TIPOS_VEICULO, UFS, normalizarOpcao } from "@/lib/segmento-item";
 
 import type { DateRange } from "react-day-picker";
 import {
@@ -414,9 +414,9 @@ function ServicosPage() {
       modelo: v.modelo ?? "",
       ano: v.ano ? String(v.ano) : "",
       cor: v.cor ?? "",
-      combustivel: v.combustivel ?? "",
-      categoria: v.categoria ?? "",
-      uf: v.uf ?? "",
+      combustivel: normalizarOpcao("combustivel", v.combustivel ?? ""),
+      categoria: normalizarOpcao("categoria", v.categoria ?? ""),
+      uf: normalizarOpcao("uf", v.uf ?? ""),
       cliente: v.cliente ?? "",
       veiculo: f.veiculo || v.modelo || v.marca || "",
     }));
@@ -463,9 +463,9 @@ function ServicosPage() {
         modelo: f.modelo || d.modelo,
         ano: f.ano || d.ano,
         cor: f.cor || d.cor,
-        combustivel: f.combustivel || d.combustivel,
-        categoria: f.categoria || d.categoria,
-        uf: f.uf || d.uf,
+        combustivel: f.combustivel || normalizarOpcao("combustivel", d.combustivel ?? ""),
+        categoria: f.categoria || normalizarOpcao("categoria", d.categoria ?? ""),
+        uf: f.uf || normalizarOpcao("uf", d.uf ?? ""),
         veiculo: f.veiculo || d.modelo || d.marca || "",
       }));
       toast.success(`Placa lida: ${placa}`);
@@ -1176,43 +1176,34 @@ function ServicosPage() {
 
                 {cfg.usaPlaca && (
                   <div className="grid gap-4 grid-cols-3">
-                    <div className="space-y-2 col-span-1">
-                      <Label htmlFor="combustivel" className="text-xs font-semibold text-muted-foreground">Combustível</Label>
-                      <div className="relative group">
-                        <Fuel className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                        <Input
-                          id="combustivel"
-                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
-                          value={form.combustivel}
-                          onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}
-                        />
+                    {([
+                      { key: "combustivel" as const, label: "Combustível", icone: Fuel, opcoes: COMBUSTIVEIS },
+                      { key: "categoria" as const, label: "Tipo de veículo", icone: Tag, opcoes: TIPOS_VEICULO },
+                      { key: "uf" as const, label: "UF", icone: MapPin, opcoes: UFS },
+                    ]).map(({ key, label, icone: Icone, opcoes }) => (
+                      <div key={key} className="space-y-2 col-span-1">
+                        <Label htmlFor={key} className="text-xs font-semibold text-muted-foreground">{label}</Label>
+                        <div className="relative group">
+                          <Icone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10 pointer-events-none" />
+                          <Select
+                            value={form[key] || "__none__"}
+                            onValueChange={(v) =>
+                              setForm((f) => ({ ...f, [key]: v === "__none__" ? "" : v }))
+                            }
+                          >
+                            <SelectTrigger id={key} className="h-10 pl-10 bg-muted/20 border-border rounded-xl text-xs">
+                              <SelectValue placeholder="Não informado" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="__none__">Não informado</SelectItem>
+                              {opcoes.map((o) => (
+                                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
                       </div>
-                    </div>
-                    <div className="space-y-2 col-span-1">
-                      <Label htmlFor="categoria" className="text-xs font-semibold text-muted-foreground">Categoria</Label>
-                      <div className="relative group">
-                        <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                        <Input
-                          id="categoria"
-                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs"
-                          value={form.categoria}
-                          onChange={(e) => setForm((f) => ({ ...f, categoria: e.target.value }))}
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2 col-span-1">
-                      <Label htmlFor="uf" className="text-xs font-semibold text-muted-foreground">UF</Label>
-                      <div className="relative group">
-                        <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                        <Input
-                          id="uf"
-                          className="pl-10 bg-muted/20 border-border rounded-xl text-xs uppercase"
-                          maxLength={2}
-                          value={form.uf}
-                          onChange={(e) => setForm((f) => ({ ...f, uf: e.target.value }))}
-                        />
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 )}
               </div>
