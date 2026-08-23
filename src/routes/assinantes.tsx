@@ -279,7 +279,7 @@ function Painel() {
         title="Controle de Assinantes"
         subtitle="Oficinas que utilizam o sistema, planos e vencimentos."
         actions={
-          <Button onClick={() => setNovoAberto(true)}>
+          <Button onClick={() => setNovoAberto(true)} className="h-9 gap-2 bg-emerald-600 hover:bg-emerald-700">
             <Plus className="h-4 w-4" /> Nova oficina
           </Button>
         }
@@ -288,18 +288,51 @@ function Painel() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold text-muted-foreground">Resumo do negócio</h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-          {cards.map((c) => (
-            <Card key={c.titulo}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-xs font-medium text-muted-foreground">
-                  {c.titulo}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className={cn("text-2xl font-bold tracking-tight", c.cor)}>{c.valor}</p>
-              </CardContent>
-            </Card>
-          ))}
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium">Assinantes</CardTitle>
+              <Building2 className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold">{resumo?.total ?? 0}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-emerald-500">Ativos</CardTitle>
+              <Building2 className="h-4 w-4 text-emerald-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-emerald-500">{resumo?.ativas ?? 0}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-blue-500">Teste</CardTitle>
+              <Building2 className="h-4 w-4 text-blue-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-blue-500">{resumo?.teste ?? 0}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-destructive">Vencidos</CardTitle>
+              <Building2 className="h-4 w-4 text-destructive" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-destructive">{resumo?.vencidas ?? 0}</p>
+            </CardContent>
+          </Card>
+          <Card className="border-emerald-950/50 bg-emerald-950/10">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
+              <CardTitle className="text-xs font-medium text-amber-500">Suspensos</CardTitle>
+              <Building2 className="h-4 w-4 text-amber-500" />
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-2xl font-bold text-amber-500">{resumo?.suspensas ?? 0}</p>
+            </CardContent>
+          </Card>
         </div>
       </section>
 
