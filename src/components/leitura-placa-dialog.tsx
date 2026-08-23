@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Loader2, ScanLine, Save, Car, X, Info, CreditCard, User, CarFront, CalendarIcon, Palette, Fuel, Tag, MapPin, Hash, Ruler, FileText } from "lucide-react";
+import { Camera, Loader2, ScanLine, Save, Car, X, Info, CreditCard, User, CarFront, CalendarIcon, Palette, Fuel, Tag, MapPin, Hash, Ruler, FileText, Search, Images } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -13,6 +13,12 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -25,7 +31,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import { lerPlaca } from "@/lib/placa.functions";
+import { consultarPlaca, lerPlaca } from "@/lib/placa.functions";
 import {
   CAMPOS_POR_TIPO,
   TIPOS_ITEM,
@@ -100,9 +106,12 @@ export function LeituraPlacaDialog({
 }) {
   const cfg = configSegmento(segmento);
   const ler = useServerFn(lerPlaca);
+  const consultar = useServerFn(consultarPlaca);
   const inputFoto = useRef<HTMLInputElement>(null);
+  const inputGaleria = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<FormItem>(() => formVazio(cfg.tipoPadrao));
   const [lendo, setLendo] = useState(false);
+  const [consultando, setConsultando] = useState(false);
   const [salvando, setSalvando] = useState(false);
 
   const { data: clientes = [] } = useQuery({
@@ -132,7 +141,7 @@ export function LeituraPlacaDialog({
 
   async function buscarNoBanco(placaBruta: string) {
     const placa = normalizarPlaca(placaBruta);
-    if (placa.length < 7 || veiculoInicial) return;
+    if (placa.length < 7 || veiculoInicial) return false;
     const { data: veiculo } = await supabase
       .from("veiculos")
       .select("*")
@@ -142,6 +151,49 @@ export function LeituraPlacaDialog({
     if (veiculo) {
       setForm(formDoVeiculo(veiculo));
       toast.success("Item já cadastrado — dados carregados");
+      return true;
+    }
+    return false;
+  }
+
+  function aplicarDados(d: Record<string, string>, manterPlaca = true) {
+    const novos: Record<string, string> = {};
+    if (manterPlaca && d["placa"]) novos["placa"] = normalizarPlaca(d["placa"]);
+    for (const k of ["marca", "modelo", "ano", "cor", "combustivel", "categoria", "municipio", "uf"]) {
+      const v = d[k];
+      if (v) novos[k] = v;
+    }
+    setVarios(novos);
+    return Object.keys(novos).filter((k) => k !== "placa").length;
+  }
+
+  async function consultarNaWeb(placaBruta: string, silencioso = false) {
+    const placa = normalizarPlaca(placaBruta);
+    if (!/^[A-Z]{3}[0-9][0-9A-Z][0-9]{2}$/.test(placa)) {
+      if (!silencioso) toast.error("Informe uma placa válida (padrão antigo ou Mercosul).");
+      return;
+    }
+
+    if (await buscarNoBanco(placa)) return;
+
+    setConsultando(true);
+    try {
+      const resultado = await consultar({ data: { placa } });
+      if (!resultado.ok || !resultado.dados) {
+        if (!silencioso) toast.error(resultado.erro ?? "Não foi possível consultar esta placa.");
+        return;
+      }
+      const preenchidos = aplicarDados(resultado.dados as unknown as Record<string, string>);
+      if (preenchidos > 0) {
+        toast.success("Dados encontrados — confira antes de salvar");
+      } else if (!silencioso) {
+        toast.error("Não foi possível consultar esta placa.");
+      }
+    } catch (e) {
+      console.error(e);
+      if (!silencioso) toast.error("Não foi possível consultar esta placa.");
+    } finally {
+      setConsultando(false);
     }
   }
 
@@ -178,7 +230,8 @@ export function LeituraPlacaDialog({
       for (const [k, v] of Object.entries(mapa)) if (v) novos[k] = v;
       setVarios(novos);
       toast.success(`Placa lida: ${placa}`);
-      await buscarNoBanco(placa);
+      const jaExiste = await buscarNoBanco(placa);
+      if (!jaExiste) await consultarNaWeb(placa, true);
     } catch (e) {
       console.error(e);
       toast.error("Não foi possível ler a placa");
@@ -325,6 +378,18 @@ export function LeituraPlacaDialog({
           }}
         />
 
+        <input
+          ref={inputGaleria}
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) void aoEscolherFoto(file);
+            if (inputGaleria.current) inputGaleria.current.value = "";
+          }}
+        />
+
         <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
@@ -374,7 +439,7 @@ export function LeituraPlacaDialog({
             {mostrarPlaca && (
               <div className="space-y-3">
                 <Label htmlFor="placa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Placa (opcional)</Label>
-                <div className="flex gap-3">
+                <div className="flex flex-wrap gap-3">
                   <div className="relative flex-1 group">
                     <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                     <Input
@@ -386,17 +451,41 @@ export function LeituraPlacaDialog({
                       className="h-11 pl-11 font-bold tracking-widest uppercase bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
                     />
                   </div>
-                  <Button 
-                    type="button" 
-                    variant="outline"
-                    onClick={() => inputFoto.current?.click()} 
-                    disabled={lendo}
-                    className="h-11 rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm px-4"
+                  <Button
+                    type="button"
+                    onClick={() => void consultarNaWeb(g("placa"))}
+                    disabled={consultando || lendo}
+                    className="h-11 rounded-xl gap-2 shadow-sm px-4"
                   >
-                    {lendo ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                    <span className="hidden sm:inline">Ler placa</span>
-                    <span className="sm:hidden">Foto</span>
+                    {consultando ? <Loader2 className="animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
+                    <span className="hidden sm:inline">Consultar placa</span>
+                    <span className="sm:hidden">Consultar</span>
                   </Button>
+
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        disabled={lendo || consultando}
+                        className="h-11 rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm px-4"
+                      >
+                        {lendo ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
+                        <span className="hidden sm:inline">Ler por foto</span>
+                        <span className="sm:hidden">Foto</span>
+                      </Button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      <DropdownMenuItem onSelect={() => inputFoto.current?.click()}>
+                        <Camera className="mr-2 h-4 w-4" />
+                        Tirar foto
+                      </DropdownMenuItem>
+                      <DropdownMenuItem onSelect={() => inputGaleria.current?.click()}>
+                        <Images className="mr-2 h-4 w-4" />
+                        Escolher da galeria
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </div>
                 <p className="flex items-center gap-2 text-[10px] text-muted-foreground/70 ml-1">
                   <Info className="h-3 w-3 text-primary" /> No celular a câmera abre direto para fotografar a placa.
