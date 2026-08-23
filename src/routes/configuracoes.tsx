@@ -327,7 +327,7 @@ function MetaMensalCard() {
       </CardHeader>
       <CardContent className="grid gap-4 p-5 sm:grid-cols-2">
         <div className="space-y-1.5">
-          <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
+          <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
             type="number"
             step="0.01"
@@ -335,7 +335,7 @@ function MetaMensalCard() {
             placeholder="Deixe vazio para não usar meta"
             value={valor}
             onChange={(e) => setMeta(e.target.value)}
-            className="border-emerald-900/30 bg-emerald-950/10 focus-visible:ring-emerald-500"
+            className="border-emerald-900/30 bg-emerald-950/10 dark:bg-emerald-950/10 text-slate-900 dark:text-foreground focus-visible:ring-emerald-500"
           />
         </div>
         <div className="flex items-end">
