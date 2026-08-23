@@ -339,7 +339,7 @@ function Painel() {
               <Building2 className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="text-2xl font-bold text-white">{resumo?.total ?? 0}</p>
+              <p className="text-2xl font-bold text-slate-900 dark:text-white">{resumo?.total ?? 0}</p>
               <p className="text-[10px] text-muted-foreground mt-1">Total de estabelecimentos</p>
             </CardContent>
           </Card>
@@ -454,8 +454,8 @@ function Painel() {
       </section>
 
 
-      <Card className="border-emerald-900/30 bg-emerald-950/20 shadow-lg shadow-emerald-950/20 overflow-hidden">
-        <CardHeader className="p-4 border-b border-emerald-900/20 bg-emerald-950/30">
+      <Card className="border-border bg-card shadow-sm dark:border-emerald-900/30 dark:bg-emerald-950/20 dark:shadow-lg dark:shadow-emerald-950/20 overflow-hidden">
+        <CardHeader className="p-4 border-b border-border bg-muted/30 dark:border-emerald-900/20 dark:bg-emerald-950/30">
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative min-w-[220px] flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -463,7 +463,7 @@ function Painel() {
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 placeholder="Buscar por oficina, responsável, telefone ou e-mail"
-                className="h-9 pl-9 bg-emerald-950/20 border-emerald-900/50 focus-visible:ring-emerald-500"
+                className="h-9 pl-9 bg-background border-border focus-visible:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus-visible:ring-emerald-500"
               />
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -471,7 +471,7 @@ function Painel() {
                 value={filtroPlano}
                 onValueChange={(v) => setFiltroPlano(v as typeof filtroPlano)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Plano" />
                 </SelectTrigger>
                 <SelectContent>
@@ -487,7 +487,7 @@ function Painel() {
                 value={filtroStatus}
                 onValueChange={(v) => setFiltroStatus(v as typeof filtroStatus)}
               >
-                <SelectTrigger className="h-9 w-[150px] bg-emerald-950/20 border-emerald-900/50 focus:ring-emerald-500">
+                <SelectTrigger className="h-9 w-[150px] bg-background border-border focus:ring-primary dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:focus:ring-emerald-500">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -499,7 +499,7 @@ function Painel() {
                   ))}
                 </SelectContent>
               </Select>
-              <label className="flex h-9 items-center gap-2 rounded-md border border-emerald-900/50 bg-emerald-950/20 px-3 text-xs text-muted-foreground transition-colors hover:bg-emerald-950/40">
+              <label className="flex h-9 items-center gap-2 rounded-md border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:bg-muted dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:hover:bg-emerald-950/40">
                 <Switch
                   checked={verArquivados}
                   onCheckedChange={setVerArquivados}
@@ -553,10 +553,10 @@ function Painel() {
                             onClick={() => setDetalheId(o.id)}
                           >
                             <div className="flex items-center gap-2">
-                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-950/30 text-emerald-500 border border-emerald-900/50 group-hover:bg-emerald-500 group-hover:text-white transition-colors">
+                              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary border border-primary/20 group-hover:bg-primary group-hover:text-white dark:bg-emerald-950/30 dark:text-emerald-500 dark:border-emerald-900/50 dark:group-hover:bg-emerald-500 dark:group-hover:text-white transition-colors">
                                 <Building2 className="h-4 w-4" />
                               </div>
-                              <span className="font-semibold text-white">{o.nome}</span>
+                              <span className="font-semibold text-slate-900 dark:text-white">{o.nome}</span>
                             </div>
                           </TableCell>
                           <TableCell className="text-muted-foreground">{o.responsavel ?? "—"}</TableCell>
@@ -567,7 +567,7 @@ function Painel() {
                           <TableCell>
                             <StatusBadge status={o.assinatura?.status ?? null} />
                           </TableCell>
-                          <TableCell className="text-right font-medium text-white">
+                          <TableCell className="text-right font-medium text-slate-900 dark:text-white">
                             {moeda(Number(o.assinatura?.valor_mensal ?? 0))}
                           </TableCell>
                           <TableCell className="text-muted-foreground">
@@ -582,7 +582,7 @@ function Painel() {
                                     <Button
                                       variant="outline"
                                       size="icon"
-                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      className="h-8 w-8 rounded-lg border-border bg-background text-primary hover:bg-primary hover:text-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white transition-colors"
                                       onClick={() => setPagamentoOrg(o)}
                                     >
                                       <Wallet className="h-4 w-4" />
@@ -596,7 +596,7 @@ function Painel() {
                                     <Button
                                       variant="outline"
                                       size="icon"
-                                      className="h-8 w-8 rounded-lg border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white transition-colors"
+                                      className="h-8 w-8 rounded-lg border-border bg-background text-primary hover:bg-primary hover:text-white dark:border-emerald-900/50 dark:bg-emerald-950/20 dark:text-emerald-500 dark:hover:bg-emerald-500 dark:hover:text-white transition-colors"
                                       onClick={() => setDetalheId(o.id)}
                                     >
                                       <Pencil className="h-4 w-4" />
