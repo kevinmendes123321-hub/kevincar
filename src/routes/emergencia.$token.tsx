@@ -90,7 +90,7 @@ function montarMensagem(c: Record<string, unknown>) {
     "🗺️ Localização:",
     mapa,
     "",
-    `💰 Taxa de deslocamento: R$ ${Number(c["taxa"] ?? 0).toFixed(2).replace(".", ",")}`,
+    `💰 Taxa de deslocamento: ${brl(Number(c["taxa"] ?? 0))}`,
     "",
     `💳 Status do pagamento: ${pagamento}`,
     "",
