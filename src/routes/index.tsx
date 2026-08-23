@@ -1023,7 +1023,11 @@ function Dashboard() {
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
             {ultimos.map((s) => (
-              <div key={s.id} className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40">
+              <motion.div 
+                key={s.id} 
+                whileHover={{ x: 4 }}
+                className="group/item relative rounded-2xl border border-primary/5 bg-[#0A1C13]/30 p-4 transition-all hover:bg-[#0A1C13]/60 dark:border-white/5 dark:bg-background/20 dark:hover:bg-background/40"
+              >
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold tracking-tight text-muted-foreground">{s.data}</span>
                   <span
@@ -1047,7 +1051,7 @@ function Dashboard() {
                     </>
                   )}
                 </div>
-              </div>
+              </motion.div>
             ))}
             <Link
               to="/ordens"
