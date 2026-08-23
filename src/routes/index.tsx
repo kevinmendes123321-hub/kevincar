@@ -662,7 +662,7 @@ function Dashboard() {
                 variant="outline" 
                 size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-border bg-card transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
+                  "h-10 w-10 rounded-xl border-border bg-background transition-all hover:bg-muted dark:border-border/50 dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
                   range && "text-primary border-primary/30 bg-primary/5"
                 )}
               >
