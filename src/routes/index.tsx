@@ -688,8 +688,8 @@ function Dashboard() {
             size="icon"
             onClick={() => setEditando(!editando)}
             className={cn(
-              "h-10 w-10 rounded-xl border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60",
-              editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20"
+              "h-10 w-10 rounded-xl border-border/50 bg-background transition-all hover:bg-muted dark:bg-card/40 dark:backdrop-blur-sm dark:hover:bg-card/60",
+              editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 dark:bg-primary dark:text-primary-foreground"
             )}
           >
             {editando ? <Check className="h-4.5 w-4.5" /> : <LayoutGrid className="h-4.5 w-4.5" />}
