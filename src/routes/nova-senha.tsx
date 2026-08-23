@@ -9,6 +9,9 @@ import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
+import { redefinirSenha } from "@/lib/senha.functions";
+import { RequisitosSenha } from "@/components/requisitos-senha";
+import { erroSenha, SENHAS_DIFERENTES } from "@/lib/senha-forte";
 import { marcarConviteAceito } from "@/lib/convites.functions";
 
 export const Route = createFileRoute("/nova-senha")({
@@ -34,6 +37,7 @@ export const Route = createFileRoute("/nova-senha")({
 function NovaSenha() {
   const router = useRouter();
   const aceitarConvite = useServerFn(marcarConviteAceito);
+  const trocarSenha = useServerFn(redefinirSenha);
   const [senha, setSenha] = useState("");
   const [confirmar, setConfirmar] = useState("");
   const [ver, setVer] = useState(false);
@@ -43,13 +47,19 @@ function NovaSenha() {
   async function salvar(e: React.FormEvent) {
     e.preventDefault();
     setErro(null);
-    if (senha.length < 6) return setErro("A senha precisa ter ao menos 6 caracteres.");
-    if (senha !== confirmar) return setErro("As senhas não conferem.");
+    const problemaSenha = erroSenha(senha);
+    if (problemaSenha) return setErro(problemaSenha);
+    if (senha !== confirmar) return setErro(SENHAS_DIFERENTES);
     setCarregando(true);
-    const { error } = await supabase.auth.updateUser({ password: senha });
-    if (error) {
+    try {
+      await trocarSenha({ data: { senha, confirmar } });
+    } catch (err) {
       setCarregando(false);
-      setErro("Link expirado ou inválido. Peça um novo link de recuperação.");
+      setErro(
+        err instanceof Error && err.message
+          ? err.message
+          : "Link expirado ou inválido. Peça um novo link de recuperação.",
+      );
       return;
     }
     try {
