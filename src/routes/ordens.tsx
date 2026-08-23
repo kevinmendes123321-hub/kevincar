@@ -1300,6 +1300,7 @@ function ServicosPage() {
                 <Input
                   id="data"
                   type="date"
+                  className="safari-input-fix text-base"
                   value={form.data}
                   onChange={(e) => setForm({ ...form, data: e.target.value })}
                 />
@@ -1422,6 +1423,7 @@ function ServicosPage() {
                       <Input
                         inputMode="decimal"
                         placeholder="Valor cobrado (R$)"
+                        className="text-base"
                         value={item.valor}
                         onChange={(e) =>
                           setItens((l) =>
@@ -1485,6 +1487,7 @@ function ServicosPage() {
                         <Input
                           inputMode="decimal"
                           placeholder="Custo da peça (R$) — uso interno"
+                          className="text-base"
                           value={item.custo}
                           onChange={(e) =>
                             setItens((l) =>
