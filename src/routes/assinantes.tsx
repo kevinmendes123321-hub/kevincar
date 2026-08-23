@@ -950,34 +950,38 @@ function DetalheAssinante({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2 pt-2">
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-emerald-900/50 bg-emerald-950/20 text-emerald-500 hover:bg-emerald-500 hover:text-white"
           onClick={() => onAcao("ativar", "Deseja ativar esta assinatura?")}
         >
-          Ativar
+          <CheckCircle className="h-4 w-4 mr-2" /> Ativar
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-blue-900/50 bg-blue-950/20 text-blue-500 hover:bg-blue-500 hover:text-white"
           onClick={() => onAcao("renovar", "Deseja renovar por mais 1 mês?")}
         >
-          Renovar
+          <TrendingUp className="h-4 w-4 mr-2" /> Renovar
         </Button>
         <Button
           variant="outline"
           size="sm"
+          className="h-9 border-amber-900/50 bg-amber-950/20 text-amber-500 hover:bg-amber-500 hover:text-white"
           onClick={() => onAcao("suspender", "Tem certeza que deseja suspender esta assinatura?")}
         >
-          Suspender
+          <PauseCircle className="h-4 w-4 mr-2" /> Suspender
         </Button>
         <Button
-          variant="destructive"
+          variant="outline"
           size="sm"
+          className="h-9 border-red-900/50 bg-red-950/20 text-red-500 hover:bg-red-500 hover:text-white"
           onClick={() => onAcao("cancelar", "Tem certeza que deseja cancelar esta assinatura?")}
         >
-          Cancelar
+          <ArchiveRestore className="h-4 w-4 mr-2" /> Cancelar
         </Button>
       </div>
 
