@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { RecursoGate } from "@/components/recurso-gate";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone, Plus, ShieldCheck, ShieldOff, Pencil } from "lucide-react";
+import { Phone, Plus, ShieldCheck, ShieldOff, Pencil, Users, User, Clipboard, UserX, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -253,25 +253,32 @@ function EquipePage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">{rotulos.titulo}</h1>
-          <p className="text-sm text-muted-foreground">
-            Equipe da oficina, funções e responsáveis pelas ordens de serviço.
-          </p>
+        <div className="flex items-center gap-3">
+          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-950/50 border border-emerald-900/50 text-emerald-500">
+            <Users className="h-6 w-6" />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">{rotulos.titulo}</h1>
+            <p className="text-sm text-muted-foreground">
+              Equipe da oficina, funções e responsáveis pelas ordens de serviço.
+            </p>
+          </div>
         </div>
         {podeGerenciar && (
           <div className="flex flex-wrap gap-2">
             <Button
               variant="outline"
+              className="border-emerald-900/50 bg-emerald-950/30 hover:bg-emerald-950/50"
               onClick={() => {
                 setAcessoAlvo(null);
                 setAcessoAberto(true);
               }}
             >
-              <ShieldCheck className="mr-2 h-4 w-4" />
+              <ShieldCheck className="mr-2 h-4 w-4 text-emerald-500" />
               Novo com acesso
             </Button>
             <Button
+              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg shadow-lg shadow-emerald-900/20"
               onClick={() => {
                 setEditando(null);
                 setAberto(true);
