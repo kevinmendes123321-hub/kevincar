@@ -404,6 +404,8 @@ function Dashboard() {
           sub: "Ordens abertas no período",
           icon: Car,
           tone: "primary",
+          sparkline: faturamentoMensal.map(d => ({ ...d, valor: 5 + Math.random() * 10 })),
+
         },
         {
           id: "despesas",
