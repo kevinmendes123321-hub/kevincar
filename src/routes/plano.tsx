@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles, X, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
@@ -9,10 +9,16 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { useAcesso } from "@/hooks/use-acesso";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CartaoForm, type CartaoData } from "@/components/cartao-form";
+import { PixCheckout } from "@/components/pix-checkout";
 
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl, cn } from "@/lib/utils";
+import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
+import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/plano")({
   head: () => ({
