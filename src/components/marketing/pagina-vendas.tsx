@@ -267,9 +267,9 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       </Secao>
 
       {/* BENEFÍCIOS */}
-      <Secao className="bg-muted/40">
-        <h2 className="text-3xl font-bold tracking-tight">O que muda no seu dia a dia</h2>
-        <p className="mt-2 max-w-2xl text-muted-foreground">
+      <Secao className="bg-[#04100B]">
+        <h2 className="text-3xl font-black tracking-tight sm:text-4xl">O que muda no seu dia a dia</h2>
+        <p className="mt-4 max-w-2xl font-medium text-[#9CA9A1]">
           Menos caderno, menos planilha e menos serviço esquecido no grupo do WhatsApp.
         </p>
         <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
