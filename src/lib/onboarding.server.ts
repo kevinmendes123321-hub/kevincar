@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
 import { CPF_INVALIDO, cpfValido } from "@/lib/cpf";
+import { senhaForteSchema } from "@/lib/senha-forte";
 
 export const SEGMENTOS = [
   { value: "mecanica", label: "Mecânica de carros" },
@@ -20,7 +21,7 @@ export const DIAS_TESTE = 3;
 export const registroSchema = z.object({
   nome: z.string().trim().min(2, "Informe seu nome completo"),
   email: z.string().trim().email("E-mail inválido").max(255),
-  senha: z.string().min(6, "A senha precisa ter ao menos 6 caracteres"),
+  senha: senhaForteSchema,
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
   documento_tipo: z.enum(["cpf", "cnpj"]).nullish(),
   cnpj: z

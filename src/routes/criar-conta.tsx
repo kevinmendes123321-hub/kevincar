@@ -18,6 +18,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { erroSenha, SENHAS_DIFERENTES } from "@/lib/senha-forte";
+import { RequisitosSenha } from "@/components/requisitos-senha";
 import {
   registrarOficina,
   verificarDocumento,
@@ -158,8 +160,9 @@ function CriarConta() {
     e.preventDefault();
     setErro(null);
     setErroEmail(null);
-    if (form.senha.length < 6) return setErro("A senha precisa ter ao menos 6 caracteres.");
-    if (form.senha !== form.confirmar) return setErro("As senhas não conferem.");
+    const problemaSenha = erroSenha(form.senha);
+    if (problemaSenha) return setErro(problemaSenha);
+    if (form.senha !== form.confirmar) return setErro(SENHAS_DIFERENTES);
 
     setChecandoEmail(true);
     try {
@@ -311,7 +314,7 @@ function CriarConta() {
                       type={verSenha ? "text" : "password"}
                       value={form.senha}
                       onChange={(e) => set("senha", e.target.value)}
-                      placeholder="Mínimo 6 caracteres"
+                      placeholder="Mínimo 8 caracteres"
                       className="h-12 w-full border-border bg-muted/50 pl-11 pr-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
                       required
                     />
@@ -344,6 +347,7 @@ function CriarConta() {
                       required
                     />
                   </div>
+                  <RequisitosSenha senha={form.senha} confirmar={form.confirmar} className="ml-1 pt-1 text-left" />
                 </div>
 
                 {erro && <p className="text-sm font-medium text-destructive text-center">{erro}</p>}
