@@ -689,7 +689,7 @@ function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="grid grid-cols-[32%_40%_28%] items-center gap-2 sm:flex sm:grid-cols-none">
           <Popover 
             open={desktopCalendarOpen} 
             onOpenChange={(aberto) => {
@@ -700,48 +700,43 @@ function Dashboard() {
             <PopoverTrigger asChild>
               <Button 
                 variant="outline" 
-                size="icon"
                 className={cn(
-                  "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
-                  range && "text-primary border-primary/30 bg-primary/5"
+                  "h-11 justify-between gap-1.5 rounded-xl border-primary/20 bg-[#071A11] px-3 font-medium text-[#F8FAF9] transition-all hover:bg-[#0A2619] sm:h-12 sm:px-4",
+                  range && "border-primary/40 bg-[#0A2619]"
                 )}
               >
-                <CalendarIcon className="h-4.5 w-4.5" />
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <CalendarIcon className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+                  <span className="truncate text-[13px] sm:text-sm">Período</span>
+                </div>
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/70" />
               </Button>
             </PopoverTrigger>
             {conteudoCalendario}
           </Popover>
 
-          {range && (
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              onClick={limparFiltro}
-              className="h-10 w-10 text-muted-foreground hover:text-destructive"
-            >
-              <X className="h-4.5 w-4.5" />
-            </Button>
-          )}
-
           <Button
             variant="outline"
-            size="icon"
             onClick={() => setEditando(!editando)}
             className={cn(
-              "h-10 w-10 rounded-xl border-primary/10 bg-[#06130D] transition-all hover:bg-[#0A1C13] dark:border-white/5",
-              editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20 dark:bg-primary dark:text-primary-foreground"
+              "h-11 justify-between gap-1.5 rounded-xl border-primary/20 bg-[#071A11] px-3 font-medium text-[#F8FAF9] transition-all hover:bg-[#0A2619] sm:h-12 sm:px-4",
+              editando && "border-primary/60 bg-[#0A2619] ring-1 ring-primary/30"
             )}
           >
-            {editando ? <Check className="h-4.5 w-4.5" /> : <LayoutGrid className="h-4.5 w-4.5" />}
+            <div className="flex items-center gap-1.5 min-w-0">
+              <LayoutGrid className="h-4 w-4 shrink-0 text-[#4ADE80]" />
+              <span className="truncate text-[13px] sm:text-sm">Visão geral</span>
+            </div>
+            <ChevronDown className="h-3.5 w-3.5 shrink-0 text-white/70" />
           </Button>
 
           <Button 
             asChild
-            className="h-10 gap-2 rounded-xl bg-primary px-5 font-bold shadow-lg shadow-primary/20 transition-all hover:translate-y-[-1px] active:scale-95"
+            className="h-11 gap-1.5 rounded-xl bg-[#22C55E] px-3 font-black text-[#031008] shadow-[0_0_15px_rgba(34,197,94,0.2)] transition-all hover:bg-[#16A34A] hover:translate-y-[-1px] active:scale-95 sm:h-12 sm:px-5"
           >
             <Link to="/ordens">
               <Plus className="h-4 w-4" strokeWidth={3} />
-              <span className="hidden sm:inline">Nova ordem</span>
+              <span className="text-[13px] sm:text-sm">Novo</span>
             </Link>
           </Button>
         </div>
