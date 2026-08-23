@@ -339,43 +339,48 @@ function Painel() {
               <Building2 className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
-              <p className="text-2xl font-bold">{resumo?.total ?? 0}</p>
+              <p className="text-2xl font-bold text-white">{resumo?.total ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Total de estabelecimentos</p>
             </CardContent>
           </Card>
           <Card className="border-emerald-950/50 bg-emerald-950/10">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-emerald-500">Ativos</CardTitle>
-              <Building2 className="h-4 w-4 text-emerald-500" />
+              <CheckCircle className="h-4 w-4 text-emerald-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <p className="text-2xl font-bold text-emerald-500">{resumo?.ativas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Assinaturas vigentes</p>
             </CardContent>
           </Card>
           <Card className="border-emerald-950/50 bg-emerald-950/10">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-blue-500">Teste</CardTitle>
-              <Building2 className="h-4 w-4 text-blue-500" />
+              <FlaskConical className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <p className="text-2xl font-bold text-blue-500">{resumo?.teste ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Período experimental</p>
             </CardContent>
           </Card>
           <Card className="border-emerald-950/50 bg-emerald-950/10">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-destructive">Vencidos</CardTitle>
-              <Building2 className="h-4 w-4 text-destructive" />
+              <ShieldAlert className="h-4 w-4 text-destructive" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <p className="text-2xl font-bold text-destructive">{resumo?.vencidas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Pagamento pendente</p>
             </CardContent>
           </Card>
           <Card className="border-emerald-950/50 bg-emerald-950/10">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 p-4">
               <CardTitle className="text-xs font-medium text-amber-500">Suspensos</CardTitle>
-              <Building2 className="h-4 w-4 text-amber-500" />
+              <PauseCircle className="h-4 w-4 text-amber-500" />
             </CardHeader>
             <CardContent className="p-4 pt-0">
               <p className="text-2xl font-bold text-amber-500">{resumo?.suspensas ?? 0}</p>
+              <p className="text-[10px] text-muted-foreground mt-1">Acesso bloqueado</p>
             </CardContent>
           </Card>
         </div>
