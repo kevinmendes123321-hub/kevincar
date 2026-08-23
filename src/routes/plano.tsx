@@ -476,7 +476,7 @@ function PlanoPage() {
                   qrPayload={pixData.qrPayload}
                   valor={pixData.valor}
                   vencimento={pixData.vencimento}
-                  planoNome={PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome}
+                  planoNome={PLANOS_VENDA.find(p => p.id === planoEmCheckout)?.nome || null}
                 />
               ) : (
                 <div className="flex flex-col items-center justify-center py-20 px-6 space-y-6">
