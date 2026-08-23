@@ -71,7 +71,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { ConfirmDialog, EmptyState, IconButton, ResponsiveTable } from "@/components/ui-padrao";
-import { cn } from "@/lib/utils";
+import { brl, cn, mascaraMoeda, parseMoeda } from "@/lib/utils";
 import { useAcesso } from "@/hooks/use-acesso";
 import {
   acaoAssinatura,
