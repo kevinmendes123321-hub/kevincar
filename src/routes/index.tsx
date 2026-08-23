@@ -1009,12 +1009,12 @@ function Dashboard() {
                 className="group/item flex items-center justify-between gap-3 rounded-2xl border border-border/50 bg-background/40 p-4 transition-colors hover:bg-background/80"
               >
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-foreground">{l.descricao}</p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="truncate text-sm font-semibold text-foreground group-hover/item:text-primary transition-colors">{l.descricao}</p>
+                  <p className="mt-0.5 text-[11px] font-medium text-muted-foreground/80">
                     {[l.veiculo, l.placa].filter(Boolean).join(" · ") || "Sem item vinculado"}
                   </p>
                 </div>
-                <span className="shrink-0 text-xs text-muted-foreground">
+                <span className="shrink-0 text-[10px] font-bold tracking-tight text-muted-foreground/60">
                   {format(parseISODate(l.data) ?? new Date(), "dd/MM")}
                 </span>
               </div>
