@@ -73,10 +73,10 @@
   --popover-foreground: #111827;
   
   /* VOLTA PARA O VERDE ORIGINAL */
-  --primary: oklch(0.627 0.17 149.2); /* #16A34A */
-  --primary-foreground: oklch(1 0 0);
-  --primary-dark: oklch(0.548 0.152 149.5);
-  --ring: oklch(0.627 0.17 149.2);
+  --primary: #16A34A; /* Verde exato do botão de referência */
+  --primary-foreground: #ffffff;
+  --primary-dark: #15803d; /* Versão hover (ligeiramente mais escura) */
+  --ring: #16A34A;
   
   --secondary: oklch(0.96 0.01 250);
   --secondary-foreground: oklch(0.12 0.02 250);
