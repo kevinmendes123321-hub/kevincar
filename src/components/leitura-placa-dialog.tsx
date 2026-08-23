@@ -512,7 +512,7 @@ export function LeituraPlacaDialog({
                   value={g("nome_item")}
                   onChange={(e) => set("nome_item", e.target.value)}
                   placeholder="Gol G5, CG 160, Caloi Elite, Compressor..."
-                  className="h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                  className="safari-input-fix h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                 />
               </div>
             </div>
@@ -562,7 +562,7 @@ export function LeituraPlacaDialog({
                           inputMode={c.numero ? "numeric" : undefined}
                           onChange={(e) => set(c.key, e.target.value)}
                           placeholder={c.placeholder}
-                          className="h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all"
+                          className="safari-input-fix h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                         />
                       </div>
                     )}
