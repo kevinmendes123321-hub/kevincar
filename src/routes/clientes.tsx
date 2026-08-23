@@ -179,8 +179,11 @@ function ClientesPage() {
 
 
           {filtrados.length === 0 ? (
-            <div className="mt-6 flex flex-col items-center gap-3 rounded-xl border border-dashed py-12 text-center">
-              <Users className="h-8 w-8 text-muted-foreground" />
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border/50 py-20 text-center m-4">
+              <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted/30 text-muted-foreground mb-2">
+                <Users className="h-8 w-8" />
+              </div>
+
               <p className="text-sm text-muted-foreground">
                 {isLoading
                   ? "Carregando clientes..."
