@@ -897,12 +897,12 @@ function DetalheAssinante({
 
       <div className="grid gap-3 sm:grid-cols-2 rounded-xl border border-slate-100 bg-slate-50 p-4 dark:border-emerald-900/20 dark:bg-emerald-950/10">
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Responsável</Label>
-          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Responsável</Label>
+          <Input value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white" />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Telefone</Label>
-          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Telefone</Label>
+          <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white" />
         </div>
         <div className="space-y-2">
           <Label className="text-xs text-muted-foreground">Plano</Label>
