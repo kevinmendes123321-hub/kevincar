@@ -912,20 +912,25 @@ function AgendaPage() {
                   Nenhum horário livre para esta duração neste dia.
                 </p>
               ) : (
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex flex-wrap gap-1.5 max-w-full overflow-hidden">
                   {livres.slice(0, 24).map((h) => (
                     <button
                       key={h}
                       type="button"
                       onClick={() => setForm((f) => ({ ...f, hora: h }))}
                       className={cn(
-                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted",
+                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted min-w-0 shrink-0",
                         form.hora === h && "border-primary bg-primary/10 text-primary dark:border-primary dark:bg-primary/20",
                       )}
                     >
                       {h}
                     </button>
                   ))}
+                  {livres.length > 24 && (
+                    <span className="flex items-center text-[10px] text-muted-foreground px-1">
+                      +{livres.length - 24}
+                    </span>
+                  )}
                 </div>
               )}
             </div>
