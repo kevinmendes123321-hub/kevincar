@@ -2136,7 +2136,7 @@ function ServicosPage() {
               onChange={(e) => setMotivoRecusa(e.target.value)}
             />
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-0">
             <Button variant="outline" onClick={() => setRecusando(null)}>
               Cancelar
             </Button>

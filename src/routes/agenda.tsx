@@ -1068,7 +1068,7 @@ function AgendaPage() {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-0">
             <Button variant="outline" onClick={() => setAberto(false)}>
               Cancelar
             </Button>
@@ -1190,7 +1190,7 @@ function AgendaPage() {
             )}
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-0">
             <Button variant="outline" onClick={() => setAbertoBloqueio(false)}>
               Cancelar
             </Button>

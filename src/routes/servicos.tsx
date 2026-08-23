@@ -421,7 +421,7 @@ function ServicosCatalogoPage() {
               <Label htmlFor="ativo">Ativo</Label>
             </div>
           </div>
-          <DialogFooter>
+          <DialogFooter className="p-6 pt-0">
             <Button variant="outline" onClick={() => setAberto(false)}>
               Cancelar
             </Button>

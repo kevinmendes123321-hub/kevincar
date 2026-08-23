@@ -417,7 +417,7 @@ function VeiculosPage() {
                 )}
               </div>
 
-              <DialogFooter>
+              <DialogFooter className="p-6 pt-0">
                 <Button
                   variant="outline"
                   onClick={() => {

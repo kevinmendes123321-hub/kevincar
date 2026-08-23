@@ -66,7 +66,7 @@ export function RecursoBloqueadoDialog({
           </DialogDescription>
         </DialogHeader>
         <p className="text-sm text-muted-foreground">{info.beneficio}</p>
-        <DialogFooter>
+        <DialogFooter className="p-6 pt-0">
           <Button asChild className="w-full">
             <a href={WHATSAPP_UPGRADE} target="_blank" rel="noreferrer">
               <Sparkles className="h-4 w-4" /> Fazer upgrade
