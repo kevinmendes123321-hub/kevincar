@@ -448,6 +448,8 @@ function Dashboard() {
           sub: `Mês anterior: ${brl(mesPassado.faturamento)}`,
           icon: varFaturamento != null && varFaturamento < 0 ? ArrowDown : ArrowUp,
           tone: "primary",
+          sparkline: faturamentoMensal,
+
         },
       ] as const,
     [
