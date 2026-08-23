@@ -1286,53 +1286,22 @@ function ServicosPage() {
               </div>
             </div>
           ) : (
-
-              <div className="space-y-2">
-                <Label htmlFor="cliente-os">Cliente</Label>
-                <div className="flex gap-2">
-                  <select
-                    id="cliente-os"
-                    className="h-10 flex-1 rounded-xl border border-input bg-background px-3 text-sm"
-                    value={clienteId ?? ""}
-                    onChange={(e) => {
-                      const id = e.target.value || null;
-                      setClienteId(id);
-                      const c = clientes.find((x) => x.id === id);
-                      setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
-                    }}
-                  >
-                    <option value="">Sem cliente vinculado</option>
-                    {clientes.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.nome}
-                        {c.telefone ? ` · ${c.telefone}` : ""}
-                      </option>
-                    ))}
-                  </select>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => setClienteDialogAberto(true)}
-                  >
-                    <Plus className="h-4 w-4" /> Novo
-                  </Button>
+            <div className="space-y-4 py-4">
+              <div className="rounded-xl bg-primary/5 border border-primary/10 p-4 shadow-inner">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <CarFront className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <p className="font-bold text-foreground">
+                      {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
+                    </p>
+                    <p className="text-xs text-muted-foreground font-medium">
+                      {[form.marca, form.ano, form.cor].filter(Boolean).join(" · ") || "Sem dados adicionais"}
+                    </p>
+                  </div>
                 </div>
               </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="veiculo">Nome do {cfg.rotulo.toLowerCase()} no lançamento</Label>
-                <Input
-                  id="veiculo"
-                  placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                  value={form.veiculo}
-                  onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
-                />
-              </div>
-
-            </div>
-          ) : (
-
-            <div className="space-y-4">
               <div className="rounded-xl bg-muted p-3 text-sm">
                 <p className="font-semibold">
                   {form.veiculo || form.modelo || "Veículo"} {form.placa && `· ${form.placa}`}
