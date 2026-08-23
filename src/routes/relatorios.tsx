@@ -266,29 +266,31 @@ function RelatoriosPage() {
       </div>
 
       <Card className="border-border bg-card shadow-sm dark:border-border dark:bg-card/50 dark:backdrop-blur-sm">
-        <CardContent className="flex flex-wrap items-end gap-4 pt-6">
-          <div className="space-y-1.5 flex-1 min-w-[160px]">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-              <Input 
-                type="date" 
-                value={inicio} 
-                onChange={(e) => setInicio(e.target.value)} 
-                className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary"
-              />
+        <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-end">
+          <div className="flex flex-col gap-4 flex-1 sm:flex-row sm:items-end">
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Início</Label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <Input 
+                  type="date" 
+                  value={inicio} 
+                  onChange={(e) => setInicio(e.target.value)} 
+                  className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-sm sm:text-base"
+                />
+              </div>
             </div>
-          </div>
-          <div className="space-y-1.5 flex-1 min-w-[160px]">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
-            <div className="relative">
-              <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
-              <Input 
-                type="date" 
-                value={fim} 
-                onChange={(e) => setFim(e.target.value)} 
-                className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary"
-              />
+            <div className="space-y-1.5 flex-1 min-w-0">
+              <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Fim</Label>
+              <div className="relative">
+                <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-primary" />
+                <Input 
+                  type="date" 
+                  value={fim} 
+                  onChange={(e) => setFim(e.target.value)} 
+                  className="pl-9 border-border bg-muted/20 focus-visible:ring-primary dark:border-border dark:bg-muted/5 dark:focus-visible:ring-primary text-sm sm:text-base"
+                />
+              </div>
             </div>
           </div>
           <div className="flex gap-2 w-full sm:w-auto">
@@ -306,7 +308,7 @@ function RelatoriosPage() {
             <Button
               variant="outline"
               size="sm"
-              className="border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary flex-1 sm:flex-none dark:border-primary/50 dark:bg-primary/10 dark:hover:bg-primary/20 dark:text-primary"
+              className="border-primary/50 bg-primary/10 hover:bg-primary/20 text-primary flex-1 sm:flex-none dark:border-primary/50 dark:bg-primary/10 dark:hover:bg-primary/20 dark:text-primary whitespace-nowrap"
               onClick={() => {
                 setInicio(format(startOfMonth(hoje), "yyyy-MM-dd"));
                 setFim(format(hoje, "yyyy-MM-dd"));
