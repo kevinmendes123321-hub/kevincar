@@ -98,7 +98,10 @@ export function AppSidebar() {
             {travado ? (
               <SidebarMenuButton
                 tooltip={`${item.title} (plano superior)`}
-                onClick={() => setBloqueado(item.feature!)}
+                onClick={() => {
+                  fecharNoMobile();
+                  setBloqueado(item.feature!);
+                }}
                 className="text-sidebar-foreground/80"
               >
                 <item.icon className="h-4 w-4" />
@@ -111,7 +114,7 @@ export function AppSidebar() {
               </SidebarMenuButton>
             ) : (
               <SidebarMenuButton asChild isActive={pathname === item.url} tooltip={item.title}>
-                <Link to={item.url} className="flex items-center gap-3">
+                <Link to={item.url} className="flex items-center gap-3" onClick={fecharNoMobile}>
                   <item.icon className="h-4 w-4" />
                   {!collapsed && <span>{item.title}</span>}
                 </Link>
