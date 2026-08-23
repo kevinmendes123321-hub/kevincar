@@ -1,7 +1,8 @@
 import { useState, useRef } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles, X, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles, X, CheckCircle2, ArrowRight, ChevronRight, Lock } from "lucide-react";
 import { toast } from "sonner";
+
 
 import { DadosCobranca } from "@/components/dados-cobranca";
 import { PageHeader } from "@/components/page-header";
@@ -61,11 +62,12 @@ function PlanoPage() {
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
-  const [forma, setForma] = useState<"cartao" | "pix">("cartao");
+  const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao">("metodo");
 
   const [checkoutAtivo, setCheckoutAtivo] = useState(false);
   const [pixData, setPixData] = useState<any>(null);
   const [cartaoAprovado, setCartaoAprovado] = useState<boolean | null>(null);
+
   const [processandoPagamento, setProcessandoPagamento] = useState(false);
   const cartaoFormRef = useRef<{ submit: () => void }>(null);
 
@@ -83,36 +85,33 @@ function PlanoPage() {
   const proximaCobranca = dataBr(assinatura?.proxima_cobranca);
 
 
-  async function assinar(plano: Plano) {
-    if (!cobrancaOk) {
-      toast.error("Complete os dados de cobrança antes de assinar.");
-      document.getElementById("cob-responsavel")?.scrollIntoView({ behavior: "smooth", block: "center" });
-      return;
-    }
-    
-    setCarregando(plano);
+  async function iniciarCheckout(plano: Plano) {
     setPlanoEmCheckout(plano);
+    setEtapaCheckout("metodo");
+    setCheckoutAtivo(true);
+    setCartaoAprovado(null);
+    setPixData(null);
+  }
+
+  async function escolherMetodo(metodo: "cartao" | "pix") {
+    if (!planoEmCheckout) return;
     
-    if (forma === "pix") {
-      setCheckoutAtivo(true);
-      setPixData(null);
+    if (metodo === "pix") {
+      setCarregando(planoEmCheckout);
       try {
-        const res = await fetchPix({ data: { plano, forma: "pix" } });
+        const res = await fetchPix({ data: { plano: planoEmCheckout, forma: "pix" } });
         setPixData(res);
+        setEtapaCheckout("pix");
       } catch (err: any) {
         toast.error(err.message || "Erro ao gerar PIX");
-        setCheckoutAtivo(false);
       } finally {
         setCarregando(null);
       }
-      return;
+    } else {
+      setEtapaCheckout("cartao");
     }
-
-    // Para cartão, abre o modal para preencher os dados
-    setCheckoutAtivo(true);
-    setCartaoAprovado(null);
-    setCarregando(null);
   }
+
 
   async function handleCartaoSubmit(data: CartaoData, plano: Plano) {
     setProcessandoPagamento(true);
@@ -266,90 +265,6 @@ function PlanoPage() {
         </div>
       )}
 
-      {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
-
-        <Card className="border-border/50 bg-card/50 shadow-lg shadow-black/10">
-          <CardHeader className="pb-4 border-b border-border/10">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                <CreditCard className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <CardTitle className="text-base font-bold">Forma de pagamento</CardTitle>
-                <p className="text-xs text-muted-foreground">Escolha como deseja ser cobrado</p>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-6 space-y-4">
-            <div className="grid gap-3 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => setForma("cartao")}
-                aria-pressed={forma === "cartao"}
-                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
-                  forma === "cartao" 
-                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
-                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
-                }`}
-              >
-                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
-                  forma === "cartao" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
-                }`}>
-                  <CreditCard className="h-4 w-4" />
-                </div>
-                <span>
-                  <span className={`block text-sm font-bold transition-colors ${
-                    forma === "cartao" ? "text-primary" : "text-foreground"
-                  }`}>
-                    Cartão de crédito
-                  </span>
-                  <span className="block text-xs text-muted-foreground mt-0.5">
-                    Cobrança mensal automática
-                  </span>
-                </span>
-              </button>
-              
-              <button
-                type="button"
-                onClick={() => setForma("pix")}
-                aria-pressed={forma === "pix"}
-                className={`group flex items-start gap-4 rounded-xl border p-4 text-left transition-all ${
-                  forma === "pix" 
-                    ? "border-primary bg-primary/5 shadow-md shadow-primary/5 ring-1 ring-primary/20" 
-                    : "border-border/50 bg-background/30 hover:border-primary/30 hover:bg-background/50"
-                }`}
-              >
-                <div className={`mt-0.5 rounded-lg p-2 transition-colors ${
-                  forma === "pix" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-primary/20 group-hover:text-primary"
-                }`}>
-                  <QrCode className="h-4 w-4" />
-                </div>
-                <span>
-                  <span className={`block text-sm font-bold transition-colors ${
-                    forma === "pix" ? "text-primary" : "text-foreground"
-                  }`}>
-                    Pix
-                  </span>
-                  <span className="block text-xs text-muted-foreground mt-0.5">
-                    Renovação manual todo mês
-                  </span>
-                </span>
-              </button>
-            </div>
-
-            {forma === "pix" && (
-              <div className="flex items-start gap-3 rounded-xl border border-warning/20 bg-warning/5 p-4 animate-in fade-in slide-in-from-top-2 duration-300">
-                <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
-                <div className="space-y-1">
-                  <p className="text-sm font-bold text-foreground">Atenção ao renovar com Pix</p>
-                  <p className="text-xs text-muted-foreground leading-relaxed">
-                    O Pix não é débito automático. Todo mês o Asaas gera uma nova cobrança que precisa ser paga manualmente para manter o acesso.
-                  </p>
-                </div>
-              </div>
-            )}
-          </CardContent>
-        </Card>
 
 
 
