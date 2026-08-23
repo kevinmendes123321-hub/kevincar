@@ -1762,122 +1762,124 @@ function ServicosPage() {
           </div>
 
           <div className="mt-4 overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>OS</TableHead>
-                  <TableHead>Data</TableHead>
-
-                  <TableHead>Veículo</TableHead>
-                  <TableHead>Serviço</TableHead>
-                  <TableHead>Situação</TableHead>
-                  <TableHead className="text-right">Valor serviço</TableHead>
-                  <TableHead>Scanner</TableHead>
-                  <TableHead className="text-right">Valor scanner</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Pago</TableHead>
+            <Table className="relative min-w-[1000px]">
+              <TableHeader className="bg-muted/30">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-[80px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">OS</TableHead>
+                  <TableHead className="w-[100px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Data</TableHead>
+                  <TableHead className="w-[180px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">{cfg.rotulo}</TableHead>
+                  <TableHead className="w-[200px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Serviço</TableHead>
+                  <TableHead className="w-[120px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Situação</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Scanner</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor Scanner</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Total</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Pago</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
-                    <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={8} className="font-semibold">
-                        {data}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold">
-                        {money(grupo.itens.reduce((s, i) => s + i.valor, 0))}
-                      </TableCell>
-                      <TableCell />
-                    </TableRow>
                     {grupo.itens.map((item) => {
-
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
+                      
                       return (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          {numeroOS(item.numero)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">{item.data}</TableCell>
-                        <TableCell className="font-medium">
-                          {item.veiculo || item.descricao}
-                          {item.placa && (
-                            <span className="block text-xs text-muted-foreground">{item.placa}</span>
-                          )}
-                          {item.cliente && (
-                            <span className="block text-xs text-muted-foreground">{item.cliente}</span>
-                          )}
-                        </TableCell>
+                        <TableRow key={item.id} className="group transition-colors hover:bg-muted/20">
+                          <TableCell>
+                            <span className="inline-flex h-7 items-center justify-center rounded-lg bg-muted/50 px-2.5 font-mono text-[11px] font-bold text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary">
+                              {numeroOS(item.numero)}
+                            </span>
+                          </TableCell>
+                          
+                          <TableCell className="text-[12px] font-medium text-muted-foreground/80">
+                            {item.data}
+                          </TableCell>
+                          
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[13px] font-bold tracking-tight text-foreground">{item.veiculo || item.descricao}</span>
+                              {item.placa && (
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">{item.placa}</span>
+                              )}
+                              {item.cliente && (
+                                <span className="text-[10px] font-medium text-primary/70">{item.cliente}</span>
+                              )}
+                            </div>
+                          </TableCell>
 
-                        <TableCell className="text-muted-foreground">
-                          {item.servico || item.tipo}
-                          {item.responsavel && (
-                            <span className="block text-xs">Resp.: {item.responsavel}</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {item.dbId ? (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <button type="button" aria-label="Alterar situação">
-                                  <StatusBadge status={item.status ?? ""} />
-                                </button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="start">
-                                {OS_STATUS_SELECIONAVEIS.map((s) => (
-                                  <DropdownMenuItem
-                                    key={s.value}
-                                    onClick={() =>
-                                      mudarStatus.mutate({ id: item.dbId!, status: s.value })
-                                    }
-                                  >
-                                    {s.label}
-                                  </DropdownMenuItem>
-                                ))}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          ) : (
-                            <StatusBadge status={item.status ?? ""} />
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">{money(servicoValor)}</TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {item.usouScanner ? "Sim" : "Não"}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">{money(scanner)}</TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">{money(item.valor)}</TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center gap-2">
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="line-clamp-1 text-[12px] font-medium text-muted-foreground/80">{item.servico || item.tipo}</span>
+                              {item.responsavel && (
+                                <span className="text-[10px] font-medium text-muted-foreground/60">Resp.: {item.responsavel}</span>
+                              )}
+                            </div>
+                          </TableCell>
+                          
+                          <TableCell>
+                            {item.dbId ? (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button type="button" className="transition-opacity hover:opacity-80 focus:outline-none">
+                                    <StatusBadge status={item.status ?? ""} className="h-6 text-[10px] font-bold uppercase tracking-wider" />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" className="w-48">
+                                  {OS_STATUS_SELECIONAVEIS.map((s) => (
+                                    <DropdownMenuItem
+                                      key={s.value}
+                                      className="text-xs font-medium"
+                                      onClick={() => mudarStatus.mutate({ id: item.dbId!, status: s.value })}
+                                    >
+                                      {s.label}
+                                    </DropdownMenuItem>
+                                  ))}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            ) : (
+                              <StatusBadge status={item.status ?? ""} className="h-6 text-[10px]" />
+                            )}
+                          </TableCell>
+                          
+                          <TableCell className="text-right tabular-nums text-[12px] font-medium text-muted-foreground">{money(servicoValor)}</TableCell>
+                          <TableCell className="text-center">
+                            <span className={cn(
+                              "text-[10px] font-bold uppercase tracking-wider",
+                              item.usouScanner ? "text-primary" : "text-muted-foreground/40"
+                            )}>
+                              {item.usouScanner ? "Sim" : "Não"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-[12px] font-medium text-muted-foreground">{money(scanner)}</TableCell>
+                          <TableCell className="text-right tabular-nums text-[13px] font-bold text-foreground">{money(item.valor)}</TableCell>
+                          
+                          <TableCell className="text-center">
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+                                "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
                                 item.pago
-                                  ? "bg-primary/15 text-success"
-                                  : "bg-destructive/10 text-destructive",
+                                  ? "bg-success/15 text-success"
+                                  : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
                               {item.pago ? "Pago" : "Pendente"}
                             </span>
-                            {item.dbId && (
-                              <>
-                                {STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
-                                  <>
-                                    <Button
-                                      size="icon"
-                                      variant="ghost"
-                                      aria-label="Aprovar orçamento"
-                                      onClick={() =>
-                                        mudarStatus.mutate({
-                                          id: item.dbId!,
-                                          status: "aprovado",
-                                          aprovacao: "aprovado",
-                                        })
-                                      }
-                                    >
-                                      <ThumbsUp className="h-4 w-4 text-success" />
-                                    </Button>
+                          </TableCell>
+                          
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-0.5">
+                              {item.dbId && STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-8 w-8 text-success hover:bg-success/10"
+                                  onClick={() => mudarStatus.mutate({ id: item.dbId!, status: "aprovado", aprovacao: "aprovado" })}
+                                >
+                                  <ThumbsUp className="h-3.5 w-3.5" />
+                                </Button>
+                              )}
                                     <Button
                                       size="icon"
                                       variant="ghost"
