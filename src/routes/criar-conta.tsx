@@ -86,7 +86,7 @@ function CriarConta() {
   const [erroDoc, setErroDoc] = useState<string | null>(null);
   const [checandoDoc, setChecandoDoc] = useState(false);
 
-  const [docTipo, setDocTipo] = useState<DocTipo>("nenhum");
+  const [docTipo, setDocTipo] = useState<DocTipo>("cpf");
   const [form, setForm] = useState({
     nome: "",
     email: "",
@@ -191,15 +191,23 @@ function CriarConta() {
     e.preventDefault();
     setErro(null);
     if (form.empresa.trim().length < 2) return setErro("Informe o nome da empresa.");
+    
+    const valorDoc = docTipo === "cpf" ? form.cpf : form.cnpj;
+    const digitosDoc = somenteDigitos(valorDoc);
+    
+    if (!digitosDoc) {
+      return setErro("Informe um CPF ou CNPJ válido para continuar.");
+    }
+    
+    if (docTipo === "cnpj" && digitosDoc.length !== 14) {
+      return setErroDoc(CNPJ_INVALIDO);
+    }
+    
+    if (docTipo === "cpf" && !cpfValido(digitosDoc)) {
+      return setErroDoc(CPF_INVALIDO);
+    }
+
     if (erroDoc || checandoDoc) return;
-    if (docTipo === "cnpj") {
-      const d = somenteDigitos(form.cnpj);
-      if (d && d.length !== 14) return setErroDoc(CNPJ_INVALIDO);
-    }
-    if (docTipo === "cpf") {
-      const d = somenteDigitos(form.cpf);
-      if (d && !cpfValido(d)) return setErroDoc(CPF_INVALIDO);
-    }
     if (form.telefone && !telefoneValido(form.telefone)) return setErro(TELEFONE_INVALIDO);
     setEtapa(3);
   }
@@ -216,7 +224,7 @@ function CriarConta() {
           email: form.email.trim(),
           senha: form.senha,
           empresa: form.empresa.trim(),
-          documento_tipo: docTipo === "nenhum" ? null : docTipo,
+          documento_tipo: docTipo as "cpf" | "cnpj",
           cnpj: docTipo === "cnpj" ? somenteDigitos(form.cnpj) || null : null,
           cpf: docTipo === "cpf" ? somenteDigitos(form.cpf) || null : null,
           telefone: normalizarTelefoneEntrada(form.telefone) || null,
@@ -391,7 +399,7 @@ function CriarConta() {
                 </div>
 
                 <div className="space-y-2 text-left">
-                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Documento (opcional)</Label>
+                  <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Documento obrigatório</Label>
                   <Select
                     value={docTipo}
                     onValueChange={(v) => {
@@ -401,14 +409,11 @@ function CriarConta() {
                     }}
                   >
                     <SelectTrigger className="h-12 border-border bg-muted/50 text-foreground focus:ring-primary/20">
-
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent className="bg-popover border-border text-popover-foreground">
-
                       <SelectItem value="cpf">CPF</SelectItem>
                       <SelectItem value="cnpj">CNPJ</SelectItem>
-                      <SelectItem value="nenhum">Não informar agora</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
