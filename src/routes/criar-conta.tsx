@@ -393,7 +393,8 @@ function CriarConta() {
 
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-slate-900 border-slate-800 text-white">
+                    <SelectContent className="bg-popover border-border text-popover-foreground">
+
                       <SelectItem value="cpf">CPF</SelectItem>
                       <SelectItem value="cnpj">CNPJ</SelectItem>
                       <SelectItem value="nenhum">Não informar agora</SelectItem>
