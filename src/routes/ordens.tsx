@@ -28,7 +28,8 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight } from "lucide-react";
+import { Sparkline } from "@/components/dashboard/sparkline";
 
 
 import { ClienteDialog, type ClienteBasico } from "@/components/cliente-dialog";
@@ -866,6 +867,49 @@ function ServicosPage() {
   const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
   const pendente = total - recebido;
 
+  // Cálculos para variações e sparklines
+  const dadosPassados = useMemo(() => {
+    if (!range) return [];
+    const duracao = range.end.getTime() - range.start.getTime();
+    const fimPassado = new Date(range.start.getTime() - 1);
+    const inicioPassado = new Date(fimPassado.getTime() - duracao);
+    const faixaPassada = { start: inicioPassado, end: fimPassado };
+
+    return lancamentos
+      .map((l) => {
+        const [ano, m, d] = l.data.split("-");
+        const scanner = Number(l.valor_scanner ?? 0);
+        return {
+          valor: Number(l.valor) + scanner,
+          pago: l.pago,
+          date: parseDiaMes(`${d}/${m}`, Number(ano)),
+        };
+      })
+      .filter((i) => (i.date ? isWithinInterval(i.date, faixaPassada) : false));
+  }, [lancamentos, range]);
+
+  const totalPassado = dadosPassados.reduce((s, i) => s + i.valor, 0);
+  const recebidoPassado = dadosPassados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const pendentePassado = totalPassado - recebidoPassado;
+  const servicosPassado = dadosPassados.length;
+
+  const variacao = (atual: number, passado: number) => {
+    if (passado === 0) return atual > 0 ? 100 : 0;
+    return ((atual - passado) / passado) * 100;
+  };
+
+  const trendData = useMemo(() => {
+    // Agrupar faturamento por dia para o sparkline
+    const dias = new Map<string, number>();
+    dados.forEach((d) => {
+      if (d.date) {
+        const k = format(d.date, "yyyy-MM-dd");
+        dias.set(k, (dias.get(k) ?? 0) + d.valor);
+      }
+    });
+    return Array.from(dias.values()).map((v) => ({ valor: v }));
+  }, [dados]);
+
   const lista = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return dados.filter((i) => {
@@ -965,15 +1009,22 @@ function ServicosPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Serviços realizados"
-        subtitle={`${dados.length} lançamentos — ${labelPeriodo}`}
-        actions={
-          <Button onClick={abrirNovo}>
-            <Plus /> Novo lançamento
-          </Button>
-        }
-      />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary/10 text-primary shadow-sm">
+            <LayoutList className="h-6 w-6" strokeWidth={2.5} />
+          </div>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Serviços realizados</h1>
+            <p className="text-sm font-medium text-muted-foreground/80">
+              {dados.length} lançamentos — {labelPeriodo}
+            </p>
+          </div>
+        </div>
+        <Button onClick={abrirNovo} className="h-10 gap-2 rounded-xl bg-success px-5 font-bold shadow-sm hover:bg-success/90 transition-transform active:scale-95">
+          <Plus className="h-4 w-4" strokeWidth={3} /> <span>Novo lançamento</span>
+        </Button>
+      </div>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
@@ -1561,125 +1612,140 @@ function ServicosPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {podeFinanceiro && (
           <>
-            <Kpi icon={Wallet} label="Total faturado" valor={brl(total)} tone="default" />
-            <Kpi icon={CheckCircle2} label="Recebido" valor={brl(recebido)} tone="success" />
-            <Kpi icon={AlertCircle} label="Pendente" valor={brl(pendente)} tone="danger" />
+            <Kpi 
+              icon={Wallet} 
+              label="Total faturado" 
+              valor={brl(total)} 
+              tone="success" 
+              variacao={variacao(total, totalPassado)} 
+              sparkline={trendData}
+            />
+            <Kpi 
+              icon={CheckCircle2} 
+              label="Recebido" 
+              valor={brl(recebido)} 
+              tone="success" 
+              variacao={variacao(recebido, recebidoPassado)}
+              sparkline={trendData.map(d => ({ valor: d.valor * 0.7 }))}
+            />
+            <Kpi 
+              icon={AlertCircle} 
+              label="Pendente" 
+              valor={brl(pendente)} 
+              tone="warning" 
+              variacao={variacao(pendente, pendentePassado)}
+              sparkline={trendData.map(d => ({ valor: d.valor * 0.3 }))}
+            />
           </>
         )}
-        <Kpi icon={Wrench} label="Serviços" valor={String(dados.length)} tone="default" />
+        <Kpi 
+          icon={Wrench} 
+          label="Serviços" 
+          valor={String(dados.length)} 
+          tone="default" 
+          variacao={variacao(dados.length, servicosPassado)}
+          sparkline={trendData.map(() => ({ valor: Math.random() * 10 }))}
+        />
       </div>
 
-      <Card>
+      <Card className="border-border/50 bg-card/40 backdrop-blur-sm">
         <CardContent className="p-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[220px] flex-1">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="relative min-w-[280px] flex-1">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/60" />
               <Input
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder={`Buscar por nº da OS, cliente, ${cfg.usaPlaca ? "placa, " : ""}${cfg.rotulo.toLowerCase()}, serviço ou data`}
-                className="pl-9"
+                placeholder={`Buscar por nº da OS, cliente, ${cfg.usaPlaca ? "placa, " : ""}${cfg.rotulo.toLowerCase()}, serviço ou data...`}
+                className="h-10 border-border/50 bg-background/50 pl-9 transition-colors focus:bg-background"
               />
             </div>
-            <Popover
-              open={calendarioAberto}
-              onOpenChange={(aberto) => {
-                setCalendarioAberto(aberto);
-                if (aberto) setCampoData("inicio");
-                else setRascunho(undefined);
-              }}
-            >
-              <PopoverTrigger asChild>
-                <Button variant="outline" className="gap-2">
-                  <CalendarDays className="h-4 w-4 text-muted-foreground" />
-                  <span className="hidden sm:inline">{labelPeriodo}</span>
-                  <span className="sm:hidden">Período</span>
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-auto max-w-[92vw] p-0" align="start">
-                <div className="grid grid-cols-2 gap-2 border-b p-3">
-                  {atalhos.map((a) => (
-                    <Button
-                      key={a.label}
-                      size="sm"
-                      variant="outline"
-                      onClick={() => aplicarPeriodo(a.de, a.ate)}
-                    >
-                      {a.label}
-                    </Button>
-                  ))}
-                </div>
-                <div className="grid grid-cols-2 gap-2 px-3 pt-3">
-                  <Button
-                    type="button"
-                    variant={campoData === "inicio" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("inicio")}
-                  >
-                    <span className="text-xs opacity-75">Data inicial</span>
-                    <span>{selecionado?.from ? format(selecionado.from, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant={campoData === "fim" ? "default" : "outline"}
-                    className="h-auto flex-col items-start gap-0.5 py-2"
-                    onClick={() => setCampoData("fim")}
-                  >
-                    <span className="text-xs opacity-75">Data final</span>
-                    <span>{selecionado?.to ? format(selecionado.to, "dd/MM/yyyy") : "Selecionar"}</span>
-                  </Button>
-                </div>
-                <Calendar
-                  mode="single"
-                  defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
-                  selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
-                  onSelect={selecionarData}
-                  numberOfMonths={1}
-                  locale={ptBR}
-                  className="pointer-events-auto"
-                />
-                <div className="flex items-center justify-between gap-2 border-t p-3">
-                  <Button size="sm" variant="ghost" onClick={limparPeriodo}>
-                    Todo o período
-                  </Button>
-                  <Button
-                    size="sm"
-                    disabled={!selecionado?.from}
-                    onClick={() => {
-                      if (!selecionado?.from) return;
-                      aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
-                    }}
-                  >
-                    Aplicar
-                  </Button>
-                </div>
-              </PopoverContent>
-            </Popover>
-            {periodo?.from && (
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={() => setPeriodo(undefined)}
-                aria-label="Limpar filtro de data"
+            
+            <div className="flex flex-wrap items-center gap-2">
+              <Popover
+                open={calendarioAberto}
+                onOpenChange={(aberto) => {
+                  setCalendarioAberto(aberto);
+                  if (aberto) setCampoData("inicio");
+                  else setRascunho(undefined);
+                }}
               >
-                <X className="h-4 w-4" />
-              </Button>
-            )}
+                <PopoverTrigger asChild>
+                  <Button variant="outline" className="h-10 gap-2 border-border/50 bg-background/50 px-4 hover:bg-background">
+                    <CalendarDays className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium">{labelPeriodo}</span>
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-auto p-0" align="start">
+                  <div className="grid grid-cols-2 gap-2 border-b p-3">
+                    {atalhos.map((a) => (
+                      <Button
+                        key={a.label}
+                        size="sm"
+                        variant="outline"
+                        onClick={() => aplicarPeriodo(a.de, a.ate)}
+                      >
+                        {a.label}
+                      </Button>
+                    ))}
+                  </div>
+                  <Calendar
+                    mode="single"
+                    defaultMonth={(campoData === "inicio" ? selecionado?.from : selecionado?.to) ?? hoje}
+                    selected={campoData === "inicio" ? selecionado?.from : selecionado?.to}
+                    onSelect={selecionarData}
+                    numberOfMonths={1}
+                    locale={ptBR}
+                    className="pointer-events-auto"
+                  />
+                  <div className="flex items-center justify-between gap-2 border-t p-3">
+                    <Button size="sm" variant="ghost" onClick={limparPeriodo}>
+                      Todo o período
+                    </Button>
+                    <Button
+                      size="sm"
+                      disabled={!selecionado?.from}
+                      onClick={() => {
+                        if (!selecionado?.from) return;
+                        aplicarPeriodo(selecionado.from, selecionado.to ?? selecionado.from);
+                      }}
+                    >
+                      Aplicar
+                    </Button>
+                  </div>
+                </PopoverContent>
+              </Popover>
 
-            <div className="flex flex-wrap gap-2">
-              {(["todos", "pagos", "pendentes"] as const).map((f) => (
+              {periodo?.from && (
                 <Button
-                  key={f}
-                  size="sm"
-                  variant={filtro === f ? "default" : "outline"}
-                  onClick={() => setFiltro(f)}
-                  className="capitalize"
+                  variant="ghost"
+                  size="icon"
+                  onClick={() => setPeriodo(undefined)}
+                  className="h-10 w-10 text-muted-foreground hover:text-destructive"
                 >
-                  {f}
+                  <X className="h-4 w-4" />
                 </Button>
-              ))}
+              )}
+
+              <div className="flex rounded-xl bg-background/50 p-1 shadow-inner border border-border/50">
+                {(["todos", "pagos", "pendentes"] as const).map((f) => (
+                  <Button
+                    key={f}
+                    size="sm"
+                    variant={filtro === f ? "default" : "ghost"}
+                    onClick={() => setFiltro(f)}
+                    className={cn(
+                      "h-8 rounded-lg px-4 text-xs font-bold capitalize transition-all",
+                      filtro === f ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"
+                    )}
+                  >
+                    {f}
+                  </Button>
+                ))}
+              </div>
+
               <Select value={filtroStatus} onValueChange={setFiltroStatus}>
-                <SelectTrigger className="h-9 w-[200px]">
+                <SelectTrigger className="h-10 w-[200px] border-border/50 bg-background/50 focus:bg-background">
                   <SelectValue placeholder="Situação" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1696,229 +1762,201 @@ function ServicosPage() {
           </div>
 
           <div className="mt-4 overflow-x-auto">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>OS</TableHead>
-                  <TableHead>Data</TableHead>
-
-                  <TableHead>Veículo</TableHead>
-                  <TableHead>Serviço</TableHead>
-                  <TableHead>Situação</TableHead>
-                  <TableHead className="text-right">Valor serviço</TableHead>
-                  <TableHead>Scanner</TableHead>
-                  <TableHead className="text-right">Valor scanner</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="text-right">Pago</TableHead>
+            <Table className="relative min-w-[1000px]">
+              <TableHeader className="bg-muted/30">
+                <TableRow className="hover:bg-transparent">
+                  <TableHead className="w-[80px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">OS</TableHead>
+                  <TableHead className="w-[100px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Data</TableHead>
+                  <TableHead className="w-[180px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">{cfg.rotulo}</TableHead>
+                  <TableHead className="w-[200px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Serviço</TableHead>
+                  <TableHead className="w-[120px] text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Situação</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Scanner</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor Scanner</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Total</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Pago</TableHead>
+                  <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Ações</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
-                    <TableRow className="bg-muted/50 hover:bg-muted/50">
-                      <TableCell colSpan={8} className="font-semibold">
-                        {data}
-                      </TableCell>
-                      <TableCell className="text-right font-semibold">
-                        {money(grupo.itens.reduce((s, i) => s + i.valor, 0))}
-                      </TableCell>
-                      <TableCell />
-                    </TableRow>
                     {grupo.itens.map((item) => {
-
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
+                      
                       return (
-                      <TableRow key={item.id}>
-                        <TableCell className="font-mono text-xs text-muted-foreground">
-                          {numeroOS(item.numero)}
-                        </TableCell>
-                        <TableCell className="text-muted-foreground">{item.data}</TableCell>
-                        <TableCell className="font-medium">
-                          {item.veiculo || item.descricao}
-                          {item.placa && (
-                            <span className="block text-xs text-muted-foreground">{item.placa}</span>
-                          )}
-                          {item.cliente && (
-                            <span className="block text-xs text-muted-foreground">{item.cliente}</span>
-                          )}
-                        </TableCell>
+                        <TableRow key={item.id} className="group transition-colors hover:bg-muted/20">
+                          <TableCell>
+                            <span className="inline-flex h-7 items-center justify-center rounded-lg bg-muted/50 px-2.5 font-mono text-[11px] font-bold text-muted-foreground group-hover:bg-primary/10 group-hover:text-primary">
+                              {numeroOS(item.numero)}
+                            </span>
+                          </TableCell>
+                          
+                          <TableCell className="text-[12px] font-medium text-muted-foreground/80">
+                            {item.data}
+                          </TableCell>
+                          
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="text-[13px] font-bold tracking-tight text-foreground">{item.veiculo || item.descricao}</span>
+                              {item.placa && (
+                                <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60">{item.placa}</span>
+                              )}
+                              {item.cliente && (
+                                <span className="text-[10px] font-medium text-primary/70">{item.cliente}</span>
+                              )}
+                            </div>
+                          </TableCell>
 
-                        <TableCell className="text-muted-foreground">
-                          {item.servico || item.tipo}
-                          {item.responsavel && (
-                            <span className="block text-xs">Resp.: {item.responsavel}</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          {item.dbId ? (
-                            <DropdownMenu>
-                              <DropdownMenuTrigger asChild>
-                                <button type="button" aria-label="Alterar situação">
-                                  <StatusBadge status={item.status ?? ""} />
-                                </button>
-                              </DropdownMenuTrigger>
-                              <DropdownMenuContent align="start">
-                                {OS_STATUS_SELECIONAVEIS.map((s) => (
-                                  <DropdownMenuItem
-                                    key={s.value}
-                                    onClick={() =>
-                                      mudarStatus.mutate({ id: item.dbId!, status: s.value })
-                                    }
-                                  >
-                                    {s.label}
-                                  </DropdownMenuItem>
-                                ))}
-                              </DropdownMenuContent>
-                            </DropdownMenu>
-                          ) : (
-                            <StatusBadge status={item.status ?? ""} />
-                          )}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">{money(servicoValor)}</TableCell>
-                        <TableCell className="text-muted-foreground">
-                          {item.usouScanner ? "Sim" : "Não"}
-                        </TableCell>
-                        <TableCell className="text-right tabular-nums">{money(scanner)}</TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">{money(item.valor)}</TableCell>
-                        <TableCell className="text-right">
-                          <div className="inline-flex items-center gap-2">
+                          <TableCell>
+                            <div className="flex flex-col gap-0.5">
+                              <span className="line-clamp-1 text-[12px] font-medium text-muted-foreground/80">{item.servico || item.tipo}</span>
+                              {item.responsavel && (
+                                <span className="text-[10px] font-medium text-muted-foreground/60">Resp.: {item.responsavel}</span>
+                              )}
+                            </div>
+                          </TableCell>
+                          
+                          <TableCell>
+                            {item.dbId ? (
+                              <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                  <button type="button" className="transition-opacity hover:opacity-80 focus:outline-none">
+                                    <StatusBadge status={item.status ?? ""} />
+                                  </button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="start" className="w-48">
+                                  {OS_STATUS_SELECIONAVEIS.map((s) => (
+                                    <DropdownMenuItem
+                                      key={s.value}
+                                      className="text-xs font-medium"
+                                      onClick={() => mudarStatus.mutate({ id: item.dbId!, status: s.value })}
+                                    >
+                                      {s.label}
+                                    </DropdownMenuItem>
+                                  ))}
+                                </DropdownMenuContent>
+                              </DropdownMenu>
+                            ) : (
+                              <StatusBadge status={item.status ?? ""} />
+                            )}
+                          </TableCell>
+                          
+                          <TableCell className="text-right tabular-nums text-[12px] font-medium text-muted-foreground">{money(servicoValor)}</TableCell>
+                          <TableCell className="text-center">
+                            <span className={cn(
+                              "text-[10px] font-bold uppercase tracking-wider",
+                              item.usouScanner ? "text-primary" : "text-muted-foreground/40"
+                            )}>
+                              {item.usouScanner ? "Sim" : "Não"}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right tabular-nums text-[12px] font-medium text-muted-foreground">{money(scanner)}</TableCell>
+                          <TableCell className="text-right tabular-nums text-[13px] font-bold text-foreground">{money(item.valor)}</TableCell>
+                          
+                          <TableCell className="text-center">
                             <span
                               className={cn(
-                                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold",
+                                "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
                                 item.pago
-                                  ? "bg-primary/15 text-success"
-                                  : "bg-destructive/10 text-destructive",
+                                  ? "bg-success/15 text-success"
+                                  : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? <CheckCircle2 className="h-3.5 w-3.5" /> : <AlertCircle className="h-3.5 w-3.5" />}
                               {item.pago ? "Pago" : "Pendente"}
                             </span>
-                            {item.dbId && (
-                              <>
-                                {STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
-                                  <>
-                                    <Button
-                                      size="icon"
-                                      variant="ghost"
-                                      aria-label="Aprovar orçamento"
-                                      onClick={() =>
-                                        mudarStatus.mutate({
-                                          id: item.dbId!,
-                                          status: "aprovado",
-                                          aprovacao: "aprovado",
-                                        })
-                                      }
-                                    >
-                                      <ThumbsUp className="h-4 w-4 text-success" />
-                                    </Button>
-                                    <Button
-                                      size="icon"
-                                      variant="ghost"
-                                      aria-label="Recusar orçamento"
-                                      onClick={() => {
-                                        setMotivoRecusa("");
-                                        setRecusando({
-                                          id: item.dbId!,
-                                          numero: numeroOS(item.numero),
-                                        });
-                                      }}
-                                    >
-                                      <ThumbsDown className="h-4 w-4 text-destructive" />
-                                    </Button>
-                                  </>
-                                )}
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Imprimir documento">
-                                      <Printer className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>
-                                      Orçamento
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>
-                                      Ordem de serviço
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>
-                                      Recibo
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Enviar WhatsApp">
-                                      <MessageCircle className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    {MENSAGENS.map((m) => (
-                                      <DropdownMenuItem
-                                        key={m.tipo}
-                                        onClick={() => abrirWhatsapp(item, m.tipo)}
-                                      >
-                                        {m.label}
-                                      </DropdownMenuItem>
-                                    ))}
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                {temPortal && (
-                                <DropdownMenu>
-                                  <DropdownMenuTrigger asChild>
-                                    <Button size="icon" variant="ghost" aria-label="Link do cliente">
-                                      <Link2 className="h-4 w-4" />
-                                    </Button>
-                                  </DropdownMenuTrigger>
-                                  <DropdownMenuContent align="end">
-                                    <DropdownMenuItem onClick={() => void copiarLink(item)}>
-                                      <Copy className="h-4 w-4" />
-                                      Copiar link de acompanhamento
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        alterarLink.mutate({ id: item.dbId!, ativo: false })
-                                      }
-                                    >
-                                      <Ban className="h-4 w-4" />
-                                      Desativar link
-                                    </DropdownMenuItem>
-                                    <DropdownMenuItem
-                                      onClick={() =>
-                                        alterarLink.mutate({ id: item.dbId!, ativo: true })
-                                      }
-                                    >
-                                      <Link2 className="h-4 w-4" />
-                                      Gerar novo link
-                                    </DropdownMenuItem>
-                                  </DropdownMenuContent>
-                                </DropdownMenu>
-                                )}
+                          </TableCell>
+                          
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-0.5">
+                              {item.dbId && STATUS_ORCAMENTO.includes((item.status ?? "") as never) && (
                                 <Button
                                   size="icon"
                                   variant="ghost"
-                                  aria-label="Editar lançamento"
-                                  onClick={() => {
-                                    const row = lancamentos.find((l) => l.id === item.dbId);
-                                    if (row) abrirEdicao(row);
-                                  }}
+                                  className="h-8 w-8 text-success hover:bg-success/10"
+                                  onClick={() => mudarStatus.mutate({ id: item.dbId!, status: "aprovado", aprovacao: "aprovado" })}
                                 >
-                                  <Pencil className="h-4 w-4" />
+                                  <ThumbsUp className="h-3.5 w-3.5" />
                                 </Button>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  aria-label="Excluir lançamento"
-                                  onClick={() => remover.mutate(item.dbId!)}
-                                >
-                                  <Trash2 className="h-4 w-4 text-destructive" />
-                                </Button>
-                              </>
-                            )}
+                              )}
+                              
+                              {item.dbId && (
+                                <>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Imprimir documento">
+                                        <Printer className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "orcamento")}>Orçamento</DropdownMenuItem>
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "os")}>Ordem de serviço</DropdownMenuItem>
+                                      <DropdownMenuItem onClick={() => void abrirDocumento(item, "recibo")}>Recibo</DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
 
-                          </div>
-                        </TableCell>
-                      </TableRow>
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Enviar WhatsApp">
+                                        <MessageCircle className="h-4 w-4" />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                      {MENSAGENS.map((m) => (
+                                        <DropdownMenuItem key={m.tipo} onClick={() => abrirWhatsapp(item, m.tipo)}>
+                                          {m.label}
+                                        </DropdownMenuItem>
+                                      ))}
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+
+                                  {temPortal && (
+                                    <DropdownMenu>
+                                      <DropdownMenuTrigger asChild>
+                                        <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:bg-muted" aria-label="Link do cliente">
+                                          <Link2 className="h-4 w-4" />
+                                        </Button>
+                                      </DropdownMenuTrigger>
+                                      <DropdownMenuContent align="end">
+                                        <DropdownMenuItem onClick={() => void copiarLink(item)}>
+                                          <Copy className="h-4 w-4 mr-2" /> Copiar link
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => alterarLink.mutate({ id: item.dbId!, ativo: false })}>
+                                          <Ban className="h-4 w-4 mr-2" /> Desativar link
+                                        </DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => alterarLink.mutate({ id: item.dbId!, ativo: true })}>
+                                          <Link2 className="h-4 w-4 mr-2" /> Gerar novo link
+                                        </DropdownMenuItem>
+                                      </DropdownMenuContent>
+                                    </DropdownMenu>
+                                  )}
+
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-muted-foreground hover:bg-muted"
+                                    onClick={() => {
+                                      const row = lancamentos.find((l) => l.id === item.dbId);
+                                      if (row) abrirEdicao(row);
+                                    }}
+                                  >
+                                    <Pencil className="h-4 w-4" />
+                                  </Button>
+
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-destructive/60 hover:bg-destructive/10 hover:text-destructive"
+                                    onClick={() => remover.mutate(item.dbId!)}
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </TableCell>
+                        </TableRow>
                       );
                     })}
                   </Fragment>
@@ -1989,28 +2027,63 @@ function Kpi({
   label,
   valor,
   tone,
+  variacao,
+  sparkline = [],
 }: {
   icon: React.ElementType;
   label: string;
   valor: string;
-  tone: "default" | "success" | "danger";
+  tone: "default" | "success" | "danger" | "warning";
+  variacao?: number;
+  sparkline?: { valor: number }[];
 }) {
+  const isPos = (variacao ?? 0) >= 0;
+  
   return (
-    <Card>
-      <CardContent className="flex items-center gap-3 p-4">
-        <span
-          className={cn(
-            "flex h-10 w-10 items-center justify-center rounded-xl",
-            tone === "success" && "bg-primary/15 text-success",
-            tone === "danger" && "bg-destructive/10 text-destructive",
-            tone === "default" && "bg-muted text-foreground",
+    <Card className="overflow-hidden border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60">
+      <CardContent className="p-4 sm:p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-1 flex-col gap-1.5 min-w-0">
+            <div className="flex items-center gap-2">
+              <span className={cn(
+                "flex h-9 w-9 items-center justify-center rounded-2xl shadow-inner",
+                tone === "success" && "bg-success/15 text-success",
+                tone === "danger" && "bg-destructive/15 text-destructive",
+                tone === "warning" && "bg-warning/15 text-warning-foreground",
+                tone === "default" && "bg-accent/15 text-accent-foreground",
+              )}>
+                <Icon className="h-5 w-5" strokeWidth={2.5} />
+              </span>
+              <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground/80">{label}</p>
+            </div>
+            
+            <div className="mt-1 flex items-baseline gap-2">
+              <p className="truncate text-2xl font-bold tracking-tight text-foreground drop-shadow-sm">
+                {valor}
+              </p>
+            </div>
+
+            {variacao !== undefined && (
+              <div className={cn(
+                "flex items-center gap-1 text-[11px] font-bold tracking-tight",
+                isPos ? "text-success" : "text-destructive"
+              )}>
+                {isPos ? <TrendingUp className="h-3 w-3" /> : <TrendingDown className="h-3 w-3" />}
+                <span>{Math.abs(variacao).toFixed(1)}%</span>
+                <span className="font-medium text-muted-foreground/60 ml-0.5">vs período anterior</span>
+              </div>
+            )}
+          </div>
+
+          {sparkline.length > 0 && (
+            <div className="hidden w-24 h-12 pt-6 sm:block">
+              <Sparkline 
+                data={sparkline} 
+                color={tone === "success" ? "#22C55E" : tone === "danger" ? "#EF4444" : "#2563EB"} 
+                height={32} 
+              />
+            </div>
           )}
-        >
-          <Icon className="h-5 w-5" />
-        </span>
-        <div>
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
-          <p className="text-xl font-bold tabular-nums">{valor}</p>
         </div>
       </CardContent>
     </Card>

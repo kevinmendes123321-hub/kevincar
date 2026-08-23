@@ -639,133 +639,74 @@ function Dashboard() {
   }
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <PageHeader
-        title="Dashboard"
-        subtitle={
-          <span className="hidden sm:inline">
+    <div className="space-y-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Dashboard</h1>
+          <p className="text-sm font-medium text-muted-foreground/80">
             {range
               ? `Período: ${format(range.start, "dd/MM/yyyy")} a ${format(range.end, "dd/MM/yyyy")}`
               : "Visão geral do negócio — todo o período"}
-          </span>
-        }
-        actions={
-          <>
-            {/* Mobile: dois botões de ícone + menu */}
-            <div className="flex items-center gap-2 sm:hidden">
-              <Button asChild size="icon" aria-label="Nova ordem">
-                <Link to="/ordens">
-                  <Plus className="h-4 w-4" />
-                </Link>
-              </Button>
-              <Button
-                variant="warning"
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Popover 
+            open={desktopCalendarOpen} 
+            onOpenChange={(aberto) => {
+              setDesktopCalendarOpen(aberto);
+              if (aberto) setCampoData("inicio");
+            }}
+          >
+            <PopoverTrigger asChild>
+              <Button 
+                variant="outline" 
                 size="icon"
-                aria-label="Avisar prontos"
-                onClick={() => toast.info("Notificações por WhatsApp em breve")}
+                className={cn(
+                  "h-10 w-10 rounded-xl border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60",
+                  range && "text-primary border-primary/30 bg-primary/5"
+                )}
               >
-                <Bell className="h-4 w-4" />
+                <CalendarIcon className="h-4.5 w-4.5" />
               </Button>
+            </PopoverTrigger>
+            {conteudoCalendario}
+          </Popover>
 
-              <Popover
-                open={calendarOpen}
-                onOpenChange={(aberto) => {
-                  setCalendarOpen(aberto);
-                  if (!aberto) setRascunho(undefined);
-                }}
-              >
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="icon" aria-label="Mais opções">
-                      <MoreHorizontal className="h-4 w-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuItem onSelect={(e: Event) => { e.preventDefault(); abrirCalendario(); }}>
-                      <CalendarIcon className="mr-2 h-4 w-4" />
-                      Período · {labelFiltro}
-                    </DropdownMenuItem>
-                    {range && (
-                      <DropdownMenuItem onSelect={() => limparFiltro()}>
-                        <X className="mr-2 h-4 w-4" />
-                        Limpar período
-                      </DropdownMenuItem>
-                    )}
-                    <DropdownMenuItem onSelect={() => setEditando((v) => !v)}>
-                      {editando ? (
-                        <Check className="mr-2 h-4 w-4" />
-                      ) : (
-                        <LayoutGrid className="mr-2 h-4 w-4" />
-                      )}
-                      {editando ? "Salvar layout" : "Editar layout"}
-                    </DropdownMenuItem>
-                    {editando && (
-                      <DropdownMenuItem onSelect={() => restaurarPadrao()}>
-                        <RotateCcw className="mr-2 h-4 w-4" />
-                        Layout padrão
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
-                <PopoverTrigger asChild>
-                  <span className="block h-0 w-0" aria-hidden="true" />
-                </PopoverTrigger>
-                {conteudoCalendario}
-              </Popover>
-            </div>
+          {range && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              onClick={limparFiltro}
+              className="h-10 w-10 text-muted-foreground hover:text-destructive"
+            >
+              <X className="h-4.5 w-4.5" />
+            </Button>
+          )}
 
-            {/* Desktop */}
-            <div className="hidden flex-wrap gap-2 sm:flex">
-              <Popover
-                open={desktopCalendarOpen}
-                onOpenChange={(aberto) => {
-                  setDesktopCalendarOpen(aberto);
-                  if (aberto) setCampoData("inicio");
-                  else setRascunho(undefined);
-                }}
-              >
-                <PopoverTrigger asChild>
-                  <Button variant="outline" size="icon" className="h-9 w-9 rounded-full border-primary/20 hover:border-primary/50">
-                    <CalendarIcon className="h-4 w-4" />
-                  </Button>
-                </PopoverTrigger>
-                {conteudoCalendario}
-              </Popover>
+          <Button
+            variant="outline"
+            size="icon"
+            onClick={() => setEditando(!editando)}
+            className={cn(
+              "h-10 w-10 rounded-xl border-border/50 bg-card/40 backdrop-blur-sm transition-all hover:bg-card/60",
+              editando && "bg-primary text-primary-foreground border-primary shadow-lg shadow-primary/20"
+            )}
+          >
+            {editando ? <Check className="h-4.5 w-4.5" /> : <LayoutGrid className="h-4.5 w-4.5" />}
+          </Button>
 
-              {range && (
-                <Button variant="ghost" size="icon" onClick={limparFiltro} aria-label="Limpar filtro de data" className="h-9 w-9 rounded-full hover:bg-destructive/10 hover:text-destructive">
-                  <X className="h-4 w-4" />
-                </Button>
-              )}
-              <Button
-                variant={editando ? "default" : "outline"}
-                size="icon"
-                onClick={() => setEditando((v) => !v)}
-                className="h-9 w-9 rounded-full border-primary/20 hover:border-primary/50"
-              >
-                {editando ? <Check className="h-4 w-4" /> : <LayoutGrid className="h-4 w-4" />}
-              </Button>
-              {editando && (
-                <Button variant="outline" onClick={restaurarPadrao} className="h-9 gap-2 rounded-full">
-                  <RotateCcw className="h-4 w-4" /> <span className="text-sm">Padrão</span>
-                </Button>
-              )}
-              <Button
-                variant="warning"
-                onClick={() => toast.info("Notificações por WhatsApp em breve")}
-                className="h-9 gap-2 rounded-full shadow-sm transition-transform active:scale-95"
-              >
-                <Bell className="h-4 w-4" /> <span className="text-sm font-medium">Avisar prontos</span>
-              </Button>
-              <Button asChild className="h-9 gap-2 rounded-full bg-success shadow-sm hover:bg-success/90 transition-transform active:scale-95">
-                <Link to="/ordens">
-                  <Plus className="h-4 w-4" /> <span className="text-sm font-medium">Nova ordem</span>
-                </Link>
-              </Button>
-            </div>
-          </>
-        }
-      />
+          <Button 
+            asChild
+            className="h-10 gap-2 rounded-xl bg-primary px-5 font-bold shadow-lg shadow-primary/20 transition-all hover:translate-y-[-1px] active:scale-95"
+          >
+            <Link to="/ordens">
+              <Plus className="h-4 w-4" strokeWidth={3} />
+              <span className="hidden sm:inline">Nova ordem</span>
+            </Link>
+          </Button>
+        </div>
+      </div>
 
 
       {editando && (
