@@ -424,17 +424,17 @@ function ServicosPage() {
   }
 
 
-  const valorServico = itens.reduce((s, i) => s + num(i.valor), 0);
+  const valorServico = itens.reduce((s, i) => s + parseMoeda(i.valor), 0);
   const valorMaoObra = itens
     .filter((i) => i.tipo !== "peca")
-    .reduce((s, i) => s + num(i.valor), 0);
+    .reduce((s, i) => s + parseMoeda(i.valor), 0);
   const valorPecas = itens
     .filter((i) => i.tipo === "peca")
-    .reduce((s, i) => s + num(i.valor), 0);
+    .reduce((s, i) => s + parseMoeda(i.valor), 0);
   const custoPecas = itens
     .filter((i) => i.tipo === "peca")
-    .reduce((s, i) => s + num(i.custo), 0);
-  const valorScanner = form.usouScanner ? num(form.valorScanner) : 0;
+    .reduce((s, i) => s + parseMoeda(i.custo), 0);
+  const valorScanner = form.usouScanner ? parseMoeda(form.valorScanner) : 0;
   const totalLancamento = valorServico + valorScanner;
   const lucroEstimado = totalLancamento - custoPecas;
 
@@ -592,7 +592,7 @@ function ServicosPage() {
         }
         const { data: criado, error: erroCatalogo } = await supabase
           .from("servicos_catalogo")
-          .insert({ nome, valor_padrao: num(item.valor) })
+          .insert({ nome, valor_padrao: parseMoeda(item.valor) })
           .select("id")
           .single();
         if (erroCatalogo) throw erroCatalogo;
@@ -645,9 +645,9 @@ function ServicosPage() {
               lancamento_id: lancamentoId as string,
               servico_id: i.servico_id,
               nome: i.nome.trim(),
-              valor: num(i.valor),
+              valor: parseMoeda(i.valor),
               tipo: i.tipo,
-              custo_unitario: i.tipo === "peca" ? num(i.custo) : 0,
+              custo_unitario: i.tipo === "peca" ? parseMoeda(i.custo) : 0,
               quantidade: Math.max(1, Math.round(num(i.quantidade) || 1)),
               produto_id: i.tipo === "peca" ? i.produto_id : null,
             })),
@@ -1426,7 +1426,7 @@ function ServicosPage() {
                         onChange={(e) =>
                           setItens((l) =>
                             l.map((x) =>
-                              x.key === item.key ? { ...x, valor: e.target.value } : x,
+                              x.key === item.key ? { ...x, valor: mascaraMoeda(e.target.value) } : x,
                             ),
                           )
                         }
@@ -1489,7 +1489,7 @@ function ServicosPage() {
                           onChange={(e) =>
                             setItens((l) =>
                               l.map((x) =>
-                                x.key === item.key ? { ...x, custo: e.target.value } : x,
+                                x.key === item.key ? { ...x, custo: mascaraMoeda(e.target.value) } : x,
                               ),
                             )
                           }
@@ -1553,7 +1553,7 @@ function ServicosPage() {
                       inputMode="decimal"
                       placeholder="0,00"
                       value={form.valorScanner}
-                      onChange={(e) => setForm({ ...form, valorScanner: e.target.value })}
+                      onChange={(e) => setForm({ ...form, valorScanner: mascaraMoeda(e.target.value) })}
                     />
                   </div>
                 )}

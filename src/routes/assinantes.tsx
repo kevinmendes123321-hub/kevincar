@@ -829,7 +829,7 @@ function DetalheAssinante({
   const org = dados.org ?? {};
   const sub = dados.assinatura ?? {};
   const [plano, setPlano] = useState<Plano>(sub.plano ?? "basico");
-  const [valor, setValor] = useState(String(sub.valor_mensal ?? 0));
+  const [valor, setValor] = useState(moedaParaCampo(sub.valor_mensal ?? 0));
   const [vencimento, setVencimento] = useState(sub.data_vencimento ?? "");
   const [telefone, setTelefone] = useState(org.telefone ?? "");
   const [responsavel, setResponsavel] = useState(org.responsavel ?? "");
@@ -1172,7 +1172,7 @@ function NovoAssinanteDialog({
                 setTelefone("");
                 setEmail("");
                 setCnpj("");
-                setValor("0");
+                setValor(moedaParaCampo(0));
                 setVencimento("");
               } catch (e) {
                 toast.error((e as Error).message);
