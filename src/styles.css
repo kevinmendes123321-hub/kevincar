@@ -82,7 +82,7 @@
   --secondary-foreground: #16A34A;
   
   --muted: oklch(0.96 0.01 250);
-  --muted-foreground: oklch(0.45 0.02 250);
+  --muted-foreground: oklch(0.627 0.17 149.2 / 70%); /* Verde suavizado para textos secundários */
   
   --accent: oklch(0.96 0.01 250);
   --accent-foreground: #16A34A;
