@@ -178,7 +178,7 @@ function RootComponent() {
           <div className="flex min-h-screen w-full bg-background">
             <AppSidebar />
             <div className="flex min-w-0 flex-1 flex-col">
-              <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-border bg-card px-4">
+              <header className="sticky top-0 z-10 flex h-14 items-center gap-4 border-b border-[var(--header-border)] bg-[#07180F] px-4 text-white">
                 <SidebarTrigger />
                 <Link to="/" className="flex items-center hover:opacity-80" aria-label={MARCA.nome}>
                   <Logo variante="completa" className="h-8 w-auto" />
