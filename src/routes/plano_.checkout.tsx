@@ -163,11 +163,17 @@ function CheckoutPage() {
 
   async function pagarComCartao() {
     setCarregando(true);
+    setErro(null);
     try {
       const { url } = await checkoutCartao({ data: { plano, forma: "cartao" } });
       window.location.href = url;
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Não foi possível abrir o pagamento.");
+      const msg = e instanceof Error ? e.message : "Não foi possível abrir o pagamento.";
+      if (msg.includes("perfil") || msg.includes("CPF") || msg.includes("CEP") || msg.includes("endereço")) {
+        setErro("Dados de cobrança incompletos. Por favor, preencha seu CPF/CNPJ e endereço completo no perfil da empresa para liberar o pagamento.");
+      } else {
+        toast.error(msg);
+      }
       setCarregando(false);
     }
   }
