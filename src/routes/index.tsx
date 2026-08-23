@@ -168,6 +168,7 @@ function Dashboard() {
   const { data: organizacao } = useOrganizacao();
 
   const [calendarOpen, setCalendarOpen] = useState(false);
+  const [desktopCalendarOpen, setDesktopCalendarOpen] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
   const [campoData, setCampoData] = useState<"inicio" | "fim">("inicio");
 
@@ -716,9 +717,9 @@ function Dashboard() {
             {/* Desktop */}
             <div className="hidden flex-wrap gap-2 sm:flex">
               <Popover
-                open={calendarOpen}
+                open={desktopCalendarOpen}
                 onOpenChange={(aberto) => {
-                  setCalendarOpen(aberto);
+                  setDesktopCalendarOpen(aberto);
                   if (aberto) setCampoData("inicio");
                   else setRascunho(undefined);
                 }}
