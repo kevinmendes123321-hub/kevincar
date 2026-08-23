@@ -10,7 +10,7 @@ interface PixCheckoutProps {
   qrPayload: string; // Copia e cola
   valor: number;
   vencimento: string | null;
-  planoNome?: string;
+  planoNome?: string | null;
 }
 
 export function PixCheckout({ qrImagem, qrPayload, valor, vencimento, planoNome }: PixCheckoutProps) {
