@@ -1214,45 +1214,56 @@ function PagamentoDialog({
         if (!v) onFechar();
       }}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Registrar pagamento</DialogTitle>
-          <DialogDescription>
-            {assinante?.nome} · o valor entra na receita do mês do pagamento.
-          </DialogDescription>
+      <DialogContent className="max-h-[90vh] overflow-y-auto border-emerald-900/30 bg-navy-950 text-white sm:max-w-md">
+        <DialogHeader className="border-b border-emerald-900/20 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-600/20 text-emerald-500">
+              <Wallet className="h-5 w-5" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-bold text-white">Registrar pagamento</DialogTitle>
+              <DialogDescription className="text-emerald-500/60 text-xs">
+                {assinante?.nome} · receita do mês do pagamento.
+              </DialogDescription>
+            </div>
+          </div>
         </DialogHeader>
-        <div className="grid gap-3 sm:grid-cols-2">
+
+        <div className="grid gap-3 sm:grid-cols-2 mt-4 rounded-xl border border-emerald-900/20 bg-emerald-950/10 p-4">
           <div className="space-y-2">
-            <Label>Valor recebido (R$)</Label>
+            <Label className="text-xs text-muted-foreground">Valor recebido (R$)</Label>
             <Input
               inputMode="decimal"
               value={valor}
               placeholder={String(assinante?.assinatura?.valor_mensal ?? "0")}
               onChange={(e) => setValor(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
             />
           </div>
           <div className="space-y-2">
-            <Label>Data do pagamento</Label>
-            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} />
+            <Label className="text-xs text-muted-foreground">Data do pagamento</Label>
+            <Input type="date" value={data} onChange={(e) => setData(e.target.value)} className="h-9 bg-emerald-950/20 border-emerald-900/50" />
           </div>
-          <div className="space-y-2">
-            <Label>Forma (opcional)</Label>
+          <div className="space-y-2 sm:col-span-2">
+            <Label className="text-xs text-muted-foreground">Forma (opcional)</Label>
             <Input
               value={forma}
               placeholder="Pix, cartão, boleto…"
               onChange={(e) => setForma(e.target.value)}
+              className="h-9 bg-emerald-950/20 border-emerald-900/50"
             />
           </div>
           <div className="space-y-2 sm:col-span-2">
-            <Label>Observação (opcional)</Label>
+            <Label className="text-xs text-muted-foreground">Observação (opcional)</Label>
             <Textarea
               rows={2}
               value={observacao}
               onChange={(e) => setObservacao(e.target.value)}
+              className="bg-emerald-950/20 border-emerald-900/50 resize-none"
             />
           </div>
         </div>
-        <DialogFooter>
+        <DialogFooter className="border-t border-emerald-900/20 pt-4">
           <Button variant="outline" onClick={onFechar}>
             Cancelar
           </Button>
