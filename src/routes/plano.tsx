@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
-import { AlertTriangle, Check, CreditCard, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
+import { AlertTriangle, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { DadosCobranca } from "@/components/dados-cobranca";
@@ -83,7 +83,7 @@ function PlanoPage() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Meu plano" subtitle="Assinatura e recursos liberados" />
+      <PageHeader title="Meu plano" subtitle="Gerencie sua assinatura e dados de cobrança" />
 
       {checkout === "sucesso" && (
         <Card className="border-primary/40">
@@ -109,75 +109,95 @@ function PlanoPage() {
         </Card>
       )}
 
-      <Card>
-        <CardHeader className="pb-2">
-          <CardTitle className="text-base">Situação atual</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-1">
-          {carregandoAcesso && !contexto ? (
-            <p className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" /> Carregando sua assinatura…
-            </p>
-          ) : falhou || !contexto ? (
-            <div className="space-y-2">
-              <p className="text-sm text-destructive">
-                Não foi possível carregar sua assinatura. Tente novamente.
-              </p>
-              <p className="text-sm text-muted-foreground">
-                Isso é uma falha de carregamento — nenhuma assinatura foi alterada.
-              </p>
-              <Button size="sm" variant="outline" onClick={() => void recarregar()}>
-                Tentar novamente
-              </Button>
+      <Card className="relative overflow-hidden border-success/20 bg-card/50 shadow-lg shadow-success/5">
+        <div className="absolute -right-8 -top-8 rotate-12 opacity-[0.03]">
+          <Crown className="h-48 w-48 text-success" />
+        </div>
+        
+        <CardContent className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-success/10 shadow-inner">
+            <Crown className="h-8 w-8 text-success" />
+          </div>
+
+          <div className="flex-1 space-y-1">
+            <div className="flex items-center gap-2">
+              <h3 className="text-lg font-bold text-foreground">Situação atual</h3>
+              {planoEfetivo && (
+                <Badge variant="outline" className="border-success/30 bg-success/10 text-success">
+                  Plano {PLANO_LABEL[planoEfetivo]}
+                </Badge>
+              )}
             </div>
-          ) : emTeste ? (
-            <>
-              <Badge className="mb-1">Teste Premium</Badge>
-              <p className="text-sm text-muted-foreground">
-                {diasTeste !== null && diasTeste !== undefined
-                  ? diasTeste <= 0
-                    ? "Último dia de teste. Escolha um plano para continuar sem interrupção."
-                    : `Faltam ${diasTeste} ${diasTeste === 1 ? "dia" : "dias"} de teste. Escolha um plano para continuar sem interrupção.`
-                  : "Escolha um plano para continuar sem interrupção."}
-              </p>
-            </>
-          ) : status === "ativa" && planoEfetivo ? (
-
-            <>
-              <Badge className="mb-1">Plano {PLANO_LABEL[planoEfetivo]}</Badge>
-              {pagamentoVencido ? (
-                <p className="text-sm text-destructive">
-                  Encontramos um pagamento em aberto.{" "}
-                  {diasCarencia !== null && diasCarencia > 0
-                    ? `Você tem ${diasCarencia} ${diasCarencia === 1 ? "dia" : "dias"} para regularizar antes do bloqueio.`
-                    : "Regularize hoje para não perder o acesso."}{" "}
-                  Nenhum dado é apagado.
-                </p>
+            
+            <div className="flex flex-col gap-1">
+              {carregandoAcesso && !contexto ? (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" /> 
+                  Carregando sua assinatura…
+                </div>
+              ) : falhou || !contexto ? (
+                <div className="flex flex-wrap items-center gap-3">
+                  <p className="text-sm text-destructive">
+                    Não foi possível carregar sua assinatura.
+                  </p>
+                  <Button size="sm" variant="outline" className="h-8" onClick={() => void recarregar()}>
+                    Tentar novamente
+                  </Button>
+                </div>
+              ) : emTeste ? (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-success">
+                    <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
+                    Período de teste ativo
+                  </div>
+                  <p className="text-sm text-muted-foreground">
+                    {diasTeste !== null && diasTeste !== undefined
+                      ? diasTeste <= 0
+                        ? "Último dia de teste. Escolha um plano para continuar sem interrupção."
+                        : `Faltam ${diasTeste} ${diasTeste === 1 ? "dia" : "dias"} de teste. Escolha um plano para continuar sem interrupção.`
+                      : "Escolha um plano para continuar sem interrupção."}
+                  </p>
+                </div>
+              ) : status === "ativa" && planoEfetivo ? (
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-success">
+                    <div className="h-2 w-2 rounded-full bg-success" />
+                    Assinatura ativa.
+                  </div>
+                  {(ultimoPagamento || proximaCobranca) && (
+                    <p className="text-sm text-muted-foreground">
+                      {pagamentoVencido ? (
+                        <span className="text-destructive font-medium">
+                          Pagamento em aberto. 
+                          {diasCarencia !== null && diasCarencia > 0 
+                            ? ` Regularize em até ${diasCarencia} ${diasCarencia === 1 ? 'dia' : 'dias'}.` 
+                            : ' Regularize hoje.'}
+                        </span>
+                      ) : (
+                        proximaCobranca && `Próxima cobrança em ${proximaCobranca}.`
+                      )}
+                    </p>
+                  )}
+                </div>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Assinatura ativa.
-                  {ultimoPagamento ? ` Último pagamento em ${ultimoPagamento}.` : ""}
-                </p>
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-sm font-medium text-muted-foreground">
+                    <div className="h-2 w-2 rounded-full bg-muted-foreground/30" />
+                    {status === "vencida"
+                      ? "Assinatura vencida."
+                      : status === "suspensa"
+                        ? "Assinatura suspensa."
+                        : status === "cancelada"
+                          ? "Assinatura cancelada."
+                          : "Sem plano ativo."}
+                  </div>
+                  <p className="text-xs text-muted-foreground">
+                    Seus dados continuam guardados com segurança.
+                  </p>
+                </div>
               )}
-              {proximaCobranca && !pagamentoVencido && (
-                <p className="text-sm text-muted-foreground">
-                  Próxima cobrança em {proximaCobranca}.
-                </p>
-              )}
-            </>
-
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              {status === "vencida"
-                ? "Sua assinatura está vencida."
-                : status === "suspensa"
-                  ? "Sua assinatura está suspensa."
-                  : status === "cancelada"
-                    ? "Sua assinatura foi cancelada."
-                    : "Você ainda não tem um plano ativo."}{" "}
-              Seus dados continuam guardados.
-            </p>
-          )}
+            </div>
+          </div>
         </CardContent>
       </Card>
 

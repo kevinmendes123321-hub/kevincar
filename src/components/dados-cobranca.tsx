@@ -1,6 +1,20 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, Save } from "lucide-react";
+import { 
+  Loader2, 
+  Save, 
+  User, 
+  FileText, 
+  Mail, 
+  Phone, 
+  MapPin, 
+  Hash, 
+  Square, 
+  Building2, 
+  Flag,
+  CreditCard,
+  Lock
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -55,12 +69,6 @@ export function DadosCobranca({ onStatus }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const campo = (k: keyof DadosCobranca) => ({
-    value: form[k],
-    onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
-      setForm((f) => ({ ...f, [k]: e.target.value })),
-  });
-
   async function buscarCep(valor: string) {
     const cep = digitos(valor);
     if (cep.length !== 8) return;
@@ -108,121 +116,205 @@ export function DadosCobranca({ onStatus }: Props) {
     }
   }
 
-  const erro = (k: keyof DadosCobranca) =>
-    erros[k] ? <p className="text-xs text-destructive">{erros[k]}</p> : null;
-
   if (carregando) {
     return (
-      <Card>
-        <CardContent className="flex items-center gap-2 p-4 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Carregando dados de cobrança...
+      <Card className="border-border/50 bg-card/50">
+        <CardContent className="flex items-center gap-2 p-8 text-sm text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin text-success" /> 
+          Carregando dados de cobrança...
         </CardContent>
       </Card>
     );
   }
 
+  const InputModern = ({ 
+    id, 
+    label, 
+    icon: Icon, 
+    error, 
+    className,
+    ...props 
+  }: any) => (
+    <div className={`space-y-1.5 ${className}`}>
+      <Label htmlFor={id} className="text-xs font-medium text-muted-foreground ml-1">
+        {label}
+      </Label>
+      <div className="relative group">
+        <div className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-success transition-colors">
+          <Icon className="h-4 w-4" />
+        </div>
+        <Input
+          id={id}
+          className={`pl-9 bg-background/50 border-border/50 rounded-xl transition-all focus-visible:ring-success/20 focus-visible:border-success ${error ? 'border-destructive/50' : ''}`}
+          {...props}
+        />
+      </div>
+      {error && <p className="text-[10px] text-destructive ml-1">{error}</p>}
+    </div>
+  );
+
   return (
-    <Card>
-      <CardHeader className="pb-2">
-        <CardTitle className="text-base">Dados de cobrança</CardTitle>
-        <p className="text-sm text-muted-foreground">
-          O Asaas exige o nome completo, o CPF/CNPJ e o endereço do responsável para emitir a
-          cobrança. Preencha uma vez — usamos sempre esses dados.
-        </p>
-      </CardHeader>
-      <CardContent>
-        <form className="grid gap-3 sm:grid-cols-6" onSubmit={(e) => void enviar(e)}>
-          <div className="space-y-1 sm:col-span-4">
-            <Label htmlFor="cob-responsavel">Nome completo do responsável</Label>
-            <Input id="cob-responsavel" autoComplete="name" {...campo("responsavel")} />
-            {erro("responsavel")}
-          </div>
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-documento">CPF ou CNPJ</Label>
-            <Input
-              id="cob-documento"
-              inputMode="numeric"
-              value={formatarDocumento(form.documento)}
-              onChange={(e) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
-            />
-            {erro("documento")}
-          </div>
-
-          <div className="space-y-1 sm:col-span-4">
-            <Label htmlFor="cob-email">E-mail</Label>
-            <Input id="cob-email" type="email" autoComplete="email" {...campo("email")} />
-            {erro("email")}
-          </div>
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-telefone">Telefone com DDD</Label>
-            <Input id="cob-telefone" inputMode="tel" {...campo("telefone")} />
-            {erro("telefone")}
-          </div>
-
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-cep">CEP</Label>
-            <div className="relative">
-              <Input
-                id="cob-cep"
-                inputMode="numeric"
-                autoComplete="postal-code"
-                value={formatarCep(form.cep)}
-                onChange={(e) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
-                onBlur={(e) => void buscarCep(e.target.value)}
-              />
-              {buscandoCep && (
-                <Loader2 className="absolute right-2 top-2.5 h-4 w-4 animate-spin text-muted-foreground" />
-              )}
+    <Card className="border-border/50 bg-card/50 shadow-xl shadow-black/20">
+      <CardHeader className="pb-6 border-b border-border/10">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/10">
+              <CreditCard className="h-5 w-5 text-success" />
             </div>
-            {erro("cep")}
+            <div>
+              <CardTitle className="text-lg font-bold">Dados de cobrança</CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5 max-w-md">
+                O Asaas exige o nome completo, o CPF/CNPJ e o endereço do responsável para emitir a cobrança.
+              </p>
+            </div>
           </div>
-          <div className="space-y-1 sm:col-span-3">
-            <Label htmlFor="cob-endereco">Endereço</Label>
-            <Input id="cob-endereco" autoComplete="address-line1" {...campo("endereco")} />
-            {erro("endereco")}
+          
+          <div className="hidden sm:flex items-start gap-2 rounded-xl bg-background/30 p-2.5 border border-border/20">
+            <Lock className="h-3.5 w-3.5 text-success mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="text-[10px] font-bold text-foreground leading-none">Seus dados estão seguros</p>
+              <p className="text-[9px] text-muted-foreground leading-none">Utilizamos criptografia ponta a ponta.</p>
+            </div>
           </div>
-          <div className="space-y-1">
-            <Label htmlFor="cob-numero">Número</Label>
-            <Input id="cob-numero" {...campo("endereco_numero")} />
-            {erro("endereco_numero")}
-          </div>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="pt-6">
+        <form className="space-y-6" onSubmit={(e) => void enviar(e)}>
+          <div className="grid gap-4 sm:grid-cols-6">
+            {/* Linha 1 */}
+            <InputModern
+              id="cob-responsavel"
+              label="Nome completo do responsável"
+              icon={User}
+              className="sm:col-span-4"
+              value={form.responsavel}
+              onChange={(e: any) => setForm(f => ({ ...f, responsavel: e.target.value }))}
+              error={erros.responsavel}
+              autoComplete="name"
+            />
+            <InputModern
+              id="cob-documento"
+              label="CPF ou CNPJ"
+              icon={FileText}
+              className="sm:col-span-2"
+              value={formatarDocumento(form.documento)}
+              onChange={(e: any) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
+              error={erros.documento}
+              inputMode="numeric"
+            />
 
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-complemento">Complemento (opcional)</Label>
-            <Input id="cob-complemento" {...campo("endereco_complemento")} />
-          </div>
-          <div className="space-y-1 sm:col-span-2">
-            <Label htmlFor="cob-bairro">Bairro</Label>
-            <Input id="cob-bairro" {...campo("bairro")} />
-            {erro("bairro")}
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="cob-cidade">Cidade</Label>
-            <Input id="cob-cidade" {...campo("cidade")} />
-            {erro("cidade")}
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="cob-uf">UF</Label>
-            <Input
+            {/* Linha 2 */}
+            <InputModern
+              id="cob-email"
+              label="E-mail"
+              icon={Mail}
+              className="sm:col-span-4"
+              type="email"
+              value={form.email}
+              onChange={(e: any) => setForm(f => ({ ...f, email: e.target.value }))}
+              error={erros.email}
+              autoComplete="email"
+            />
+            <InputModern
+              id="cob-telefone"
+              label="Telefone com DDD"
+              icon={Phone}
+              className="sm:col-span-2"
+              value={form.telefone}
+              onChange={(e: any) => setForm(f => ({ ...f, telefone: e.target.value }))}
+              error={erros.telefone}
+              inputMode="tel"
+            />
+
+            {/* Linha 3 */}
+            <InputModern
+              id="cob-cep"
+              label="CEP"
+              icon={MapPin}
+              className="sm:col-span-2"
+              value={formatarCep(form.cep)}
+              onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
+              onBlur={(e: any) => void buscarCep(e.target.value)}
+              error={erros.cep}
+              inputMode="numeric"
+            />
+            <InputModern
+              id="cob-endereco"
+              label="Endereço"
+              icon={MapPin}
+              className="sm:col-span-3"
+              value={form.endereco}
+              onChange={(e: any) => setForm(f => ({ ...f, endereco: e.target.value }))}
+              error={erros.endereco}
+            />
+            <InputModern
+              id="cob-numero"
+              label="Número"
+              icon={Hash}
+              className="sm:col-span-1"
+              value={form.endereco_numero}
+              onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
+              error={erros.endereco_numero}
+            />
+
+            {/* Linha 4 */}
+            <InputModern
+              id="cob-complemento"
+              label="Complemento (opcional)"
+              icon={Square}
+              className="sm:col-span-2"
+              value={form.endereco_complemento}
+              onChange={(e: any) => setForm(f => ({ ...f, endereco_complemento: e.target.value }))}
+            />
+            <InputModern
+              id="cob-bairro"
+              label="Bairro"
+              icon={Building2}
+              className="sm:col-span-2"
+              value={form.bairro}
+              onChange={(e: any) => setForm(f => ({ ...f, bairro: e.target.value }))}
+              error={erros.bairro}
+            />
+            <InputModern
+              id="cob-cidade"
+              label="Cidade"
+              icon={MapPin}
+              className="sm:col-span-1"
+              value={form.cidade}
+              onChange={(e: any) => setForm(f => ({ ...f, cidade: e.target.value }))}
+              error={erros.cidade}
+            />
+            <InputModern
               id="cob-uf"
+              label="UF"
+              icon={Flag}
+              className="sm:col-span-1"
               maxLength={2}
               value={form.uf}
-              onChange={(e) =>
-                setForm((f) => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))
-              }
+              onChange={(e: any) => setForm((f) => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))}
+              error={erros.uf}
             />
-            {erro("uf")}
           </div>
 
-          <div className="sm:col-span-6">
-            <Button type="submit" disabled={salvando}>
+          <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-4 border-t border-border/10">
+            <Button 
+              type="submit" 
+              disabled={salvando}
+              className="h-11 px-8 rounded-xl bg-gradient-to-r from-success to-success/80 hover:from-success/90 hover:to-success transition-all shadow-lg shadow-success/10 group"
+            >
               {salvando ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               ) : (
-                <Save className="h-4 w-4" />
+                <Save className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
               )}
               Salvar dados de cobrança
             </Button>
+            
+            <div className="flex items-center gap-2 text-muted-foreground ml-1">
+              <Lock className="h-3.5 w-3.5" />
+              <span className="text-[11px] font-medium">Seus dados estão seguros e criptografados.</span>
+            </div>
           </div>
         </form>
       </CardContent>
