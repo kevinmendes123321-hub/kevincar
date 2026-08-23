@@ -782,7 +782,7 @@ function Dashboard() {
                         <p className="text-[10px] font-black uppercase tracking-[0.1em] text-muted-foreground/60">
                           {kpi.label}
                         </p>
-                        <p className="truncate text-xl font-black tracking-tighter text-white">
+                        <p className="truncate text-2xl font-black tracking-tighter text-white sm:text-3xl">
                           {kpi.valor}
                         </p>
                         <p className="truncate text-[10px] font-bold text-muted-foreground/40">
