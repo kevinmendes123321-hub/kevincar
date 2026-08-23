@@ -905,9 +905,9 @@ function DetalheAssinante({
           <Input value={telefone} onChange={(e) => setTelefone(e.target.value)} className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white" />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Plano</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Plano</Label>
           <Select value={plano} onValueChange={(v) => setPlano(v as Plano)}>
-            <SelectTrigger className="h-9 bg-emerald-950/20 border-emerald-900/50">
+            <SelectTrigger className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -920,30 +920,30 @@ function DetalheAssinante({
           </Select>
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Valor mensal (R$)</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Valor mensal (R$)</Label>
           <Input
             inputMode="decimal"
             value={valor}
             onChange={(e) => setValor(e.target.value)}
-            className="h-9 bg-emerald-950/20 border-emerald-900/50 text-emerald-500 font-bold"
+            className="h-9 bg-white text-emerald-600 border-slate-200 font-bold dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-emerald-500"
           />
         </div>
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Vencimento</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Vencimento</Label>
           <Input
             type="date"
             value={vencimento ?? ""}
             onChange={(e) => setVencimento(e.target.value)}
-            className="h-9 bg-emerald-950/20 border-emerald-900/50"
+            className="h-9 bg-white text-slate-900 border-slate-200 dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white"
           />
         </div>
         <div className="space-y-2 sm:col-span-2">
-          <Label className="text-xs text-muted-foreground">Observações</Label>
+          <Label className="text-xs text-slate-400 dark:text-muted-foreground">Observações</Label>
           <Textarea
             value={observacoes ?? ""}
             onChange={(e) => setObservacoes(e.target.value)}
             rows={2}
-            className="bg-emerald-950/20 border-emerald-900/50 resize-none"
+            className="bg-white text-slate-900 border-slate-200 resize-none dark:bg-emerald-950/20 dark:border-emerald-900/50 dark:text-white"
           />
         </div>
       </div>
