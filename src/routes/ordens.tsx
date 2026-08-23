@@ -1055,6 +1055,7 @@ function ServicosPage() {
           </DialogHeader>
 
           <div className="flex-1 overflow-y-auto px-6 py-2 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+
             {/* Input de arquivo invisível mantido para a funcionalidade de foto */}
             <input
               ref={inputFoto}
