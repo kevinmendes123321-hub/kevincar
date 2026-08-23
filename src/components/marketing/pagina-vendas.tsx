@@ -221,7 +221,7 @@ export function PaginaVendas({ aoEntrar }: { aoEntrar?: () => void }) {
       id="inicio"
       ref={raizRef}
       style={{ colorScheme: "dark" }}
-      className="dark min-h-screen w-full overflow-x-hidden bg-background text-foreground"
+      className="dark min-h-screen w-full overflow-x-hidden bg-[#020806] text-[#F8FAF9]"
     >
       <Header {...(aoEntrar ? { aoEntrar } : {})} />
 
