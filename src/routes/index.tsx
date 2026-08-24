@@ -965,8 +965,17 @@ function Dashboard() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
-                          <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
+                          {carregando ? (
+                            <>
+                              <Skeleton className="h-5 w-10" />
+                              <Skeleton className="h-3 w-16" />
+                            </>
+                          ) : (
+                            <>
+                              <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
+                              <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
+                            </>
+                          )}
                         </div>
                         {"variacao" in kpi && (
                           <span className="flex items-center text-[9px] font-bold text-primary">
