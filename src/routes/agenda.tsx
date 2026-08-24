@@ -858,237 +858,265 @@ function AgendaPage() {
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="text-lg sm:text-xl">{form.id ? "Editar / reagendar" : "Novo agendamento"}</DialogTitle>
-            <DialogDescription className="text-xs leading-relaxed sm:text-sm">
-              Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos
-              antes de salvar.
+        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+          <DialogHeader className="p-6 pb-2">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <CalendarDays className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-xl font-bold flex items-center gap-2 pr-4">
+                  {form.id ? "Editar agendamento" : "Novo agendamento"}
+                </DialogTitle>
+                <p className="text-xs font-medium text-success uppercase tracking-wider">
+                  Agendamento de horário
+                </p>
+              </div>
+            </div>
+            <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+              <TriangleAlert className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos antes de salvar.
+              </span>
             </DialogDescription>
           </DialogHeader>
 
-          <div className="grid gap-4">
-            <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
-              <div className="w-full space-y-1.5">
-                <Label htmlFor="ag-dia" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Data</Label>
-                <Input
-                  id="ag-dia"
-                  type="date"
-                  className="safari-input-fix text-base"
-                  value={form.dia}
-                  onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
-                />
-              </div>
-              
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="w-full space-y-1.5">
-                  <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Hora</Label>
-                  <Input
-                    id="ag-hora"
-                    type="time"
-                    className="safari-input-fix text-base"
-                    value={form.hora}
-                    onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
-                  />
+          <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+            <div className="grid gap-6">
+              <div className="flex flex-col gap-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <div className="w-full space-y-1.5">
+                    <Label htmlFor="ag-dia" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Data</Label>
+                    <Input
+                      id="ag-dia"
+                      type="date"
+                      className="safari-input-fix text-base bg-background/50 border-primary/10 rounded-xl"
+                      value={form.dia}
+                      onChange={(e) => setForm((f) => ({ ...f, dia: e.target.value }))}
+                    />
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="w-full space-y-1.5">
+                      <Label htmlFor="ag-hora" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Hora</Label>
+                      <Input
+                        id="ag-hora"
+                        type="time"
+                        className="safari-input-fix text-base bg-background/50 border-primary/10 rounded-xl"
+                        value={form.hora}
+                        onChange={(e) => setForm((f) => ({ ...f, hora: e.target.value }))}
+                      />
+                    </div>
+                    <div className="w-full space-y-1.5">
+                      <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duração (min)</Label>
+                      <Input
+                        id="ag-dur"
+                        type="number"
+                        min={5}
+                        step={5}
+                        className="text-base bg-background/50 border-primary/10 rounded-xl"
+                        value={form.duracao}
+                        onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
+                      />
+                    </div>
+                  </div>
                 </div>
-                <div className="w-full space-y-1.5">
-                  <Label htmlFor="ag-dur" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Duração (min)</Label>
-                  <Input
-                    id="ag-dur"
-                    type="number"
-                    min={5}
-                    step={5}
-                    className="text-base"
-                    value={form.duracao}
-                    onChange={(e) => setForm((f) => ({ ...f, duracao: e.target.value }))}
-                  />
-                </div>
+
+                {expediente.length > 0 && (
+                  <p className="text-[10px] font-medium text-muted-foreground/70 italic px-1">
+                    Expediente deste dia: {descreverDia(expediente, new Date(`${form.dia}T12:00:00`).getDay())}.
+                  </p>
+                )}
               </div>
-            </div>
 
-            {expediente.length > 0 && (
-              <p className="text-xs text-muted-foreground">
-                Expediente deste dia:{" "}
-                {descreverDia(expediente, new Date(`${form.dia}T12:00:00`).getDay())}.
-              </p>
-            )}
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Horários livres</Label>
+                {livres.length === 0 ? (
+                  <p className="text-xs text-muted-foreground bg-muted/30 p-3 rounded-lg border border-dashed border-border/60">
+                    Nenhum horário livre para esta duração neste dia.
+                  </p>
+                ) : (
+                  <div className="flex flex-wrap gap-2 max-w-full">
+                    {livres.slice(0, 24).map((h) => (
+                      <button
+                        key={h}
+                        type="button"
+                        onClick={() => setForm((f) => ({ ...f, hora: h }))}
+                        className={cn(
+                          "rounded-xl border border-primary/10 px-3 py-1.5 text-xs font-bold transition-all hover:bg-primary/5 min-w-[54px] shadow-sm",
+                          form.hora === h 
+                            ? "bg-primary text-primary-foreground border-primary shadow-md shadow-primary/20 scale-105" 
+                            : "bg-background/40 text-muted-foreground hover:text-primary hover:border-primary/30",
+                        )}
+                      >
+                        {h}
+                      </button>
+                    ))}
+                    {livres.length > 24 && (
+                      <span className="flex items-center text-[10px] font-bold text-muted-foreground/50 px-1 uppercase tracking-tighter">
+                        +{livres.length - 24} mais
+                      </span>
+                    )}
+                  </div>
+                )}
+              </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Horários livres</Label>
-              {livres.length === 0 ? (
-                <p className="text-xs text-muted-foreground">
-                  Nenhum horário livre para esta duração neste dia.
-                </p>
-              ) : (
-                <div className="flex flex-wrap gap-1.5 max-w-full overflow-hidden">
-                  {livres.slice(0, 24).map((h) => (
-                    <button
-                      key={h}
-                      type="button"
-                      onClick={() => setForm((f) => ({ ...f, hora: h }))}
-                      className={cn(
-                        "rounded-md border border-border px-2 py-1 text-xs font-medium transition-colors hover:bg-muted min-w-0 shrink-0",
-                        form.hora === h && "border-primary bg-primary/10 text-primary dark:border-primary dark:bg-primary/20",
-                      )}
-                    >
-                      {h}
-                    </button>
-                  ))}
-                  {livres.length > 24 && (
-                    <span className="flex items-center text-[10px] text-muted-foreground px-1">
-                      +{livres.length - 24}
-                    </span>
-                  )}
+              {!conflito.ok && (
+                <div className="flex items-start gap-2 rounded-xl bg-destructive/10 p-3 text-xs font-medium text-destructive border border-destructive/20 animate-in fade-in slide-in-from-top-1">
+                  <TriangleAlert className="mt-0.5 h-4 w-4 shrink-0" />
+                  {conflito.mensagem}
                 </div>
               )}
-            </div>
 
-            {!conflito.ok && (
-              <p className="flex items-start gap-2 rounded-md bg-destructive/10 p-2 text-xs text-destructive">
-                <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                {conflito.mensagem}
-              </p>
-            )}
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Cliente</Label>
+                  <Select
+                    value={form.clienteId}
+                    onValueChange={(v) => setForm((f) => ({ ...f, clienteId: v, itemId: SEM }))}
+                  >
+                    <SelectTrigger className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                      <SelectValue placeholder="Sem cliente" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value={SEM}>Sem cliente</SelectItem>
+                      {clientes
+                        .filter((c) => c.ativo || c.id === form.clienteId)
+                        .map((c) => (
+                          <SelectItem key={c.id} value={c.id}>
+                            {c.nome}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Cliente</Label>
-              <Select
-                value={form.clienteId}
-                onValueChange={(v) => setForm((f) => ({ ...f, clienteId: v, itemId: SEM }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Sem cliente" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEM}>Sem cliente</SelectItem>
-                  {clientes
-                    .filter((c) => c.ativo || c.id === form.clienteId)
-                    .map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">{segmento.rotulo}</Label>
+                  <Select
+                    value={form.itemId}
+                    onValueChange={(v) => setForm((f) => ({ ...f, itemId: v }))}
+                  >
+                    <SelectTrigger className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                      <SelectValue placeholder={`Sem ${segmento.rotulo.toLowerCase()}`} />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value={SEM}>Sem {segmento.rotulo.toLowerCase()}</SelectItem>
+                      {itensDoCliente.map((i) => (
+                        <SelectItem key={i.id} value={i.id}>
+                          {rotuloItem(i)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">{segmento.rotulo}</Label>
-              <Select
-                value={form.itemId}
-                onValueChange={(v) => setForm((f) => ({ ...f, itemId: v }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={`Sem ${segmento.rotulo.toLowerCase()}`} />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEM}>Sem {segmento.rotulo.toLowerCase()}</SelectItem>
-                  {itensDoCliente.map((i) => (
-                    <SelectItem key={i.id} value={i.id}>
-                      {rotuloItem(i)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Serviço</Label>
+                  <Select value={form.servicoId} onValueChange={escolherServico}>
+                    <SelectTrigger className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                      <SelectValue placeholder="Sem serviço" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value={SEM}>Sem serviço</SelectItem>
+                      {servicos.map((s) => (
+                        <SelectItem key={s.id} value={s.id}>
+                          {s.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Serviço</Label>
-              <Select value={form.servicoId} onValueChange={escolherServico}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sem serviço" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEM}>Sem serviço</SelectItem>
-                  {servicos.map((s) => (
-                    <SelectItem key={s.id} value={s.id}>
-                      {s.nome}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                <div className="space-y-1.5">
+                  <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Responsável</Label>
+                  <Select
+                    value={form.responsavelId}
+                    onValueChange={(v) => setForm((f) => ({ ...f, responsavelId: v }))}
+                  >
+                    <SelectTrigger className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                      <SelectValue placeholder="Sem responsável" />
+                    </SelectTrigger>
+                    <SelectContent className="rounded-xl">
+                      <SelectItem value={SEM}>Sem responsável</SelectItem>
+                      {equipe
+                        .filter((f) => f.ativo || f.id === form.responsavelId)
+                        .map((f) => (
+                          <SelectItem key={f.id} value={f.id}>
+                            {f.nome}
+                            {f.funcao ? ` · ${f.funcao}` : ""}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
 
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
-              <Select
-                value={form.responsavelId}
-                onValueChange={(v) => setForm((f) => ({ ...f, responsavelId: v }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Sem responsável" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value={SEM}>Sem responsável</SelectItem>
-                  {equipe
-                    .filter((f) => f.ativo || f.id === form.responsavelId)
-                    .map((f) => (
-                      <SelectItem key={f.id} value={f.id}>
-                        {f.nome}
-                        {f.funcao ? ` · ${f.funcao}` : ""}
-                      </SelectItem>
-                    ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="ag-titulo" className="text-xs font-semibold text-muted-foreground">Título</Label>
-              <Input
-                id="ag-titulo"
-                className="text-base"
-                value={form.titulo}
-                placeholder="Ex.: revisão, avaliação, orçamento"
-                onChange={(e) => setForm((f) => ({ ...f, titulo: e.target.value }))}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-muted-foreground">Situação</Label>
-              <Select
-                value={form.status}
-                onValueChange={(v) => setForm((f) => ({ ...f, status: v as AgendaStatus }))}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {AGENDA_STATUS.map((s) => (
-                    <SelectItem key={s.value} value={s.value}>
-                      {s.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
               <div className="space-y-1.5">
-                <Label htmlFor="ag-obs" className="text-xs font-semibold text-muted-foreground">Observação</Label>
+                <Label htmlFor="ag-titulo" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Título</Label>
+                <Input
+                  id="ag-titulo"
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  value={form.titulo}
+                  placeholder="Ex.: revisão, avaliação, orçamento"
+                  onChange={(e) => setForm((f) => ({ ...f, titulo: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Situação</Label>
+                <Select
+                  value={form.status}
+                  onValueChange={(v) => setForm((f) => ({ ...f, status: v as AgendaStatus }))}
+                >
+                  <SelectTrigger className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl">
+                    {AGENDA_STATUS.map((s) => (
+                      <SelectItem key={s.value} value={s.value}>
+                        {s.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+                <Label htmlFor="ag-obs" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Observações (opcional)</Label>
                 <Textarea
                   id="ag-obs"
                   rows={3}
-                  className="resize-none border-border bg-card"
+                  className="resize-none border-border bg-card rounded-xl text-base"
                   value={form.observacao}
+                  placeholder="Detalhes adicionais..."
                   onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
                 />
               </div>
             </div>
           </div>
 
-          <DialogFooter className="p-6 pt-0">
-            <Button variant="outline" onClick={() => setAberto(false)}>
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+            <Button 
+              variant="outline" 
+              onClick={() => setAberto(false)}
+              className="rounded-xl border-primary/20 hover:bg-primary/5 font-bold"
+            >
               Cancelar
             </Button>
             <Button
               onClick={() => salvar.mutate(form)}
               disabled={salvar.isPending || !conflito.ok}
+              className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
             >
               {salvar.isPending ? "Salvando…" : "Salvar"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
 
       <Dialog open={abertoBloqueio} onOpenChange={setAbertoBloqueio}>
         <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-md">
