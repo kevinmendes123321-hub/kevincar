@@ -4,7 +4,14 @@ import { Camera, Loader2, ScanLine, Save, Car, X, Info, CreditCard, User, CarFro
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
+import { ClienteDialog } from "@/components/cliente-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
+
 import {
   Dialog,
   DialogContent,
