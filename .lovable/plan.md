@@ -1,42 +1,33 @@
-# Sistema de Personalização de Mensagens WhatsApp
+# Plano de Ajuste de Pagamento com Cartão (Asaas)
 
-Adicionar uma nova aba "Mensagens" nas Configurações para que as empresas personalizem seus modelos de WhatsApp.
+Ajustar o fluxo de pagamento com cartão para permitir a conclusão sem abrir novas abas, utilizando o checkout oficial do Asaas incorporado via modal sempre que possível, ou melhorando a experiência do checkout transparente já existente.
 
-## User Review Required
-> [!IMPORTANT]
-> A implementação requer uma nova tabela no banco de dados (`message_templates`). Por favor, autorize a execução da migration abaixo.
+## Auditoria técnica
+1. **Verificação Asaas**: O Asaas permite checkouts incorporados (iframes) em certas condições, mas desencoraja para checkouts recorrentes completos sem configurações de segurança específicas.
+2. **Checkout Transparente**: O sistema já possui um `CartaoForm.tsx` e uma função `processarPagamentoCartao` no backend. O problema relatado de "abrir outra aba" parece vir de uma mudança recente ou de um redirecionamento forçado no frontend.
+3. **Segurança**: Manteremos a tokenização/processamento direto via servidor (que já está implementado) ou usaremos o link de checkout do Asaas dentro de um iframe controlado se permitido pela política de `X-Frame-Options` do Asaas (Sandbox vs Produção).
 
-## Proposed Changes
+## Etapas de Implementação
 
-### Database
-- Criar tabela `public.message_templates` para armazenar os modelos por `organization_id` e `tipo`.
-- Aplicar RLS para garantir que cada empresa acesse apenas seus próprios modelos.
+### 1. Ajuste no Frontend (`src/routes/plano.tsx`)
+- Alterar a função `escolherMetodo` para cartão. Atualmente, ela redireciona para `window.location.href = res.url`.
+- Se o usuário escolher cartão, em vez de redirecionar para fora, carregaremos o checkout dentro de um modal seguro ou usaremos o formulário transparente que já está no código mas parece desativado ou subutilizado.
 
-### Backend (Server Functions)
-- Criar `src/lib/mensagens-personalizadas.functions.ts` com funções para:
-  - `obterModelos`: Busca os templates personalizados da empresa.
-  - `salvarModelo`: Insere ou atualiza um template.
-  - `restaurarPadrao`: Remove a personalização para voltar ao padrão do sistema.
+### 2. Melhoria no Formulário de Cartão (`src/components/cartao-form.tsx`)
+- Garantir que o formulário seja visualmente integrado e transmita segurança (selos, cadeados).
+- Adicionar validação em tempo real para evitar erros no backend.
 
-### Frontend
-- **Configurações:** Adicionar a aba "Mensagens" em `src/routes/configuracoes.tsx`.
-- **Componente:** Criar `src/components/mensagens-config-card.tsx` para a interface de edição:
-  - Lista de todos os tipos de mensagens (Agendamento, OS, Cobrança).
-  - Editor de texto com suporte a variáveis.
-  - Prévia em tempo real simulando o WhatsApp.
-- **Integração:** Atualizar `src/lib/os-mensagens.ts` e `src/lib/agenda-mensagens.ts` para consultarem os modelos personalizados antes de usar o texto padrão.
+### 3. Integração no Modal de Checkout
+- No modal `checkoutAtivo`, se `etapaCheckout === "cartao"`, exibir o `CartaoForm` ou o Iframe do Asaas.
+- Capturar o sucesso/erro sem recarregar a página inteira.
 
-## Technical Details
-- **Tabela:** `message_templates` (id, organization_id, tipo, template).
-- **Variáveis suportadas:** `{cliente}`, `{empresa}`, `{veiculo}`, `{placa}`, `{servico}`, `{data}`, `{hora}`, `{valor}`, `{endereco}`.
-- **Tipos de Mensagens:**
-  - `agendamento_confirmacao`
-  - `agendamento_lembrete`
-  - `agendamento_reagendamento`
-  - `agendamento_cancelamento`
-  - `os_orcamento`
-  - `os_aprovado`
-  - `os_pronto`
-  - `os_acompanhar`
-  - `os_cobranca`
-  - `os_agradecimento` (Novo)
+### 4. Alternativa de Iframe (Caso Checkout Hospedado seja preferido)
+- Se optarmos pelo link hospedado (que é mais seguro contra PCI-DSS para o desenvolvedor), tentaremos carregar a URL em um `<iframe>` dentro do modal.
+- Adicionar um listener de mensagem (postMessage) caso o Asaas suporte ou verificar se o redirecionamento de sucesso (`/plano?checkout=sucesso`) pode ser detectado dentro do iframe para fechar o modal.
+
+## Detalhes Técnicos
+- **Sem nova aba**: Remover `window.open` ou `window.location.href` para cartão.
+- **Assinatura Recorrente**: Preservar o uso do endpoint `/subscriptions` do Asaas que já lida com a recorrência.
+- **Feedback visual**: Loader claro durante o processamento do cartão.
+
+O Pix não sofrerá nenhuma alteração.
