@@ -492,25 +492,37 @@ export function LeituraPlacaDialog({
 
               <div className="space-y-2">
                 <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Cliente (opcional)</Label>
-                <Select
-                  value={g("cliente_id") || "nenhum"}
-                  onValueChange={(v) => set("cliente_id", v === "nenhum" ? "" : v)}
-                >
-                  <SelectTrigger className="h-11 bg-muted/30 border-primary/10 rounded-xl focus:ring-primary/20">
-                    <div className="flex items-center gap-2">
-                      <User className="h-4 w-4 text-muted-foreground" />
-                      <SelectValue placeholder="Sem cliente" />
-                    </div>
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="nenhum">Sem cliente</SelectItem>
-                    {clientes.map((c) => (
-                      <SelectItem key={c.id} value={c.id}>
-                        {c.nome}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">
+                  <Select
+                    value={g("cliente_id") || "nenhum"}
+                    onValueChange={(v) => set("cliente_id", v === "nenhum" ? "" : v)}
+                  >
+                    <SelectTrigger className="h-11 w-full min-w-0 bg-muted/30 border-primary/10 rounded-xl focus:ring-primary/20">
+                      <div className="flex min-w-0 items-center gap-2">
+                        <User className="h-4 w-4 shrink-0 text-muted-foreground" />
+                        <SelectValue placeholder="Sem cliente" />
+                      </div>
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="nenhum">Sem cliente</SelectItem>
+                      {clientes.map((c) => (
+                        <SelectItem key={c.id} value={c.id}>
+                          {c.nome}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setNovoCliente(true)}
+                    className="h-11 shrink-0 rounded-xl border-primary/20 bg-transparent px-3 text-primary hover:bg-primary/5"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span className="ml-1">Novo</span>
+                  </Button>
+                </div>
+
               </div>
             </div>
 
