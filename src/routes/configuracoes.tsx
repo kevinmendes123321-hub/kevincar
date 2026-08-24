@@ -1,5 +1,5 @@
-import { useMemo, useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useMemo, useEffect, useState, useRef } from "react";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon, TrendingUp, MessageCircle } from "lucide-react";
@@ -333,6 +333,23 @@ function ConfiguracoesPage() {
 }
 
 function MetaMensalCard() {
+  const location = useLocation();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (location.hash === "#meta-mensal" && inputRef.current) {
+      inputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      inputRef.current.focus();
+      
+      const input = inputRef.current;
+      input.classList.add("ring-2", "ring-primary", "ring-offset-2");
+      const timer = setTimeout(() => {
+        input.classList.remove("ring-2", "ring-primary", "ring-offset-2");
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [location.hash]);
 
   const qc = useQueryClient();
   const { temRecurso } = useAcesso();
@@ -373,6 +390,7 @@ function MetaMensalCard() {
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
+            ref={inputRef}
             inputMode="decimal"
             placeholder="Deixe vazio para não usar meta"
             value={valor}
