@@ -302,7 +302,7 @@ function ServicosPage() {
   const [veiculoId, setVeiculoId] = useState<string | null>(null);
   const [clienteId, setClienteId] = useState<string | null>(null);
   const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
-  const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+  const [itens, setItens] = useState<ItemForm[]>([]);
 
   const [filtroStatus, setFiltroStatus] = useState<string>(
     search.status === "orcamento" ? "orcamento" : "todos",
@@ -360,7 +360,7 @@ function ServicosPage() {
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
-    setItens([novoItem()]);
+    setItens([]);
     setVeiculoId(null);
     setClienteId(null);
 
@@ -716,7 +716,7 @@ function ServicosPage() {
       setEditandoId(null);
       setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
-      setItens([novoItem()]);
+      setItens([]);
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
@@ -1916,7 +1916,7 @@ function ServicosPage() {
                   className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
-                  {editandoId ? "Salvar alterações" : "Salvar"}
+                  {editandoId ? "Salvar alterações" : "Salvar lançamento"}
                 </Button>
               </>
             )}
