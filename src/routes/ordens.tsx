@@ -94,13 +94,15 @@ import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
-  validateSearch: (search: Record<string, unknown>): { status?: string | undefined; busca?: string | undefined; pago?: string | undefined; inicio?: string | undefined; fim?: string | undefined } => ({
-    status: search["status"] ? String(search["status"]) : undefined,
-    busca: search["busca"] ? String(search["busca"]) : undefined,
-    pago: search["pago"] ? String(search["pago"]) : undefined,
-    inicio: search["inicio"] ? String(search["inicio"]) : undefined,
-    fim: search["fim"] ? String(search["fim"]) : undefined,
-  }),
+  validateSearch: (search: Record<string, unknown>): { status?: string; busca?: string; pago?: string; inicio?: string; fim?: string } => {
+    return {
+      status: typeof search.status === 'string' ? search.status : undefined,
+      busca: typeof search.busca === 'string' ? search.busca : undefined,
+      pago: typeof search.pago === 'string' ? search.pago : undefined,
+      inicio: typeof search.inicio === 'string' ? search.inicio : undefined,
+      fim: typeof search.fim === 'string' ? search.fim : undefined,
+    }
+  },
 
   head: () => ({
     meta: [
@@ -234,12 +236,19 @@ const normalizarPlaca = (v: string) =>
   v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
 
 function ServicosPage() {
+  const search = Route.useSearch();
+  
   const [periodo, setPeriodo] = useState<DateRange | undefined>(() => {
-    const s = Route.useSearch();
-    if (s.inicio) {
-      const from = new Date(s.inicio + "T12:00:00");
-      const to = s.fim ? new Date(s.fim + "T12:00:00") : from;
-      return { from, to };
+    if (search.inicio) {
+      try {
+        const from = new Date(search.inicio + "T12:00:00");
+        const to = search.fim ? new Date(search.fim + "T12:00:00") : from;
+        if (isValid(from) && isValid(to)) {
+          return { from, to };
+        }
+      } catch (e) {
+        console.error("Erro ao processar datas da URL", e);
+      }
     }
     return {
       from: startOfMonth(new Date()),
@@ -252,12 +261,11 @@ function ServicosPage() {
   const hoje = useMemo(() => new Date(), []);
 
   // A Agenda abre a OS vinculada por /ordens?busca=<numero>
-  const buscaInicial = Route.useSearch();
-  const [busca, setBusca] = useState(buscaInicial.busca ?? "");
+  const [busca, setBusca] = useState(search.busca ?? "");
 
   const [filtro, setFiltro] = useState<Filtro>(() => {
-    if (buscaInicial.pago === "sim") return "pagos";
-    if (buscaInicial.pago === "nao") return "pendentes";
+    if (search.pago === "sim") return "pagos";
+    if (search.pago === "nao") return "pendentes";
     return "todos";
   });
   const [aberto, setAberto] = useState(false);
@@ -273,9 +281,8 @@ function ServicosPage() {
   const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
   const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
 
-  const busca_ = Route.useSearch();
   const [filtroStatus, setFiltroStatus] = useState<string>(
-    busca_.status === "orcamento" ? "orcamento" : "todos",
+    search.status === "orcamento" ? "orcamento" : "todos",
   );
   const [documento, setDocumento] = useState<
     { tipo: TipoDocumento; dados: DadosDocumento } | null

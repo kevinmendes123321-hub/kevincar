@@ -770,8 +770,16 @@ function Dashboard() {
                         </p>
                       </div>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary relative z-50">
+                        <DropdownMenuTrigger asChild>
+                          <Button 
+                            variant="ghost" 
+                            size="icon" 
+                            className="relative z-50 h-8 w-8 text-muted-foreground/30 hover:text-primary"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                            }}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -784,11 +792,17 @@ function Dashboard() {
                                 inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
                                 fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
                               }}
+                              onClick={(e) => e.stopPropagation()}
                             >
                               {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
                             </Link>
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={abrirCalendario}>
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              abrirCalendario();
+                            }}
+                          >
                             Filtrar por período
                           </DropdownMenuItem>
                         </DropdownMenuContent>
