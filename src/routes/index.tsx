@@ -784,18 +784,18 @@ function Dashboard() {
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-56 rounded-xl">
-                          <DropdownMenuItem asChild>
-                            <Link 
-                              to="/ordens" 
-                              search={{ 
+                          <DropdownMenuItem 
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              const searchParams = { 
                                 pago: kpi.id === "recebido" ? "sim" : "nao",
                                 inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
                                 fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
-                              }}
-                              onClick={(e) => e.stopPropagation()}
-                            >
-                              {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
-                            </Link>
+                              };
+                              navigate({ to: "/ordens", search: searchParams });
+                            }}
+                          >
+                            {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
                           </DropdownMenuItem>
                           <DropdownMenuItem 
                             onClick={(e) => {
