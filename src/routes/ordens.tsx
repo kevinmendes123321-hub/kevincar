@@ -642,6 +642,10 @@ function ServicosPage() {
         queryClient.invalidateQueries({ queryKey: ["servicos-catalogo"] });
       }
 
+      const situacao = form.situacaoPagamento;
+      const pagoBoolean = situacao === "pago" || situacao === "cortesia" || situacao === "garantia";
+      const vRecebido = situacao === "pago_parcialmente" ? parseMoeda(form.valorRecebido) : (situacao === "pago" ? totalLancamento : 0);
+
       const payload = {
         data: form.data,
         descricao,
@@ -654,7 +658,10 @@ function ServicosPage() {
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
-        pago: form.pago,
+        pago: pagoBoolean,
+        situacao_pagamento: situacao,
+        valor_recebido: vRecebido,
+        data_prevista_pagamento: situacao === "a_prazo" ? form.dataPrevistaPagamento || null : null,
         status: form.status,
         forma_pagamento: form.formaPagamento || null,
         responsavel_id: form.responsavelId || null,
