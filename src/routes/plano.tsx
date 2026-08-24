@@ -17,7 +17,7 @@ import { PixCheckout } from "@/components/pix-checkout";
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl, cn, moedaParaCampo } from "@/lib/utils";
-import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
+import { prepararPagamentoPix, confirmarPagamentoCartao, criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/plano")({
@@ -72,6 +72,7 @@ function PlanoPage() {
 
   const fetchPix = useServerFn(prepararPagamentoPix);
   const fetchCartao = useServerFn(confirmarPagamentoCartao);
+  const fetchCheckout = useServerFn(criarCheckoutAssinatura);
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -110,8 +111,7 @@ function PlanoPage() {
       // Para cartão, usamos o checkout transparente ou o checkout do Asaas
       setCarregando(planoEmCheckout);
       try {
-        const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
-        const fetchCheckout = useServerFn(criarCheckoutAssinatura);
+        
         const res = await fetchCheckout({ 
           data: { plano: planoEmCheckout, forma: "cartao" } 
         });
