@@ -28,7 +28,7 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight, CreditCard, Calendar as CalendarIcon, Palette, Fuel, Tag, MapPin, User, Camera, Info, ArrowRight, CarFront, Car } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight, ChevronDown, CreditCard, Calendar as CalendarIcon, Palette, Fuel, Tag, MapPin, User, Camera, Info, ArrowRight, CarFront, Car } from "lucide-react";
 import { Sparkline } from "@/components/dashboard/sparkline";
 
 
@@ -291,6 +291,8 @@ function ServicosPage() {
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
   const [maisInfoAberto, setMaisInfoAberto] = useState(false);
+  const [maisOpcoesAberto, setMaisOpcoesAberto] = useState(false);
+  const [itemAberto, setItemAberto] = useState<string | null>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
@@ -1377,7 +1379,13 @@ function ServicosPage() {
                     type="button"
                     size="sm"
                     variant="secondary"
-                    onClick={() => setItens((l) => [...l, novoItem()])}
+                    onClick={() =>
+                      setItens((l) => {
+                        const item = novoItem();
+                        setItemAberto(item.key);
+                        return [...l, item];
+                      })
+                    }
                   >
                     <Plus className="h-4 w-4" /> Adicionar serviço
                   </Button>
@@ -1389,27 +1397,48 @@ function ServicosPage() {
                   </p>
                 )}
 
-                {itens.map((item, idx) => (
+                {itens.map((item, idx) => {
+                  const expandido = itemAberto === item.key || !item.nome.trim();
+                  return (
                   <div key={item.key} className="space-y-3 rounded-xl border border-border bg-muted/10 p-4 transition-colors hover:bg-muted/20">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        Item {idx + 1}
-                      </span>
-                      {itens.length > 1 && (
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {item.nome.trim() || `Item ${idx + 1}`}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.valor ? `R$ ${item.valor}` : "Sem valor"} ·{" "}
+                          {item.tipo === "peca" ? "Peça / produto" : "Mão de obra"}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button
                           type="button"
                           size="icon"
                           variant="ghost"
-                          aria-label="Remover item"
-                          onClick={() =>
-                            setItens((l) => l.filter((x) => x.key !== item.key))
-                          }
+                          aria-label={expandido ? "Recolher item" : "Editar item"}
+                          onClick={() => setItemAberto(expandido ? null : item.key)}
                         >
-                          <X className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                      )}
+                        {itens.length > 1 && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label="Remover item"
+                            onClick={() =>
+                              setItens((l) => l.filter((x) => x.key !== item.key))
+                            }
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
 
+                    {expandido && (
+                    <>
                     {catalogo.length > 0 ? (
                       <Select
                         value={item.servico_id ?? "livre"}
@@ -1594,52 +1623,11 @@ function ServicosPage() {
                           Salvar este serviço no meu catálogo
                         </label>
                       )}
+                    </>
+                    )}
                   </div>
-
-                ))}
-              </div>
-
-              <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
-                <Label>☑ Utilizou scanner?</Label>
-                <div className="flex gap-2">
-                  {[true, false].map((op) => (
-                    <Button
-                      key={String(op)}
-                      type="button"
-                      size="sm"
-                      variant={form.usouScanner === op ? "default" : "secondary"}
-                      onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
-                    >
-                      {op ? "Sim" : "Não"}
-                    </Button>
-                  ))}
-                </div>
-                {form.usouScanner && (
-                  <div className="space-y-2 pt-2">
-                    <Label htmlFor="valorScanner" className="text-xs font-semibold text-muted-foreground">💻 Valor do scanner (R$)</Label>
-                    <Input
-                      id="valorScanner"
-                      inputMode="decimal"
-                      placeholder="0,00"
-                      className="safari-input-fix text-base"
-                      value={form.valorScanner}
-                      onChange={(e) => setForm({ ...form, valorScanner: mascaraMoeda(e.target.value) })}
-                    />
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
-                <div className="space-y-2">
-                  <Label htmlFor="observacoes" className="text-xs font-semibold text-muted-foreground">📝 Observações (opcional)</Label>
-                  <Textarea
-                    id="observacoes"
-                    placeholder="Detalhes do atendimento, laudo técnico ou avisos importantes..."
-                    className="min-h-[100px] resize-none border-border bg-card"
-                    value={form.observacoes}
-                    onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-                  />
-                </div>
+                  );
+                })}
               </div>
 
               <div className="space-y-2">
@@ -1661,112 +1649,165 @@ function ServicosPage() {
                 </Select>
               </div>
 
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground">Forma de pagamento</Label>
-                <Select
-                  value={form.formaPagamento || "nao_informado"}
-                  onValueChange={(v) =>
-                    setForm({ ...form, formaPagamento: v === "nao_informado" ? "" : v })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Não informado" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="nao_informado">Não informado</SelectItem>
-                    {FORMAS_PAGAMENTO.map((f) => (
-                      <SelectItem key={f.value} value={f.value}>
-                        {f.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {temEquipe && (
-              <div className="space-y-1.5">
-                <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
-                <Select
-                  value={form.responsavelId || "sem_responsavel"}
-                  onValueChange={(v) =>
-                    setForm({ ...form, responsavelId: v === "sem_responsavel" ? "" : v })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Sem responsável" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="sem_responsavel">Sem responsável</SelectItem>
-                    {equipeSelecionavel.map((f) => (
-                      <SelectItem key={f.id} value={f.id}>
-                        {f.nome}
-                        {f.funcao ? ` — ${f.funcao}` : ""}
-                        {f.ativo ? "" : " (inativo)"}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              )}
-
-
-              <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
-                <div className="space-y-2">
-                  <Label className="text-xs font-semibold text-muted-foreground">💳 Situação do pagamento</Label>
-                  <Select
-                    value={form.situacaoPagamento}
-                    onValueChange={(v) => setForm({ ...form, situacaoPagamento: v })}
+              <Collapsible open={maisOpcoesAberto} onOpenChange={setMaisOpcoesAberto}>
+                <CollapsibleTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between rounded-xl border border-primary/20 bg-primary/5 px-4 py-3 text-left transition-colors hover:bg-primary/10"
                   >
-                    <SelectTrigger className="bg-card">
-                      <SelectValue placeholder="Selecione a situação" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {SITUACOES_PAGAMENTO.map((s) => (
-                        <SelectItem key={s.value} value={s.value}>
-                          {s.label}
-                        </SelectItem>
+                    <span className="text-sm font-semibold text-foreground">Mais opções do serviço</span>
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-primary transition-transform ${maisOpcoesAberto ? "rotate-180" : ""}`} />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
+                  <div className="space-y-4 pt-4">
+                  <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
+                    <Label>☑ Utilizou scanner?</Label>
+                    <div className="flex gap-2">
+                      {[true, false].map((op) => (
+                        <Button
+                          key={String(op)}
+                          type="button"
+                          size="sm"
+                          variant={form.usouScanner === op ? "default" : "secondary"}
+                          onClick={() => setForm({ ...form, usouScanner: op, valorScanner: op ? form.valorScanner : "" })}
+                        >
+                          {op ? "Sim" : "Não"}
+                        </Button>
                       ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                {form.situacaoPagamento === "pago_parcialmente" && (
-                  <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-                    <Label htmlFor="valorRecebido" className="text-xs font-semibold text-muted-foreground">Valor recebido (R$)</Label>
-                    <Input
-                      id="valorRecebido"
-                      inputMode="decimal"
-                      placeholder="0,00"
-                      className="safari-input-fix text-base bg-card"
-                      value={form.valorRecebido}
-                      onChange={(e) => {
-                        const val = parseMoeda(e.target.value);
-                        if (val > totalLancamento) {
-                          toast.error("O valor recebido não pode ser maior que o total");
-                          return;
-                        }
-                        setForm({ ...form, valorRecebido: mascaraMoeda(e.target.value) });
-                      }}
-                    />
-                    <p className="text-[11px] text-muted-foreground">
-                      Saldo restante: <span className="font-bold text-primary">{brl(totalLancamento - parseMoeda(form.valorRecebido))}</span>
-                    </p>
+                    </div>
+                    {form.usouScanner && (
+                      <div className="space-y-2 pt-2">
+                        <Label htmlFor="valorScanner" className="text-xs font-semibold text-muted-foreground">💻 Valor do scanner (R$)</Label>
+                        <Input
+                          id="valorScanner"
+                          inputMode="decimal"
+                          placeholder="0,00"
+                          className="safari-input-fix text-base"
+                          value={form.valorScanner}
+                          onChange={(e) => setForm({ ...form, valorScanner: mascaraMoeda(e.target.value) })}
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-
-                {form.situacaoPagamento === "a_prazo" && (
-                  <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
-                    <Label htmlFor="dataPrevista" className="text-xs font-semibold text-muted-foreground">Data prevista para pagamento</Label>
-                    <Input
-                      id="dataPrevista"
-                      type="date"
-                      className="safari-input-fix text-base bg-card"
-                      value={form.dataPrevistaPagamento}
-                      onChange={(e) => setForm({ ...form, dataPrevistaPagamento: e.target.value })}
-                    />
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-muted-foreground">Forma de pagamento</Label>
+                    <Select
+                      value={form.formaPagamento || "nao_informado"}
+                      onValueChange={(v) =>
+                        setForm({ ...form, formaPagamento: v === "nao_informado" ? "" : v })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Não informado" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="nao_informado">Não informado</SelectItem>
+                        {FORMAS_PAGAMENTO.map((f) => (
+                          <SelectItem key={f.value} value={f.value}>
+                            {f.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                   </div>
-                )}
-              </div>
+                  {temEquipe && (
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-semibold text-muted-foreground">Responsável</Label>
+                    <Select
+                      value={form.responsavelId || "sem_responsavel"}
+                      onValueChange={(v) =>
+                        setForm({ ...form, responsavelId: v === "sem_responsavel" ? "" : v })
+                      }
+                    >
+                      <SelectTrigger>
+                        <SelectValue placeholder="Sem responsável" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="sem_responsavel">Sem responsável</SelectItem>
+                        {equipeSelecionavel.map((f) => (
+                          <SelectItem key={f.id} value={f.id}>
+                            {f.nome}
+                            {f.funcao ? ` — ${f.funcao}` : ""}
+                            {f.ativo ? "" : " (inativo)"}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  )}
+                  <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
+                    <div className="space-y-2">
+                      <Label className="text-xs font-semibold text-muted-foreground">💳 Situação do pagamento</Label>
+                      <Select
+                        value={form.situacaoPagamento}
+                        onValueChange={(v) => setForm({ ...form, situacaoPagamento: v })}
+                      >
+                        <SelectTrigger className="bg-card">
+                          <SelectValue placeholder="Selecione a situação" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {SITUACOES_PAGAMENTO.map((s) => (
+                            <SelectItem key={s.value} value={s.value}>
+                              {s.label}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    {form.situacaoPagamento === "pago_parcialmente" && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
+                        <Label htmlFor="valorRecebido" className="text-xs font-semibold text-muted-foreground">Valor recebido (R$)</Label>
+                        <Input
+                          id="valorRecebido"
+                          inputMode="decimal"
+                          placeholder="0,00"
+                          className="safari-input-fix text-base bg-card"
+                          value={form.valorRecebido}
+                          onChange={(e) => {
+                            const val = parseMoeda(e.target.value);
+                            if (val > totalLancamento) {
+                              toast.error("O valor recebido não pode ser maior que o total");
+                              return;
+                            }
+                            setForm({ ...form, valorRecebido: mascaraMoeda(e.target.value) });
+                          }}
+                        />
+                        <p className="text-[11px] text-muted-foreground">
+                          Saldo restante: <span className="font-bold text-primary">{brl(totalLancamento - parseMoeda(form.valorRecebido))}</span>
+                        </p>
+                      </div>
+                    )}
+
+                    {form.situacaoPagamento === "a_prazo" && (
+                      <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
+                        <Label htmlFor="dataPrevista" className="text-xs font-semibold text-muted-foreground">Data prevista para pagamento</Label>
+                        <Input
+                          id="dataPrevista"
+                          type="date"
+                          className="safari-input-fix text-base bg-card"
+                          value={form.dataPrevistaPagamento}
+                          onChange={(e) => setForm({ ...form, dataPrevistaPagamento: e.target.value })}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
+                    <div className="space-y-2">
+                      <Label htmlFor="observacoes" className="text-xs font-semibold text-muted-foreground">📝 Observações (opcional)</Label>
+                      <Textarea
+                        id="observacoes"
+                        placeholder="Detalhes do atendimento, laudo técnico ou avisos importantes..."
+                        className="min-h-[100px] resize-none border-border bg-card"
+                        value={form.observacoes}
+                        onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                      />
+                    </div>
+                  </div>
+                  </div>
+                </CollapsibleContent>
+              </Collapsible>
 
               {editandoId && temAnexos && (
                 <div className="space-y-2">
