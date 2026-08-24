@@ -410,6 +410,13 @@ function parseCheckoutCartao(entrada: unknown): {
       expiryMonth: digitos(c["expiryMonth"]),
       expiryYear: digitos(c["expiryYear"]),
       ccv: digitos(c["ccv"]),
+      cep: digitos(c["cep"]),
+      addressNumber: texto(c["addressNumber"]),
+      phone: digitos(c["phone"]),
+      endereco: texto(c["endereco"]),
+      bairro: texto(c["bairro"]),
+      cidade: texto(c["cidade"]),
+      uf: texto(c["uf"]),
     },
   };
 }
