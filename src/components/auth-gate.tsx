@@ -171,26 +171,15 @@ function LoginScreen() {
     setErro(null);
 
     try {
-      // Validar no servidor antes
-      const res = await fetch('/api/public/validate-captcha', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ token: captchaToken }),
-      });
-      
-      const val = await res.json();
-      if (!val.ok) {
-        setErro(val.message || "Falha na verificação de segurança.");
-        setCarregando(false);
-        return;
-      }
-
       if (lembrar) gravarPreferencia("email", email.trim());
       else removerPreferencia("email");
       
       const { error } = await supabase.auth.signInWithPassword({ 
         email: email.trim(), 
-        password: senha 
+        password: senha,
+        options: {
+          captchaToken
+        }
       });
       
       if (error) setErro("E-mail ou senha inválidos.");

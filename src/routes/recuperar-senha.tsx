@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
+import { Turnstile } from "@/components/turnstile";
 
 export const Route = createFileRoute("/recuperar-senha")({
   head: () => ({
@@ -34,12 +35,20 @@ function RecuperarSenha() {
   const [carregando, setCarregando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
+    if (!captchaToken) {
+      setErro("Por favor, conclua a verificação de segurança.");
+      return;
+    }
+
     setCarregando(true);
     setErro(null);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/nova-senha`,
+      captchaToken
     });
     if (error) setErro("Não foi possível enviar o link. Tente novamente.");
     else setEnviado(true);
@@ -120,10 +129,20 @@ function RecuperarSenha() {
                   </div>
                 )}
 
+                <div className="flex justify-center my-4">
+                  <Turnstile 
+                    siteKey="0x4AAAAAAEZkFzGyjySoRXnN"
+                    onSuccess={setCaptchaToken}
+                    onExpire={() => setCaptchaToken(null)}
+                    onError={() => setErro("Erro na verificação de segurança.")}
+                    theme="dark"
+                  />
+                </div>
+
                 <Button 
                   type="submit" 
                   className="h-12 w-full rounded-xl bg-gradient-to-r from-primary to-primary/80 font-bold text-white shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:from-primary/90 hover:to-primary/70 active:scale-[0.98]" 
-                  disabled={carregando}
+                  disabled={carregando || !captchaToken}
                 >
                   {carregando ? (
                     <Loader2 className="h-5 w-5 animate-spin" />
