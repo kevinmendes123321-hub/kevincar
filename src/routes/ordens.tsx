@@ -915,8 +915,8 @@ function ServicosPage() {
 
     const todos = doBanco
       .filter((i) => {
-        if (filtro === "pagos") return i.pago;
-        if (filtro === "pendentes") return i.pago === false;
+        if (filtro === "pagos") return i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia";
+        if (filtro === "pendentes") return !(i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia");
         return true;
       });
 
@@ -926,7 +926,7 @@ function ServicosPage() {
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
-  const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const recebido = dados.filter((i) => i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia").reduce((s, i) => s + i.valor, 0);
   const pendente = total - recebido;
 
   // Cálculos para variações e sparklines
