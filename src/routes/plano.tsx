@@ -564,30 +564,22 @@ function PlanoPage() {
                 </DialogHeader>
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
-                  <div className="space-y-6">
-                    <DadosCobranca 
-                      key="checkout-dados-completos"
-                      onStatus={(ok) => {
-                        if (ok && planoEmCheckout) {
-                          setEtapaCheckout("metodo");
-                          fetchObterDados({}).then(r => {
-                            setDadosCobrancaIniciais(r.dados);
-                            const completo = Object.keys(validarCobranca(r.dados)).length === 0;
-                            setCobrancaOk(completo);
-                          });
-                          toast.success("Dados atualizados! Agora você pode escolher a forma de pagamento.");
-                        }
-                      }} 
-                    />
-                    
-                    <Button
-                      variant="ghost"
-                      className="w-full text-xs text-muted-foreground"
-                      onClick={() => setEtapaCheckout("metodo")}
-                    >
-                      Voltar aos métodos
-                    </Button>
-                  </div>
+                  <DadosCobranca 
+                    key="checkout-dados-completos"
+                    onStatus={(ok) => {
+                      if (ok && planoEmCheckout) {
+                        // Quando os dados são salvos com sucesso, abre AUTOMATICAMENTE o formulário do cartão
+                        fetchObterDados({}).then(r => {
+                          setDadosCobrancaIniciais(r.dados);
+                          const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+                          setCobrancaOk(completo);
+                          if (completo) {
+                            setEtapaCheckout("cartao");
+                          }
+                        });
+                      }
+                    }} 
+                  />
                 </div>
               </div>
             ) : (
@@ -656,7 +648,7 @@ function PlanoPage() {
                           onClick={() => setEtapaCheckout("metodo")}
                           disabled={processandoPagamento}
                         >
-                          Voltar aos métodos
+                          Voltar
                         </Button>
                       </div>
                     </div>
