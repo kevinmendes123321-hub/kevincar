@@ -111,8 +111,8 @@ function PlanoPage() {
       setCarregando(planoEmCheckout);
       try {
         const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
-        // We need to use the server function directly without useServerFn since we're inside a component function
-        const res = await (criarCheckoutAssinatura as any)({ 
+        const fetchCheckout = useServerFn(criarCheckoutAssinatura);
+        const res = await fetchCheckout({ 
           data: { plano: planoEmCheckout, forma: "cartao" } 
         });
         
