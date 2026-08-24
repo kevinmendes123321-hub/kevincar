@@ -31,7 +31,7 @@ import {
   formatarDocumento,
   nomeCompletoValido,
   validarCobranca,
-  type DadosCobranca,
+  type DadosCobranca as DadosCobrancaType,
 } from "@/lib/cobranca";
 import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 import {
@@ -48,11 +48,11 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
   const carregar = useServerFn(obterDadosCobranca);
   const salvar = useServerFn(salvarDadosCobranca);
 
-  const [form, setForm] = useState<DadosCobranca>(COBRANCA_VAZIA);
+  const [form, setForm] = useState<DadosCobrancaType>(COBRANCA_VAZIA);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
-  const [erros, setErros] = useState<Partial<Record<keyof DadosCobranca, string>>>({});
+  const [erros, setErros] = useState<Partial<Record<keyof DadosCobrancaType, string>>>({});
 
   useEffect(() => {
     let vivo = true;
@@ -74,7 +74,7 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function buscarCep(valor: string) {
+  const buscarCep = useCallback(async (valor: string) => {
     const cep = digitos(valor);
     if (cep.length !== 8) return;
     setBuscandoCep(true);
@@ -94,14 +94,14 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
     } finally {
       setBuscandoCep(false);
     }
-  }
+  }, []);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     
     // Se for apenas básico, validamos apenas os campos essenciais manualmente antes de enviar
     if (apenasBasico) {
-      const problemas: Partial<Record<keyof DadosCobranca, string>> = {};
+      const problemas: Partial<Record<keyof DadosCobrancaType, string>> = {};
       if (!nomeCompletoValido(form.responsavel)) problemas.responsavel = "Informe seu nome completo.";
       if (!documentoValido(form.documento)) problemas.documento = "Informe um documento válido.";
       if (!emailValido(form.email)) problemas.email = "Informe um e-mail válido.";
@@ -363,3 +363,5 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
     </Card>
   );
 });
+
+DadosCobranca.displayName = "DadosCobranca";
