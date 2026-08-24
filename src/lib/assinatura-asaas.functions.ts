@@ -390,6 +390,13 @@ function parseCheckoutCartao(entrada: unknown): {
     expiryMonth: string;
     expiryYear: string;
     ccv: string;
+    cep?: string;
+    addressNumber?: string;
+    phone?: string;
+    endereco?: string;
+    bairro?: string;
+    cidade?: string;
+    uf?: string;
   };
 } {
   const e = entrada as { plano?: unknown; cartao?: Record<string, unknown> } | null;
