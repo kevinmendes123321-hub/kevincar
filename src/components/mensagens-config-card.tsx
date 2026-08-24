@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, Save, RotateCcw, Variable, Smartphone, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
@@ -51,9 +51,10 @@ export function MensagensConfigCard() {
   }, [modelos, tipoAtivo]);
 
   // Sincroniza o editor quando muda o tipo ou carrega do banco
-  useMemo(() => {
+  useEffect(() => {
     setTemplateLocal(templateAtual);
   }, [templateAtual, tipoAtivo]);
+
 
   const preview = useMemo(() => {
     const d = {
