@@ -1,5 +1,5 @@
 import { useMemo, useEffect, useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon, TrendingUp, MessageCircle } from "lucide-react";
