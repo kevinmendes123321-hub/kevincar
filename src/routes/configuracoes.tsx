@@ -337,7 +337,7 @@ function MetaMensalCard() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (location.hash === "meta-mensal" && inputRef.current) {
+    if (location.hash === "#meta-mensal" && inputRef.current) {
       inputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
       inputRef.current.focus();
       
