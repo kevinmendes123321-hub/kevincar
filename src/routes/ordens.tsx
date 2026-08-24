@@ -1333,6 +1333,8 @@ function ServicosPage() {
                 </CollapsibleContent>
               </Collapsible>
             </div>
+          ) : (
+
 
             <div className="space-y-4 py-4">
               <div className="rounded-xl bg-muted/20 border border-border p-4 shadow-inner">
