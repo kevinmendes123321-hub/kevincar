@@ -797,11 +797,9 @@ function Dashboard() {
                   return;
                 }
 
-                // 8. Meta do mês: Abrir os lançamentos do mês atual.
+                // 8. Meta do mês: Abrir diretamente a página Configurações e posicionar o usuário na seção “Meta do mês”.
                 if (kpi.id === "meta") {
-                  const dataInicio = format(startOfMonth(hoje), "yyyy-MM-dd");
-                  const dataFim = format(endOfMonth(hoje), "yyyy-MM-dd");
-                  navigate({ to: "/ordens", search: { inicio: dataInicio, fim: dataFim } });
+                  navigate({ to: "/configuracoes", hash: "meta-mensal" });
                   return;
                 }
 
