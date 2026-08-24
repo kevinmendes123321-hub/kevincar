@@ -1,39 +1,36 @@
-# Plano de Implementação: Verificação "Não sou um robô" (Cloudflare Turnstile)
+# Plano: Proteção Nativa Cloudflare Turnstile no Supabase Auth
 
-Adicionar proteção contra bots na tela de login do Gestor Pro utilizando o Cloudflare Turnstile, com validação no cliente e no servidor.
+Este plano descreve a migração da proteção de captcha atual (baseada em uma rota de API personalizada) para a integração nativa do Supabase Auth, garantindo que tentativas diretas contra a API sejam bloqueadas.
 
-## Medidas de Segurança
-- As chaves (Site Key e Secret Key) serão configuradas como segredos (variáveis de ambiente).
-- A Secret Key nunca será exposta no navegador.
-- A validação será obrigatória: o botão "Entrar" será bloqueado até a conclusão do desafio.
-- O token será validado no servidor antes de qualquer tentativa de login.
+## Etapa Prévia Obrigatória (Ação do Usuário)
+Para que a integração nativa funcione, o usuário deve configurar o segredo no painel do Supabase, pois o agente não tem acesso a essa interface:
+1. Vá para o painel do seu projeto no Supabase.
+2. Navegue até **Authentication** > **Providers** > **Email**.
+3. Ative a opção **Confirm captcha** (ou similar).
+4. Insira a sua **Cloudflare Turnstile Secret Key** (`0x4AAAAAAEZkF8rk6qAZy281WxGEbhVEP3U`).
+5. Clique em **Save**.
 
-## Alterações Técnicas
+## Mudanças Técnicas
 
-### 1. Configuração de Chaves
-- Solicitar ao usuário a inclusão das chaves `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` via ferramenta de secrets.
+### 1. Atualização do Login
+Modificar `src/components/auth-gate.tsx` para:
+- Remover a chamada à rota `/api/public/validate-captcha`.
+- Passar o `captchaToken` diretamente na função `supabase.auth.signInWithPassword` dentro do objeto `options`.
+- Manter o bloqueio do botão "Entrar" até que o widget do Turnstile seja resolvido.
 
-### 2. Nova Rota de API para Validação
-- Criar `src/routes/api/public/validate-captcha.ts` para validar o token Turnstile junto à API da Cloudflare.
+### 2. Fluxos Adicionais
+Ao ativar o captcha nativo no Supabase, os seguintes fluxos também podem exigir o token:
+- **Criação de Conta (`src/routes/criar-conta.tsx`):** Adicionar o widget Turnstile na última etapa do cadastro e passar o token em `supabase.auth.signInWithPassword` (chamado após o registro bem-sucedido).
+- **Recuperação de Senha (`src/routes/recuperar-senha.tsx`):** Adicionar o widget Turnstile e passar o token em `supabase.auth.resetPasswordForEmail`.
 
-### 3. Componente Turnstile
-- Criar `src/components/turnstile.tsx` como um wrapper para o widget da Cloudflare.
+### 3. Limpeza
+- Remover o arquivo `src/routes/api/public/validate-captcha.ts` após confirmar que a integração nativa está operacional.
+- Remover as referências de segredos do ambiente que não são mais necessárias para o código do app.
 
-### 4. Integração na Tela de Login
-- Modificar `src/components/auth-gate.tsx` (componente `LoginScreen`):
-    - Incluir o widget Turnstile antes do botão "Entrar".
-    - Adicionar estado para o token do captcha.
-    - Bloquear o botão de submissão enquanto o token não estiver presente.
-    - Chamar a API de validação no servidor no início da função `entrar`.
+## Verificação e Testes
+1. **Teste de Login:** Validar que o login via interface continua funcionando.
+2. **Bloqueio de API:** Tentar uma chamada via script para o endpoint do Supabase Auth sem o token de captcha e confirmar o erro `400 Bad Request` com mensagem de captcha obrigatório.
+3. **Teste de Expiração:** Verificar se o Supabase recusa tokens expirados ou reutilizados.
 
-### 5. Estilo
-- Garantir que o widget e as mensagens de erro sigam a identidade visual (verde/emerald) do sistema.
-
-## Dependências
-- `react-turnstile` ou script direto do Turnstile (preferível script direto para evitar dependências extras).
-
-## Verificação das Chaves
-Como as chaves não foram encontradas no `fetch_secrets`, informarei ao usuário que elas são necessárias:
-- **SITE_KEY**: Usada no frontend para renderizar o widget.
-- **SECRET_KEY**: Usada no backend para validar o token.
-Instruções para obter: [Cloudflare Turnstile Dashboard](https://dash.cloudflare.com/?to=/:account/turnstile).
+## Segurança
+A `Secret Key` não será mais manipulada pelo código da aplicação, ficando armazenada exclusivamente no ambiente seguro do Supabase Auth.
