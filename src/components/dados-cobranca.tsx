@@ -187,9 +187,9 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
               <Building2 className="h-5 w-5 text-success" />
             </div>
             <div>
-              <CardTitle className="text-lg font-bold">Dados da Oficina</CardTitle>
+              <CardTitle className="text-lg font-bold">Dados obrigatórios</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5 max-w-md">
-                Verifique e complete suas informações para prosseguir com a assinatura.
+                Complete as informações abaixo para liberar o pagamento com cartão.
               </p>
             </div>
           </div>
