@@ -1704,6 +1704,7 @@ function ServicosPage() {
                       </SelectItem>
                     ))}
                   </SelectContent>
+                </Select>
               </div>
               )}
 
