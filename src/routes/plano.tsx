@@ -106,7 +106,7 @@ function PlanoPage() {
         // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
         // Redirecionamos para o formulário simplificado
         if (err.message?.includes("Dados obrigatórios faltando")) {
-          setEtapaCheckout("cartao"); // Reutiliza a UI de dados de cobrança
+          setEtapaCheckout("dados-basicos");
           toast.info("Por favor, informe seus dados básicos para gerar o Pix.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
