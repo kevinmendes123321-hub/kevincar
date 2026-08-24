@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { CNPJ_INVALIDO, somenteDigitos } from "@/lib/cnpj";
+import { CNPJ_INVALIDO, cnpjValido, somenteDigitos } from "@/lib/cnpj";
 import { CPF_INVALIDO, cpfValido } from "@/lib/cpf";
 import { senhaForteSchema } from "@/lib/senha-forte";
 
@@ -41,7 +41,7 @@ export const registroSchema = z.object({
 }).refine((data) => {
   if (data.documento_tipo === "cnpj") {
     const d = somenteDigitos(data.cnpj);
-    return d.length === 14;
+    return cnpjValido(d);
   }
   return true;
 }, {

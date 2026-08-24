@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { CNPJ_DUPLICADO, normalizarCnpj, somenteDigitos } from "@/lib/cnpj";
+import { CNPJ_DUPLICADO, cnpjValido, normalizarCnpj, somenteDigitos } from "@/lib/cnpj";
 import { CPF_DUPLICADO, CPF_INVALIDO, cpfValido, normalizarCpf } from "@/lib/cpf";
 import {
   DIAS_TESTE,
@@ -18,7 +18,7 @@ export const verificarDocumento = createServerFn({ method: "POST" })
 
 
     const digitos = somenteDigitos(data.valor);
-    if (data.campo === "cnpj" && digitos.length !== 14) return { disponivel: true as const };
+    if (data.campo === "cnpj" && !cnpjValido(digitos)) return { disponivel: true as const };
     if (data.campo === "cpf" && !cpfValido(digitos)) return { disponivel: true as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
