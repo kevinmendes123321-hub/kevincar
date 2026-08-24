@@ -217,6 +217,11 @@ function CriarConta() {
     if (problemaSenha) return setErro(problemaSenha);
     if (form.senha !== form.confirmar) return setErro(SENHAS_DIFERENTES);
 
+    const partesNome = form.nome.trim().split(/\s+/).filter(p => p.length >= 2);
+    if (partesNome.length < 2) {
+      return setErro("Informe seu nome completo (nome e sobrenome).");
+    }
+
     setChecandoEmail(true);
     try {
       const r = await checarEmail({

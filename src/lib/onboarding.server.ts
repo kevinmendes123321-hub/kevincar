@@ -19,7 +19,10 @@ export const SEGMENTOS = [
 export const DIAS_TESTE = 3;
 
 export const registroSchema = z.object({
-  nome: z.string().trim().min(2, "Informe seu nome completo"),
+  nome: z.string().trim().refine((v) => {
+    const partes = v.split(/\s+/).filter(p => p.length >= 2);
+    return partes.length >= 2;
+  }, "Informe seu nome e sobrenome (nome completo)"),
   email: z.string().trim().email("E-mail inválido").max(255),
   senha: senhaForteSchema,
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
