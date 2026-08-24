@@ -58,6 +58,7 @@ import { useProdutos, qtdFmt } from "@/lib/estoque";
 import { reconciliarEstoqueOS } from "@/lib/estoque.functions";
 
 import { Button } from "@/components/ui/button";
+import { useExpandScroll } from "@/hooks/use-expand-scroll";
 import {
   Collapsible,
   CollapsibleContent,
@@ -293,6 +294,9 @@ function ServicosPage() {
   const [maisInfoAberto, setMaisInfoAberto] = useState(false);
   const [maisOpcoesAberto, setMaisOpcoesAberto] = useState(false);
   const [itemAberto, setItemAberto] = useState<string | null>(null);
+  const maisInfoRef = useExpandScroll<HTMLDivElement>(maisInfoAberto);
+  const maisOpcoesRef = useExpandScroll<HTMLDivElement>(maisOpcoesAberto);
+  const itemAbertoRef = useExpandScroll<HTMLDivElement>(itemAberto);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
@@ -1265,7 +1269,7 @@ function ServicosPage() {
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                  <div className="space-y-4 pt-4">
+                  <div ref={maisInfoRef} className="space-y-4 pt-4">
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label htmlFor="marca" className="text-xs font-semibold text-muted-foreground">Marca</Label>
@@ -1459,7 +1463,7 @@ function ServicosPage() {
                     </div>
 
                     {expandido && (
-                    <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
+                    <div ref={expandido ? itemAbertoRef : undefined} className="mt-3 space-y-3 border-t border-border/60 pt-3">
                     <div className="grid grid-cols-2 gap-2">
                       {(["servico", "peca"] as const).map((t) => (
                         <Button
@@ -1717,7 +1721,7 @@ function ServicosPage() {
                   </button>
                 </CollapsibleTrigger>
                 <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-collapsible-up data-[state=open]:animate-collapsible-down">
-                  <div className="space-y-4 pt-4">
+                  <div ref={maisOpcoesRef} className="space-y-4 pt-4">
                   <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
                     <Label>☑ Utilizou scanner?</Label>
                     <div className="flex gap-2">
