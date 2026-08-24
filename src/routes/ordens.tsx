@@ -2035,7 +2035,7 @@ function ServicosPage() {
               <TableBody>
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
-                    {grupo.itens.map((item) => {
+                    {grupo.itens.map((item: any) => {
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
                       
