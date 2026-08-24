@@ -1816,31 +1816,8 @@ function ServicosPage() {
                 </div>
               )}
 
-              <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Mão de obra</span>
-                  <span className="tabular-nums">{money(valorMaoObra)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Peças / produtos</span>
-                  <span className="tabular-nums">{money(valorPecas)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Valor do scanner</span>
-                  <span className="tabular-nums">{money(valorScanner)}</span>
-                </div>
-                <div className="flex justify-between border-t pt-1 font-bold">
-                  <span>Total do lançamento</span>
-                  <span className="tabular-nums">{money(totalLancamento)}</span>
-                </div>
-                {custoPecas > 0 && (
-                  <div className="flex justify-between border-t pt-1 text-xs text-muted-foreground">
-                    <span>Lucro estimado (uso interno)</span>
-                    <span className="tabular-nums">{money(lucroEstimado)}</span>
-                  </div>
-                )}
-              </div>
             </div>
+
           )}
         </div>
           <DialogFooter className="sticky bottom-0 bg-card p-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t mt-auto flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
