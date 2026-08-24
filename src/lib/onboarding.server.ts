@@ -23,25 +23,9 @@ export const registroSchema = z.object({
   email: z.string().trim().email("E-mail inválido").max(255),
   senha: senhaForteSchema,
   empresa: z.string().trim().min(2, "Informe o nome da empresa"),
-  documento_tipo: z.enum(["cpf", "cnpj"]).nullish(),
-  cnpj: z
-    .string()
-    .trim()
-    .max(30)
-    .nullish()
-    .refine((v) => {
-      const d = somenteDigitos(v);
-      return d.length === 0 || d.length === 14;
-    }, CNPJ_INVALIDO),
-  cpf: z
-    .string()
-    .trim()
-    .max(20)
-    .nullish()
-    .refine((v) => {
-      const d = somenteDigitos(v);
-      return d.length === 0 || cpfValido(d);
-    }, CPF_INVALIDO),
+  documento_tipo: z.enum(["cpf", "cnpj"]),
+  cnpj: z.string().trim().max(30).nullish(),
+  cpf: z.string().trim().max(20).nullish(),
   telefone: z
     .string()
     .trim()
@@ -54,6 +38,24 @@ export const registroSchema = z.object({
     .refine((v) => !v || v.length === 10 || v.length === 11, "Informe um telefone válido com DDD."),
   segmento: z.string().trim().min(1, "Selecione o segmento"),
   segmento_outro: z.string().trim().max(80).nullish(),
+}).refine((data) => {
+  if (data.documento_tipo === "cnpj") {
+    const d = somenteDigitos(data.cnpj);
+    return d.length === 14;
+  }
+  return true;
+}, {
+  message: CNPJ_INVALIDO,
+  path: ["cnpj"],
+}).refine((data) => {
+  if (data.documento_tipo === "cpf") {
+    const d = somenteDigitos(data.cpf);
+    return cpfValido(d);
+  }
+  return true;
+}, {
+  message: CPF_INVALIDO,
+  path: ["cpf"],
 });
 
 export type RegistroOficina = z.infer<typeof registroSchema>;
