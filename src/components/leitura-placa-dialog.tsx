@@ -440,7 +440,7 @@ export function LeituraPlacaDialog({
           
           <div className="mt-4 flex items-start gap-2 rounded-lg bg-primary/5 border border-primary/10 p-3 text-xs leading-relaxed text-muted-foreground">
             <Info className="h-4 w-4 shrink-0 text-primary" />
-            <span>Preencha o que fizer sentido para o seu tipo de serviço. A placa é opcional.</span>
+            <span>Preencha o que for essencial. Os demais dados podem ser informados depois.</span>
           </div>
         </DialogHeader>
 
@@ -468,7 +468,7 @@ export function LeituraPlacaDialog({
           }}
         />
 
-        <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+        <div className="flex-1 overflow-y-auto overscroll-contain px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
           <div className="space-y-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
@@ -629,7 +629,7 @@ export function LeituraPlacaDialog({
           </div>
         </div>
 
-        <DialogFooter className="p-6 pt-2 border-t border-primary/10 flex-row gap-3">
+        <DialogFooter className="p-6 pt-2 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t border-primary/10 flex-row gap-3">
           <Button 
             variant="ghost" 
             onClick={() => onOpenChange(false)}
@@ -647,6 +647,15 @@ export function LeituraPlacaDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
+
+      <ClienteDialog
+        open={novoCliente}
+        onOpenChange={setNovoCliente}
+        onSaved={(c) => {
+          set("cliente_id", c.id);
+          void recarregarClientes();
+        }}
+      />
     </Dialog>
   );
 }
