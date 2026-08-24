@@ -38,9 +38,10 @@ import {
 
 type Props = {
   onStatus?: (completo: boolean) => void;
+  apenasBasico?: boolean;
 };
 
-export function DadosCobranca({ onStatus }: Props) {
+export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
   const carregar = useServerFn(obterDadosCobranca);
   const salvar = useServerFn(salvarDadosCobranca);
 
@@ -94,11 +95,27 @@ export function DadosCobranca({ onStatus }: Props) {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const problemas = validarCobranca(form);
-    setErros(problemas);
-    if (Object.keys(problemas).length) {
-      toast.error("Revise os campos destacados.");
-      return;
+    
+    // Se for apenas básico, validamos apenas os campos essenciais manualmente antes de enviar
+    if (apenasBasico) {
+      const problemas: Partial<Record<keyof DadosCobranca, string>> = {};
+      if (!nomeCompletoValido(form.responsavel)) problemas.responsavel = "Informe seu nome completo.";
+      if (!documentoValido(form.documento)) problemas.documento = "Informe um documento válido.";
+      if (!emailValido(form.email)) problemas.email = "Informe um e-mail válido.";
+      if (digitos(form.telefone).length < 10) problemas.telefone = "Informe um telefone válido.";
+      
+      setErros(problemas);
+      if (Object.keys(problemas).length) {
+        toast.error("Preencha os dados básicos corretamente.");
+        return;
+      }
+    } else {
+      const problemas = validarCobranca(form);
+      setErros(problemas);
+      if (Object.keys(problemas).length) {
+        toast.error("Revise os campos destacados.");
+        return;
+      }
     }
     setSalvando(true);
     try {
