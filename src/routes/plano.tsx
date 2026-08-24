@@ -111,11 +111,6 @@ function PlanoPage() {
       // Para cartão, usamos o checkout transparente ou o checkout do Asaas
       setCarregando(planoEmCheckout);
       try {
-        const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
-        // FIX: createServerFn cannot be called inside a handler/effect/condition.
-        // It must be defined at the module level or used via useServerFn at the top of the component.
-        // Since it's already defined in the imported module, we should use a reference to it or useServerFn.
-        // However, we already have useServerFn for other functions. Let's add one for this too.
         
         const res = await fetchCheckout({ 
           data: { plano: planoEmCheckout, forma: "cartao" } 
