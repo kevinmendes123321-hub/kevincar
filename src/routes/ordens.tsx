@@ -646,7 +646,7 @@ function ServicosPage() {
       const pagoBoolean = situacao === "pago" || situacao === "cortesia" || situacao === "garantia";
       const vRecebido = situacao === "pago_parcialmente" ? parseMoeda(form.valorRecebido) : (situacao === "pago" ? totalLancamento : 0);
 
-      const payload = {
+      const payload: any = {
         data: form.data,
         descricao,
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
