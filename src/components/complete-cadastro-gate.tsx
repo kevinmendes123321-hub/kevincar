@@ -24,17 +24,28 @@ export function CompleteCadastroGate({ children }: { children: React.ReactNode }
   useEffect(() => {
     if (isLoading || !contexto) return;
 
-    // Se já estiver completo, libera
-    const erros = validarCobranca(contexto as any);
-    const responsavelOk = nomeCompletoValido((contexto as any).responsavel || "");
-    const completo = Object.keys(erros).length === 0 && responsavelOk;
+    const dadosMapeados: DadosCobrancaType = {
+      responsavel: (contexto as any).organizacao_responsavel || "",
+      documento: (contexto as any).organizacao_cpf || (contexto as any).organizacao_cnpj || "",
+      email: (contexto as any).organizacao_email || "",
+      telefone: (contexto as any).organizacao_telefone || "",
+      cep: (contexto as any).organizacao_cep || "",
+      endereco: (contexto as any).organizacao_endereco || "",
+      endereco_numero: (contexto as any).organizacao_endereco_numero || "",
+      endereco_complemento: "",
+      bairro: (contexto as any).organizacao_bairro || "",
+      cidade: (contexto as any).organizacao_cidade || "",
+      uf: (contexto as any).organizacao_uf || "",
+    };
+
+    const erros = validarCobranca(dadosMapeados);
+    const completo = Object.keys(erros).length === 0;
 
     if (completo) {
       setPronto(true);
       return;
     }
 
-    // Senão, carrega os dados completos para edição
     void carregar({}).then(r => setForm(r.dados));
   }, [contexto, isLoading, carregar]);
 
