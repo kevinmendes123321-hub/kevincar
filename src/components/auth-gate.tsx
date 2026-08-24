@@ -295,12 +295,25 @@ function LoginScreen() {
               </div>
             )}
 
+            {/* Verificação Turnstile */}
+            <div className="pt-2">
+              <Turnstile 
+                siteKey="0x4AAAAAAEZkFzGyjySoRXnN" 
+                onSuccess={(token) => {
+                  setCaptchaToken(token);
+                  setErro(null);
+                }}
+                onExpire={() => setCaptchaToken(null)}
+                onError={() => setErro("Erro na verificação de segurança.")}
+                theme="dark"
+              />
+            </div>
+
             {/* Botão Entrar */}
             <Button 
               type="submit" 
               className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:bg-primary/90 active:scale-[0.98]" 
-
-              disabled={carregando}
+              disabled={carregando || !captchaToken}
             >
               {carregando ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
