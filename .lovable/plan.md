@@ -1,27 +1,37 @@
-# Plano de Correção: Acesso à Página de Configurações
+# Plano de Implementação: Endereço Único no Cadastro e Checkout
 
-A página de configurações não está abrindo para usuários não-admin devido a políticas de RLS restritivas na tabela `organizations` e possivelmente falta de permissões explícitas no hook de acesso. Atualmente, a política de atualização exige a permissão `configuracoes.editar`, mas não há garantia de que todos os usuários tenham essa permissão ou que a consulta inicial de carregamento da organização no dashboard/configurações esteja lidando corretamente com usuários que possuem apenas acesso de leitura.
+Mover a coleta de dados de endereço para o momento do cadastro da oficina e simplificar o checkout de assinatura, utilizando os dados já salvos.
 
-## Alterações Propostas
+## Etapas
 
-### 1. Banco de Dados (RLS)
-- Ajustar a política `oficina atualiza propria org` para garantir que o dono da organização sempre consiga editar, mesmo sem permissão explícita na tabela de permissões (caso o papel seja 'owner' ou similar).
-- Verificar se a política `org visivel para membros e admin` está funcionando para todos os membros ativos.
+### 1. Banco de Dados (Organizations)
+- Garantir que a tabela `public.organizations` possua as colunas: `cep`, `endereco`, `endereco_numero`, `endereco_complemento`, `bairro`, `cidade`, `uf`.
+- *Nota: As colunas já existem conforme verificado no `types.ts`.*
 
-### 2. Frontend - Hook de Acesso (`src/hooks/use-acesso.ts`)
-- Adicionar logs de depuração (debug) temporários para identificar por que o contexto de acesso pode estar vindo vazio ou bloqueado para usuários comuns.
-- Garantir que a função `pode` retorne `true` corretamente para permissões básicas se o usuário for o dono da organização.
+### 2. Cadastro da Oficina (Fluxo Criar Conta)
+- **Local:** `src/routes/criar-conta.tsx`
+- **Alteração:** Adicionar seção "Endereço da oficina" na Etapa 2.
+- **Campos:** CEP (com máscara e busca automática via API), Número, Endereço, Bairro, Cidade, UF (Select), Complemento (opcional).
+- **Lógica:** Ao digitar 8 dígitos no CEP, buscar via API `viacep.com.br`, preencher campos e focar no campo "Número".
 
-### 3. Frontend - Componente de Configurações (`src/routes/configuracoes.tsx`)
-- Adicionar um `AuthGate` ou verificação de permissão explícita no topo da página.
-- Se o carregamento da organização falhar (`useOrganizacao`), exibir uma mensagem de erro amigável em vez de travar a tela.
+### 3. Backend de Onboarding
+- **Local:** `src/lib/onboarding.server.ts` e `src/lib/onboarding.functions.ts`
+- **Alteração:** Atualizar o schema Zod e a função `registrarOficina` para validar e salvar os novos campos de endereço.
 
-### 4. Barra Lateral (`src/components/app-sidebar.tsx`)
-- Verificar se o link de "Configurações" está sendo ocultado ou desabilitado para usuários comuns devido ao cálculo de `travado` no menu.
+### 4. Simplificação do Checkout (Pix e Cartão)
+- **Local:** `src/components/cartao-form.tsx` e `src/routes/plano.tsx`
+- **Alteração:** Remover campos de endereço do formulário de cartão. Manter apenas Nome, Número, Validade e CVV. O campo Telefone será exibido apenas se não estiver no cadastro.
+- **Backend Asaas:** Garantir que `processarPagamentoCartao` em `src/lib/assinatura-asaas.server.ts` utilize os dados de endereço da organização.
+
+### 5. Edição em Configurações
+- **Local:** `src/routes/configuracoes.tsx`
+- **Alteração:** Adicionar uma nova aba ou seção dentro de "Geral" para permitir a edição do endereço da oficina.
+
+### 6. Contas Antigas (Completar Cadastro)
+- **Local:** `src/routes/plano.tsx`
+- **Alteração:** Detectar se a organização do usuário não possui endereço completo. Se faltar, exibir um passo obrigatório "Complete os dados da oficina" antes de permitir o checkout.
 
 ## Detalhes Técnicos
-- A função SQL `can_access_org(id)` depende de `current_org_id()`, que por sua vez busca o primeiro registro ativo em `organization_members`. Se um usuário tiver múltiplos vínculos ou se o vínculo estiver inconsistente, o RLS falhará.
-- O componente `ConfiguracoesPage` não possui um tratamento de erro caso `useOrganizacao` (usado no `MetaMensalCard`) falhe por falta de permissão SELECT, o que pode causar um "crash" visual ou loop de carregamento.
-
----
-*Nada foi alterado ainda. Este plano aguarda aprovação.*
+- Utilizar `pg_advisory_xact_lock` no backend se necessário para evitar race conditions, embora para dados de endereço de uma única org o risco seja baixo.
+- Garantir que a máscara de CEP no iOS não cause fechamento do teclado.
+- Manter RLS e isolamento entre empresas.
