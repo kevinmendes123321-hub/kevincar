@@ -79,7 +79,7 @@ export async function chamarIA({ apiKey, messages, buscarNaWeb }: OpcoesIA) {
     body: JSON.stringify({
       model: "google/gemini-2.0-flash-exp",
       messages,
-      ...(buscarNaWeb ? { tools: [{ googleSearchRetrieval: { dynamicRetrievalConfig: { mode: "MODE_DYNAMIC" } } }] } : {}),
+      ...(buscarNaWeb ? { tools: [{ googleSearchRetrieval: {} }] } : {}),
     }),
   });
 
