@@ -1,10 +1,36 @@
-export type TipoItem = "carro" | "moto" | "bicicleta" | "outro";
+export type TipoItem =
+  | "carro"
+  | "moto"
+  | "bicicleta"
+  | "caminhao"
+  | "van"
+  | "onibus"
+  | "trator"
+  | "maquina_agricola"
+  | "quadriciclo"
+  | "barco"
+  | "jet_ski"
+  | "gerador"
+  | "empilhadeira"
+  | "equipamento"
+  | "outro";
 
 export const TIPOS_ITEM: { value: TipoItem; label: string }[] = [
   { value: "carro", label: "Carro" },
   { value: "moto", label: "Moto" },
   { value: "bicicleta", label: "Bicicleta" },
-  { value: "outro", label: "Item / Equipamento" },
+  { value: "caminhao", label: "Caminhão" },
+  { value: "van", label: "Van" },
+  { value: "onibus", label: "Ônibus" },
+  { value: "trator", label: "Trator" },
+  { value: "maquina_agricola", label: "Máquina agrícola" },
+  { value: "quadriciclo", label: "Quadriciclo" },
+  { value: "barco", label: "Barco" },
+  { value: "jet_ski", label: "Jet ski" },
+  { value: "gerador", label: "Gerador" },
+  { value: "empilhadeira", label: "Empilhadeira" },
+  { value: "equipamento", label: "Item / Equipamento" },
+  { value: "outro", label: "Outro" },
 ];
 
 export type OpcaoCampo = { value: string; label: string };
@@ -129,14 +155,12 @@ export const CAMPOS_POR_TIPO: Record<TipoItem, CampoItem[]> = {
     { key: "cor", label: "Cor" },
     { key: "km", label: "Quilometragem", numero: true },
     { key: "combustivel", label: "Combustível", opcoes: COMBUSTIVEIS },
-    { key: "categoria", label: "Tipo de veículo", opcoes: TIPOS_VEICULO },
-    { key: "motor", label: "Motor", atributo: true, placeholder: "1.0, 1.6..." },
+    { key: " motor", label: "Motor", atributo: true, placeholder: "1.0, 1.6..." },
     { key: "chassi", label: "Chassi" },
     { key: "renavam", label: "Renavam" },
     { key: "municipio", label: "Município" },
     { key: "uf", label: "UF", opcoes: UFS },
   ],
-
   moto: [
     { key: "marca", label: "Marca" },
     { key: "modelo", label: "Modelo" },
@@ -146,18 +170,97 @@ export const CAMPOS_POR_TIPO: Record<TipoItem, CampoItem[]> = {
     { key: "cilindrada", label: "Cilindrada", atributo: true, placeholder: "160cc" },
     { key: "chassi", label: "Chassi" },
   ],
+  caminhao: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "cor", label: "Cor" },
+    { key: "km", label: "Quilometragem", numero: true },
+    { key: "combustivel", label: "Combustível", opcoes: COMBUSTIVEIS },
+    { key: "chassi", label: "Chassi" },
+  ],
+  van: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "cor", label: "Cor" },
+    { key: "km", label: "Quilometragem", numero: true },
+    { key: "chassi", label: "Chassi" },
+  ],
+  onibus: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "cor", label: "Cor" },
+    { key: "km", label: "Quilometragem", numero: true },
+    { key: "chassi", label: "Chassi" },
+  ],
   bicicleta: [
     { key: "marca", label: "Marca" },
     { key: "modelo", label: "Modelo" },
-    { key: "aro", label: "Aro", atributo: true, placeholder: "29" },
-    { key: "tipo_bike", label: "Tipo", atributo: true, placeholder: "MTB, speed, urbana..." },
-    { key: "identificador", label: "Número de série" },
     { key: "cor", label: "Cor" },
+    { key: "tipo_bike", label: "Tipo de bicicleta", atributo: true, placeholder: "MTB, speed, urbana..." },
+    { key: "aro", label: "Aro", atributo: true, placeholder: "29, 26..." },
+    { key: "identificador", label: "Número de série" },
+  ],
+  trator: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Número de série" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  maquina_agricola: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Número de série" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  empilhadeira: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Número de série" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  gerador: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Número de série" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  quadriciclo: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Identificador / N/S" },
+    { key: "km", label: "Quilometragem", numero: true },
+  ],
+  barco: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Identificador / N/S" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  jet_ski: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "ano", label: "Ano", numero: true },
+    { key: "identificador", label: "Identificador / N/S" },
+    { key: "km", label: "Horas de uso", numero: true },
+  ],
+  equipamento: [
+    { key: "marca", label: "Marca" },
+    { key: "modelo", label: "Modelo" },
+    { key: "identificador", label: "Número de série / ID" },
   ],
   outro: [
     { key: "marca", label: "Marca" },
     { key: "modelo", label: "Modelo" },
-    { key: "identificador", label: "Identificador / nº de série" },
+    { key: "identificador", label: "Identificador / N/S" },
   ],
 };
 
@@ -177,10 +280,16 @@ const PADROES: Record<string, ConfigSegmento> = {
     usaPlaca: false,
   },
   moto: { tipoPadrao: "moto", rotulo: "Moto", rotuloPlural: "Motos", usaPlaca: true },
-  outro: {
-    tipoPadrao: "outro",
+  equipamento: {
+    tipoPadrao: "equipamento",
     rotulo: "Item / Equipamento",
     rotuloPlural: "Itens / Equipamentos",
+    usaPlaca: false,
+  },
+  outro: {
+    tipoPadrao: "outro",
+    rotulo: "Outro",
+    rotuloPlural: "Outros",
     usaPlaca: false,
   },
 };
