@@ -253,7 +253,7 @@ function Dashboard() {
         descricao: l.descricao,
         tipo: "Serviço" as const,
         valor: Number(l.valor ?? 0),
-        pago: l.pago,
+        
         date: parseISODate(l.data),
       }))
       .filter((r) => r.date)

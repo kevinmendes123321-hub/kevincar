@@ -373,7 +373,7 @@ function ServicosPage() {
       usouScanner: Boolean(l.usou_scanner),
       valorScanner: l.valor_scanner ? moedaParaCampo(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
-      situacaoPagamento: l.situacao_pagamento || (l.pago ? "pago" : "pendente"),
+      situacaoPagamento: l.situacao_pagamento || "pendente",
       valorRecebido: l.valor_recebido != null ? moedaParaCampo(l.valor_recebido) : "",
       dataPrevistaPagamento: l.data_prevista_pagamento ?? "",
       status: l.status ?? STATUS_PADRAO,
@@ -2028,7 +2028,7 @@ function ServicosPage() {
                   <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Scanner</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor Scanner</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Total</TableHead>
-                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Pago</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Situação</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Ações</TableHead>
                 </TableRow>
               </TableHeader>
