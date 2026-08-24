@@ -61,7 +61,7 @@ function PlanoPage() {
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
-  const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao">("metodo");
+  const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao" | "dados-basicos">("metodo");
 
   const [checkoutAtivo, setCheckoutAtivo] = useState(false);
   const [pixData, setPixData] = useState<any>(null);
