@@ -103,7 +103,14 @@ function PlanoPage() {
         setPixData(res);
         setEtapaCheckout("pix");
       } catch (err: any) {
-        toast.error(err.message || "Erro ao gerar PIX");
+        // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
+        // Redirecionamos para o formulário, mas o backend agora permite Pix sem endereço.
+        if (err.message?.includes("Dados obrigatórios faltando")) {
+          setEtapaCheckout("cartao"); // Reutiliza a UI de dados de cobrança
+          toast.info("Por favor, informe seu CPF/CNPJ e contato para gerar o Pix.");
+        } else {
+          toast.error(err.message || "Erro ao gerar PIX");
+        }
       } finally {
         setCarregando(null);
       }

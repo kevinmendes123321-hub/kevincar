@@ -56,29 +56,48 @@ export function cobrancaDaOrg(org: OrganizacaoCobranca): DadosCobranca {
  * válido e endereço completo). Erros voltam em português, antes de qualquer
  * chamada externa.
  */
-export function dadosDoPagador(org: OrganizacaoCobranca) {
+/**
+ * Dados do pagador para o Asaas.
+ * No PIX, o endereço não é obrigatório para a criação do cliente no Asaas,
+ * mas se existir no banco, nós enviamos.
+ */
+export function dadosDoPagador(org: OrganizacaoCobranca, exigeEndereco = true) {
   const d = cobrancaDaOrg(org);
-  const erros = Object.values(validarCobranca(d));
-  if (erros.length) {
-    throw new Error(
-      `Complete os dados de cobrança antes de assinar: ${erros.join(" ")}`,
-    );
+
+  // Validação básica sempre necessária
+  const errosBasicos: string[] = [];
+  if (!d.responsavel.trim()) errosBasicos.push("Nome completo");
+  if (!d.documento) errosBasicos.push("CPF ou CNPJ");
+  if (!d.email.trim()) errosBasicos.push("E-mail");
+  if (!d.telefone) errosBasicos.push("Telefone");
+
+  if (errosBasicos.length) {
+    throw new Error(`Dados obrigatórios faltando: ${errosBasicos.join(", ")}`);
   }
+
+  // Validação de endereço apenas se exigido (ex: Cartão)
+  if (exigeEndereco) {
+    const errosEnd = Object.values(validarCobranca(d));
+    if (errosEnd.length) {
+      throw new Error(`Dados de cobrança incompletos: ${errosEnd.join(" ")}`);
+    }
+  }
+
   return {
     name: d.responsavel.trim().slice(0, 100),
     cpfCnpj: digitos(d.documento),
     email: d.email.trim(),
     phone: digitos(d.telefone),
     mobilePhone: digitos(d.telefone),
-    postalCode: digitos(d.cep),
-    address: d.endereco.trim().slice(0, 120),
-    addressNumber: d.endereco_numero.trim().slice(0, 20),
+    postalCode: digitos(d.cep) || undefined,
+    address: d.endereco.trim().slice(0, 120) || undefined,
+    addressNumber: d.endereco_numero.trim().slice(0, 20) || undefined,
     ...(d.endereco_complemento.trim()
       ? { complement: d.endereco_complemento.trim().slice(0, 60) }
       : {}),
-    province: d.bairro.trim().slice(0, 60),
-    city: d.cidade.trim().slice(0, 60),
-    state: d.uf.trim().toUpperCase(),
+    province: d.bairro.trim().slice(0, 60) || undefined,
+    city: d.cidade.trim().slice(0, 60) || undefined,
+    state: d.uf.trim().toUpperCase() || undefined,
   };
 }
 
@@ -91,8 +110,9 @@ export function dadosDoPagador(org: OrganizacaoCobranca) {
 export async function garantirClienteAsaas(
   org: OrganizacaoCobranca,
   clienteSalvo: string | null,
+  exigeEndereco = true
 ): Promise<string> {
-  const pagador = dadosDoPagador(org);
+  const pagador = dadosDoPagador(org, exigeEndereco);
 
   if (clienteSalvo) {
     try {
@@ -154,7 +174,7 @@ export async function criarCheckoutRecorrente(entrada: {
 }): Promise<string> {
   const { org, plano, origem, clienteAsaas } = entrada;
   const valor = valorDoPlano(plano);
-  const pagador = dadosDoPagador(org);
+  const pagador = dadosDoPagador(org, false); // Pix não exige endereço no Asaas
 
   const checkout = await asaasPost<AsaasCheckout>("/checkouts", {
     billingTypes: ["CREDIT_CARD"],
@@ -213,7 +233,7 @@ export async function criarAssinaturaPix(entrada: {
 }): Promise<{ assinaturaId: string; url: string }> {
   const { org, plano, clienteAsaas, origem } = entrada;
   const valor = valorDoPlano(plano);
-  dadosDoPagador(org); // valida os dados de cobrança antes de criar
+  dadosDoPagador(org, false); // valida sem exigir endereço
 
   const assinatura = await asaasPost<AsaasAssinatura>("/subscriptions", {
     customer: clienteAsaas,

@@ -70,7 +70,7 @@ async function criarAssinatura(entrada: {
   clienteAsaas: string;
 }): Promise<string> {
   const { org, plano, clienteAsaas } = entrada;
-  dadosDoPagador(org); // valida dados de cobrança antes de qualquer criação
+  dadosDoPagador(org, false); // valida sem exigir endereço
 
   const criada = await asaasPost<AsaasAssinatura>("/subscriptions", {
     customer: clienteAsaas,
@@ -127,6 +127,7 @@ export async function prepararPix(entrada: {
   let assinaturaId = await assinaturaReaproveitavel(assinaturaSalva, plano);
   const reutilizada = Boolean(assinaturaId);
   if (!assinaturaId) {
+    // Se a assinatura foi salva mas mudou o valor ou tipo, criamos outra
     assinaturaId = await criarAssinatura({ org, plano, clienteAsaas });
   }
 

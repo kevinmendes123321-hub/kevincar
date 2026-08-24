@@ -91,6 +91,7 @@ export const criarCheckoutAssinatura = createServerFn({ method: "POST" })
     const clienteId = await garantirClienteAsaas(
       org,
       assinatura?.provedor_cliente_id ?? null,
+      data.forma !== "pix"
     );
 
     // Persistência mínima: provedor + cliente. Nada de assinatura/pagamento ainda.
@@ -167,6 +168,7 @@ export const prepararPagamentoPix = createServerFn({ method: "POST" })
     const clienteId = await garantirClienteAsaas(
       org,
       assinatura?.provedor_cliente_id ?? null,
+      false // Pix não exige endereço
     );
 
     const pix = await prepararPix({
