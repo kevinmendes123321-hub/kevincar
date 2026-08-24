@@ -882,7 +882,13 @@ function ServicosPage() {
     });
 
 
-    const todos = doBanco;
+    const todos = doBanco
+      .filter((i) => {
+        if (filtro === "pagos") return i.pago;
+        if (filtro === "pendentes") return i.pago === false;
+        return true;
+      });
+
     if (!range) return todos;
     return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
   }, [lancamentos, range, nomesClientes]);
