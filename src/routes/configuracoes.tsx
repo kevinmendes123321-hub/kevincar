@@ -104,9 +104,9 @@ function ConfiguracoesPage() {
             <MessageCircle className="h-3.5 w-3.5" />
             Mensagens
           </TabsTrigger>
-          <TabsTrigger value="endereco" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
+          <TabsTrigger value="dados" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
             <MapPin className="h-3.5 w-3.5" />
-            Endereço
+            Dados
           </TabsTrigger>
         </TabsList>
 
@@ -159,8 +159,8 @@ function ConfiguracoesPage() {
           <MensagensConfigCard />
         </TabsContent>
 
-        <TabsContent value="endereco" className="mt-0">
-          <EnderecoConfigCard />
+        <TabsContent value="dados" className="mt-0">
+          <DadosConfigCard />
         </TabsContent>
       </Tabs>
     </div>
@@ -264,7 +264,7 @@ function MetaMensalCard() {
   );
 }
 
-function EnderecoConfigCard() {
+function DadosConfigCard() {
   const { data: orgData, isLoading } = useQuery({
     queryKey: ["dados-cobranca-org"],
     queryFn: () => obterDadosCobranca({}),
@@ -334,14 +334,14 @@ function EnderecoConfigCard() {
     try {
       const res = await salvar({ data: { dados: form as any } });
       if (res.ok) {
-        toast.success("Endereço e dados de contato atualizados.");
+        toast.success("Dados e endereço atualizados.");
         queryClient.invalidateQueries({ queryKey: ["dados-cobranca-org"] });
         queryClient.invalidateQueries({ queryKey: ["organizacao-atual"] });
       } else {
         toast.error(res.mensagem || "Erro ao salvar dados.");
       }
     } catch (error) {
-      toast.error("Erro ao salvar endereço.");
+      toast.error("Erro ao salvar dados.");
     } finally {
       setSalvando(false);
     }
@@ -364,14 +364,19 @@ function EnderecoConfigCard() {
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
             <MapPin className="h-5 w-5" />
           </div>
-          <CardTitle className="text-base font-bold">Endereço da Oficina</CardTitle>
+          <CardTitle className="text-base font-bold">Dados e Endereço</CardTitle>
         </div>
       </CardHeader>
-      <CardContent className="space-y-6 p-5">
-        <div className="space-y-4 pb-4 border-b border-slate-100 dark:border-emerald-900/10">
+      <CardContent className="space-y-8 p-5">
+        {/* 1. DADOS PESSOAIS */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold text-emerald-600 dark:text-emerald-500 flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-[10px] dark:bg-emerald-900/30">1</span>
+            DADOS PESSOAIS
+          </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider">Responsável (Nome completo)</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider">Nome completo do responsável</Label>
               <Input
                 value={form.responsavel}
                 onChange={(e) => set("responsavel", e.target.value)}
@@ -379,7 +384,7 @@ function EnderecoConfigCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider">E-mail de cobrança</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider">E-mail</Label>
               <Input
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
@@ -399,7 +404,7 @@ function EnderecoConfigCard() {
               />
             </div>
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold uppercase tracking-wider">Telefone/WhatsApp</Label>
+              <Label className="text-xs font-semibold uppercase tracking-wider">Telefone</Label>
               <Input
                 value={form.telefone}
                 onChange={(e) => set("telefone", digitos(e.target.value).slice(0, 11))}
@@ -409,82 +414,90 @@ function EnderecoConfigCard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">CEP</Label>
-            <div className="relative">
+        {/* 2. ENDEREÇO DA OFICINA */}
+        <div className="space-y-4">
+          <h3 className="text-sm font-bold text-emerald-600 dark:text-emerald-500 flex items-center gap-2">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-[10px] dark:bg-emerald-900/30">2</span>
+            ENDEREÇO DA OFICINA
+          </h3>
+          
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">CEP</Label>
+              <div className="relative">
+                <Input
+                  value={formatarCep(form.cep)}
+                  onChange={(e) => {
+                    const v = digitos(e.target.value).slice(0, 8);
+                    set("cep", v);
+                    if (v.length === 8) buscarCep(v);
+                  }}
+                  placeholder="00000-000"
+                  disabled={buscandoCep}
+                />
+                {buscandoCep && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Número</Label>
               <Input
-                value={formatarCep(form.cep)}
-                onChange={(e) => {
-                  const v = digitos(e.target.value).slice(0, 8);
-                  set("cep", v);
-                  if (v.length === 8) buscarCep(v);
-                }}
-                placeholder="00000-000"
-                disabled={buscandoCep}
+                value={form.endereco_numero}
+                onChange={(e) => set("endereco_numero", e.target.value)}
+                placeholder="123"
               />
-              {buscandoCep && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
             </div>
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">Número</Label>
-            <Input
-              value={form.endereco_numero}
-              onChange={(e) => set("endereco_numero", e.target.value)}
-              placeholder="123"
-            />
-          </div>
-        </div>
 
-        <div className="space-y-1.5">
-          <Label className="text-xs font-semibold uppercase tracking-wider">Endereço (Rua/Av)</Label>
-          <Input
-            value={form.endereco}
-            onChange={(e) => set("endereco", e.target.value)}
-            placeholder="Rua Exemplo"
-          />
-        </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">Endereço (Rua/Av)</Label>
+            <Input
+              value={form.endereco}
+              onChange={(e) => set("endereco", e.target.value)}
+              placeholder="Rua Exemplo"
+            />
+          </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">Bairro</Label>
-            <Input
-              value={form.bairro}
-              onChange={(e) => set("bairro", e.target.value)}
-              placeholder="Bairro"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Bairro</Label>
+              <Input
+                value={form.bairro}
+                onChange={(e) => set("bairro", e.target.value)}
+                placeholder="Bairro"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Cidade</Label>
+              <Input
+                value={form.cidade}
+                onChange={(e) => set("cidade", e.target.value)}
+                placeholder="Cidade"
+              />
+            </div>
           </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">Cidade</Label>
-            <Input
-              value={form.cidade}
-              onChange={(e) => set("cidade", e.target.value)}
-              placeholder="Cidade"
-            />
-          </div>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">UF</Label>
-            <Select value={form.uf} onValueChange={onUfChange}>
-              <SelectTrigger>
-                <SelectValue placeholder="UF" />
-              </SelectTrigger>
-              <SelectContent>
-                {UFS.map(uf => (
-                  <SelectItem key={uf} value={uf}>{uf}</SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div className="space-y-1.5">
-            <Label className="text-xs font-semibold uppercase tracking-wider">Complemento</Label>
-            <Input
-              value={form.endereco_complemento}
-              onChange={(e) => set("endereco_complemento", e.target.value)}
-              placeholder="Ex: Sala 2"
-            />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">UF</Label>
+              <Select value={form.uf} onValueChange={onUfChange}>
+                <SelectTrigger>
+                  <SelectValue placeholder="UF" />
+                </SelectTrigger>
+                <SelectContent>
+                  {UFS.map(uf => (
+                    <SelectItem key={uf} value={uf}>{uf}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Complemento (opcional)</Label>
+              <Input
+                value={form.endereco_complemento}
+                onChange={(e) => set("endereco_complemento", e.target.value)}
+                placeholder="Ex: Sala 2"
+              />
+            </div>
           </div>
         </div>
 
