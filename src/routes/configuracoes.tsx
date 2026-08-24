@@ -104,9 +104,9 @@ function ConfiguracoesPage() {
             <MessageCircle className="h-3.5 w-3.5" />
             Mensagens
           </TabsTrigger>
-          <TabsTrigger value="endereco" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
+          <TabsTrigger value="dados" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
             <MapPin className="h-3.5 w-3.5" />
-            Endereço
+            Dados
           </TabsTrigger>
         </TabsList>
 
