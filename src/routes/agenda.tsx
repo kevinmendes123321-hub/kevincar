@@ -479,18 +479,26 @@ function AgendaPage() {
     typeof window === "undefined" ? "" : `${window.location.origin}/confirmar/${a.token_publico}`;
 
   function abrirWhatsapp(a: Agendamento, tipo: (typeof MENSAGENS_AGENDA)[number]["tipo"]) {
-    const cliente = a.cliente_id ? clientes.find((c) => c.id === a.cliente_id) : undefined;
-    const texto = mensagemAgenda(tipo, {
-      empresa: org?.nome ?? "nossa equipe",
-      cliente: cliente?.nome ?? null,
-      titulo: descrever(a).titulo,
-      item: a.veiculo_id ? (nomeItem.get(a.veiculo_id) ?? null) : null,
-      inicio: a.inicio,
-      link: tipo === "cancelado" ? null : linkConfirmacao(a),
-      sinalValor: Number(a.sinal_valor),
-    });
-    window.open(linkWhatsapp(cliente?.telefone, texto), "_blank", "noopener");
+    (supabase as any)
+      .from("message_templates")
+      .select("template")
+      .eq("tipo", `agendamento_${tipo}`)
+      .single()
+      .then(({ data }: any) => {
+        const cliente = a.cliente_id ? clientes.find((c) => c.id === a.cliente_id) : undefined;
+        const texto = mensagemAgenda(tipo, {
+          empresa: org?.nome ?? "nossa equipe",
+          cliente: cliente?.nome ?? null,
+          titulo: descrever(a).titulo,
+          item: a.veiculo_id ? (nomeItem.get(a.veiculo_id) ?? null) : null,
+          inicio: a.inicio,
+          link: tipo === "cancelado" ? null : linkConfirmacao(a),
+          sinalValor: Number(a.sinal_valor),
+        }, data?.template);
+        window.open(linkWhatsapp(cliente?.telefone, texto), "_blank", "noopener");
+      });
   }
+
 
   async function copiarLink(a: Agendamento) {
     try {
