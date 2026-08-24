@@ -1114,8 +1114,10 @@ function AgendaPage() {
               disabled={salvar.isPending || !conflito.ok}
               className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
             >
-              {salvar.isPending ? "Salvando…" : "Salvar"}
+              {salvar.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {form.id ? "Atualizar" : "Salvar agendamento"}
             </Button>
+
           </DialogFooter>
         </DialogContent>
       </Dialog>
