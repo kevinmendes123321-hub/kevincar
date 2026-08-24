@@ -5,7 +5,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 export const obterModelos = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+    const { data, error } = await (context.supabase as any)
       .from("message_templates")
       .select("tipo, template");
     
@@ -30,7 +30,7 @@ export const salvarModelo = createServerFn({ method: "POST" })
 
     if (!membro?.organization_id) throw new Error("Usuário sem organização ativa");
 
-    const { error } = await context.supabase
+    const { error } = await (context.supabase as any)
       .from("message_templates")
       .upsert({
         organization_id: membro.organization_id,
@@ -51,7 +51,7 @@ export const restaurarModeloPadrao = createServerFn({ method: "POST" })
     tipo: z.string()
   }))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase
+    const { error } = await (context.supabase as any)
       .from("message_templates")
       .delete()
       .eq("tipo", data.tipo);
