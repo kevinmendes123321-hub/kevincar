@@ -323,6 +323,8 @@ export function LeituraPlacaDialog({
   }
 
   const campos = CAMPOS_POR_TIPO[form.tipo_item];
+  const campoCor = campos.find((c) => c.key === "cor") ?? null;
+  const camposExtras = campos.filter((c) => c.key !== "cor");
   const mostrarPlaca =
     form.tipo_item === "carro" ||
     form.tipo_item === "moto" ||
@@ -351,6 +353,53 @@ export function LeituraPlacaDialog({
       default: return <FileText className="h-4 w-4" />;
     }
   };
+
+  const renderCampo = (c: CampoItem) => (
+    <div key={c.key} className="space-y-2">
+      <Label htmlFor={c.key} className="text-xs font-semibold text-muted-foreground ml-1">
+        {c.label}
+      </Label>
+      {c.opcoes ? (
+        <Select
+          value={g(c.key) || "__vazio"}
+          onValueChange={(v) => set(c.key, v === "__vazio" ? "" : v)}
+        >
+          <SelectTrigger
+            id={c.key}
+            className="h-11 w-full pl-11 relative bg-muted/30 border-primary/10 rounded-xl focus:ring-primary/20 focus:border-primary/50 transition-all"
+          >
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
+              {getIconForField(c.key)}
+            </span>
+            <SelectValue placeholder={`Selecione ${c.label.toLowerCase()}`} />
+          </SelectTrigger>
+          <SelectContent className="max-h-64">
+            <SelectItem value="__vazio">Não informado</SelectItem>
+            {c.opcoes.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      ) : (
+        <div className="relative group">
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors">
+            {getIconForField(c.key)}
+          </span>
+          <Input
+            id={c.key}
+            value={g(c.key)}
+            inputMode={c.numero ? "numeric" : undefined}
+            onChange={(e) => set(c.key, e.target.value)}
+            placeholder={c.placeholder}
+            className="safari-input-fix h-11 w-full pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
+          />
+        </div>
+      )}
+    </div>
+  );
+
 
   return (
     <Dialog
