@@ -458,27 +458,26 @@ export function LeituraPlacaDialog({
             {mostrarPlaca && (
               <div className="space-y-3">
                 <Label htmlFor="placa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Placa (opcional)</Label>
-                <div className="flex flex-wrap gap-3">
-                  <div className="relative flex-1 group">
-                    <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                      id="placa"
-                      value={g("placa")}
-                      onChange={(e) => set("placa", normalizarPlaca(e.target.value))}
-                      onBlur={() => void buscarNoBanco(g("placa"))}
-                      placeholder="ABC1D23"
-                      className="safari-input-fix h-11 pl-11 font-bold tracking-widest uppercase bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
-                    />
-                  </div>
+                <div className="relative group w-full">
+                  <CreditCard className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    id="placa"
+                    value={g("placa")}
+                    onChange={(e) => set("placa", normalizarPlaca(e.target.value))}
+                    onBlur={() => void buscarNoBanco(g("placa"))}
+                    placeholder="Ex.: ABC1D23"
+                    className="safari-input-fix h-11 w-full pl-11 font-bold tracking-widest uppercase bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-3">
                   <Button
                     type="button"
                     onClick={() => void consultarNaWeb(g("placa"))}
                     disabled={consultando || lendo}
-                    className="h-11 rounded-xl gap-2 shadow-sm px-4"
+                    className="h-11 w-full rounded-xl gap-2 shadow-sm px-3"
                   >
-                    {consultando ? <Loader2 className="animate-spin h-4 w-4" /> : <Search className="h-4 w-4" />}
-                    <span className="hidden sm:inline">Consultar placa</span>
-                    <span className="sm:hidden">Consultar</span>
+                    {consultando ? <Loader2 className="animate-spin h-4 w-4 shrink-0" /> : <Search className="h-4 w-4 shrink-0" />}
+                    <span className="truncate">Consultar</span>
                   </Button>
 
                   <DropdownMenu>
@@ -487,11 +486,10 @@ export function LeituraPlacaDialog({
                         type="button"
                         variant="outline"
                         disabled={lendo || consultando}
-                        className="h-11 rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm px-4"
+                        className="h-11 w-full rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm px-3"
                       >
-                        {lendo ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                        <span className="hidden sm:inline">Ler por foto</span>
-                        <span className="sm:hidden">Foto</span>
+                        {lendo ? <Loader2 className="animate-spin h-4 w-4 shrink-0" /> : <Camera className="h-4 w-4 shrink-0" />}
+                        <span className="truncate">Foto</span>
                       </Button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
@@ -506,91 +504,57 @@ export function LeituraPlacaDialog({
                     </DropdownMenuContent>
                   </DropdownMenu>
                 </div>
-                <p className="flex items-center gap-2 text-[10px] text-muted-foreground/70 ml-1">
-                  <Info className="h-3 w-3 text-primary" /> No celular a câmera abre direto para fotografar a placa.
-                </p>
               </div>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="nome_item" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Nome do item (opcional)</Label>
+              <Label htmlFor="nome_item" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">{cfg.rotulo}</Label>
               <div className="relative group">
                 <Tag className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                 <Input
                   id="nome_item"
                   value={g("nome_item")}
                   onChange={(e) => set("nome_item", e.target.value)}
-                  placeholder="Gol G5, CG 160, Caloi Elite, Compressor..."
+                  placeholder="Ex.: Onix, Strada, CG 160, Caloi Elite..."
                   className="safari-input-fix h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                 />
               </div>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 px-1">
-                <div className="h-px flex-1 bg-border/50" />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Detalhes do {cfg.rotulo}</span>
-                <div className="h-px flex-1 bg-border/50" />
-              </div>
-              
-              <div className="grid gap-4 sm:grid-cols-2">
-                {campos.map((c) => (
-                  <div key={c.key} className="space-y-2">
-                    <Label htmlFor={c.key} className="text-xs font-semibold text-muted-foreground ml-1">{c.label}</Label>
-                    {c.opcoes ? (
-                      <Select
-                        value={g(c.key) || "__vazio"}
-                        onValueChange={(v) => set(c.key, v === "__vazio" ? "" : v)}
-                      >
-                        <SelectTrigger
-                          id={c.key}
-                          className="h-11 pl-11 relative bg-muted/30 border-primary/10 rounded-xl focus:ring-primary/20 focus:border-primary/50 transition-all"
-                        >
-                          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground">
-                            {getIconForField(c.key)}
-                          </span>
-                          <SelectValue placeholder={`Selecionar ${c.label.toLowerCase()}`} />
-                        </SelectTrigger>
-                        <SelectContent className="max-h-64">
-                          <SelectItem value="__vazio">Não informado</SelectItem>
-                          {c.opcoes.map((o) => (
-                            <SelectItem key={o.value} value={o.value}>
-                              {o.label}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <div className="relative group">
-                        <span className="absolute left-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors">
-                          {getIconForField(c.key)}
-                        </span>
-                        <Input
-                          id={c.key}
-                          value={g(c.key)}
-                          inputMode={c.numero ? "numeric" : undefined}
-                          onChange={(e) => set(c.key, e.target.value)}
-                          placeholder={c.placeholder}
-                          className="safari-input-fix h-11 pl-11 bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
-                        />
-                      </div>
-                    )}
+            {campoCor && renderCampo(campoCor)}
+
+            <Collapsible open={maisAberto} onOpenChange={setMaisAberto}>
+              <CollapsibleTrigger asChild>
+                <button
+                  type="button"
+                  className="flex w-full items-center justify-between rounded-xl border border-primary/10 bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5"
+                >
+                  <span>Mais informações do {cfg.rotulo.toLowerCase()}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-primary transition-transform duration-200 ${maisAberto ? "rotate-180" : ""}`}
+                  />
+                </button>
+              </CollapsibleTrigger>
+              <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                <div className="space-y-4 pt-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {camposExtras.map((c) => renderCampo(c))}
                   </div>
-                ))}
 
-              </div>
-            </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="observacoes" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Observações</Label>
+                    <Textarea
+                      id="observacoes"
+                      value={g("observacoes")}
+                      onChange={(e) => set("observacoes", e.target.value)}
+                      rows={3}
+                      className="bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all resize-none"
+                    />
+                  </div>
+                </div>
+              </CollapsibleContent>
+            </Collapsible>
 
-            <div className="space-y-2">
-              <Label htmlFor="observacoes" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground ml-1">Observações</Label>
-              <Textarea
-                id="observacoes"
-                value={g("observacoes")}
-                onChange={(e) => set("observacoes", e.target.value)}
-                rows={3}
-                className="bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all resize-none"
-              />
-            </div>
           </div>
         </div>
 
