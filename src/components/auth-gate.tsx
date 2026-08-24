@@ -76,8 +76,14 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return <LoginScreen />;
   }
 
-  return <AssinaturaGate>{children}</AssinaturaGate>;
+  return (
+    <CompleteCadastroGate>
+      <AssinaturaGate>{children}</AssinaturaGate>
+    </CompleteCadastroGate>
+  );
 }
+
+import { CompleteCadastroGate } from "./complete-cadastro-gate";
 
 function AssinaturaGate({ children }: { children: ReactNode }) {
   const { contexto, isLoading } = useAcesso();
