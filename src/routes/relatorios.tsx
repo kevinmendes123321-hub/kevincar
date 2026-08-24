@@ -98,7 +98,7 @@ function RelatoriosPage() {
     enabled: podeFinanceiro,
     queryKey: ["lancamentos"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("lancamentos").select("*");
+      const { data, error } = await (supabase as any).from("lancamentos").select("*");
       if (error) throw error;
       return (data ?? []) as unknown as (OsFinanceira & {
         numero: number | null;
