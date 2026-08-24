@@ -63,6 +63,7 @@ import {
 import { useAcesso } from "@/hooks/use-acesso";
 import { completarOS, origemOS } from "@/lib/os-consulta";
 import { Sparkline } from "@/components/dashboard/sparkline";
+import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AreaChart,
