@@ -120,19 +120,20 @@ function MetaMensalCard() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    let timer: any;
     if (location.hash === "#meta-mensal" && inputRef.current) {
       inputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
       inputRef.current.focus();
       
       const input = inputRef.current;
       input.classList.add("ring-2", "ring-primary", "ring-offset-2");
-      const timer = setTimeout(() => {
+      timer = setTimeout(() => {
         input.classList.remove("ring-2", "ring-primary", "ring-offset-2");
       }, 2000);
-      return () => {
-        clearTimeout(timer);
-      };
     }
+    return () => {
+      if (timer) clearTimeout(timer);
+    };
   }, [location.hash]);
 
   const { data: org, isLoading } = useOrganizacao();
