@@ -1704,9 +1704,9 @@ function ServicosPage() {
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
               </div>
               )}
+
 
               <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
                 <div className="space-y-2">
