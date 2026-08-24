@@ -86,7 +86,9 @@ export const consultarPlaca = createServerFn({ method: "POST" })
     if (resposta.erro) return { ok: false, erro: resposta.erro };
 
     const parsed = extrairJson(resposta.conteudo ?? "");
-    if (!parsed || Object.values(parsed).every(v => !v)) {
+    
+    // Se a IA retornar algo que não é JSON ou se for um JSON vazio/nulo
+    if (!parsed || Object.values(parsed).every(v => !v || v === "")) {
       return { ok: false, erro: "Veículo não encontrado na base consultada" };
     }
 

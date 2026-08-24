@@ -185,7 +185,7 @@ export function LeituraPlacaDialog({
     try {
       const resultado = await consultar({ data: { placa } });
       if (!resultado.ok || !resultado.dados) {
-        if (!silencioso) toast.error(resultado.erro ?? "Não foi possível consultar esta placa.");
+        if (!silencioso) toast.error(resultado.erro || "Veículo não encontrado na base consultada");
         return;
       }
       const preenchidos = aplicarDados(resultado.dados as unknown as Record<string, string>);
