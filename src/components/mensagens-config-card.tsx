@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { MessageCircle, Save, RotateCcw, Variable, Smartphone, Info, Loader2 } from "lucide-react";
 import { toast } from "sonner";
