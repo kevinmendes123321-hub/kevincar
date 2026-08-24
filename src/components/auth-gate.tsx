@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Eye, EyeOff, Loader2, LogIn, Mail, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, LogIn, Mail, Lock, ShieldAlert } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 
@@ -13,6 +13,7 @@ import { MARCA, lerPreferencia, gravarPreferencia, removerPreferencia, linkSupor
 import { PaginaVendas } from "@/components/marketing/pagina-vendas";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { useAcesso } from "@/hooks/use-acesso";
+import { Turnstile } from "@/components/turnstile";
 
 /** Detecta se o app está aberto instalado (PWA/standalone) ou veio do atalho. */
 function useModoAplicativo() {
