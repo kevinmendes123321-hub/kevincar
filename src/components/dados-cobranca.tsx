@@ -174,7 +174,7 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
     </div>
   );
 
-  const exibirCamposFaltantes = !cobrancaCompleta(form) || buscandoCep;
+  const exibirCamposFaltantes = !apenasBasico && (!cobrancaCompleta(form) || buscandoCep);
   const faltamDadosPessoais = !form.responsavel || !form.documento || !form.email || !form.telefone;
 
   return (
@@ -347,7 +347,7 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
               ) : (
                 <Save className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
               )}
-              {cobrancaCompleta(form) ? "Confirmar e Continuar" : "Salvar e Continuar"}
+              {apenasBasico || cobrancaCompleta(form) ? "Confirmar e Continuar" : "Salvar e Continuar"}
             </Button>
             
             <div className="flex items-center gap-2 text-muted-foreground ml-1">

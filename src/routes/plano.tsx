@@ -61,7 +61,7 @@ function PlanoPage() {
   const [carregando, setCarregando] = useState<Plano | null>(null);
   const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
-  const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao">("metodo");
+  const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao" | "dados-basicos">("metodo");
 
   const [checkoutAtivo, setCheckoutAtivo] = useState(false);
   const [pixData, setPixData] = useState<any>(null);
@@ -106,7 +106,7 @@ function PlanoPage() {
         // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
         // Redirecionamos para o formulário simplificado
         if (err.message?.includes("Dados obrigatórios faltando")) {
-          setEtapaCheckout("cartao"); // Reutiliza a UI de dados de cobrança
+          setEtapaCheckout("dados-basicos");
           toast.info("Por favor, informe seus dados básicos para gerar o Pix.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
@@ -488,6 +488,35 @@ function PlanoPage() {
                   )}
                 </div>
               </div>
+            ) : etapaCheckout === "dados-basicos" ? (
+              <div className="p-0">
+                <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
+                  <div className="flex items-start gap-3">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                      <ShieldCheck className="h-7 w-7" />
+                    </div>
+                    <div className="flex-1 pt-0.5">
+                      <DialogTitle className="text-xl font-black text-foreground">
+                        Dados para cobrança
+                      </DialogTitle>
+                      <p className="text-sm text-muted-foreground font-medium mt-1">
+                        Informe seus dados básicos para gerar o Pix com segurança.
+                      </p>
+                    </div>
+                  </div>
+                </DialogHeader>
+
+                <div className="px-6 sm:px-8 pb-8">
+                  <DadosCobranca 
+                    onStatus={(ok) => {
+                      if (ok && planoEmCheckout) {
+                        escolherMetodo("pix");
+                      }
+                    }} 
+                    apenasBasico={true}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="p-0">
                 <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
@@ -510,7 +539,7 @@ function PlanoPage() {
                   <div className="space-y-6 pt-2">
                     <DadosCobranca 
                       onStatus={setCobrancaOk} 
-                      apenasBasico={etapaCheckout === "cartao" && !cartaoAprovado && pixData === null}
+                      apenasBasico={false}
                     />
                     
                     {cobrancaOk && (
