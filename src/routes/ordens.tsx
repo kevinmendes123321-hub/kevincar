@@ -239,7 +239,7 @@ const formVazio = {
   situacaoPagamento: "pago" as string,
   valorRecebido: "" as string,
   dataPrevistaPagamento: "" as string,
-  pago: true,
+  
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
   responsavelId: "" as string,
@@ -376,7 +376,6 @@ function ServicosPage() {
       situacaoPagamento: l.situacao_pagamento || (l.pago ? "pago" : "pendente"),
       valorRecebido: l.valor_recebido != null ? moedaParaCampo(l.valor_recebido) : "",
       dataPrevistaPagamento: l.data_prevista_pagamento ?? "",
-      pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
       formaPagamento: l.forma_pagamento ?? "",
       responsavelId: l.responsavel_id ?? "",
