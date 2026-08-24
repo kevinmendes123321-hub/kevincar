@@ -501,7 +501,7 @@ function PlanoPage() {
               <div className="p-0">
                 <DialogHeader className="mb-0 p-6 sm:p-8 pb-2">
                   <div className="flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <CreditCard className="h-7 w-7" />
                     </div>
                     <div className="flex-1 pt-0.5">
@@ -509,106 +509,38 @@ function PlanoPage() {
                         Pagamento com cartão
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
-                        Preencha os dados de cobrança e do cartão para concluir a assinatura.
+                        Verifique seus dados de cobrança antes de prosseguir para o pagamento seguro.
                       </p>
                     </div>
                   </div>
                 </DialogHeader>
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
-
-                  <div className="space-y-8">
-                    {cartaoAprovado === null ? (
-                      <div className="space-y-8">
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2">
-                            <div className="h-px flex-1 bg-border/50" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados de Cobrança</span>
-                            <div className="h-px flex-1 bg-border/50" />
-                          </div>
-                          {ehDono && <DadosCobranca onStatus={setCobrancaOk} />}
-                        </div>
-
-                        <div className="space-y-4">
-                          <div className="flex items-center gap-2">
-                            <div className="h-px flex-1 bg-border/50" />
-                            <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados do Cartão</span>
-                            <div className="h-px flex-1 bg-border/50" />
-                          </div>
-
-                          <CartaoForm
-                            ref={cartaoFormRef}
-                            disabled={processandoPagamento}
-                            onSubmit={(data) => {
-                              if (!cobrancaOk) {
-                                toast.error("Por favor, salve seus dados de cobrança primeiro.");
-                                return;
-                              }
-                              planoEmCheckout && handleCartaoSubmit(data, planoEmCheckout);
-                            }}
-                          />
-                        </div>
-
-                        <div className="rounded-xl border border-primary/10 bg-primary/5 p-4 dark:bg-primary/10">
-                          <div className="flex items-start gap-3">
-                            <ShieldCheck className="h-5 w-5 shrink-0 text-primary mt-0.5" />
-                            <div className="space-y-0.5">
-                              <p className="text-sm font-bold text-foreground">Pagamento 100% seguro</p>
-                              <p className="text-xs text-muted-foreground leading-relaxed">
-                                Seus dados estão protegidos durante o pagamento.
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pt-2">
-                          <Button
-                            onClick={() => cartaoFormRef.current?.submit()}
-                            disabled={processandoPagamento}
-                            className="h-[52px] w-full rounded-xl bg-primary text-base font-bold text-white shadow-lg shadow-primary/20 transition-all hover:bg-primary-dark active:scale-[0.98] disabled:opacity-50"
-                          >
-                            {processandoPagamento ? (
-                              <>
-                                <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                                Processando...
-                              </>
-                            ) : (
-                              <>
-                                <ShieldCheck className="mr-2 h-5 w-5" />
-                                Confirmar Pagamento
-                              </>
-                            )}
-                          </Button>
-                        </div>
+                  <div className="space-y-6 pt-2">
+                    <DadosCobranca onStatus={setCobrancaOk} />
+                    
+                    <div className="flex flex-col gap-3">
+                      <Button
+                        onClick={() => escolherMetodo("cartao")}
+                        disabled={!cobrancaOk || carregando !== null}
+                        className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
+                      >
+                        {carregando !== null ? (
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                        ) : (
+                          <Lock className="mr-2 h-5 w-5" />
+                        )}
+                        Ir para Pagamento Seguro
+                      </Button>
+                      
+                      <div className="flex items-start gap-2 justify-center opacity-60">
+                        <ShieldCheck className="h-3 w-3 mt-0.5 text-success" />
+                        <p className="text-[10px] text-center text-muted-foreground leading-tight">
+                          Você será redirecionado para o ambiente seguro do Asaas.<br/>
+                          Seus dados financeiros nunca passam pelo nosso servidor.
+                        </p>
                       </div>
-                    ) : cartaoAprovado ? (
-                      <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                        <div className="h-16 w-16 rounded-full bg-success/20 flex items-center justify-center">
-                          <CheckCircle2 className="h-10 w-10 text-success" />
-                        </div>
-                        <div className="text-center">
-                          <h3 className="text-lg font-bold">Pagamento Aprovado!</h3>
-                          <p className="text-sm text-muted-foreground">Sua assinatura foi ativada com sucesso.</p>
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="flex flex-col items-center gap-4 py-8 animate-in zoom-in-95">
-                        <div className="h-16 w-16 rounded-full bg-destructive/20 flex items-center justify-center">
-                          <X className="h-10 w-10 text-destructive" />
-                        </div>
-                        <div className="text-center">
-                          <h3 className="text-lg font-bold">Pagamento Recusado</h3>
-                          <p className="text-sm text-muted-foreground">Verifique os dados do cartão ou tente outra forma.</p>
-                        </div>
-                        <Button 
-                          variant="outline" 
-                          className="mt-2 rounded-xl"
-                          onClick={() => setCartaoAprovado(null)}
-                        >
-                          Tentar Novamente
-                        </Button>
-                      </div>
-                    )}
+                    </div>
                   </div>
                 </div>
               </div>
