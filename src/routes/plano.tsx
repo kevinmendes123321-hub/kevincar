@@ -508,7 +508,10 @@ function PlanoPage() {
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <div className="space-y-6 pt-2">
-                    <DadosCobranca onStatus={setCobrancaOk} />
+                    <DadosCobranca 
+                      onStatus={setCobrancaOk} 
+                      apenasBasico={etapaCheckout === "cartao" && !cartaoAprovado && pixData === null}
+                    />
                     
                     {cobrancaOk && (
                       <div className="space-y-6 animate-in fade-in duration-500">
