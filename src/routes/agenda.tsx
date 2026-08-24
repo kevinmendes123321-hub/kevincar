@@ -13,7 +13,11 @@ import {
   Plus,
   Trash2,
   TriangleAlert,
+  Info,
+  Loader2,
 } from "lucide-react";
+
+
 
 
 import { PageHeader } from "@/components/page-header";
@@ -858,7 +862,7 @@ function AgendaPage() {
       )}
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
           <DialogHeader className="p-6 pb-2">
             <div className="flex items-center gap-4">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
@@ -869,17 +873,18 @@ function AgendaPage() {
                   {form.id ? "Editar agendamento" : "Novo agendamento"}
                 </DialogTitle>
                 <p className="text-xs font-medium text-success uppercase tracking-wider">
-                  Agendamento de horário
+                  Agenda Profissional
                 </p>
               </div>
             </div>
             <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
-              <TriangleAlert className="h-4 w-4 shrink-0 text-primary" />
+              <Info className="h-4 w-4 shrink-0 text-primary" />
               <span>
-                Altere data e hora para reagendar sem perder o histórico. O sistema confere conflitos antes de salvar.
+                Verifique a disponibilidade dos horários. Conflitos de agenda são destacados automaticamente.
               </span>
             </DialogDescription>
           </DialogHeader>
+
 
           <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
             <div className="grid gap-6">
@@ -1111,8 +1116,10 @@ function AgendaPage() {
               disabled={salvar.isPending || !conflito.ok}
               className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
             >
-              {salvar.isPending ? "Salvando…" : "Salvar"}
+              {salvar.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+              {form.id ? "Atualizar" : "Salvar agendamento"}
             </Button>
+
           </DialogFooter>
         </DialogContent>
       </Dialog>
