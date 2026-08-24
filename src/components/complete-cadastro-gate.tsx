@@ -26,7 +26,7 @@ export function CompleteCadastroGate({ children }: { children: React.ReactNode }
 
     // Se já estiver completo, libera
     const erros = validarCobranca(contexto as any);
-    const responsavelOk = nomeCompletoValido(contexto.responsavel || "");
+    const responsavelOk = nomeCompletoValido((contexto as any).responsavel || "");
     const completo = Object.keys(erros).length === 0 && responsavelOk;
 
     if (completo) {
