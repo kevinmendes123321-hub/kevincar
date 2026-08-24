@@ -13,7 +13,9 @@ import {
   Plus,
   Trash2,
   TriangleAlert,
+  Info,
 } from "lucide-react";
+
 
 
 import { PageHeader } from "@/components/page-header";
