@@ -46,6 +46,7 @@ import {
   normalizarOpcao,
   normalizarPlaca,
   placaOuNulo,
+  type CampoItem,
   type TipoItem,
 } from "@/lib/segmento-item";
 
@@ -122,8 +123,10 @@ export function LeituraPlacaDialog({
   const [lendo, setLendo] = useState(false);
   const [consultando, setConsultando] = useState(false);
   const [salvando, setSalvando] = useState(false);
+  const [maisAberto, setMaisAberto] = useState(false);
+  const [novoCliente, setNovoCliente] = useState(false);
 
-  const { data: clientes = [] } = useQuery({
+  const { data: clientes = [], refetch: recarregarClientes } = useQuery({
     queryKey: ["clientes-select"],
     queryFn: async () => {
       const { data, error } = await supabase
