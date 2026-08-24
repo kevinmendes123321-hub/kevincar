@@ -137,7 +137,7 @@ type Item = {
   descricao: string;
   tipo: "Serviço" | "Scanner" | "Peça" | "Custo";
   valor: number;
-  pago: boolean;
+  situacao_pagamento: string;
   dbId?: string;
   numero?: number | null;
   veiculo?: string;
@@ -837,7 +837,7 @@ function ServicosPage() {
         scanner: Number(row.valor_scanner ?? 0),
         desconto: Number(row.desconto ?? 0),
         total: Number(row.valor) + Number(row.valor_scanner ?? 0),
-        pago: row.pago,
+        situacao_pagamento: row.situacao_pagamento,
       },
     });
   }
@@ -906,7 +906,7 @@ function ServicosPage() {
         valorScanner: scanner,
         tipo: "Serviço" as Item["tipo"],
         valor: Number(l.valor) + scanner,
-        pago: l.pago,
+        situacao_pagamento: l.situacao_pagamento,
         status: l.status,
         responsavel: l.responsavel_id ? (nomesEquipe.get(l.responsavel_id) ?? "") : "",
       };
@@ -943,7 +943,7 @@ function ServicosPage() {
         const scanner = Number(l.valor_scanner ?? 0);
         return {
           valor: Number(l.valor) + scanner,
-          pago: l.pago,
+          situacao_pagamento: l.situacao_pagamento,
           date: parseDiaMes(`${d}/${m}`, Number(ano)),
         };
       })
