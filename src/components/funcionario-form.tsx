@@ -258,8 +258,7 @@ export function FuncionarioFormDialog({
           </Button>
         </DialogFooter>
       </DialogContent>
-
-      </DialogContent>
     </Dialog>
   );
 }
+
