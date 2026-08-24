@@ -108,24 +108,8 @@ function PlanoPage() {
         setCarregando(null);
       }
     } else {
-      // Para cartão, usamos o checkout transparente ou o checkout do Asaas
-      setCarregando(planoEmCheckout);
-      try {
-        
-        const res = await fetchCheckout({ 
-          data: { plano: planoEmCheckout, forma: "cartao" } 
-        });
-        
-        if (res.url) {
-          window.location.href = res.url;
-        } else {
-          toast.error("Não foi possível gerar o link de pagamento.");
-        }
-      } catch (err: any) {
-        toast.error(err.message || "Erro ao iniciar pagamento com cartão");
-      } finally {
-        setCarregando(null);
-      }
+      // Para cartão, iniciamos a etapa de dados de cobrança e formulário
+      setEtapaCheckout("cartao");
     }
   }
 
@@ -509,7 +493,7 @@ function PlanoPage() {
                         Pagamento com cartão
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
-                        Verifique seus dados de cobrança antes de prosseguir para o pagamento seguro.
+                        Preencha os dados do cartão para ativar sua assinatura recorrente.
                       </p>
                     </div>
                   </div>
@@ -519,28 +503,47 @@ function PlanoPage() {
                   <div className="space-y-6 pt-2">
                     <DadosCobranca onStatus={setCobrancaOk} />
                     
-                    <div className="flex flex-col gap-3">
-                      <Button
-                        onClick={() => escolherMetodo("cartao")}
-                        disabled={!cobrancaOk || carregando !== null}
-                        className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
-                      >
-                        {carregando !== null ? (
-                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                        ) : (
-                          <Lock className="mr-2 h-5 w-5" />
-                        )}
-                        Ir para Pagamento Seguro
-                      </Button>
-                      
-                      <div className="flex items-start gap-2 justify-center opacity-60">
-                        <ShieldCheck className="h-3 w-3 mt-0.5 text-success" />
-                        <p className="text-[10px] text-center text-muted-foreground leading-tight">
-                          Você será redirecionado para o ambiente seguro do Asaas.<br/>
-                          Seus dados financeiros nunca passam pelo nosso servidor.
-                        </p>
+                    {cobrancaOk && (
+                      <div className="space-y-6 animate-in fade-in duration-500">
+                        <div className="relative">
+                          <div className="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div className="w-full border-t border-border/50"></div>
+                          </div>
+                          <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                            <span className="bg-white dark:bg-[#020D08] px-2">Dados do Cartão</span>
+                          </div>
+                        </div>
+
+                        <CartaoForm 
+                          ref={cartaoFormRef}
+                          onSubmit={(data) => planoEmCheckout && handleCartaoSubmit(data, planoEmCheckout)}
+                          disabled={processandoPagamento}
+                        />
+                        
+                        <div className="flex flex-col gap-3">
+                          <Button
+                            onClick={() => cartaoFormRef.current?.submit()}
+                            disabled={!cobrancaOk || processandoPagamento}
+                            className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
+                          >
+                            {processandoPagamento ? (
+                              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+                            ) : (
+                              <Lock className="mr-2 h-5 w-5" />
+                            )}
+                            Confirmar Assinatura
+                          </Button>
+                          
+                          <div className="flex items-start gap-2 justify-center opacity-60">
+                            <ShieldCheck className="h-3 w-3 mt-0.5 text-success" />
+                            <p className="text-[10px] text-center text-muted-foreground leading-tight">
+                              Pagamento processado em ambiente seguro.<br/>
+                              Os dados do cartão são criptografados e não são armazenados em nosso servidor.
+                            </p>
+                          </div>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </div>
                 </div>
               </div>
