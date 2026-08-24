@@ -312,14 +312,15 @@ export async function processarPagamentoCartao(entrada: {
       name: pagador.name,
       email: pagador.email,
       cpfCnpj: pagador.cpfCnpj,
-      postalCode: cartao.cep || pagador.postalCode,
+      postalCode: (cartao.cep || pagador.postalCode || "").replace(/\D/g, ""),
       addressNumber: cartao.addressNumber || pagador.addressNumber,
       addressComplement: (pagador as any).complement || null,
       address: cartao.endereco || pagador.address,
       province: cartao.bairro || pagador.province,
       city: cartao.cidade || pagador.city,
       state: cartao.uf || pagador.state,
-      phone: cartao.phone || pagador.mobilePhone,
+      phone: (cartao.phone || pagador.mobilePhone || "").replace(/\D/g, ""),
+      mobilePhone: (cartao.phone || pagador.mobilePhone || "").replace(/\D/g, ""),
     },
   };
 
