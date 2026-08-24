@@ -334,7 +334,7 @@ function ConfiguracoesPage() {
 
 function MetaMensalCard() {
   const location = useLocation();
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (location.hash === "meta-mensal" && inputRef.current) {
