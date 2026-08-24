@@ -291,6 +291,8 @@ function ServicosPage() {
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
   const [maisInfoAberto, setMaisInfoAberto] = useState(false);
+  const [maisOpcoesAberto, setMaisOpcoesAberto] = useState(false);
+  const [itemAberto, setItemAberto] = useState<string | null>(null);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
@@ -1377,7 +1379,13 @@ function ServicosPage() {
                     type="button"
                     size="sm"
                     variant="secondary"
-                    onClick={() => setItens((l) => [...l, novoItem()])}
+                    onClick={() =>
+                      setItens((l) => {
+                        const item = novoItem();
+                        setItemAberto(item.key);
+                        return [...l, item];
+                      })
+                    }
                   >
                     <Plus className="h-4 w-4" /> Adicionar serviço
                   </Button>
@@ -1389,27 +1397,48 @@ function ServicosPage() {
                   </p>
                 )}
 
-                {itens.map((item, idx) => (
+                {itens.map((item, idx) => {
+                  const expandido = itemAberto === item.key || !item.nome.trim();
+                  return (
                   <div key={item.key} className="space-y-3 rounded-xl border border-border bg-muted/10 p-4 transition-colors hover:bg-muted/20">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-muted-foreground">
-                        Item {idx + 1}
-                      </span>
-                      {itens.length > 1 && (
+                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {item.nome.trim() || `Item ${idx + 1}`}
+                        </p>
+                        <p className="text-xs text-muted-foreground">
+                          {item.valor ? `R$ ${item.valor}` : "Sem valor"} ·{" "}
+                          {item.tipo === "peca" ? "Peça / produto" : "Mão de obra"}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
                         <Button
                           type="button"
                           size="icon"
                           variant="ghost"
-                          aria-label="Remover item"
-                          onClick={() =>
-                            setItens((l) => l.filter((x) => x.key !== item.key))
-                          }
+                          aria-label={expandido ? "Recolher item" : "Editar item"}
+                          onClick={() => setItemAberto(expandido ? null : item.key)}
                         >
-                          <X className="h-4 w-4" />
+                          <Pencil className="h-4 w-4" />
                         </Button>
-                      )}
+                        {itens.length > 1 && (
+                          <Button
+                            type="button"
+                            size="icon"
+                            variant="ghost"
+                            aria-label="Remover item"
+                            onClick={() =>
+                              setItens((l) => l.filter((x) => x.key !== item.key))
+                            }
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
 
+                    {expandido && (
+                    <>
                     {catalogo.length > 0 ? (
                       <Select
                         value={item.servico_id ?? "livre"}
@@ -1594,9 +1623,11 @@ function ServicosPage() {
                           Salvar este serviço no meu catálogo
                         </label>
                       )}
+                    </>
+                    )}
                   </div>
-
-                ))}
+                  );
+                })}
               </div>
 
               <div className="space-y-3 rounded-xl border border-border bg-muted/10 p-4">
