@@ -159,6 +159,9 @@ type LancamentoRow = {
   descricao: string;
   valor: number;
   pago: boolean;
+  situacao_pagamento: string;
+  valor_recebido: number | null;
+  data_prevista_pagamento: string | null;
   veiculo: string | null;
   placa: string | null;
   servico: string | null;
