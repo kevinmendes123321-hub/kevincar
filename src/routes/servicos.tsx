@@ -354,84 +354,129 @@ function ServicosCatalogoPage() {
       </Card>
 
       <Dialog open={aberto} onOpenChange={setAberto}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{editandoId ? "Editar serviço" : "Novo serviço"}</DialogTitle>
-            <DialogDescription>
-              O valor padrão é apenas uma sugestão e pode ser alterado em cada ordem de serviço.
+        <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+          <DialogHeader className="p-6 pb-2">
+            <div className="flex items-center gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <Wrench className="h-6 w-6" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-xl font-bold flex items-center gap-2 pr-4">
+                  {editandoId ? "Editar serviço" : "Novo serviço"}
+                </DialogTitle>
+                <p className="text-xs font-medium text-success uppercase tracking-wider">
+                  Catálogo de Serviços
+                </p>
+              </div>
+            </div>
+            <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+              <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+              <span>
+                O valor padrão é apenas uma sugestão e poderá ser ajustado em cada ordem de serviço individualmente.
+              </span>
             </DialogDescription>
           </DialogHeader>
-          <div className="space-y-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="nome">Nome</Label>
-              <Input
-                id="nome"
-                value={form.nome}
-                onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="categoria">Categoria</Label>
-              <Input
-                id="categoria"
-                placeholder="Elétrica, Motor, Estética..."
-                value={form.categoria}
-                onChange={(e) => setForm({ ...form, categoria: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="duracao">Duração estimada (min)</Label>
-              <Input
-                id="duracao"
-                type="number"
-                min={5}
-                step={5}
-                placeholder="30, 45, 60, 90, 120..."
-                value={form.tempo_estimado_min}
-                onChange={(e) => setForm({ ...form, tempo_estimado_min: e.target.value })}
-              />
-              <p className="text-xs text-muted-foreground">
-                Usada na Agenda para calcular o horário final. Opcional.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="valor">Valor padrão (R$)</Label>
-              <Input
-                id="valor"
-                inputMode="decimal"
-                placeholder="0,00"
-                value={form.valor_padrao}
-                onChange={(e) => setForm({ ...form, valor_padrao: mascaraMoeda(e.target.value) })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="descricao">Descrição (opcional)</Label>
-              <Input
-                id="descricao"
-                value={form.descricao}
-                onChange={(e) => setForm({ ...form, descricao: e.target.value })}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <Switch
-                id="ativo"
-                checked={form.ativo}
-                onCheckedChange={(v) => setForm({ ...form, ativo: v })}
-              />
-              <Label htmlFor="ativo">Ativo</Label>
+
+          <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+            <div className="grid gap-6">
+              <div className="space-y-1.5">
+                <Label htmlFor="serv-nome" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Nome do serviço</Label>
+                <Input
+                  id="serv-nome"
+                  value={form.nome}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                  placeholder="Ex: Troca de óleo, Revisão Geral..."
+                />
+              </div>
+
+              <div className="grid gap-6 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="serv-categoria" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Categoria</Label>
+                  <Input
+                    id="serv-categoria"
+                    placeholder="Elétrica, Motor, Estética..."
+                    value={form.categoria}
+                    className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                    onChange={(e) => setForm({ ...form, categoria: e.target.value })}
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="serv-valor" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Valor padrão (R$)</Label>
+                  <Input
+                    id="serv-valor"
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    value={form.valor_padrao}
+                    className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                    onChange={(e) => setForm({ ...form, valor_padrao: mascaraMoeda(e.target.value) })}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="serv-duracao" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Duração estimada (minutos)</Label>
+                <Input
+                  id="serv-duracao"
+                  type="number"
+                  min={5}
+                  step={5}
+                  placeholder="30, 60, 120..."
+                  value={form.tempo_estimado_min}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm({ ...form, tempo_estimado_min: e.target.value })}
+                />
+                <p className="text-[10px] text-muted-foreground px-1 italic">
+                  Utilizado pela Agenda para sugerir horários disponíveis.
+                </p>
+              </div>
+
+              <div className="space-y-1.5 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+                <Label htmlFor="serv-descricao" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Descrição detalhada (opcional)</Label>
+                <Input
+                  id="serv-descricao"
+                  value={form.descricao}
+                  className="resize-none border-border bg-card rounded-xl text-base h-11"
+                  onChange={(e) => setForm({ ...form, descricao: e.target.value })}
+                  placeholder="Detalhes técnicos ou observações do serviço..."
+                />
+              </div>
+
+              <div className="flex items-center justify-between p-4 rounded-xl border border-primary/10 bg-primary/5">
+                <div className="space-y-0.5">
+                  <Label htmlFor="serv-ativo" className="text-sm font-bold">Serviço ativo</Label>
+                  <p className="text-[10px] text-muted-foreground">Inativo oculta o serviço em novas seleções.</p>
+                </div>
+                <Switch
+                  id="serv-ativo"
+                  checked={form.ativo}
+                  onCheckedChange={(v) => setForm({ ...form, ativo: v })}
+                />
+              </div>
             </div>
           </div>
-          <DialogFooter className="p-6 pt-0">
-            <Button variant="outline" onClick={() => setAberto(false)}>
+
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+            <Button 
+              variant="outline" 
+              onClick={() => setAberto(false)}
+              className="rounded-xl border-primary/20 hover:bg-primary/5 font-bold"
+            >
               Cancelar
             </Button>
-            <Button onClick={() => salvar.mutate()} disabled={salvar.isPending}>
-              {salvar.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Salvar
+            <Button 
+              onClick={() => salvar.mutate()} 
+              disabled={salvar.isPending}
+              className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
+            >
+              {salvar.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+              {editandoId ? "Atualizar" : "Salvar serviço"}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
     </div>
   );
 }
