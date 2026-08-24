@@ -205,13 +205,13 @@ function ServicosCatalogoPage() {
         }
       />
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 bg-muted/20 p-3 rounded-xl border border-border w-full sm:w-fit dark:bg-card/50 dark:border-primary/10">
-        <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-          <div className="flex items-center gap-2 shrink-0">
-            <Settings2 className="h-4 w-4 text-primary" />
-            <Label className="text-[13px] font-semibold text-muted-foreground whitespace-nowrap">Segmento:</Label>
-          </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Settings2 className="h-4 w-4 text-primary" />
+          <Label className="text-[13px] font-semibold text-muted-foreground whitespace-nowrap">Segmento:</Label>
+        </div>
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 w-full">
           <Select value={tipo} onValueChange={(v) => salvarTipo.mutate(v as TipoNegocio)}>
-            <SelectTrigger className="h-9 sm:h-8 w-full sm:min-w-[180px] bg-card border-border text-[13px] dark:border-primary/10">
+            <SelectTrigger className="h-9 sm:h-8 w-full sm:min-w-[200px] bg-card border-border text-[13px] dark:border-primary/10">
               <SelectValue placeholder="Selecione" />
             </SelectTrigger>
             <SelectContent>
