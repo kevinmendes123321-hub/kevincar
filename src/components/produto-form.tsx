@@ -120,138 +120,181 @@ export function ProdutoForm({ aberto, onOpenChange, produto, tipoNegocio, produt
 
   return (
     <Dialog open={aberto} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{produto ? "Editar produto" : "Novo produto"}</DialogTitle>
-          <DialogDescription>
-            Peças e materiais usados nas ordens de serviço da sua oficina.
+      <DialogContent className="max-h-[95vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+        <DialogHeader className="p-6 pb-2">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <Box className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <DialogTitle className="text-xl font-bold flex items-center gap-2 pr-4">
+                {produto ? "Editar produto" : "Novo produto"}
+              </DialogTitle>
+              <p className="text-xs font-medium text-success uppercase tracking-wider">
+                Catálogo de Materiais
+              </p>
+            </div>
+          </div>
+          <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+            <Info className="h-4 w-4 shrink-0 text-primary" />
+            <span>
+              Cadastre peças, materiais e insumos. O estoque será movimentado automaticamente conforme o uso nas ordens de serviço.
+            </span>
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3">
-          <div className="space-y-1.5">
-            <Label>Nome *</Label>
-            <Input
-              value={form.nome}
-              onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))}
-              placeholder="Ex.: Pastilha de freio dianteira"
-            />
-            {nomeRepetido && (
-              <p className="text-xs text-warning">
-                Já existe um produto com este nome. Tudo bem — você pode cadastrar variações.
-              </p>
-            )}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex-1 overflow-y-auto px-6 py-4 space-y-6 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+          <div className="grid gap-6">
             <div className="space-y-1.5">
-              <Label>SKU / código (opcional)</Label>
+              <Label htmlFor="prod-nome" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Nome do produto *</Label>
               <Input
-                value={form.sku}
-                onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))}
-                placeholder="Único por oficina"
+                id="prod-nome"
+                value={form.nome}
+                className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                onChange={(e) => setForm((f) => ({ ...f, nome: e.target.value }))}
+                placeholder="Ex.: Pastilha de freio dianteira"
               />
+              {nomeRepetido && (
+                <p className="text-[10px] text-warning font-medium px-1">
+                  Já existe um produto com este nome.
+                </p>
+              )}
             </div>
-            <div className="space-y-1.5">
-              <Label>Categoria</Label>
-              <Select
-                value={form.categoria || "sem"}
-                onValueChange={(v) => setForm((f) => ({ ...f, categoria: v === "sem" ? "" : v }))}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="sem">Sem categoria</SelectItem>
-                  {categorias.map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {c}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            {!produto && (
+            <div className="grid gap-6 sm:grid-cols-2">
               <div className="space-y-1.5">
-                <Label>Quantidade inicial</Label>
+                <Label htmlFor="prod-sku" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">SKU / Código Interno</Label>
                 <Input
+                  id="prod-sku"
+                  value={form.sku}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm((f) => ({ ...f, sku: e.target.value }))}
+                  placeholder="Código único"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-cat" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Categoria</Label>
+                <Select
+                  value={form.categoria || "sem"}
+                  onValueChange={(v) => setForm((f) => ({ ...f, categoria: v === "sem" ? "" : v }))}
+                >
+                  <SelectTrigger id="prod-cat" className="rounded-xl bg-muted/30 border-primary/10 h-11">
+                    <SelectValue placeholder="Selecione" />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-xl">
+                    <SelectItem value="sem">Sem categoria</SelectItem>
+                    {categorias.map((c) => (
+                      <SelectItem key={c} value={c}>
+                        {c}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              {!produto && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="prod-qtd" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Estoque Inicial</Label>
+                  <Input
+                    id="prod-qtd"
+                    inputMode="decimal"
+                    value={form.quantidade}
+                    className="text-base rounded-xl bg-muted/30 border-primary/10 h-11 text-success font-bold"
+                    onChange={(e) => setForm((f) => ({ ...f, quantidade: e.target.value }))}
+                    placeholder="0"
+                  />
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-min" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Estoque Mínimo</Label>
+                <Input
+                  id="prod-min"
                   inputMode="decimal"
-                  value={form.quantidade}
-                  onChange={(e) => setForm((f) => ({ ...f, quantidade: e.target.value }))}
+                  value={form.estoque_minimo}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm((f) => ({ ...f, estoque_minimo: e.target.value }))}
                   placeholder="0"
                 />
               </div>
+            </div>
+
+            <div className="grid gap-6 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-custo" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Preço de Custo (R$)</Label>
+                <Input
+                  id="prod-custo"
+                  inputMode="decimal"
+                  value={form.preco_custo}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm((f) => ({ ...f, preco_custo: mascaraMoeda(e.target.value) }))}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="prod-venda" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Preço de Venda (R$)</Label>
+                <Input
+                  id="prod-venda"
+                  inputMode="decimal"
+                  value={form.preco_venda}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11 font-bold text-success"
+                  onChange={(e) => setForm((f) => ({ ...f, preco_venda: mascaraMoeda(e.target.value) }))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+              <Label htmlFor="prod-obs" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Observações (opcional)</Label>
+              <Input
+                id="prod-obs"
+                value={form.observacao}
+                className="resize-none border-border bg-card rounded-xl text-base h-11"
+                onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
+                placeholder="Marca, aplicação, prateleira..."
+              />
+            </div>
+
+            {produto && (
+              <div className="flex items-center justify-between p-4 rounded-xl border border-primary/10 bg-primary/5">
+                <div className="space-y-0.5">
+                  <Label htmlFor="prod-ativo" className="text-sm font-bold">Produto ativo</Label>
+                  <p className="text-[10px] text-muted-foreground italic">Inativo oculta o produto de novas OS e orçamentos.</p>
+                </div>
+                <Switch
+                  id="prod-ativo"
+                  checked={form.ativo}
+                  onCheckedChange={(v) => setForm((f) => ({ ...f, ativo: v }))}
+                />
+              </div>
             )}
-            <div className="space-y-1.5">
-              <Label>Estoque mínimo</Label>
-              <Input
-                inputMode="decimal"
-                value={form.estoque_minimo}
-                onChange={(e) => setForm((f) => ({ ...f, estoque_minimo: e.target.value }))}
-                placeholder="0"
-              />
-            </div>
+
+            {produto && (
+              <p className="text-[10px] text-muted-foreground italic px-1 text-center">
+                A quantidade em estoque só muda por entrada, ajuste ou ordem de serviço.
+              </p>
+            )}
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label>Preço de custo (R$)</Label>
-              <Input
-                inputMode="decimal"
-                value={form.preco_custo}
-                onChange={(e) => setForm((f) => ({ ...f, preco_custo: mascaraMoeda(e.target.value) }))}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label>Preço de venda (R$)</Label>
-              <Input
-                inputMode="decimal"
-                value={form.preco_venda}
-                onChange={(e) => setForm((f) => ({ ...f, preco_venda: mascaraMoeda(e.target.value) }))}
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label>Observação</Label>
-            <Input
-              value={form.observacao}
-              onChange={(e) => setForm((f) => ({ ...f, observacao: e.target.value }))}
-              placeholder="Marca, aplicação, prateleira..."
-            />
-          </div>
-
-          {produto && (
-            <label className="flex items-center gap-2 text-sm">
-              <Switch
-                checked={form.ativo}
-                onCheckedChange={(v) => setForm((f) => ({ ...f, ativo: v }))}
-              />
-              Produto ativo
-            </label>
-          )}
-
-          {produto && (
-            <p className="text-xs text-muted-foreground">
-              A quantidade em estoque só muda por entrada, ajuste ou ordem de serviço — assim o
-              histórico fica sempre completo.
-            </p>
-          )}
         </div>
 
-        <DialogFooter className="p-6 pt-0">
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+          <Button 
+            variant="outline" 
+            onClick={() => onOpenChange(false)}
+            className="rounded-xl border-primary/20 hover:bg-primary/5 font-bold"
+          >
             Cancelar
           </Button>
-          <Button onClick={() => salvar.mutate()} disabled={salvar.isPending}>
-            {salvar.isPending && <Loader2 className="h-4 w-4 animate-spin" />}
-            Salvar
+          <Button 
+            onClick={() => salvar.mutate()} 
+            disabled={salvar.isPending}
+            className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
+          >
+            {salvar.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+            {produto ? "Atualizar" : "Salvar produto"}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
+
