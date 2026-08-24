@@ -107,7 +107,26 @@ function PlanoPage() {
         setCarregando(null);
       }
     } else {
-      setEtapaCheckout("cartao");
+      // Para cartão, usamos o checkout transparente ou o checkout do Asaas
+      setCarregando(planoEmCheckout);
+      try {
+        const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
+        // Nota: O handler de criarCheckoutAssinatura no servidor (confirmado em auditoria anterior) 
+        // já busca a organização e garante o cliente Asaas.
+        const res = await (useServerFn(criarCheckoutAssinatura) as any)({ 
+          data: { plano: planoEmCheckout, forma: "cartao" } 
+        });
+        
+        if (res.url) {
+          window.location.href = res.url;
+        } else {
+          toast.error("Não foi possível gerar o link de pagamento.");
+        }
+      } catch (err: any) {
+        toast.error(err.message || "Erro ao iniciar pagamento com cartão");
+      } finally {
+        setCarregando(null);
+      }
     }
   }
 
