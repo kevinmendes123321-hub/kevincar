@@ -566,7 +566,7 @@ function PlanoPage() {
                         Pagamento com cartão
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
-                        Preencha os dados do cartão para ativar sua assinatura recorrente.
+                        Preencha apenas os dados do cartão. Endereço e dados de cobrança já foram carregados.
                       </p>
                     </div>
                   </div>
