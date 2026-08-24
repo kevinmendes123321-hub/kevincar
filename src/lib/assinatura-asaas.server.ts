@@ -291,7 +291,7 @@ export async function processarPagamentoCartao(entrada: {
 }): Promise<{ assinaturaId: string; status: string }> {
   const { org, plano, clienteAsaas, cartao, origem } = entrada;
   const valor = valorDoPlano(plano);
-  const pagador = dadosDoPagador(org);
+  const pagador = dadosDoPagador(org, true); // Cartão exige endereço completo na organização
 
   const payload = {
     customer: clienteAsaas,

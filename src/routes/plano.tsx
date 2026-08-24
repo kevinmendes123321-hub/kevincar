@@ -127,7 +127,7 @@ function PlanoPage() {
         // Se faltar qualquer dado essencial (inclusive endereço)
         if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, complete os dados da oficina para gerar a assinatura.");
+          toast.info("Por favor, complete os dados da oficina antes de prosseguir com o pagamento.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
@@ -139,7 +139,9 @@ function PlanoPage() {
       if (cobrancaOk) {
         setEtapaCheckout("cartao");
       } else {
-        setEtapaCheckout("cartao"); // Por enquanto mantemos cartao, o componente DadosCobranca dentro dele lidará com o que falta
+        // Se faltar algum dado da oficina, força o preenchimento primeiro
+        setEtapaCheckout("dados-basicos");
+        toast.info("Por favor, complete os dados da oficina antes de prosseguir com o cartão.");
       }
     }
   }
@@ -564,7 +566,7 @@ function PlanoPage() {
                         Pagamento com cartão
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
-                        Preencha os dados do cartão para ativar sua assinatura recorrente.
+                        Preencha apenas os dados do cartão. Endereço e dados de cobrança já foram carregados.
                       </p>
                     </div>
                   </div>

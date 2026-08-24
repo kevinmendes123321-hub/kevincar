@@ -120,7 +120,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
       <form onSubmit={handleFormSubmit} className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
         <div className="space-y-2">
           <Label htmlFor="holderName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-            Nome no cartão
+            Nome impresso no cartão
           </Label>
           <div className="relative group">
             <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
@@ -195,74 +195,8 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
           </div>
         </div>
 
-        {(!initialCep || !initialAddressNumber) && (
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="cep" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-                CEP
-              </Label>
-              <div className="relative group">
-                {buscandoCep ? (
-                  <Loader2 className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary animate-spin" />
-                ) : (
-                  <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
-                )}
-                <Input
-                  id="cep"
-                  placeholder="00000-000"
-                  className={inputClasses}
-                  value={formatarCep(cep)}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
-                    const val = digitos(e.target.value);
-                    setCep(val);
-                    if (val.length === 8) void buscarCep(val);
-                  }}
-                  disabled={disabled}
-                  maxLength={9}
-                  required
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="number-address" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-                Número
-              </Label>
-              <div className="relative group">
-                <Hash className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
-                <Input
-                  id="number-address"
-                  placeholder="123"
-                  className={inputClasses}
-                  value={addressNumber}
-                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressNumber(e.target.value)}
-                  disabled={disabled}
-                  required
-                />
-              </div>
-            </div>
-          </div>
-        )}
-
-        {!initialPhone && (
-          <div className="space-y-2">
-            <Label htmlFor="phone" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-              Telefone
-            </Label>
-            <div className="relative group">
-              <Phone className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
-              <Input
-                id="phone"
-                placeholder="(00) 00000-0000"
-                className={cn(inputClasses, "w-full")}
-                value={mascararTelefone(phone)}
-                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPhone(normalizarTelefoneEntrada(e.target.value))}
-                disabled={disabled}
-                required
-              />
-            </div>
-          </div>
-        )}
+        {/* Campos de endereço e telefone removidos visualmente para checkout simplificado em etapa única. 
+            Os dados são recuperados automaticamente da organização no backend. */}
       </form>
     );
   }
