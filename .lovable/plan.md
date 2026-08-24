@@ -1,38 +1,39 @@
-# Plan: Performance Optimization for Settings and Dashboard
+# Plano de Implementação: Verificação "Não sou um robô" (Cloudflare Turnstile)
 
-Diagnose and resolve the slowness in the Settings tab and overall application responsiveness by refactoring sequential data fetching and optimizing the access context logic.
+Adicionar proteção contra bots na tela de login do Gestor Pro utilizando o Cloudflare Turnstile, com validação no cliente e no servidor.
 
-## Analysis
-- **`getContextoAcesso` bottleneck**: Current implementation executes multiple database operations (RPCs and SELECTs) sequentially.
-- **Sequential waterfall**: In `/configuracoes`, multiple sub-components (`ExpedienteCard`, `AgendaConfigCard`, etc.) trigger separate fetches concurrently but potentially bottlenecking the server runtime.
-- **Global AuthGate impact**: `useAcesso` is used globally, meaning its latency affects every route during initial hydration.
+## Medidas de Segurança
+- As chaves (Site Key e Secret Key) serão configuradas como segredos (variáveis de ambiente).
+- A Secret Key nunca será exposta no navegador.
+- A validação será obrigatória: o botão "Entrar" será bloqueado até a conclusão do desafio.
+- O token será validado no servidor antes de qualquer tentativa de login.
 
-## Proposed Changes
+## Alterações Técnicas
 
-### 1. Optimize Access Context (Server-side)
-- Refactor `src/lib/assinaturas.functions.ts` to use `Promise.all` for independent checks.
-- Parallelize:
-  - `is_super_admin` RPC
-  - `organization_members` query
-  - `role_permissions` query
-  - `subscriptions` query
-  - `plan_features` query
-- Ensure `sincronizar_vencimento_assinatura` RPC is handled efficiently without blocking the entire context.
+### 1. Configuração de Chaves
+- Solicitar ao usuário a inclusão das chaves `TURNSTILE_SITE_KEY` e `TURNSTILE_SECRET_KEY` via ferramenta de secrets.
 
-### 2. Consolidate Settings Data (Frontend)
-- Verify if sub-cards in `src/routes/configuracoes.tsx` can share data or if fetches can be initiated earlier.
-- Adjust React Query `staleTime` and `gcTime` for static configurations like `expediente` and `agenda_config` to avoid unnecessary re-fetches.
+### 2. Nova Rota de API para Validação
+- Criar `src/routes/api/public/validate-captcha.ts` para validar o token Turnstile junto à API da Cloudflare.
 
-### 3. Database Indexes
-- Add missing indexes if found during audit (already partially done, but verify `organization_members(user_id)` and `role_permissions(role)`).
+### 3. Componente Turnstile
+- Criar `src/components/turnstile.tsx` como um wrapper para o widget da Cloudflare.
 
-## Technical Details
-- **File**: `src/lib/assinaturas.functions.ts`
-  - Wrap independent Supabase calls in `Promise.all`.
-- **File**: `src/routes/configuracoes.tsx`
-  - Review component tree to ensure data isn't being requested multiple times at different levels.
+### 4. Integração na Tela de Login
+- Modificar `src/components/auth-gate.tsx` (componente `LoginScreen`):
+    - Incluir o widget Turnstile antes do botão "Entrar".
+    - Adicionar estado para o token do captcha.
+    - Bloquear o botão de submissão enquanto o token não estiver presente.
+    - Chamar a API de validação no servidor no início da função `entrar`.
 
-## User Impact
-- Faster loading for the Settings tab.
-- Improved overall app snappiness, especially on first load or refresh.
-- Reduced initial loading spinner duration.
+### 5. Estilo
+- Garantir que o widget e as mensagens de erro sigam a identidade visual (verde/emerald) do sistema.
+
+## Dependências
+- `react-turnstile` ou script direto do Turnstile (preferível script direto para evitar dependências extras).
+
+## Verificação das Chaves
+Como as chaves não foram encontradas no `fetch_secrets`, informarei ao usuário que elas são necessárias:
+- **SITE_KEY**: Usada no frontend para renderizar o widget.
+- **SECRET_KEY**: Usada no backend para validar o token.
+Instruções para obter: [Cloudflare Turnstile Dashboard](https://dash.cloudflare.com/?to=/:account/turnstile).
