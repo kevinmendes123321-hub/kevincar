@@ -48,9 +48,7 @@ function RecuperarSenha() {
     setErro(null);
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
       redirectTo: `${window.location.origin}/nova-senha`,
-      options: {
-        captchaToken
-      }
+      captchaToken
     });
     if (error) setErro("Não foi possível enviar o link. Tente novamente.");
     else setEnviado(true);
