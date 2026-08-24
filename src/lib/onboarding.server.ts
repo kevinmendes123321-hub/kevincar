@@ -38,6 +38,13 @@ export const registroSchema = z.object({
     .refine((v) => !v || v.length === 10 || v.length === 11, "Informe um telefone válido com DDD."),
   segmento: z.string().trim().min(1, "Selecione o segmento"),
   segmento_outro: z.string().trim().max(80).nullish(),
+  cep: z.string().trim().length(8, "CEP inválido"),
+  endereco: z.string().trim().min(3, "Endereço inválido"),
+  endereco_numero: z.string().trim().min(1, "Número inválido"),
+  endereco_complemento: z.string().trim().max(50).nullish(),
+  bairro: z.string().trim().min(2, "Bairro inválido"),
+  cidade: z.string().trim().min(2, "Cidade inválida"),
+  uf: z.string().trim().length(2, "UF inválida"),
 }).refine((data) => {
   if (data.documento_tipo === "cnpj") {
     const d = somenteDigitos(data.cnpj);
