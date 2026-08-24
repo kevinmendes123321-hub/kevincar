@@ -218,6 +218,8 @@ function CriarConta() {
     e.preventDefault();
     setErro(null);
     if (!form.segmento) return setErro("Selecione o segmento da empresa.");
+    if (!captchaToken) return setErro("Conclua a verificação de segurança.");
+    
     setEnviando(true);
     try {
       await criar({
@@ -237,6 +239,9 @@ function CriarConta() {
       const { error } = await supabase.auth.signInWithPassword({
         email: form.email.trim(),
         password: form.senha,
+        options: {
+          captchaToken
+        }
       });
       if (error) throw new Error("Conta criada. Faça o login para entrar.");
       toast.success(`Conta criada! Teste grátis de ${DIAS_TESTE} dias liberado.`);
