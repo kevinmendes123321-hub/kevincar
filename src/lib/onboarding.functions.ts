@@ -81,7 +81,10 @@ export const registrarOficina = createServerFn({ method: "POST" })
       email: data.email,
       password: data.senha,
       email_confirm: true,
-      user_metadata: { nome: data.nome },
+      user_metadata: { 
+        nome: data.nome,
+        responsavel: data.nome 
+      },
     });
 
     if (erroUsuario || !criado?.user) {
