@@ -128,7 +128,7 @@ function Dashboard() {
   const { temRecurso, contexto, pode } = useAcesso();
   const podeFinanceiro = pode("financeiro.ver");
 
-  const { data: lancamentos = [] } = useQuery({
+  const { data: lancamentos = [], isLoading: carregandoLancamentos } = useQuery({
     queryKey: ["lancamentos", podeFinanceiro],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -139,7 +139,7 @@ function Dashboard() {
     },
   });
 
-  const { data: itensFin = [] } = useQuery({
+  const { data: itensFin = [], isLoading: carregandoItens } = useQuery({
     enabled: podeFinanceiro,
     queryKey: ["lancamento-itens-todos"],
     queryFn: async () => {
@@ -154,7 +154,7 @@ function Dashboard() {
   const cfgItem = configSegmento((contexto as any)?.organizacao_segmento);
   const financeiroAvancado = temRecurso("financeiro_avancado");
 
-  const { data: despesasTodas = [] } = useQuery({
+  const { data: despesasTodas = [], isLoading: carregandoDespesas } = useQuery({
     enabled: financeiroAvancado && podeFinanceiro,
     queryKey: ["despesas"],
     queryFn: async () => {
@@ -164,7 +164,13 @@ function Dashboard() {
     },
   });
 
-  const { data: organizacao } = useOrganizacao();
+  const { data: organizacao, isLoading: carregandoOrganizacao } = useOrganizacao();
+
+  // Enquanto a primeira carga não termina, mostramos Skeleton no lugar de
+  // valores provisórios zerados. Refetch em segundo plano não ativa o skeleton.
+  const carregando =
+    carregandoLancamentos || carregandoItens || carregandoDespesas || carregandoOrganizacao;
+
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [desktopCalendarOpen, setDesktopCalendarOpen] = useState(false);
