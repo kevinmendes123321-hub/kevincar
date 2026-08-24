@@ -86,6 +86,7 @@ function CriarConta() {
   const [erroEmail, setErroEmail] = useState<string | null>(null);
   const [erroDoc, setErroDoc] = useState<string | null>(null);
   const [checandoDoc, setChecandoDoc] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   const [docTipo, setDocTipo] = useState<DocTipo>("cpf");
   const [form, setForm] = useState({
