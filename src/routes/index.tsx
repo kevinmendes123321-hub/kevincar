@@ -57,6 +57,7 @@ import { useOrganizacao } from "@/lib/servicos-catalogo";
 import {
   calcularResumo,
   variacao,
+  contaComoReceita,
   type Despesa,
   type ItemFinanceiro,
 } from "@/lib/financeiro";
