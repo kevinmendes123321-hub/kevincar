@@ -80,8 +80,8 @@ export function DadosCobranca({ onStatus }: Props) {
       if (d?.erro) return;
       setForm((f) => ({
         ...f,
-        endereco: f.endereco || d["logradouro"] || "",
-        bairro: f.bairro || d["bairro"] || "",
+        endereco: d["logradouro"] || f.endereco || "",
+        bairro: d["bairro"] || f.bairro || "",
         cidade: d["localidade"] || f.cidade,
         uf: (d["uf"] || f.uf).toUpperCase(),
       }));
