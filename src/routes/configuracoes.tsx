@@ -169,6 +169,7 @@ function MetaMensalCard() {
   }, [location.hash]);
 
   const { data: org, isLoading } = useOrganizacao();
+  const { pode } = useAcesso();
 
   const [meta, setMeta] = useState("");
   const [salvando, setSalvando] = useState(false);
