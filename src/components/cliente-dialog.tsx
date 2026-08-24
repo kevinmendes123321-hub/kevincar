@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Save } from "lucide-react";
+import { Save, User, TriangleAlert, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -138,100 +138,149 @@ export function ClienteDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-y-auto sm:max-w-lg">
-        <DialogHeader>
-          <DialogTitle>{cliente ? "Editar cliente" : "Novo cliente"}</DialogTitle>
-          <DialogDescription>Preencha os dados do cliente e salve.</DialogDescription>
-        </DialogHeader>
-
-        {duplicado && (
-          <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm">
-            <p className="font-semibold">Já existe um cliente com esse telefone</p>
-            <p className="text-muted-foreground">
-              {duplicado.nome}
-              {duplicado.cidade ? ` · ${duplicado.cidade}` : ""} · {duplicado.telefone}
-            </p>
-            <div className="mt-3 flex flex-wrap gap-2">
-              <Button
-                size="sm"
-                onClick={() => {
-                  onOpenChange(false);
-                  onSaved?.(duplicado);
-                  setDuplicado(null);
-                }}
-              >
-                Usar o existente
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => void salvar(true)}>
-                Cadastrar mesmo assim
-              </Button>
+      <DialogContent className="max-h-[90vh] w-[95vw] max-w-[95vw] overflow-hidden flex flex-col p-0 sm:max-w-2xl rounded-[18px] border-primary/20 bg-card shadow-2xl">
+        <DialogHeader className="p-6 pb-2">
+          <div className="flex items-center gap-4">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <User className="h-6 w-6" />
+            </div>
+            <div className="space-y-1">
+              <DialogTitle className="text-xl font-bold flex items-center gap-2 pr-4">
+                {cliente ? "Editar cliente" : "Novo cliente"}
+              </DialogTitle>
+              <p className="text-xs font-medium text-success uppercase tracking-wider">
+                Dados do cliente
+              </p>
             </div>
           </div>
-        )}
+          <DialogDescription className="mt-4 flex items-start gap-2 rounded-lg bg-muted/50 p-3 text-xs leading-relaxed">
+            <Info className="h-4 w-4 shrink-0 text-primary" />
+            <span>
+              Preencha os dados básicos de contato e localização. O histórico será vinculado a este cadastro.
+            </span>
+          </DialogDescription>
+        </DialogHeader>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="sm:col-span-2">
-            <Label htmlFor="cd-nome">Nome</Label>
-            <Input
-              id="cd-nome"
-              value={form.nome}
-              maxLength={120}
-              className="text-base"
-              onChange={(e) => setForm({ ...form, nome: e.target.value })}
-              placeholder="Nome do cliente"
-            />
-          </div>
-          <div>
-            <Label htmlFor="cd-telefone">Telefone</Label>
-            <Input
-              id="cd-telefone"
-              value={mascararTelefone(form.telefone)}
-              inputMode="tel"
-              className="text-base"
-              maxLength={16}
-              onChange={(e) => {
-                setDuplicado(null);
-                setForm({ ...form, telefone: normalizarTelefoneEntrada(e.target.value) });
-              }}
-              placeholder="(00) 00000-0000"
-            />
-          </div>
-          <div>
-            <Label htmlFor="cd-cidade">Cidade</Label>
-            <Input
-              id="cd-cidade"
-              value={form.cidade}
-              maxLength={80}
-              onChange={(e) => setForm({ ...form, cidade: e.target.value })}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="cd-email">E-mail</Label>
-            <Input
-              id="cd-email"
-              type="email"
-              value={form.email}
-              maxLength={160}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <Label htmlFor="cd-obs">Observações</Label>
-            <Textarea
-              id="cd-obs"
-              value={form.observacoes}
-              maxLength={500}
-              onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
-            />
+        <div className="flex-1 overflow-y-auto px-6 py-4 scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+          <div className="grid gap-6">
+            {duplicado && (
+              <div className="rounded-xl border border-warning/40 bg-warning/10 p-3 text-sm animate-in fade-in slide-in-from-top-1">
+                <div className="flex items-center gap-2 font-semibold text-warning-foreground">
+                  <TriangleAlert className="h-4 w-4" />
+                  Já existe um cliente com esse telefone
+                </div>
+                <p className="text-muted-foreground mt-1 pl-6">
+                  {duplicado.nome}
+                  {duplicado.cidade ? ` · ${duplicado.cidade}` : ""} · {duplicado.telefone}
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2 pl-6">
+                  <Button
+                    size="sm"
+                    className="rounded-lg h-8 text-xs"
+                    onClick={() => {
+                      onOpenChange(false);
+                      onSaved?.(duplicado);
+                      setDuplicado(null);
+                    }}
+                  >
+                    Usar o existente
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline" 
+                    className="rounded-lg h-8 text-xs"
+                    onClick={() => void salvar(true)}
+                  >
+                    Cadastrar mesmo assim
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2 space-y-1.5">
+                <Label htmlFor="cd-nome" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Nome</Label>
+                <Input
+                  id="cd-nome"
+                  value={form.nome}
+                  maxLength={120}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm({ ...form, nome: e.target.value })}
+                  placeholder="Nome completo do cliente"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="cd-telefone" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Telefone</Label>
+                <Input
+                  id="cd-telefone"
+                  value={mascararTelefone(form.telefone)}
+                  inputMode="tel"
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  maxLength={16}
+                  onChange={(e) => {
+                    setDuplicado(null);
+                    setForm({ ...form, telefone: normalizarTelefoneEntrada(e.target.value) });
+                  }}
+                  placeholder="(00) 00000-0000"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="cd-cidade" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Cidade</Label>
+                <Input
+                  id="cd-cidade"
+                  value={form.cidade}
+                  maxLength={80}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm({ ...form, cidade: e.target.value })}
+                  placeholder="Ex: São Paulo"
+                />
+              </div>
+
+              <div className="sm:col-span-2 space-y-1.5">
+                <Label htmlFor="cd-email" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">E-mail</Label>
+                <Input
+                  id="cd-email"
+                  type="email"
+                  value={form.email}
+                  maxLength={160}
+                  className="text-base rounded-xl bg-muted/30 border-primary/10 h-11"
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="cliente@email.com"
+                />
+              </div>
+
+              <div className="sm:col-span-2 space-y-1.5 rounded-xl border border-border bg-muted/10 p-4 shadow-inner dark:bg-muted/20">
+                <Label htmlFor="cd-obs" className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">Observações (opcional)</Label>
+                <Textarea
+                  id="cd-obs"
+                  value={form.observacoes}
+                  maxLength={500}
+                  rows={3}
+                  className="resize-none border-border bg-card rounded-xl text-base"
+                  onChange={(e) => setForm({ ...form, observacoes: e.target.value })}
+                  placeholder="Detalhes adicionais sobre o cliente..."
+                />
+              </div>
+            </div>
           </div>
         </div>
 
-        <DialogFooter className="p-6 pt-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+          <Button 
+            variant="outline" 
+            onClick={() => onOpenChange(false)}
+            className="rounded-xl border-primary/20 hover:bg-primary/5 font-bold"
+          >
             Cancelar
           </Button>
-          <Button onClick={() => void salvar()} disabled={salvando}>
-            <Save /> {salvando ? "Salvando..." : "Salvar cliente"}
+          <Button 
+            onClick={() => void salvar()} 
+            disabled={salvando}
+            className="rounded-xl bg-success text-success-foreground hover:bg-success/90 shadow-lg shadow-success/20 font-bold px-8"
+          >
+            {salvando ? "Salvando..." : "Salvar cliente"}
           </Button>
         </DialogFooter>
       </DialogContent>
