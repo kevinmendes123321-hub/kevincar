@@ -928,6 +928,7 @@ export type Database = {
           cliente_id: string | null
           created_at: string
           data: string
+          data_prevista_pagamento: string | null
           desconto: number
           descricao: string
           forma_pagamento: string | null
@@ -940,11 +941,13 @@ export type Database = {
           placa: string | null
           responsavel_id: string | null
           servico: string | null
+          situacao_pagamento: string | null
           status: string
           token_publico: string
           updated_at: string
           usou_scanner: boolean
           valor: number
+          valor_recebido: number | null
           valor_scanner: number
           veiculo: string | null
           veiculo_id: string | null
@@ -956,6 +959,7 @@ export type Database = {
           cliente_id?: string | null
           created_at?: string
           data?: string
+          data_prevista_pagamento?: string | null
           desconto?: number
           descricao: string
           forma_pagamento?: string | null
@@ -968,11 +972,13 @@ export type Database = {
           placa?: string | null
           responsavel_id?: string | null
           servico?: string | null
+          situacao_pagamento?: string | null
           status?: string
           token_publico?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number
+          valor_recebido?: number | null
           valor_scanner?: number
           veiculo?: string | null
           veiculo_id?: string | null
@@ -984,6 +990,7 @@ export type Database = {
           cliente_id?: string | null
           created_at?: string
           data?: string
+          data_prevista_pagamento?: string | null
           desconto?: number
           descricao?: string
           forma_pagamento?: string | null
@@ -996,11 +1003,13 @@ export type Database = {
           placa?: string | null
           responsavel_id?: string | null
           servico?: string | null
+          situacao_pagamento?: string | null
           status?: string
           token_publico?: string
           updated_at?: string
           usou_scanner?: boolean
           valor?: number
+          valor_recebido?: number | null
           valor_scanner?: number
           veiculo?: string | null
           veiculo_id?: string | null

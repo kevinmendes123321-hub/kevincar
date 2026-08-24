@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, memo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { 
   Loader2, 
@@ -31,7 +31,7 @@ import {
   formatarDocumento,
   nomeCompletoValido,
   validarCobranca,
-  type DadosCobranca,
+  type DadosCobranca as DadosCobrancaType,
 } from "@/lib/cobranca";
 import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 import {
@@ -44,15 +44,15 @@ type Props = {
   apenasBasico?: boolean;
 };
 
-export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
+export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) => {
   const carregar = useServerFn(obterDadosCobranca);
   const salvar = useServerFn(salvarDadosCobranca);
 
-  const [form, setForm] = useState<DadosCobranca>(COBRANCA_VAZIA);
+  const [form, setForm] = useState<DadosCobrancaType>(COBRANCA_VAZIA);
   const [carregando, setCarregando] = useState(true);
   const [salvando, setSalvando] = useState(false);
   const [buscandoCep, setBuscandoCep] = useState(false);
-  const [erros, setErros] = useState<Partial<Record<keyof DadosCobranca, string>>>({});
+  const [erros, setErros] = useState<Partial<Record<keyof DadosCobrancaType, string>>>({});
 
   useEffect(() => {
     let vivo = true;
@@ -74,7 +74,7 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  async function buscarCep(valor: string) {
+  const buscarCep = useCallback(async (valor: string) => {
     const cep = digitos(valor);
     if (cep.length !== 8) return;
     setBuscandoCep(true);
@@ -94,14 +94,14 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
     } finally {
       setBuscandoCep(false);
     }
-  }
+  }, []);
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
     
     // Se for apenas básico, validamos apenas os campos essenciais manualmente antes de enviar
     if (apenasBasico) {
-      const problemas: Partial<Record<keyof DadosCobranca, string>> = {};
+      const problemas: Partial<Record<keyof DadosCobrancaType, string>> = {};
       if (!nomeCompletoValido(form.responsavel)) problemas.responsavel = "Informe seu nome completo.";
       if (!documentoValido(form.documento)) problemas.documento = "Informe um documento válido.";
       if (!emailValido(form.email)) problemas.email = "Informe um e-mail válido.";
@@ -266,7 +266,10 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
                   className="sm:col-span-3"
                   value={formatarCep(form.cep)}
                   onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
-                  onBlur={(e: any) => void buscarCep(e.target.value)}
+                  onBlur={(e: any) => {
+                    const v = digitos(e.target.value);
+                    if (v.length === 8) void buscarCep(v);
+                  }}
                   error={erros.cep}
                 />
                 
@@ -359,4 +362,6 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
       </CardContent>
     </Card>
   );
-}
+});
+
+DadosCobranca.displayName = "DadosCobranca";

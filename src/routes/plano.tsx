@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo, useCallback } from "react";
 import { createFileRoute, useNavigate, useSearch } from "@tanstack/react-router";
 import { AlertTriangle, BarChart3, Briefcase, Check, CreditCard, Crown, Loader2, QrCode, ShieldCheck, Sparkles, X, CheckCircle2, ArrowRight, ChevronRight, Lock } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +17,8 @@ import { PixCheckout } from "@/components/pix-checkout";
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl, cn, moedaParaCampo } from "@/lib/utils";
-import { prepararPagamentoPix, confirmarPagamentoCartao, criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
+import { prepararPagamentoPix, confirmarPagamentoCartao, criarCheckoutAssinatura, obterDadosCobranca } from "@/lib/assinatura-asaas.functions";
+import { validarCobranca } from "@/lib/cobranca";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/plano")({
@@ -62,6 +63,7 @@ function PlanoPage() {
   const [planoEmCheckout, setPlanoEmCheckout] = useState<Plano | null>(null);
   const [cobrancaOk, setCobrancaOk] = useState(false);
   const [etapaCheckout, setEtapaCheckout] = useState<"metodo" | "pix" | "cartao" | "dados-basicos">("metodo");
+  const [dadosCobrancaIniciais, setDadosCobrancaIniciais] = useState<any>(null);
 
   const [checkoutAtivo, setCheckoutAtivo] = useState(false);
   const [pixData, setPixData] = useState<any>(null);
@@ -73,6 +75,7 @@ function PlanoPage() {
   const fetchPix = useServerFn(prepararPagamentoPix);
   const fetchCartao = useServerFn(confirmarPagamentoCartao);
   const fetchCheckout = useServerFn(criarCheckoutAssinatura);
+  const fetchObterDados = useServerFn(obterDadosCobranca);
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -91,6 +94,16 @@ function PlanoPage() {
     setCheckoutAtivo(true);
     setCartaoAprovado(null);
     setPixData(null);
+    
+    // Pré-carrega dados para simplificar fluxo
+    try {
+      const r = await fetchObterDados({});
+      setDadosCobrancaIniciais(r.dados);
+      const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+      setCobrancaOk(completo);
+    } catch (e) {
+      console.error("Erro ao pré-carregar dados", e);
+    }
   }
 
   async function escolherMetodo(metodo: "cartao" | "pix") {
@@ -115,8 +128,12 @@ function PlanoPage() {
         setCarregando(null);
       }
     } else {
-      // Para cartão, iniciamos a etapa de dados de cobrança e formulário
-      setEtapaCheckout("cartao");
+      // Simplificação: se já tem dados de cobrança, vai direto pro cartão
+      if (cobrancaOk) {
+        setEtapaCheckout("cartao");
+      } else {
+        setEtapaCheckout("cartao"); // Por enquanto mantemos cartao, o componente DadosCobranca dentro dele lidará com o que falta
+      }
     }
   }
 
@@ -378,11 +395,17 @@ function PlanoPage() {
         </p>
       </div>
 
-      <Dialog open={checkoutAtivo} onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}>
-        <DialogContent className={cn(
-          "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl w-[95vw] max-w-[95vw] sm:w-full",
-          etapaCheckout === "pix" ? "sm:max-w-[480px]" : "sm:max-w-[560px]"
-        )}>
+      <Dialog 
+        open={checkoutAtivo} 
+        onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}
+      >
+        <DialogContent 
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className={cn(
+            "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl w-[95vw] max-w-[95vw] sm:w-full",
+            etapaCheckout === "pix" ? "sm:max-w-[480px]" : "sm:max-w-[560px]"
+          )}
+        >
           <div className="max-h-[90vh] overflow-y-auto custom-scrollbar w-full">
             {etapaCheckout === "metodo" ? (
               <div className="p-0">
@@ -508,6 +531,7 @@ function PlanoPage() {
 
                 <div className="px-6 sm:px-8 pb-8">
                   <DadosCobranca 
+                    key="checkout-basico"
                     onStatus={(ok) => {
                       if (ok && planoEmCheckout) {
                         escolherMetodo("pix");
@@ -538,6 +562,7 @@ function PlanoPage() {
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <div className="space-y-6 pt-2">
                     <DadosCobranca 
+                      key="checkout-completo"
                       onStatus={setCobrancaOk} 
                       apenasBasico={false}
                     />

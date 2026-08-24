@@ -1,4 +1,4 @@
-import { useState, useImperativeHandle, forwardRef } from "react";
+import { useState, useImperativeHandle, forwardRef, memo } from "react";
 import { CreditCard, User, Calendar, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +17,7 @@ interface CartaoFormProps {
   disabled?: boolean;
 }
 
-export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
+export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProps>(
   ({ onSubmit, disabled }, ref) => {
     const [holderName, setHolderName] = useState("");
     const [number, setNumber] = useState("");
@@ -148,6 +148,6 @@ export const CartaoForm = forwardRef<{ submit: () => void }, CartaoFormProps>(
       </form>
     );
   }
-);
+));
 
 CartaoForm.displayName = "CartaoForm";
