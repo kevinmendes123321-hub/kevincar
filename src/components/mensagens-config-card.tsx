@@ -51,9 +51,10 @@ export function MensagensConfigCard() {
   }, [modelos, tipoAtivo]);
 
   // Sincroniza o editor quando muda o tipo ou carrega do banco
-  useMemo(() => {
+  useEffect(() => {
     setTemplateLocal(templateAtual);
   }, [templateAtual, tipoAtivo]);
+
 
   const preview = useMemo(() => {
     const d = {

@@ -71,14 +71,6 @@ function ConfiguracoesPage() {
     if (data) setForm(data as unknown as Config);
   }, [data]);
 
-  if (isLoading || !form) {
-    return (
-      <div className="flex justify-center py-16">
-        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-
   const num = useMemo(() => (k: keyof Config) => ({
     type: "number",
     step: "0.01",
@@ -100,6 +92,15 @@ function ConfiguracoesPage() {
     onChange: (e: React.ChangeEvent<HTMLInputElement>) =>
       setForm((f) => f ? { ...f, [k]: e.target.value } : null),
   }), [form]);
+
+  if (isLoading || !form) {
+    return (
+      <div className="flex justify-center py-16">
+        <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
 
   async function enviar() {
     if (!form) return;
