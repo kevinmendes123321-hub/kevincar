@@ -327,13 +327,6 @@ function ConfiguracoesPage() {
           </div>
         </TabsContent>
       </Tabs>
-    </div>
-  );
-}
-
-    </div>
-  );
-}
 
 function MetaMensalCard() {
   const qc = useQueryClient();
