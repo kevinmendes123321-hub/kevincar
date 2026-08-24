@@ -624,23 +624,40 @@ function PlanoPage() {
                         <Button
                           onClick={() => cartaoFormRef.current?.submit()}
                           disabled={processandoPagamento}
-                          className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
+                          className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-success/20 bg-success text-white hover:bg-success/90 transition-all hover:scale-[1.02] active:scale-[0.98]"
                         >
                           {processandoPagamento ? (
                             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                           ) : (
-                            <Lock className="mr-2 h-5 w-5" />
+                            <Lock className="mr-2 h-4 w-4" />
                           )}
-                          Confirmar Assinatura
+                          Confirmar assinatura
                         </Button>
                         
-                        <div className="flex items-start gap-2 justify-center opacity-60">
+                        <p className="mt-1 text-center text-[10px] text-muted-foreground">
+                          Ao confirmar, você autoriza a cobrança recorrente mensal de{" "}
+                          <span className="font-bold text-foreground">
+                            {moedaParaCampo(PLANOS_VENDA.find((p) => p.id === planoEmCheckout)?.preco || 0)}
+                          </span>{" "}
+                          no seu cartão.
+                        </p>
+
+                        <div className="flex items-start gap-2 justify-center opacity-60 mt-2">
                           <ShieldCheck className="h-3 w-3 mt-0.5 text-success" />
                           <p className="text-[10px] text-center text-muted-foreground leading-tight">
                             Pagamento processado em ambiente seguro.<br/>
-                            Os dados do cartão são criptografados e não são armazenados em nosso servidor.
+                            Os dados do cartão são criptografados e não são armazenados.
                           </p>
                         </div>
+
+                        <Button
+                          variant="ghost"
+                          className="w-full text-xs text-muted-foreground mt-2"
+                          onClick={() => setEtapaCheckout("metodo")}
+                          disabled={processandoPagamento}
+                        >
+                          Voltar aos métodos
+                        </Button>
                       </div>
                     </div>
                   </div>
