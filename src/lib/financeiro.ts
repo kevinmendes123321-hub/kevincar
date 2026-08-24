@@ -25,6 +25,8 @@ export type OsFinanceira = {
   valor?: number | null;
   valor_scanner?: number | null;
   pago?: boolean | null;
+  situacao_pagamento?: string | null;
+  valor_recebido?: number | null;
 };
 
 export type ItemFinanceiro = {
