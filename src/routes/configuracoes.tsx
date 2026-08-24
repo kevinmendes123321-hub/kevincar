@@ -368,6 +368,47 @@ function EnderecoConfigCard() {
         </div>
       </CardHeader>
       <CardContent className="space-y-6 p-5">
+        <div className="space-y-4 pb-4 border-b border-slate-100 dark:border-emerald-900/10">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Responsável (Nome completo)</Label>
+              <Input
+                value={form.responsavel}
+                onChange={(e) => set("responsavel", e.target.value)}
+                placeholder="Ex: João da Silva"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">E-mail de cobrança</Label>
+              <Input
+                value={form.email}
+                onChange={(e) => set("email", e.target.value)}
+                placeholder="email@exemplo.com"
+                type="email"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">CPF ou CNPJ</Label>
+              <Input
+                value={form.documento}
+                onChange={(e) => set("documento", digitos(e.target.value).slice(0, 14))}
+                placeholder="Apenas números"
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs font-semibold uppercase tracking-wider">Telefone/WhatsApp</Label>
+              <Input
+                value={form.telefone}
+                onChange={(e) => set("telefone", digitos(e.target.value).slice(0, 11))}
+                placeholder="Apenas números"
+              />
+            </div>
+          </div>
+        </div>
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold uppercase tracking-wider">CEP</Label>

@@ -55,7 +55,7 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
     const adminPromise = ctx.supabase.rpc("is_super_admin", { _user_id: ctx.userId });
     const membroPromise = ctx.supabase
       .from("organization_members")
-      .select("organization_id, role, ativo, organizations(nome, tipo_negocio, tipo_negocio_outro)")
+      .select("organization_id, role, ativo, organizations(nome, responsavel, telefone, email, cnpj, cpf, cep, endereco, endereco_numero, bairro, cidade, uf, tipo_negocio, tipo_negocio_outro)")
       .eq("user_id", ctx.userId)
       .maybeSingle();
 
@@ -168,6 +168,17 @@ export const getContextoAcesso = createServerFn({ method: "GET" })
       isSuperAdmin,
       organization_id: membro?.organization_id ?? null,
       organizacao_nome: (membro as any)?.organizations?.nome ?? null,
+      organizacao_responsavel: (membro as any)?.organizations?.responsavel ?? null,
+      organizacao_telefone: (membro as any)?.organizations?.telefone ?? null,
+      organizacao_email: (membro as any)?.organizations?.email ?? null,
+      organizacao_cnpj: (membro as any)?.organizations?.cnpj ?? null,
+      organizacao_cpf: (membro as any)?.organizations?.cpf ?? null,
+      organizacao_cep: (membro as any)?.organizations?.cep ?? null,
+      organizacao_endereco: (membro as any)?.organizations?.endereco ?? null,
+      organizacao_endereco_numero: (membro as any)?.organizations?.endereco_numero ?? null,
+      organizacao_bairro: (membro as any)?.organizations?.bairro ?? null,
+      organizacao_cidade: (membro as any)?.organizations?.cidade ?? null,
+      organizacao_uf: (membro as any)?.organizations?.uf ?? null,
       organizacao_segmento:
         ((membro as any)?.organizations?.tipo_negocio_outro as string | null) ||
         ((membro as any)?.organizations?.tipo_negocio as string | null) ||
