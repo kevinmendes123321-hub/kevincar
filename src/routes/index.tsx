@@ -769,7 +769,30 @@ function Dashboard() {
                           {kpi.sub}
                         </p>
                       </div>
-                      <MoreHorizontal className="h-4 w-4 text-muted-foreground/30" />
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary">
+                            <MoreHorizontal className="h-4 w-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="w-56 rounded-xl">
+                          <DropdownMenuItem asChild>
+                            <Link 
+                              to="/ordens" 
+                              search={{ 
+                                pago: kpi.id === "recebido" ? "sim" : "nao",
+                                inicio: range ? format(range.start, "yyyy-MM-dd") : undefined,
+                                fim: range ? format(range.end, "yyyy-MM-dd") : undefined
+                              }}
+                            >
+                              {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={abrirCalendario}>
+                            Filtrar por período
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </CardContent>
                   </Card>
                 </div>

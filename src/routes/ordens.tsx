@@ -94,9 +94,12 @@ import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 
 export const Route = createFileRoute("/ordens")({
-  validateSearch: (search: Record<string, unknown>): { status?: string; busca?: string } => ({
-    ...(typeof search["status"] === "string" ? { status: search["status"] as string } : {}),
-    ...(typeof search["busca"] === "string" ? { busca: search["busca"] as string } : {}),
+  validateSearch: (search: Record<string, unknown>): { status?: string | undefined; busca?: string | undefined; pago?: string | undefined; inicio?: string | undefined; fim?: string | undefined } => ({
+    status: typeof search["status"] === "string" ? search["status"] : undefined,
+    busca: typeof search["busca"] === "string" ? search["busca"] : undefined,
+    pago: typeof search["pago"] === "string" ? search["pago"] : undefined,
+    inicio: typeof search["inicio"] === "string" ? search["inicio"] : undefined,
+    fim: typeof search["fim"] === "string" ? search["fim"] : undefined,
   }),
 
   head: () => ({
@@ -231,9 +234,17 @@ const normalizarPlaca = (v: string) =>
   v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 7);
 
 function ServicosPage() {
-  const [periodo, setPeriodo] = useState<DateRange | undefined>({
-    from: new Date(2026, 7, 1),
-    to: new Date(2026, 7, 31),
+  const [periodo, setPeriodo] = useState<DateRange | undefined>(() => {
+    const s = Route.useSearch();
+    if (s.inicio) {
+      const from = new Date(s.inicio + "T12:00:00");
+      const to = s.fim ? new Date(s.fim + "T12:00:00") : from;
+      return { from, to };
+    }
+    return {
+      from: startOfMonth(new Date()),
+      to: new Date(),
+    };
   });
   const [calendarioAberto, setCalendarioAberto] = useState(false);
   const [rascunho, setRascunho] = useState<DateRange | undefined>(undefined);
@@ -244,8 +255,11 @@ function ServicosPage() {
   const buscaInicial = Route.useSearch();
   const [busca, setBusca] = useState(buscaInicial.busca ?? "");
 
-
-  const [filtro, setFiltro] = useState<Filtro>("todos");
+  const [filtro, setFiltro] = useState<Filtro>(() => {
+    if (buscaInicial.pago === "sim") return "pagos";
+    if (buscaInicial.pago === "nao") return "pendentes";
+    return "todos";
+  });
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
   const [editandoId, setEditandoId] = useState<string | null>(null);
@@ -868,7 +882,13 @@ function ServicosPage() {
     });
 
 
-    const todos = doBanco;
+    const todos = doBanco
+      .filter((i) => {
+        if (filtro === "pagos") return i.pago;
+        if (filtro === "pendentes") return i.pago === false;
+        return true;
+      });
+
     if (!range) return todos;
     return todos.filter((i) => (i.date ? isWithinInterval(i.date, range) : false));
   }, [lancamentos, range, nomesClientes]);
@@ -1884,7 +1904,10 @@ function ServicosPage() {
                     key={f}
                     size="sm"
                     variant={filtro === f ? "default" : "ghost"}
-                    onClick={() => setFiltro(f)}
+                    onClick={() => {
+                      setFiltro(f);
+                      // Sincroniza buscaInicial se houver navegação futura
+                    }}
                     className={cn(
                       "h-8 rounded-lg px-4 text-xs font-bold capitalize transition-all",
                       filtro === f ? "bg-primary text-primary-foreground shadow-sm" : "text-muted-foreground hover:bg-background"
