@@ -120,7 +120,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
       <form onSubmit={handleFormSubmit} className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-300">
         <div className="space-y-2">
           <Label htmlFor="holderName" className="text-xs font-bold uppercase tracking-wider text-muted-foreground ml-1">
-            Nome no cartão
+            Nome impresso no cartão
           </Label>
           <div className="relative group">
             <User className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary transition-colors group-focus-within:text-primary" />
