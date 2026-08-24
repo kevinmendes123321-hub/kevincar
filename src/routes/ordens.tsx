@@ -2118,7 +2118,7 @@ function ServicosPage() {
                                   : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? "Pago" : "Pendente"}
+                              {item.pago ? (item.status === "pago_parcialmente" ? "Parcial" : "Pago") : "Pendente"}
                             </span>
                           </TableCell>
                           
