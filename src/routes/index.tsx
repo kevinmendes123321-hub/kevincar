@@ -867,17 +867,21 @@ function Dashboard() {
 
                     {hasSparkline && (
                       <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
-                        <Sparkline
-                          data={(kpi as any).sparkline}
-                          color="#22C55E"
-                          height={56}
-                        />
+                        {carregando ? (
+                          <Skeleton className="h-12 w-full" />
+                        ) : (
+                          <Sparkline
+                            data={(kpi as any).sparkline}
+                            color="#22C55E"
+                            height={56}
+                          />
+                        )}
                       </div>
                     )}
 
                     <div className="flex items-center justify-between border-t border-primary/5 pt-3">
                       <div className="flex items-center gap-2">
-                        {kpi.id === "comparacao" && varFaturamento != null && (
+                        {!carregando && kpi.id === "comparacao" && varFaturamento != null && (
                           <span className={cn(
                             "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
                             varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
@@ -886,7 +890,11 @@ function Dashboard() {
                             {Math.abs(varFaturamento).toFixed(1)}%
                           </span>
                         )}
-                        <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
+                        {carregando ? (
+                          <Skeleton className="h-4 w-24" />
+                        ) : (
+                          <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
+                        )}
                       </div>
                       {editando && (
                         <div className="flex gap-1">
