@@ -139,7 +139,9 @@ function PlanoPage() {
       if (cobrancaOk) {
         setEtapaCheckout("cartao");
       } else {
-        setEtapaCheckout("cartao"); // Por enquanto mantemos cartao, o componente DadosCobranca dentro dele lidará com o que falta
+        // Se faltar algum dado da oficina, força o preenchimento primeiro
+        setEtapaCheckout("dados-basicos");
+        toast.info("Por favor, complete os dados da oficina antes de prosseguir com o cartão.");
       }
     }
   }
