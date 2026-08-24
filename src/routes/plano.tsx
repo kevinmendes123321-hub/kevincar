@@ -124,10 +124,10 @@ function PlanoPage() {
         setPixData(res);
         setEtapaCheckout("pix");
       } catch (err: any) {
-        // Se faltar qualquer dado essencial (inclusive endereço)
         if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, complete os dados da oficina antes de prosseguir com o pagamento.");
+          const camposFaltantes = err.message.split(":")[1] || "";
+          toast.info(`Complete os dados da oficina antes de prosseguir: ${camposFaltantes}`);
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
@@ -135,13 +135,38 @@ function PlanoPage() {
         setCarregando(null);
       }
     } else {
-      // Simplificação: se já tem dados de cobrança, vai direto pro cartão
-      if (cobrancaOk) {
-        setEtapaCheckout("cartao");
-      } else {
-        // Se faltar algum dado da oficina, força o preenchimento primeiro
+      // Cartão: valida se os dados da organização estão completos ANTES de abrir o formulário
+      try {
+        // Buscamos dados atualizados do servidor para garantir validação real
+        const r = await fetchObterDados({});
+        const erros = validarCobranca(r.dados);
+        const completo = Object.keys(erros).length === 0;
+        
+        if (completo) {
+          setEtapaCheckout("cartao");
+        } else {
+          setEtapaCheckout("dados-basicos");
+          const labels = {
+            responsavel: "Nome completo",
+            documento: "CPF ou CNPJ",
+            email: "E-mail",
+            telefone: "Telefone",
+            cep: "CEP",
+            endereco: "Endereço",
+            endereco_numero: "Número",
+            bairro: "Bairro",
+            cidade: "Cidade",
+            uf: "UF"
+          };
+          const faltantes = Object.keys(erros)
+            .map(k => labels[k as keyof typeof labels] || k)
+            .join(", ");
+          
+          toast.info(`Complete seu cadastro antes de assinar. Faltando: ${faltantes}`);
+        }
+      } catch (err) {
+        console.error("Erro ao validar dados", err);
         setEtapaCheckout("dados-basicos");
-        toast.info("Por favor, complete os dados da oficina antes de prosseguir com o cartão.");
       }
     }
   }
