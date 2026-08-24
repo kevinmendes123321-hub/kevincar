@@ -781,8 +781,8 @@ function Dashboard() {
                               to="/ordens" 
                               search={{ 
                                 pago: kpi.id === "recebido" ? "sim" : "nao",
-                                inicio: range ? format(range.start, "yyyy-MM-dd") : undefined,
-                                fim: range ? format(range.end, "yyyy-MM-dd") : undefined
+                                inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
+                                fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
                               }}
                             >
                               {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
