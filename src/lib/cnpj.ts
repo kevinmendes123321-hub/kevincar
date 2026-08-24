@@ -27,7 +27,10 @@ export function cnpjValido(valor: string | null | undefined): boolean {
   const peso1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
   const peso2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
 
-  return calc(peso1) === Number(d[12]) && calc(peso2) === Number(d[13]);
+  const dv1 = Number(d[12]);
+  const dv2 = Number(d[13]);
+
+  return calc(peso1) === dv1 && calc(peso2) === dv2;
 }
 
 /**
