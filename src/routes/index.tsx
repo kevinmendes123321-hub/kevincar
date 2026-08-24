@@ -738,55 +738,6 @@ function Dashboard() {
         {kpisOrdenados.map((kpi, index) => {
           const hasSparkline = "sparkline" in kpi && !!kpi.sparkline;
           const isLarge = kpi.id === "faturamento" || kpi.id === "hoje";
-          const isCompact = kpi.id === "recebido" || kpi.id === "pendente";
-
-          if (isCompact) {
-            return (
-              <motion.div
-                key={kpi.id}
-                layoutId={`kpi-${kpi.id}`}
-                className={cn(
-                  "group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl",
-                  !editando && "cursor-pointer"
-                )}
-                onClick={() => {
-                  if (editando) return;
-                  const searchParams = { 
-                    pago: kpi.id === "recebido" ? "sim" : "nao",
-                    inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
-                    fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
-                  };
-                  navigate({ to: "/ordens", search: searchParams });
-                }}
-              >
-                <div className="relative h-full w-full rounded-[23px] bg-white transition-colors duration-500 group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-xl dark:group-hover:bg-[#0A1F15]/80">
-                  <Card className="border-none bg-transparent shadow-none">
-                    <CardContent className="flex items-center gap-4 p-5">
-                      <div
-                        className={cn(
-                          "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                          "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
-                        )}
-                      >
-                        <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 dark:text-muted-foreground/60">
-                          {kpi.label}
-                        </p>
-                        <p className="truncate text-2xl font-black tracking-tighter text-slate-900 sm:text-3xl dark:text-white">
-                          {kpi.valor}
-                        </p>
-                        <p className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">
-                          {kpi.sub}
-                        </p>
-                      </div>
-                    </CardContent>
-                  </Card>
-                </div>
-              </motion.div>
-            );
-          }
 
           return (
             <motion.div
@@ -795,6 +746,7 @@ function Dashboard() {
               className={cn(
                 "group relative overflow-hidden rounded-[2.5rem] border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl",
                 isLarge && "sm:col-span-2",
+                !editando && "cursor-pointer",
                 editando && "cursor-move ring-1 ring-dashed ring-primary/40"
               )}
               draggable={editando}
@@ -803,99 +755,155 @@ function Dashboard() {
                 if (editando) e.preventDefault();
               }}
               onDrop={() => soltarEm(kpi.id)}
+              onClick={() => {
+                if (editando) return;
+                
+                // 1. Faturado hoje: Abrir os lançamentos filtrados somente pela data de hoje.
+                if (kpi.id === "hoje") {
+                  const dataHoje = format(hoje, "yyyy-MM-dd");
+                  navigate({ to: "/ordens", search: { inicio: dataHoje, fim: dataHoje } });
+                  return;
+                }
+
+                // 2. Faturamento total: Abrir todos os lançamentos referentes ao período atualmente selecionado.
+                // 3. Recebido: Abrir os lançamentos pagos do período selecionado.
+                // 4. Pendente: Abrir os lançamentos pendentes ou em aberto do período selecionado.
+                if (kpi.id === "faturamento" || kpi.id === "recebido" || kpi.id === "pendente") {
+                  const searchParams: any = {
+                    inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
+                    fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
+                  };
+                  if (kpi.id === "recebido") searchParams.pago = "sim";
+                  if (kpi.id === "pendente") searchParams.pago = "nao";
+                  navigate({ to: "/ordens", search: searchParams });
+                  return;
+                }
+
+                // 5. Arrecadado com scanner: Abrir os lançamentos referentes aos serviços de scanner.
+                if (kpi.id === "scanner") {
+                  navigate({ to: "/ordens", search: { busca: "scanner" } });
+                  return;
+                }
+
+                // 6. Veículos em andamento: Abrir as ordens ou lançamentos referentes aos veículos que ainda estão em andamento.
+                if (kpi.id === "veiculos" || kpi.id === "servicos_andamento") {
+                  navigate({ to: "/ordens", search: { status: "em_servico" } });
+                  return;
+                }
+
+                // 7. Despesas: Abrir a listagem de despesas do período selecionado.
+                if (kpi.id === "despesas") {
+                  navigate({ to: "/relatorios" });
+                  return;
+                }
+
+                // 8. Meta do mês: Abrir os lançamentos do mês atual.
+                if (kpi.id === "meta") {
+                  const dataInicio = format(startOfMonth(hoje), "yyyy-MM-dd");
+                  const dataFim = format(endOfMonth(hoje), "yyyy-MM-dd");
+                  navigate({ to: "/ordens", search: { inicio: dataInicio, fim: dataFim } });
+                  return;
+                }
+
+                // 9. Faturamento x mês anterior: Abrir os lançamentos do mês anterior.
+                if (kpi.id === "comparacao") {
+                  const ref = subMonths(hoje, 1);
+                  const dataInicio = format(startOfMonth(ref), "yyyy-MM-dd");
+                  const dataFim = format(endOfMonth(ref), "yyyy-MM-dd");
+                  navigate({ to: "/ordens", search: { inicio: dataInicio, fim: dataFim } });
+                  return;
+                }
+              }}
             >
               <div className="relative h-full w-full rounded-[2.4rem] bg-white transition-colors duration-500 group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-2xl dark:group-hover:bg-[#0A1F15]/80">
-                  <Card className="border-none bg-transparent shadow-none">
-              {isLarge && (
-                <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
-              )}
+                <Card className="border-none bg-transparent shadow-none">
+                  {isLarge && (
+                    <div className="absolute -right-10 -top-10 h-32 w-32 rounded-full bg-primary/5 blur-3xl" />
+                  )}
 
-                <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
-                <div className="flex items-start justify-between">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 dark:text-muted-foreground/60">
-                      {kpi.label}
-                    </p>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <p className={cn(
-                        "truncate font-black tracking-tighter text-slate-900 dark:text-white",
-                        isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
-                      )}>
-                        {kpi.valor}
-                      </p>
-                    </div>
-                  </div>
-                  {!editando && (
-                    <div
-                      className={cn(
-                        "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
-                        "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
+                  <CardContent className="relative flex flex-col gap-4 p-5 sm:p-6">
+                    <div className="flex items-start justify-between">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[10px] font-black uppercase tracking-[0.1em] text-slate-500 dark:text-muted-foreground/60">
+                          {kpi.label}
+                        </p>
+                        <div className="mt-2 flex items-baseline gap-2">
+                          <p className={cn(
+                            "truncate font-black tracking-tighter text-slate-900 dark:text-white",
+                            isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
+                          )}>
+                            {kpi.valor}
+                          </p>
+                        </div>
+                      </div>
+                      {!editando && (
+                        <div
+                          className={cn(
+                            "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-inner transition-transform group-hover:scale-110",
+                            "bg-primary/10 text-primary dark:bg-primary/10 dark:text-primary",
+                          )}
+                        >
+                          <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
+                        </div>
                       )}
-                    >
-                      <kpi.icon className="h-6 w-6" strokeWidth={2.5} />
+                      {editando && (
+                        <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground/50" />
+                      )}
                     </div>
-                  )}
-                  {editando && (
-                    <GripVertical className="h-5 w-5 shrink-0 text-muted-foreground/50" />
-                  )}
-                </div>
 
-                {hasSparkline && (
-                  <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
-                    <Sparkline
-                      data={(kpi as any).sparkline}
-                      color="#22C55E"
-                      height={56}
-                    />
-                  </div>
-                )}
-
-                <div className="flex items-center justify-between border-t border-primary/5 pt-3">
-                  <div className="flex items-center gap-2">
-                    {kpi.id === "comparacao" && varFaturamento != null && (
-                      <span className={cn(
-                        "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
-                        varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
-                      )}>
-                        {varFaturamento >= 0 ? <ArrowUp className="mr-0.5 h-3 w-3" /> : <ArrowDown className="mr-0.5 h-3 w-3" />}
-                        {Math.abs(varFaturamento).toFixed(1)}%
-                      </span>
+                    {hasSparkline && (
+                      <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
+                        <Sparkline
+                          data={(kpi as any).sparkline}
+                          color="#22C55E"
+                          height={56}
+                        />
+                      </div>
                     )}
-                    <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
-                  </div>
-                  {editando && (
-                    <div className="flex gap-1">
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
-                        onClick={(e) => { e.stopPropagation(); mover(index, -1); }}
-                        aria-label="Mover para trás"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </Button>
-                      <Button
-                        size="icon"
-                        variant="ghost"
-                        className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
-                        onClick={(e) => { e.stopPropagation(); mover(index, 1); }}
-                        aria-label="Mover para frente"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </Button>
+
+                    <div className="flex items-center justify-between border-t border-primary/5 pt-3">
+                      <div className="flex items-center gap-2">
+                        {kpi.id === "comparacao" && varFaturamento != null && (
+                          <span className={cn(
+                            "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
+                            varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
+                          )}>
+                            {varFaturamento >= 0 ? <ArrowUp className="mr-0.5 h-3 w-3" /> : <ArrowDown className="mr-0.5 h-3 w-3" />}
+                            {Math.abs(varFaturamento).toFixed(1)}%
+                          </span>
+                        )}
+                        <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
+                      </div>
+                      {editando && (
+                        <div className="flex gap-1">
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                            onClick={(e) => { e.stopPropagation(); mover(index, -1); }}
+                            aria-label="Mover para trás"
+                          >
+                            <ArrowUp className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-6 w-6 hover:bg-primary/10 hover:text-primary"
+                            onClick={(e) => { e.stopPropagation(); mover(index, 1); }}
+                            aria-label="Mover para frente"
+                          >
+                            <ArrowDown className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </motion.div>
+                  </CardContent>
+                </Card>
+              </div>
+            </motion.div>
           );
         })}
-
       </div>
-
-
 
       <div className="space-y-4">
         <h2 className="text-[10px] font-black uppercase tracking-[0.2em] text-primary">Resumo do Período</h2>
@@ -907,32 +915,51 @@ function Dashboard() {
                 key={kpi.id}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-[1px] transition-all hover:border-primary/20 dark:border-primary/5 dark:bg-[#06130D]/40 dark:border-white/5"
+                className={cn(
+                  "group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-[1px] transition-all hover:border-primary/20 dark:border-primary/5 dark:bg-[#06130D]/40 dark:border-white/5",
+                  !editando && "cursor-pointer"
+                )}
+                onClick={() => {
+                  if (editando) return;
+                  
+                  // Veículos em andamento (mini cards)
+                  if (kpi.id === "veiculos" || kpi.id === "servicos_andamento") {
+                    navigate({ to: "/ordens", search: { status: "em_servico" } });
+                  } else if (kpi.id === "servicos_total") {
+                    navigate({ to: "/ordens", search: { 
+                      inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
+                      fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
+                    } });
+                  } else if (kpi.id === "clientes") {
+                    navigate({ to: "/clientes" });
+                  }
+                }}
               >
                 <div className="h-full w-full rounded-[15px] bg-white transition-colors group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-md dark:group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
-                <CardContent className="flex items-center gap-3 p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
-                    <kpi.icon className="h-5 w-5" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline gap-1.5">
-                      <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
-                      <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
-                    </div>
-                    {"variacao" in kpi && (
-                      <span className="flex items-center text-[9px] font-bold text-primary">
-                        <ArrowUp className="mr-0.5 h-2.5 w-2.5" />
-                        {(kpi as any).variacao}%
-                      </span>
-                    )}
-                  </div>
+                    <CardContent className="flex items-center gap-3 p-4">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/5 text-primary transition-transform group-hover:scale-110">
+                        <kpi.icon className="h-5 w-5" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-baseline gap-1.5">
+                          <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
+                          <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
+                        </div>
+                        {"variacao" in kpi && (
+                          <span className="flex items-center text-[9px] font-bold text-primary">
+                            <ArrowUp className="mr-0.5 h-2.5 w-2.5" />
+                            {(kpi as any).variacao}%
+                          </span>
+                        )}
+                      </div>
                     </CardContent>
                   </Card>
                 </div>
               </motion.div>
             ))}
         </div>
+
       </div>
 
       <div className="mt-4 grid gap-6 lg:grid-cols-3">
