@@ -35,6 +35,7 @@ import { Route as EmergenciaIndexRouteImport } from './routes/emergencia.index'
 import { Route as EmergenciaTokenRouteImport } from './routes/emergencia.$token'
 import { Route as PlanoCheckoutRouteImport } from './routes/plano_.checkout'
 import { Route as ApiPublicAsaasWebhookRouteImport } from './routes/api/public/asaas-webhook'
+import { Route as ApiPublicValidateCaptchaRouteImport } from './routes/api/public/validate-captcha'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -166,6 +167,12 @@ const ApiPublicAsaasWebhookRoute = ApiPublicAsaasWebhookRouteImport.update({
   path: '/api/public/asaas-webhook',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicValidateCaptchaRoute =
+  ApiPublicValidateCaptchaRouteImport.update({
+    id: '/api/public/validate-captcha',
+    path: '/api/public/validate-captcha',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/plano/checkout': typeof PlanoCheckoutRoute
   '/emergencia/': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
+  '/api/public/validate-captcha': typeof ApiPublicValidateCaptchaRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -222,6 +230,7 @@ export interface FileRoutesByTo {
   '/plano/checkout': typeof PlanoCheckoutRoute
   '/emergencia': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
+  '/api/public/validate-captcha': typeof ApiPublicValidateCaptchaRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -251,6 +260,7 @@ export interface FileRoutesById {
   '/plano_/checkout': typeof PlanoCheckoutRoute
   '/emergencia/': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
+  '/api/public/validate-captcha': typeof ApiPublicValidateCaptchaRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/plano/checkout'
     | '/emergencia/'
     | '/api/public/asaas-webhook'
+    | '/api/public/validate-captcha'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -309,6 +320,7 @@ export interface FileRouteTypes {
     | '/plano/checkout'
     | '/emergencia'
     | '/api/public/asaas-webhook'
+    | '/api/public/validate-captcha'
   id:
     | '__root__'
     | '/'
@@ -337,6 +349,7 @@ export interface FileRouteTypes {
     | '/plano_/checkout'
     | '/emergencia/'
     | '/api/public/asaas-webhook'
+    | '/api/public/validate-captcha'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -366,6 +379,7 @@ export interface RootRouteChildren {
   PlanoCheckoutRoute: typeof PlanoCheckoutRoute
   EmergenciaIndexRoute: typeof EmergenciaIndexRoute
   ApiPublicAsaasWebhookRoute: typeof ApiPublicAsaasWebhookRoute
+  ApiPublicValidateCaptchaRoute: typeof ApiPublicValidateCaptchaRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -552,6 +566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAsaasWebhookRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/validate-captcha': {
+      id: '/api/public/validate-captcha'
+      path: '/api/public/validate-captcha'
+      fullPath: '/api/public/validate-captcha'
+      preLoaderRoute: typeof ApiPublicValidateCaptchaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -582,6 +603,7 @@ const rootRouteChildren: RootRouteChildren = {
   PlanoCheckoutRoute: PlanoCheckoutRoute,
   EmergenciaIndexRoute: EmergenciaIndexRoute,
   ApiPublicAsaasWebhookRoute: ApiPublicAsaasWebhookRoute,
+  ApiPublicValidateCaptchaRoute: ApiPublicValidateCaptchaRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

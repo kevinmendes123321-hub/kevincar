@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ArrowRight, Eye, EyeOff, Loader2, LogIn, Mail, Lock } from "lucide-react";
+import { ArrowRight, Eye, EyeOff, Loader2, LogIn, Mail, Lock, ShieldAlert } from "lucide-react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import type { Session } from "@supabase/supabase-js";
 
@@ -13,6 +13,7 @@ import { MARCA, lerPreferencia, gravarPreferencia, removerPreferencia, linkSupor
 import { PaginaVendas } from "@/components/marketing/pagina-vendas";
 import { PwaInstallButton } from "@/components/pwa-install";
 import { useAcesso } from "@/hooks/use-acesso";
+import { Turnstile } from "@/components/turnstile";
 
 /** Detecta se o app está aberto instalado (PWA/standalone) ou veio do atalho. */
 function useModoAplicativo() {
@@ -152,6 +153,7 @@ function LoginScreen() {
   const [lembrar, setLembrar] = useState(true);
   const [erro, setErro] = useState<string | null>(null);
   const [carregando, setCarregando] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   useEffect(() => {
     const salvo = lerPreferencia("email");
@@ -160,13 +162,43 @@ function LoginScreen() {
 
   async function entrar(e: React.FormEvent) {
     e.preventDefault();
+    if (!captchaToken) {
+      setErro("Por favor, conclua a verificação de segurança.");
+      return;
+    }
+
     setCarregando(true);
     setErro(null);
-    if (lembrar) gravarPreferencia("email", email.trim());
-    else removerPreferencia("email");
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password: senha });
-    if (error) setErro("E-mail ou senha inválidos.");
-    setCarregando(false);
+
+    try {
+      // Validar no servidor antes
+      const res = await fetch('/api/public/validate-captcha', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: captchaToken }),
+      });
+      
+      const val = await res.json();
+      if (!val.ok) {
+        setErro(val.message || "Falha na verificação de segurança.");
+        setCarregando(false);
+        return;
+      }
+
+      if (lembrar) gravarPreferencia("email", email.trim());
+      else removerPreferencia("email");
+      
+      const { error } = await supabase.auth.signInWithPassword({ 
+        email: email.trim(), 
+        password: senha 
+      });
+      
+      if (error) setErro("E-mail ou senha inválidos.");
+    } catch (err) {
+      setErro("Erro ao realizar login. Tente novamente.");
+    } finally {
+      setCarregando(false);
+    }
   }
 
   return (
@@ -263,12 +295,25 @@ function LoginScreen() {
               </div>
             )}
 
+            {/* Verificação Turnstile */}
+            <div className="pt-2">
+              <Turnstile 
+                siteKey="0x4AAAAAAEZkFzGyjySoRXnN" 
+                onSuccess={(token) => {
+                  setCaptchaToken(token);
+                  setErro(null);
+                }}
+                onExpire={() => setCaptchaToken(null)}
+                onError={() => setErro("Erro na verificação de segurança.")}
+                theme="dark"
+              />
+            </div>
+
             {/* Botão Entrar */}
             <Button 
               type="submit" 
               className="h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground shadow-lg shadow-primary/20 transition-all hover:scale-[1.01] hover:bg-primary/90 active:scale-[0.98]" 
-
-              disabled={carregando}
+              disabled={carregando || !captchaToken}
             >
               {carregando ? (
                 <Loader2 className="h-5 w-5 animate-spin" />
