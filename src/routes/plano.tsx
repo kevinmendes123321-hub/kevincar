@@ -395,11 +395,17 @@ function PlanoPage() {
         </p>
       </div>
 
-      <Dialog open={checkoutAtivo} onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}>
-        <DialogContent className={cn(
-          "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl w-[95vw] max-w-[95vw] sm:w-full",
-          etapaCheckout === "pix" ? "sm:max-w-[480px]" : "sm:max-w-[560px]"
-        )}>
+      <Dialog 
+        open={checkoutAtivo} 
+        onOpenChange={(o) => !processandoPagamento && setCheckoutAtivo(o)}
+      >
+        <DialogContent 
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className={cn(
+            "p-0 overflow-hidden border-none bg-white dark:bg-[#020D08] rounded-[22px] shadow-2xl w-[95vw] max-w-[95vw] sm:w-full",
+            etapaCheckout === "pix" ? "sm:max-w-[480px]" : "sm:max-w-[560px]"
+          )}
+        >
           <div className="max-h-[90vh] overflow-y-auto custom-scrollbar w-full">
             {etapaCheckout === "metodo" ? (
               <div className="p-0">
@@ -525,6 +531,7 @@ function PlanoPage() {
 
                 <div className="px-6 sm:px-8 pb-8">
                   <DadosCobranca 
+                    key="checkout-basico"
                     onStatus={(ok) => {
                       if (ok && planoEmCheckout) {
                         escolherMetodo("pix");
@@ -555,6 +562,7 @@ function PlanoPage() {
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <div className="space-y-6 pt-2">
                     <DadosCobranca 
+                      key="checkout-completo"
                       onStatus={setCobrancaOk} 
                       apenasBasico={false}
                     />
