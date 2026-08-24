@@ -390,6 +390,7 @@ function MetaMensalCard() {
         <div className="space-y-1.5">
           <Label className="text-xs font-semibold text-slate-900 dark:text-muted-foreground uppercase tracking-wider">Meta do mês (R$)</Label>
           <Input
+            ref={inputRef}
             inputMode="decimal"
             placeholder="Deixe vazio para não usar meta"
             value={valor}
