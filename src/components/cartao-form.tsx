@@ -129,7 +129,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
               placeholder="Ex: JOAO A SILVA"
               className={cn(inputClasses, "w-full")}
               value={holderName}
-              onChange={(e) => setHolderName(e.target.value.toUpperCase())}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setHolderName(e.target.value.toUpperCase())}
               disabled={disabled}
               required
             />
@@ -147,7 +147,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
               placeholder="0000 0000 0000 0000"
               className={cn(inputClasses, "w-full")}
               value={number}
-              onChange={(e) => setNumber(formatCardNumber(e.target.value))}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNumber(formatCardNumber(e.target.value))}
               disabled={disabled}
               maxLength={19}
               required
@@ -167,7 +167,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
                 placeholder="MM/AA"
                 className={inputClasses}
                 value={expiry}
-                onChange={(e) => setExpiry(formatExpiry(e.target.value))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setExpiry(formatExpiry(e.target.value))}
                 disabled={disabled}
                 maxLength={5}
                 required
@@ -186,7 +186,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
                 placeholder="123"
                 className={inputClasses}
                 value={ccv}
-                onChange={(e) => setCcv(e.target.value.replace(/\D/g, ""))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setCcv(e.target.value.replace(/\D/g, ""))}
                 disabled={disabled}
                 maxLength={4}
                 required
@@ -211,7 +211,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
                 placeholder="00000-000"
                 className={inputClasses}
                 value={formatarCep(cep)}
-                onChange={(e) => {
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   const val = digitos(e.target.value);
                   setCep(val);
                   if (val.length === 8) void buscarCep(val);
@@ -234,7 +234,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
                 placeholder="123"
                 className={inputClasses}
                 value={addressNumber}
-                onChange={(e) => setAddressNumber(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setAddressNumber(e.target.value)}
                 disabled={disabled}
                 required
               />
@@ -253,7 +253,7 @@ export const CartaoForm = memo(forwardRef<{ submit: () => void }, CartaoFormProp
               placeholder="(00) 00000-0000"
               className={cn(inputClasses, "w-full")}
               value={mascararTelefone(phone)}
-              onChange={(e) => setPhone(normalizarTelefoneEntrada(e.target.value))}
+              onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPhone(normalizarTelefoneEntrada(e.target.value))}
               disabled={disabled}
               required
             />
