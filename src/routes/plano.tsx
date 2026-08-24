@@ -561,32 +561,20 @@ function PlanoPage() {
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <div className="space-y-6 pt-2">
-                    <DadosCobranca 
-                      key="checkout-completo"
-                      onStatus={setCobrancaOk} 
-                      apenasBasico={false}
-                    />
-                    
                     <div className="space-y-6 animate-in fade-in duration-500">
-                      <div className="relative">
-                        <div className="absolute inset-0 flex items-center" aria-hidden="true">
-                          <div className="w-full border-t border-border/50"></div>
-                        </div>
-                        <div className="relative flex justify-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
-                          <span className="bg-white dark:bg-[#020D08] px-2 text-foreground font-black">Dados do Cartão</span>
-                        </div>
-                      </div>
-
                       <CartaoForm 
                         ref={cartaoFormRef}
                         onSubmit={(data) => planoEmCheckout && handleCartaoSubmit(data, planoEmCheckout)}
                         disabled={processandoPagamento}
+                        initialPhone={dadosCobrancaIniciais?.telefone}
+                        initialCep={dadosCobrancaIniciais?.cep}
+                        initialAddressNumber={dadosCobrancaIniciais?.endereco_numero}
                       />
                       
                       <div className="flex flex-col gap-3">
                         <Button
                           onClick={() => cartaoFormRef.current?.submit()}
-                          disabled={!cobrancaOk || processandoPagamento}
+                          disabled={processandoPagamento}
                           className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
                         >
                           {processandoPagamento ? (
