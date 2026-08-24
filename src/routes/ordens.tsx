@@ -28,7 +28,7 @@ import { ptBR } from "date-fns/locale";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight, ChevronDown, CreditCard, Calendar as CalendarIcon, Palette, Fuel, Tag, MapPin, User, Camera, Info, ArrowRight, CarFront, Car } from "lucide-react";
+import { CheckCircle2, AlertCircle, Plus, Search, Wallet, Wrench, CalendarDays, Trash2, Loader2, ScanLine, Pencil, X, Printer, MessageCircle, ThumbsUp, ThumbsDown, Link2, Copy, Ban, TrendingUp, TrendingDown, LayoutList, ChevronLeft, ChevronRight, ChevronDown, CreditCard, Calendar as CalendarIcon, Palette, Fuel, Tag, MapPin, User, Camera, Info, ArrowRight, CarFront, Car, Package } from "lucide-react";
 import { Sparkline } from "@/components/dashboard/sparkline";
 
 
@@ -302,7 +302,7 @@ function ServicosPage() {
   const [veiculoId, setVeiculoId] = useState<string | null>(null);
   const [clienteId, setClienteId] = useState<string | null>(null);
   const [clienteDialogAberto, setClienteDialogAberto] = useState(false);
-  const [itens, setItens] = useState<ItemForm[]>([novoItem()]);
+  const [itens, setItens] = useState<ItemForm[]>([]);
 
   const [filtroStatus, setFiltroStatus] = useState<string>(
     search.status === "orcamento" ? "orcamento" : "todos",
@@ -360,7 +360,7 @@ function ServicosPage() {
 
   function abrirNovo() {
     setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
-    setItens([novoItem()]);
+    setItens([]);
     setVeiculoId(null);
     setClienteId(null);
 
@@ -716,7 +716,7 @@ function ServicosPage() {
       setEditandoId(null);
       setEtapa(1);
       setForm({ ...formVazio, data: new Date().toISOString().slice(0, 10) });
-      setItens([novoItem()]);
+      setItens([]);
       queryClient.invalidateQueries({ queryKey: ["lancamentos"] });
       queryClient.invalidateQueries({ queryKey: ["veiculos"] });
     },
@@ -1372,13 +1372,17 @@ function ServicosPage() {
                 />
               </div>
 
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label>Serviços realizados</Label>
+              <div className="space-y-3">
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-bold text-foreground">Serviços e peças</p>
+                    <p className="text-xs text-muted-foreground">
+                      Adicione os serviços realizados e as peças utilizadas nesta OS.
+                    </p>
+                  </div>
                   <Button
                     type="button"
                     size="sm"
-                    variant="secondary"
                     onClick={() =>
                       setItens((l) => {
                         const item = novoItem();
@@ -1386,29 +1390,47 @@ function ServicosPage() {
                         return [...l, item];
                       })
                     }
+                    className="shrink-0 gap-1 rounded-xl bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:bg-primary/90"
                   >
-                    <Plus className="h-4 w-4" /> Adicionar serviço
+                    <Plus className="h-4 w-4" /> Adicionar item
                   </Button>
                 </div>
 
                 {itens.length === 0 && (
-                  <p className="text-sm text-muted-foreground">
-                    Adicione pelo menos um serviço para salvar.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setItens(() => {
+                        const item = novoItem();
+                        setItemAberto(item.key);
+                        return [item];
+                      })
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-primary/30 bg-primary/5 px-4 py-6 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+                  >
+                    <Plus className="h-4 w-4" /> Adicionar item
+                  </button>
                 )}
 
                 {itens.map((item, idx) => {
-                  const expandido = itemAberto === item.key || !item.nome.trim();
+                  const expandido = itemAberto === item.key;
+                  const ehPeca = item.tipo === "peca";
                   return (
-                  <div key={item.key} className="space-y-3 rounded-xl border border-border bg-muted/10 p-4 transition-colors hover:bg-muted/20">
-                    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <div
+                    key={item.key}
+                    className="rounded-xl border border-primary/15 bg-muted/10 p-3 transition-colors"
+                  >
+                    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                        {ehPeca ? <Package className="h-4 w-4" /> : <Wrench className="h-4 w-4" />}
+                      </div>
                       <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-foreground">
                           {item.nome.trim() || `Item ${idx + 1}`}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {item.valor ? `R$ ${item.valor}` : "Sem valor"} ·{" "}
-                          {item.tipo === "peca" ? "Peça / produto" : "Mão de obra"}
+                          {ehPeca ? "Peça / produto" : "Mão de obra"}
+                          {item.valor ? ` · ${brl(parseMoeda(item.valor))}` : ""}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1">
@@ -1421,25 +1443,43 @@ function ServicosPage() {
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
-                        {itens.length > 1 && (
-                          <Button
-                            type="button"
-                            size="icon"
-                            variant="ghost"
-                            aria-label="Remover item"
-                            onClick={() =>
-                              setItens((l) => l.filter((x) => x.key !== item.key))
-                            }
-                          >
-                            <Trash2 className="h-4 w-4 text-destructive" />
-                          </Button>
-                        )}
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          aria-label="Excluir item"
+                          onClick={() => {
+                            setItens((l) => l.filter((x) => x.key !== item.key));
+                            if (expandido) setItemAberto(null);
+                          }}
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
                       </div>
                     </div>
 
                     {expandido && (
-                    <>
-                    {catalogo.length > 0 ? (
+                    <div className="mt-3 space-y-3 border-t border-border/60 pt-3">
+                    <div className="grid grid-cols-2 gap-2">
+                      {(["servico", "peca"] as const).map((t) => (
+                        <Button
+                          key={t}
+                          type="button"
+                          size="sm"
+                          variant={item.tipo === t ? "default" : "secondary"}
+                          className="rounded-xl"
+                          onClick={() =>
+                            setItens((l) =>
+                              l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
+                            )
+                          }
+                        >
+                          {t === "servico" ? "Mão de obra" : "Peça / produto"}
+                        </Button>
+                      ))}
+                    </div>
+
+                    {catalogo.length > 0 && (
                       <Select
                         value={item.servico_id ?? "livre"}
                         onValueChange={(v) =>
@@ -1463,8 +1503,8 @@ function ServicosPage() {
                           )
                         }
                       >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecionar serviço cadastrado" />
+                        <SelectTrigger className="rounded-xl bg-muted/20">
+                          <SelectValue placeholder="Buscar no catálogo (opcional)" />
                         </SelectTrigger>
                         <SelectContent>
                           {catalogo.map((s) => (
@@ -1472,40 +1512,17 @@ function ServicosPage() {
                               {s.nome}
                             </SelectItem>
                           ))}
-                          <SelectItem value="livre">+ Digitar outro serviço</SelectItem>
+                          <SelectItem value="livre">+ Digitar outro item</SelectItem>
                         </SelectContent>
                       </Select>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        Você ainda não tem serviços cadastrados. Escreva qualquer serviço
-                        abaixo e, se quiser, salve no seu catálogo.
-                      </p>
                     )}
-
-                    <div className="flex gap-2">
-                      {(["servico", "peca"] as const).map((t) => (
-                        <Button
-                          key={t}
-                          type="button"
-                          size="sm"
-                          variant={item.tipo === t ? "default" : "secondary"}
-                          onClick={() =>
-                            setItens((l) =>
-                              l.map((x) => (x.key === item.key ? { ...x, tipo: t } : x)),
-                            )
-                          }
-                        >
-                          {t === "servico" ? "Mão de obra" : "Peça / produto"}
-                        </Button>
-                      ))}
-                    </div>
 
                     <div className="grid gap-2 sm:grid-cols-2">
                       <Input
-                        placeholder={item.tipo === "peca" ? "Nome da peça" : "Nome do serviço"}
-                        className="safari-input-fix text-base"
+                        placeholder={ehPeca ? "Ex.: Alternador Bosch 120A" : "Ex.: Troca do alternador"}
+                        aria-label="Descrição"
+                        className="safari-input-fix rounded-xl bg-muted/20 text-base"
                         value={item.nome}
-
                         onChange={(e) =>
                           setItens((l) =>
                             l.map((x) =>
@@ -1516,8 +1533,9 @@ function ServicosPage() {
                       />
                       <Input
                         inputMode="decimal"
-                        placeholder="Valor cobrado (R$)"
-                        className="text-base"
+                        aria-label="Valor"
+                        placeholder="Valor (R$ 150,00)"
+                        className="rounded-xl bg-muted/20 text-base"
                         value={item.valor}
                         onChange={(e) =>
                           setItens((l) =>
@@ -1529,7 +1547,7 @@ function ServicosPage() {
                       />
                     </div>
 
-                    {item.tipo === "peca" && (
+                    {ehPeca && (
                       <div className="space-y-2">
                         <div className="grid gap-2 sm:grid-cols-2">
                           {temEstoque && (
@@ -1552,7 +1570,7 @@ function ServicosPage() {
                               )
                             }
                           >
-                            <SelectTrigger>
+                            <SelectTrigger className="rounded-xl bg-muted/20">
                               <SelectValue placeholder="Produto do estoque (opcional)" />
                             </SelectTrigger>
                             <SelectContent>
@@ -1567,8 +1585,9 @@ function ServicosPage() {
                           )}
                           <Input
                             inputMode="numeric"
+                            aria-label="Quantidade"
                             placeholder="Quantidade"
-                            className="safari-input-fix text-base"
+                            className="safari-input-fix rounded-xl bg-muted/20 text-base"
                             value={item.quantidade}
                             onChange={(e) =>
                               setItens((l) =>
@@ -1581,8 +1600,9 @@ function ServicosPage() {
                         </div>
                         <Input
                           inputMode="decimal"
+                          aria-label="Custo da peça"
                           placeholder="Custo da peça (R$) — uso interno"
-                          className="text-base"
+                          className="rounded-xl bg-muted/20 text-base"
                           value={item.custo}
                           onChange={(e) =>
                             setItens((l) =>
@@ -1592,22 +1612,15 @@ function ServicosPage() {
                             )
                           }
                         />
-                        <p className="text-xs text-muted-foreground">
-                          O custo não aparece para o cliente.
-                          {item.produto_id
-                            ? " Esta peça dá baixa no estoque quando a OS sai de orçamento."
-                            : " Peça avulsa não movimenta o estoque."}
-                        </p>
                       </div>
                     )}
-
 
                     {!item.servico_id &&
                       item.nome.trim().length > 1 &&
                       !catalogo.some(
                         (s) => chaveServico(s.nome) === chaveServico(item.nome),
                       ) && (
-                        <label className="flex items-center gap-2 text-sm text-muted-foreground">
+                        <label className="flex items-center gap-2 text-xs text-muted-foreground">
                           <Checkbox
                             checked={item.salvarNoCatalogo}
                             onCheckedChange={(v) =>
@@ -1620,15 +1633,59 @@ function ServicosPage() {
                               )
                             }
                           />
-                          Salvar este serviço no meu catálogo
+                          Salvar este item no meu catálogo
                         </label>
                       )}
-                    </>
+
+                    <Button
+                      type="button"
+                      size="sm"
+                      disabled={!item.nome.trim()}
+                      onClick={() => setItemAberto(null)}
+                      className="w-full rounded-xl bg-primary text-primary-foreground hover:bg-primary/90"
+                    >
+                      Adicionar
+                    </Button>
+                    </div>
                     )}
                   </div>
                   );
                 })}
+
+                <div className="rounded-xl border border-primary/25 bg-primary/5 p-4">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-bold text-foreground">Total da OS</span>
+                    <span className="text-lg font-black tabular-nums text-primary">
+                      {money(totalLancamento)}
+                    </span>
+                  </div>
+                  {(valorPecas > 0 || valorScanner > 0) && (
+                    <div className="mt-2 space-y-1 border-t border-primary/15 pt-2 text-xs text-muted-foreground">
+                      <div className="flex justify-between">
+                        <span>Mão de obra</span>
+                        <span className="tabular-nums">{money(valorMaoObra)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>Peças / produtos</span>
+                        <span className="tabular-nums">{money(valorPecas)}</span>
+                      </div>
+                      {valorScanner > 0 && (
+                        <div className="flex justify-between">
+                          <span>Scanner</span>
+                          <span className="tabular-nums">{money(valorScanner)}</span>
+                        </div>
+                      )}
+                      {custoPecas > 0 && (
+                        <div className="flex justify-between">
+                          <span>Lucro estimado (uso interno)</span>
+                          <span className="tabular-nums">{money(lucroEstimado)}</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
+
 
               <div className="space-y-2">
                 <Label className="text-xs font-semibold text-muted-foreground">📌 Situação da OS</Label>
@@ -1816,31 +1873,8 @@ function ServicosPage() {
                 </div>
               )}
 
-              <div className="space-y-1 rounded-xl bg-muted p-3 text-sm">
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Mão de obra</span>
-                  <span className="tabular-nums">{money(valorMaoObra)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Peças / produtos</span>
-                  <span className="tabular-nums">{money(valorPecas)}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-muted-foreground">Valor do scanner</span>
-                  <span className="tabular-nums">{money(valorScanner)}</span>
-                </div>
-                <div className="flex justify-between border-t pt-1 font-bold">
-                  <span>Total do lançamento</span>
-                  <span className="tabular-nums">{money(totalLancamento)}</span>
-                </div>
-                {custoPecas > 0 && (
-                  <div className="flex justify-between border-t pt-1 text-xs text-muted-foreground">
-                    <span>Lucro estimado (uso interno)</span>
-                    <span className="tabular-nums">{money(lucroEstimado)}</span>
-                  </div>
-                )}
-              </div>
             </div>
+
           )}
         </div>
           <DialogFooter className="sticky bottom-0 bg-card p-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t mt-auto flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
@@ -1882,7 +1916,7 @@ function ServicosPage() {
                   className="rounded-xl bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20"
                 >
                   {criar.isPending ? <Loader2 className="animate-spin" /> : null}
-                  {editandoId ? "Salvar alterações" : "Salvar"}
+                  {editandoId ? "Salvar alterações" : "Salvar lançamento"}
                 </Button>
               </>
             )}
