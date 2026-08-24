@@ -817,18 +817,28 @@ function ServicosPage() {
   function abrirWhatsapp(item: Item, tipo: Parameters<typeof mensagemOS>[0]) {
     const row = lancamentos.find((l) => l.id === item.dbId);
     if (!row) return;
-    const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
-    const texto = mensagemOS(tipo, {
-      link: linkAcompanhamento(row),
-      empresa: nomeEmpresa,
-      numero: numeroOS(row.numero),
-      cliente: cliente?.nome ?? null,
-      item: row.veiculo ?? null,
-      placa: row.placa ?? null,
-      total: Number(row.valor) + Number(row.valor_scanner ?? 0),
-    });
-    window.open(linkWhatsapp(cliente?.telefone ?? null, texto), "_blank");
+    
+    // Buscar templates personalizados
+    supabase
+      .from("message_templates")
+      .select("template")
+      .eq("tipo", `os_${tipo}`)
+      .single()
+      .then(({ data }) => {
+        const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
+        const texto = mensagemOS(tipo, {
+          link: linkAcompanhamento(row),
+          empresa: nomeEmpresa,
+          numero: numeroOS(row.numero),
+          cliente: cliente?.nome ?? null,
+          item: row.veiculo ?? null,
+          placa: row.placa ?? null,
+          total: Number(row.valor) + Number(row.valor_scanner ?? 0),
+        }, data?.template);
+        window.open(linkWhatsapp(cliente?.telefone ?? null, texto), "_blank");
+      });
   }
+
 
 
   const dados = useMemo<Item[]>(() => {
