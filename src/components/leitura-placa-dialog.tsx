@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Camera, Loader2, ScanLine, Save, Car, X, Info, CreditCard, User, CarFront, CalendarIcon, Palette, Fuel, Tag, MapPin, Hash, Ruler, FileText, Search, Images } from "lucide-react";
+import { Camera, Loader2, ScanLine, Save, Car, X, Info, CreditCard, User, CarFront, CalendarIcon, Palette, Fuel, Tag, MapPin, Hash, Ruler, FileText, Search, Images, ChevronDown, Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
