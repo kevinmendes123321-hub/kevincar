@@ -2113,12 +2113,15 @@ function ServicosPage() {
                             <span
                               className={cn(
                                 "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
-                                item.pago
+                                item.situacao_pagamento === "pago" || item.situacao_pagamento === "cortesia" || item.situacao_pagamento === "garantia"
                                   ? "bg-success/15 text-success"
                                   : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? (item.situacao_pagamento === "pago_parcialmente" ? "Parcial" : "Pago") : "Pendente"}
+                              {item.situacao_pagamento === "pago" ? "Pago" : 
+                               item.situacao_pagamento === "pago_parcialmente" ? "Parcial" :
+                               item.situacao_pagamento === "cortesia" ? "Cortesia" :
+                               item.situacao_pagamento === "garantia" ? "Garantia" : "Pendente"}
                             </span>
                           </TableCell>
                           
