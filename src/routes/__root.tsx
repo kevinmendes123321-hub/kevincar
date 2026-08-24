@@ -17,7 +17,7 @@ import { AppSidebar } from "@/components/app-sidebar";
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Toaster } from "@/components/ui/sonner";
 import { AuthGate } from "@/components/auth-gate";
-import { EmergenciasButton } from "@/components/emergencias-button";
+
 import { PwaInstallButton, SairButton } from "@/components/pwa-install";
 import { Button } from "@/components/ui/button";
 import { recoverAndReload } from "@/lib/pwa-recovery";
@@ -151,7 +151,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const publico =
-    pathname.startsWith("/emergencia") ||
     pathname.startsWith("/acompanhar") ||
     pathname.startsWith("/confirmar") ||
     pathname.startsWith("/inicio") ||

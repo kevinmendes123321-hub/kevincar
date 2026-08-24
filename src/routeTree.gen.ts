@@ -15,7 +15,6 @@ import { Route as AssinantesRouteImport } from './routes/assinantes'
 import { Route as ClientesRouteImport } from './routes/clientes'
 import { Route as ConfiguracoesRouteImport } from './routes/configuracoes'
 import { Route as CriarContaRouteImport } from './routes/criar-conta'
-import { Route as EmergenciasRouteImport } from './routes/emergencias'
 import { Route as EstoqueRouteImport } from './routes/estoque'
 import { Route as InicioRouteImport } from './routes/inicio'
 import { Route as MecanicosRouteImport } from './routes/mecanicos'
@@ -31,8 +30,6 @@ import { Route as TermosRouteImport } from './routes/termos'
 import { Route as VeiculosRouteImport } from './routes/veiculos'
 import { Route as AcompanharTokenRouteImport } from './routes/acompanhar.$token'
 import { Route as ConfirmarTokenRouteImport } from './routes/confirmar.$token'
-import { Route as EmergenciaIndexRouteImport } from './routes/emergencia.index'
-import { Route as EmergenciaTokenRouteImport } from './routes/emergencia.$token'
 import { Route as PlanoCheckoutRouteImport } from './routes/plano_.checkout'
 import { Route as ApiPublicAsaasWebhookRouteImport } from './routes/api/public/asaas-webhook'
 
@@ -64,11 +61,6 @@ const ConfiguracoesRoute = ConfiguracoesRouteImport.update({
 const CriarContaRoute = CriarContaRouteImport.update({
   id: '/criar-conta',
   path: '/criar-conta',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmergenciasRoute = EmergenciasRouteImport.update({
-  id: '/emergencias',
-  path: '/emergencias',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EstoqueRoute = EstoqueRouteImport.update({
@@ -146,16 +138,6 @@ const ConfirmarTokenRoute = ConfirmarTokenRouteImport.update({
   path: '/confirmar/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
-const EmergenciaIndexRoute = EmergenciaIndexRouteImport.update({
-  id: '/emergencia/',
-  path: '/emergencia/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EmergenciaTokenRoute = EmergenciaTokenRouteImport.update({
-  id: '/emergencia/$token',
-  path: '/emergencia/$token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PlanoCheckoutRoute = PlanoCheckoutRouteImport.update({
   id: '/plano_/checkout',
   path: '/plano/checkout',
@@ -174,7 +156,6 @@ export interface FileRoutesByFullPath {
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/criar-conta': typeof CriarContaRoute
-  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
@@ -190,9 +171,7 @@ export interface FileRoutesByFullPath {
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/confirmar/$token': typeof ConfirmarTokenRoute
-  '/emergencia/$token': typeof EmergenciaTokenRoute
   '/plano/checkout': typeof PlanoCheckoutRoute
-  '/emergencia/': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
 }
 export interface FileRoutesByTo {
@@ -202,7 +181,6 @@ export interface FileRoutesByTo {
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/criar-conta': typeof CriarContaRoute
-  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
@@ -218,9 +196,7 @@ export interface FileRoutesByTo {
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/confirmar/$token': typeof ConfirmarTokenRoute
-  '/emergencia/$token': typeof EmergenciaTokenRoute
   '/plano/checkout': typeof PlanoCheckoutRoute
-  '/emergencia': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
 }
 export interface FileRoutesById {
@@ -231,7 +207,6 @@ export interface FileRoutesById {
   '/clientes': typeof ClientesRoute
   '/configuracoes': typeof ConfiguracoesRoute
   '/criar-conta': typeof CriarContaRoute
-  '/emergencias': typeof EmergenciasRoute
   '/estoque': typeof EstoqueRoute
   '/inicio': typeof InicioRoute
   '/mecanicos': typeof MecanicosRoute
@@ -247,9 +222,7 @@ export interface FileRoutesById {
   '/veiculos': typeof VeiculosRoute
   '/acompanhar/$token': typeof AcompanharTokenRoute
   '/confirmar/$token': typeof ConfirmarTokenRoute
-  '/emergencia/$token': typeof EmergenciaTokenRoute
   '/plano_/checkout': typeof PlanoCheckoutRoute
-  '/emergencia/': typeof EmergenciaIndexRoute
   '/api/public/asaas-webhook': typeof ApiPublicAsaasWebhookRoute
 }
 export interface FileRouteTypes {
@@ -261,7 +234,6 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/configuracoes'
     | '/criar-conta'
-    | '/emergencias'
     | '/estoque'
     | '/inicio'
     | '/mecanicos'
@@ -277,9 +249,7 @@ export interface FileRouteTypes {
     | '/veiculos'
     | '/acompanhar/$token'
     | '/confirmar/$token'
-    | '/emergencia/$token'
     | '/plano/checkout'
-    | '/emergencia/'
     | '/api/public/asaas-webhook'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -289,7 +259,6 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/configuracoes'
     | '/criar-conta'
-    | '/emergencias'
     | '/estoque'
     | '/inicio'
     | '/mecanicos'
@@ -305,9 +274,7 @@ export interface FileRouteTypes {
     | '/veiculos'
     | '/acompanhar/$token'
     | '/confirmar/$token'
-    | '/emergencia/$token'
     | '/plano/checkout'
-    | '/emergencia'
     | '/api/public/asaas-webhook'
   id:
     | '__root__'
@@ -317,7 +284,6 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/configuracoes'
     | '/criar-conta'
-    | '/emergencias'
     | '/estoque'
     | '/inicio'
     | '/mecanicos'
@@ -333,9 +299,7 @@ export interface FileRouteTypes {
     | '/veiculos'
     | '/acompanhar/$token'
     | '/confirmar/$token'
-    | '/emergencia/$token'
     | '/plano_/checkout'
-    | '/emergencia/'
     | '/api/public/asaas-webhook'
   fileRoutesById: FileRoutesById
 }
@@ -346,7 +310,6 @@ export interface RootRouteChildren {
   ClientesRoute: typeof ClientesRoute
   ConfiguracoesRoute: typeof ConfiguracoesRoute
   CriarContaRoute: typeof CriarContaRoute
-  EmergenciasRoute: typeof EmergenciasRoute
   EstoqueRoute: typeof EstoqueRoute
   InicioRoute: typeof InicioRoute
   MecanicosRoute: typeof MecanicosRoute
@@ -362,9 +325,7 @@ export interface RootRouteChildren {
   VeiculosRoute: typeof VeiculosRoute
   AcompanharTokenRoute: typeof AcompanharTokenRoute
   ConfirmarTokenRoute: typeof ConfirmarTokenRoute
-  EmergenciaTokenRoute: typeof EmergenciaTokenRoute
   PlanoCheckoutRoute: typeof PlanoCheckoutRoute
-  EmergenciaIndexRoute: typeof EmergenciaIndexRoute
   ApiPublicAsaasWebhookRoute: typeof ApiPublicAsaasWebhookRoute
 }
 
@@ -410,13 +371,6 @@ declare module '@tanstack/react-router' {
       path: '/criar-conta'
       fullPath: '/criar-conta'
       preLoaderRoute: typeof CriarContaRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/emergencias': {
-      id: '/emergencias'
-      path: '/emergencias'
-      fullPath: '/emergencias'
-      preLoaderRoute: typeof EmergenciasRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/estoque': {
@@ -524,20 +478,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ConfirmarTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/emergencia/': {
-      id: '/emergencia/'
-      path: '/emergencia'
-      fullPath: '/emergencia/'
-      preLoaderRoute: typeof EmergenciaIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/emergencia/$token': {
-      id: '/emergencia/$token'
-      path: '/emergencia/$token'
-      fullPath: '/emergencia/$token'
-      preLoaderRoute: typeof EmergenciaTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/plano_/checkout': {
       id: '/plano_/checkout'
       path: '/plano/checkout'
@@ -562,7 +502,6 @@ const rootRouteChildren: RootRouteChildren = {
   ClientesRoute: ClientesRoute,
   ConfiguracoesRoute: ConfiguracoesRoute,
   CriarContaRoute: CriarContaRoute,
-  EmergenciasRoute: EmergenciasRoute,
   EstoqueRoute: EstoqueRoute,
   InicioRoute: InicioRoute,
   MecanicosRoute: MecanicosRoute,
@@ -578,9 +517,7 @@ const rootRouteChildren: RootRouteChildren = {
   VeiculosRoute: VeiculosRoute,
   AcompanharTokenRoute: AcompanharTokenRoute,
   ConfirmarTokenRoute: ConfirmarTokenRoute,
-  EmergenciaTokenRoute: EmergenciaTokenRoute,
   PlanoCheckoutRoute: PlanoCheckoutRoute,
-  EmergenciaIndexRoute: EmergenciaIndexRoute,
   ApiPublicAsaasWebhookRoute: ApiPublicAsaasWebhookRoute,
 }
 export const routeTree = rootRouteImport
