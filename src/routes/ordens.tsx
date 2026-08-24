@@ -95,11 +95,11 @@ import { brl, cn, mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export const Route = createFileRoute("/ordens")({
   validateSearch: (search: Record<string, unknown>): { status?: string; busca?: string; pago?: string; inicio?: string; fim?: string } => ({
-    ...(typeof search["status"] === "string" ? { status: search["status"] as string } : {}),
-    ...(typeof search["busca"] === "string" ? { busca: search["busca"] as string } : {}),
-    ...(typeof search["pago"] === "string" ? { pago: search["pago"] as string } : {}),
-    ...(typeof search["inicio"] === "string" ? { inicio: search["inicio"] as string } : {}),
-    ...(typeof search["fim"] === "string" ? { fim: search["fim"] as string } : {}),
+    status: typeof search["status"] === "string" ? search["status"] : undefined,
+    busca: typeof search["busca"] === "string" ? search["busca"] : undefined,
+    pago: typeof search["pago"] === "string" ? search["pago"] : undefined,
+    inicio: typeof search["inicio"] === "string" ? search["inicio"] : undefined,
+    fim: typeof search["fim"] === "string" ? search["fim"] : undefined,
   }),
 
   head: () => ({
