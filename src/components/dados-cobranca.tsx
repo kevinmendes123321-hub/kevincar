@@ -336,4 +336,3 @@ export function DadosCobranca({ onStatus }: Props) {
     </Card>
   );
 }
-}
