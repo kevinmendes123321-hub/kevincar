@@ -17,8 +17,8 @@ declare global {
         options: {
           sitekey: string;
           callback: (token: string) => void;
-          'expired-callback'?: () => void;
-          'error-callback'?: () => void;
+          'expired-callback'?: (() => void) | undefined;
+          'error-callback'?: (() => void) | undefined;
           theme?: 'light' | 'dark' | 'auto';
         }
       ) => string;
