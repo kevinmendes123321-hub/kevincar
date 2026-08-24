@@ -47,8 +47,8 @@ export const Turnstile: React.FC<TurnstileProps> = ({
         widgetIdRef.current = window.turnstile.render(containerRef.current, {
           sitekey: siteKey,
           callback: onSuccess,
-          'expired-callback': onExpire,
-          'error-callback': onError,
+          'expired-callback': onExpire || undefined,
+          'error-callback': onError || undefined,
           theme,
         });
       }
