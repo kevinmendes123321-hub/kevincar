@@ -230,14 +230,16 @@ function MetaMensalCard() {
               className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500 transition-all"
             />
           </div>
-          <Button 
-            onClick={handleSalvar} 
-            disabled={salvando}
-            className="sm:self-end bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg px-8 shadow-lg shadow-primary/20 dark:shadow-emerald-900/20"
-          >
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            Salvar Meta
-          </Button>
+          {pode("configuracoes.editar") && (
+            <Button 
+              onClick={handleSalvar} 
+              disabled={salvando}
+              className="sm:self-end bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg px-8 shadow-lg shadow-primary/20 dark:shadow-emerald-900/20"
+            >
+              {salvando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+              Salvar Meta
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
