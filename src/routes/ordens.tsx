@@ -1913,7 +1913,6 @@ function ServicosPage() {
                     variant={filtro === f ? "default" : "ghost"}
                     onClick={() => {
                       setFiltro(f);
-                      // Sincroniza buscaInicial se houver navegação futura
                     }}
                     className={cn(
                       "h-8 rounded-lg px-4 text-xs font-bold capitalize transition-all",
