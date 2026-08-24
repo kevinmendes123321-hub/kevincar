@@ -31,7 +31,7 @@ export type DadosDocumento = {
   scanner: number;
   desconto: number;
   total: number;
-  pago: boolean;
+  situacao_pagamento: string;
 };
 
 const TITULOS: Record<TipoDocumento, string> = {

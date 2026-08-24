@@ -951,7 +951,7 @@ function ServicosPage() {
   }, [lancamentos, range]);
 
   const totalPassado = dadosPassados.reduce((s, i) => s + i.valor, 0);
-  const recebidoPassado = dadosPassados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const recebidoPassado = dadosPassados.filter((i) => i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia").reduce((s, i) => s + i.valor, 0);
   const pendentePassado = totalPassado - recebidoPassado;
   const servicosPassado = dadosPassados.length;
 
@@ -989,7 +989,7 @@ function ServicosPage() {
         .toLowerCase();
       const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
-        filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
+        filtro === "todos" || (filtro === "pagos" ? (i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia") : !(i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia"));
       const okStatus =
         filtroStatus === "todos" ||
         (filtroStatus === "orcamento"
