@@ -210,6 +210,15 @@ const novoItem = (): ItemForm => ({
 const chaveServico = (nome: string) => nome.trim().toLowerCase().replace(/\s+/g, " ");
 
 
+const SITUACOES_PAGAMENTO = [
+  { value: "pago", label: "Pago" },
+  { value: "pendente", label: "Pendente" },
+  { value: "pago_parcialmente", label: "Pago parcialmente" },
+  { value: "a_prazo", label: "A prazo" },
+  { value: "garantia", label: "Garantia" },
+  { value: "cortesia", label: "Cortesia" },
+];
+
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
   veiculo: "",
@@ -227,6 +236,9 @@ const formVazio = {
   usouScanner: false,
   valorScanner: "",
   observacoes: "",
+  situacaoPagamento: "pago" as string,
+  valorRecebido: "" as string,
+  dataPrevistaPagamento: "" as string,
   pago: true,
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
