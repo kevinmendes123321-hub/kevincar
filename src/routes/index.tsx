@@ -253,7 +253,7 @@ function Dashboard() {
         descricao: l.descricao,
         tipo: "Serviço" as const,
         valor: Number(l.valor ?? 0),
-        
+        situacaoPagamento: l.situacao_pagamento,
         date: parseISODate(l.data),
       }))
       .filter((r) => r.date)
@@ -1097,12 +1097,15 @@ function Dashboard() {
                   <span
                     className={cn(
                       "rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
-                      s.pago
+                      s.situacaoPagamento === "pago" || s.situacaoPagamento === "cortesia" || s.situacaoPagamento === "garantia"
                         ? "bg-success/15 text-success"
                         : "bg-destructive/15 text-destructive"
                     )}
                   >
-                    {s.pago ? "Concluído" : "Pendente"}
+                    {s.situacaoPagamento === "pago" ? "Pago" : 
+                     s.situacaoPagamento === "pago_parcialmente" ? "Parcial" :
+                     s.situacaoPagamento === "cortesia" ? "Cortesia" :
+                     s.situacaoPagamento === "garantia" ? "Garantia" : "Pendente"}
                   </span>
                 </div>
                 <p className="mt-2 text-sm font-semibold leading-tight text-slate-900 group-hover/item:text-primary transition-colors dark:text-foreground">{s.descricao}</p>
