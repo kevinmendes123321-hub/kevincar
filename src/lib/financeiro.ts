@@ -25,6 +25,8 @@ export type OsFinanceira = {
   valor?: number | null;
   valor_scanner?: number | null;
   pago?: boolean | null;
+  situacao_pagamento?: string | null;
+  valor_recebido?: number | null;
 };
 
 export type ItemFinanceiro = {
@@ -76,8 +78,18 @@ export function calcularResumo(
   const ids = new Set(validos.map((l) => l.id));
   const itensValidos = itens.filter((i) => ids.has(i.lancamento_id));
 
-  const faturamento = validos.reduce((a, l) => a + valorOS(l), 0);
-  const recebido = validos.filter((l) => l.pago).reduce((a, l) => a + valorOS(l), 0);
+  const faturamento = validos
+    .filter((l) => l.situacao_pagamento !== "garantia" && l.situacao_pagamento !== "cortesia")
+    .reduce((a, l) => a + valorOS(l), 0);
+    
+  const recebido = validos.reduce((a, l) => {
+    if (l.situacao_pagamento === "pago") return a + valorOS(l);
+    if (l.situacao_pagamento === "pago_parcialmente") return a + Number(l.valor_recebido ?? 0);
+    // Casos legados
+    if (!l.situacao_pagamento && l.pago) return a + valorOS(l);
+    return a;
+  }, 0);
+  
   const pendente = faturamento - recebido;
 
   const soma = (tipo: "peca" | "servico", campo: "valor" | "custo_unitario") =>

@@ -159,6 +159,9 @@ type LancamentoRow = {
   descricao: string;
   valor: number;
   pago: boolean;
+  situacao_pagamento: string;
+  valor_recebido: number | null;
+  data_prevista_pagamento: string | null;
   veiculo: string | null;
   placa: string | null;
   servico: string | null;
@@ -207,6 +210,15 @@ const novoItem = (): ItemForm => ({
 const chaveServico = (nome: string) => nome.trim().toLowerCase().replace(/\s+/g, " ");
 
 
+const SITUACOES_PAGAMENTO = [
+  { value: "pago", label: "Pago" },
+  { value: "pendente", label: "Pendente" },
+  { value: "pago_parcialmente", label: "Pago parcialmente" },
+  { value: "a_prazo", label: "A prazo" },
+  { value: "garantia", label: "Garantia" },
+  { value: "cortesia", label: "Cortesia" },
+];
+
 const formVazio = {
   data: new Date().toISOString().slice(0, 10),
   veiculo: "",
@@ -224,6 +236,9 @@ const formVazio = {
   usouScanner: false,
   valorScanner: "",
   observacoes: "",
+  situacaoPagamento: "pago" as string,
+  valorRecebido: "" as string,
+  dataPrevistaPagamento: "" as string,
   pago: true,
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
@@ -358,6 +373,9 @@ function ServicosPage() {
       usouScanner: Boolean(l.usou_scanner),
       valorScanner: l.valor_scanner ? moedaParaCampo(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
+      situacaoPagamento: l.situacao_pagamento || (l.pago ? "pago" : "pendente"),
+      valorRecebido: l.valor_recebido != null ? moedaParaCampo(l.valor_recebido) : "",
+      dataPrevistaPagamento: l.data_prevista_pagamento ?? "",
       pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
       formaPagamento: l.forma_pagamento ?? "",
@@ -624,7 +642,11 @@ function ServicosPage() {
         queryClient.invalidateQueries({ queryKey: ["servicos-catalogo"] });
       }
 
-      const payload = {
+      const situacao = form.situacaoPagamento;
+      const pagoBoolean = situacao === "pago" || situacao === "cortesia" || situacao === "garantia";
+      const vRecebido = situacao === "pago_parcialmente" ? parseMoeda(form.valorRecebido) : (situacao === "pago" ? totalLancamento : 0);
+
+      const payload: any = {
         data: form.data,
         descricao,
         veiculo: form.veiculo.trim() || form.modelo.trim() || null,
@@ -636,7 +658,10 @@ function ServicosPage() {
         usou_scanner: form.usouScanner,
         valor_scanner: valorScanner,
         observacoes: form.observacoes.trim() || null,
-        pago: form.pago,
+        pago: pagoBoolean,
+        situacao_pagamento: situacao,
+        valor_recebido: vRecebido,
+        data_prevista_pagamento: situacao === "a_prazo" ? form.dataPrevistaPagamento || null : null,
         status: form.status,
         forma_pagamento: form.formaPagamento || null,
         responsavel_id: form.responsavelId || null,
@@ -1683,13 +1708,62 @@ function ServicosPage() {
               </div>
               )}
 
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  id="pago"
-                  checked={form.pago}
-                  onCheckedChange={(v) => setForm({ ...form, pago: Boolean(v) })}
-                />
-                <Label htmlFor="pago">Pago</Label>
+              <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
+                <div className="space-y-2">
+                  <Label className="text-xs font-semibold text-muted-foreground">💳 Situação do pagamento</Label>
+                  <Select
+                    value={form.situacaoPagamento}
+                    onValueChange={(v) => setForm({ ...form, situacaoPagamento: v })}
+                  >
+                    <SelectTrigger className="bg-card">
+                      <SelectValue placeholder="Selecione a situação" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {SITUACOES_PAGAMENTO.map((s) => (
+                        <SelectItem key={s.value} value={s.value}>
+                          {s.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                {form.situacaoPagamento === "pago_parcialmente" && (
+                  <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
+                    <Label htmlFor="valorRecebido" className="text-xs font-semibold text-muted-foreground">Valor recebido (R$)</Label>
+                    <Input
+                      id="valorRecebido"
+                      inputMode="decimal"
+                      placeholder="0,00"
+                      className="safari-input-fix text-base bg-card"
+                      value={form.valorRecebido}
+                      onChange={(e) => {
+                        const val = parseMoeda(e.target.value);
+                        if (val > totalLancamento) {
+                          toast.error("O valor recebido não pode ser maior que o total");
+                          return;
+                        }
+                        setForm({ ...form, valorRecebido: mascaraMoeda(e.target.value) });
+                      }}
+                    />
+                    <p className="text-[11px] text-muted-foreground">
+                      Saldo restante: <span className="font-bold text-primary">{brl(totalLancamento - parseMoeda(form.valorRecebido))}</span>
+                    </p>
+                  </div>
+                )}
+
+                {form.situacaoPagamento === "a_prazo" && (
+                  <div className="space-y-2 animate-in fade-in slide-in-from-top-1">
+                    <Label htmlFor="dataPrevista" className="text-xs font-semibold text-muted-foreground">Data prevista para pagamento</Label>
+                    <Input
+                      id="dataPrevista"
+                      type="date"
+                      className="safari-input-fix text-base bg-card"
+                      value={form.dataPrevistaPagamento}
+                      onChange={(e) => setForm({ ...form, dataPrevistaPagamento: e.target.value })}
+                    />
+                  </div>
+                )}
               </div>
 
               {editandoId && temAnexos && (
@@ -1961,7 +2035,7 @@ function ServicosPage() {
               <TableBody>
                 {grupos.map(([data, grupo]) => (
                   <Fragment key={data}>
-                    {grupo.itens.map((item) => {
+                    {grupo.itens.map((item: any) => {
                       const scanner = item.valorScanner ?? 0;
                       const servicoValor = item.valor - scanner;
                       
@@ -2044,7 +2118,7 @@ function ServicosPage() {
                                   : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? "Pago" : "Pendente"}
+                              {item.pago ? (item.situacao_pagamento === "pago_parcialmente" ? "Parcial" : "Pago") : "Pendente"}
                             </span>
                           </TableCell>
                           
