@@ -159,8 +159,8 @@ function ConfiguracoesPage() {
           <MensagensConfigCard />
         </TabsContent>
 
-        <TabsContent value="endereco" className="mt-0">
-          <EnderecoConfigCard />
+        <TabsContent value="dados" className="mt-0">
+          <DadosConfigCard />
         </TabsContent>
       </Tabs>
     </div>
