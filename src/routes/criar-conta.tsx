@@ -533,10 +533,20 @@ function CriarConta() {
 
                 {erro && <p className="text-sm font-medium text-destructive text-center">{erro}</p>}
                 
+                <div className="flex justify-center my-4">
+                  <Turnstile 
+                    siteKey="0x4AAAAAAEZkFzGyjySoRXnN"
+                    onSuccess={setCaptchaToken}
+                    onExpire={() => setCaptchaToken(null)}
+                    onError={() => setErro("Erro na verificação de segurança.")}
+                    theme="dark"
+                  />
+                </div>
+
                 <Button 
                   type="submit" 
                   className="h-12 w-full rounded-xl bg-gradient-to-r from-success to-success/80 font-bold text-white shadow-lg shadow-success/20 transition-all hover:scale-[1.01]" 
-                  disabled={enviando}
+                  disabled={enviando || !captchaToken}
                 >
                   {enviando ? <Loader2 className="h-5 w-5 animate-spin" /> : "Finalizar Cadastro"}
                 </Button>
