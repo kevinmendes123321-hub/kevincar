@@ -16,8 +16,10 @@ export function cnpjValido(valor: string | null | undefined): boolean {
   const calc = (pesoOriginal: number[]) => {
     let soma = 0;
     for (let i = 0; i < pesoOriginal.length; i++) {
-      soma += Number(d[i]) * pesoOriginal[i];
-    }
+    const digito = Number(d[i]);
+    if (isNaN(digito)) continue;
+    soma += digito * pesoOriginal[i];
+  }
     const resto = soma % 11;
     return resto < 2 ? 0 : 11 - resto;
   };

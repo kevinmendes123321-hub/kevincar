@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 
-import { CNPJ_DUPLICADO, normalizarCnpj, somenteDigitos } from "@/lib/cnpj";
+import { CNPJ_DUPLICADO, cnpjValido, normalizarCnpj, somenteDigitos } from "@/lib/cnpj";
 import { CPF_DUPLICADO, CPF_INVALIDO, cpfValido, normalizarCpf } from "@/lib/cpf";
 import {
   DIAS_TESTE,
