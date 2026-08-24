@@ -346,7 +346,7 @@ function CriarConta() {
               <form onSubmit={avancar1} className="space-y-5">
                 <div className="space-y-2 text-left">
                   <Label htmlFor="nome" className="text-xs font-semibold uppercase tracking-wider text-slate-400 ml-1">
-                    Nome completo
+                    Nome completo (ex: João Silva)
                   </Label>
                   <div className="relative group">
                     <div className="absolute left-3 top-1/2 -translate-y-1/2 text-primary">
@@ -356,7 +356,7 @@ function CriarConta() {
                       id="nome"
                       value={form.nome}
                       onChange={(e) => set("nome", e.target.value)}
-                      placeholder="Seu nome"
+                      placeholder="Digite seu nome e sobrenome"
                       className="h-12 w-full border-border bg-muted/50 pl-11 text-foreground transition-all focus:border-primary/50 focus:ring-1 focus:ring-primary/20"
 
                       required
