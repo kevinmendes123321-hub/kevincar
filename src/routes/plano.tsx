@@ -99,8 +99,16 @@ function PlanoPage() {
     try {
       const r = await fetchObterDados({});
       setDadosCobrancaIniciais(r.dados);
-      const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+      
+      // Validação completa incluindo endereço
+      const erros = validarCobranca(r.dados);
+      const completo = Object.keys(erros).length === 0;
       setCobrancaOk(completo);
+      
+      // Se faltarem dados essenciais, força o preenchimento antes
+      if (!completo) {
+        setEtapaCheckout("dados-basicos");
+      }
     } catch (e) {
       console.error("Erro ao pré-carregar dados", e);
     }

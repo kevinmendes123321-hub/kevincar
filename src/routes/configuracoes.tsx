@@ -2,7 +2,7 @@ import { useMemo, useEffect, useState, useRef } from "react";
 import { createFileRoute, Link, useLocation } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, Save, Settings, Crown, ChevronRight, Monitor, MessageCircle } from "lucide-react";
+import { Loader2, Save, Settings, Crown, ChevronRight, Monitor, MessageCircle, MapPin, Hash } from "lucide-react";
 import { toast } from "sonner";
 
 import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
@@ -21,6 +21,8 @@ import { Label } from "@/components/ui/label";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { digitos, formatarCep, UFS, validarCobranca } from "@/lib/cobranca";
+import { obterDadosCobranca, salvarDadosCobranca } from "@/lib/assinatura-asaas.functions";
 
 
 export const Route = createFileRoute("/configuracoes")({
@@ -95,6 +97,10 @@ function ConfiguracoesPage() {
             <MessageCircle className="h-3.5 w-3.5" />
             Mensagens
           </TabsTrigger>
+          <TabsTrigger value="endereco" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all flex items-center gap-2">
+            <MapPin className="h-3.5 w-3.5" />
+            Endereço
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="geral" className="space-y-6 mt-0">
@@ -144,6 +150,10 @@ function ConfiguracoesPage() {
 
         <TabsContent value="mensagens" className="mt-0">
           <MensagensConfigCard />
+        </TabsContent>
+
+        <TabsContent value="endereco" className="mt-0">
+          <EnderecoConfigCard />
         </TabsContent>
       </Tabs>
     </div>
@@ -241,6 +251,202 @@ function MetaMensalCard() {
               Salvar Meta
             </Button>
           )}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+function EnderecoConfigCard() {
+  const { data: orgData, isLoading } = useQuery({
+    queryKey: ["dados-cobranca-org"],
+    queryFn: () => obterDadosCobranca({}),
+  });
+
+  const [form, setForm] = useState({
+    responsavel: "",
+    documento: "",
+    email: "",
+    telefone: "",
+    cep: "",
+    endereco: "",
+    endereco_numero: "",
+    endereco_complemento: "",
+    bairro: "",
+    cidade: "",
+    uf: "",
+  });
+
+  const [salvando, setSalvando] = useState(false);
+  const [buscandoCep, setBuscandoCep] = useState(false);
+  const queryClient = useQueryClient();
+  const salvar = useServerFn(salvarDadosCobranca);
+
+  useEffect(() => {
+    if (orgData?.dados) {
+      setForm(orgData.dados);
+    }
+  }, [orgData]);
+
+  const set = (campo: keyof typeof form, valor: string) =>
+    setForm((f) => ({ ...f, [campo]: valor }));
+
+  async function buscarCep(cepValor: string) {
+    const v = digitos(cepValor);
+    if (v.length !== 8) return;
+    setBuscandoCep(true);
+    try {
+      const response = await fetch(`https://viacep.com.br/ws/${v}/json/`);
+      const data = await response.json();
+      if (!data.erro) {
+        setForm(prev => ({
+          ...prev,
+          endereco: data.logradouro || prev.endereco,
+          bairro: data.bairro || prev.bairro,
+          cidade: data.localidade || prev.cidade,
+          uf: data.uf || prev.uf,
+        }));
+      }
+    } catch (err) {
+      console.error("Erro ao buscar CEP:", err);
+    } finally {
+      setBuscandoCep(false);
+    }
+  }
+
+  async function handleSalvar() {
+    const erros = validarCobranca(form);
+    if (Object.keys(erros).length > 0) {
+      toast.error("Por favor, preencha todos os campos obrigatórios corretamente.");
+      return;
+    }
+
+    setSalvando(true);
+    try {
+      const res = await salvar({ data: { dados: form as any } });
+      if (res.ok) {
+        toast.success("Endereço e dados de contato atualizados.");
+        queryClient.invalidateQueries({ queryKey: ["dados-cobranca-org"] });
+        queryClient.invalidateQueries({ queryKey: ["organizacao-atual"] });
+      } else {
+        toast.error(res.mensagem || "Erro ao salvar dados.");
+      }
+    } catch (error) {
+      toast.error("Erro ao salvar endereço.");
+    } finally {
+      setSalvando(false);
+    }
+  }
+
+  if (isLoading) {
+    return (
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardContent className="p-8 flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+      <CardHeader className="border-b border-border pb-4 dark:border-emerald-900/10">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 dark:bg-emerald-950/50 dark:border-emerald-900/50 dark:text-emerald-500">
+            <MapPin className="h-5 w-5" />
+          </div>
+          <CardTitle className="text-base font-bold">Endereço da Oficina</CardTitle>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-6 p-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">CEP</Label>
+            <div className="relative">
+              <Input
+                value={formatarCep(form.cep)}
+                onChange={(e) => {
+                  const v = digitos(e.target.value).slice(0, 8);
+                  set("cep", v);
+                  if (v.length === 8) buscarCep(v);
+                }}
+                placeholder="00000-000"
+                disabled={buscandoCep}
+              />
+              {buscandoCep && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin text-muted-foreground" />}
+            </div>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">Número</Label>
+            <Input
+              value={form.endereco_numero}
+              onChange={(e) => set("endereco_numero", e.target.value)}
+              placeholder="123"
+            />
+          </div>
+        </div>
+
+        <div className="space-y-1.5">
+          <Label className="text-xs font-semibold uppercase tracking-wider">Endereço (Rua/Av)</Label>
+          <Input
+            value={form.endereco}
+            onChange={(e) => set("endereco", e.target.value)}
+            placeholder="Rua Exemplo"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">Bairro</Label>
+            <Input
+              value={form.bairro}
+              onChange={(e) => set("bairro", e.target.value)}
+              placeholder="Bairro"
+            />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">Cidade</Label>
+            <Input
+              value={form.cidade}
+              onChange={(e) => set("cidade", e.target.value)}
+              placeholder="Cidade"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">UF</Label>
+            <Select value={form.uf} onValueChange={(v) => set("uf", v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="UF" />
+              </SelectTrigger>
+              <SelectContent>
+                {UFS.map(uf => (
+                  <SelectItem key={uf} value={uf}>{uf}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs font-semibold uppercase tracking-wider">Complemento</Label>
+            <Input
+              value={form.endereco_complemento}
+              onChange={(e) => set("endereco_complemento", e.target.value)}
+              placeholder="Ex: Sala 2"
+            />
+          </div>
+        </div>
+
+        <div className="pt-4 border-t border-border flex justify-end">
+          <Button 
+            onClick={handleSalvar} 
+            disabled={salvando}
+            className="bg-primary hover:bg-primary-dark text-white rounded-xl px-8 shadow-lg"
+          >
+            {salvando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+            Salvar Alterações
+          </Button>
         </div>
       </CardContent>
     </Card>
