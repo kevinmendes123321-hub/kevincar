@@ -316,7 +316,16 @@ export function LeituraPlacaDialog({
   }
 
   const campos = CAMPOS_POR_TIPO[form.tipo_item];
-  const mostrarPlaca = form.tipo_item === "carro" || form.tipo_item === "moto";
+  const mostrarPlaca =
+    form.tipo_item === "carro" ||
+    form.tipo_item === "moto" ||
+    form.tipo_item === "caminhao" ||
+    form.tipo_item === "van" ||
+    form.tipo_item === "onibus" ||
+    form.tipo_item === "trator" ||
+    form.tipo_item === "maquina_agricola" ||
+    form.tipo_item === "empilhadeira" ||
+    form.tipo_item === "gerador";
 
   const getIconForField = (key: string) => {
     switch (key) {
