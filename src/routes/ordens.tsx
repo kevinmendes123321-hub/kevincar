@@ -819,12 +819,12 @@ function ServicosPage() {
     if (!row) return;
     
     // Buscar templates personalizados
-    supabase
+    (supabase as any)
       .from("message_templates")
       .select("template")
       .eq("tipo", `os_${tipo}`)
       .single()
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         const cliente = row.cliente_id ? dadosCliente.get(row.cliente_id) : null;
         const texto = mensagemOS(tipo, {
           link: linkAcompanhamento(row),
@@ -838,6 +838,7 @@ function ServicosPage() {
         window.open(linkWhatsapp(cliente?.telefone ?? null, texto), "_blank");
       });
   }
+
 
 
 
