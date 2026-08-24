@@ -137,7 +137,7 @@ type Item = {
   descricao: string;
   tipo: "Serviço" | "Scanner" | "Peça" | "Custo";
   valor: number;
-  pago: boolean;
+  situacao_pagamento: string;
   dbId?: string;
   numero?: number | null;
   veiculo?: string;
@@ -239,7 +239,7 @@ const formVazio = {
   situacaoPagamento: "pago" as string,
   valorRecebido: "" as string,
   dataPrevistaPagamento: "" as string,
-  pago: true,
+  
   status: STATUS_PADRAO as string,
   formaPagamento: "" as string,
   responsavelId: "" as string,
@@ -373,10 +373,9 @@ function ServicosPage() {
       usouScanner: Boolean(l.usou_scanner),
       valorScanner: l.valor_scanner ? moedaParaCampo(l.valor_scanner) : "",
       observacoes: l.observacoes ?? "",
-      situacaoPagamento: l.situacao_pagamento || (l.pago ? "pago" : "pendente"),
+      situacaoPagamento: l.situacao_pagamento || "pendente",
       valorRecebido: l.valor_recebido != null ? moedaParaCampo(l.valor_recebido) : "",
       dataPrevistaPagamento: l.data_prevista_pagamento ?? "",
-      pago: l.pago,
       status: l.status ?? STATUS_PADRAO,
       formaPagamento: l.forma_pagamento ?? "",
       responsavelId: l.responsavel_id ?? "",
@@ -838,7 +837,7 @@ function ServicosPage() {
         scanner: Number(row.valor_scanner ?? 0),
         desconto: Number(row.desconto ?? 0),
         total: Number(row.valor) + Number(row.valor_scanner ?? 0),
-        pago: row.pago,
+        situacao_pagamento: row.situacao_pagamento,
       },
     });
   }
@@ -907,7 +906,7 @@ function ServicosPage() {
         valorScanner: scanner,
         tipo: "Serviço" as Item["tipo"],
         valor: Number(l.valor) + scanner,
-        pago: l.pago,
+        situacao_pagamento: l.situacao_pagamento,
         status: l.status,
         responsavel: l.responsavel_id ? (nomesEquipe.get(l.responsavel_id) ?? "") : "",
       };
@@ -916,8 +915,8 @@ function ServicosPage() {
 
     const todos = doBanco
       .filter((i) => {
-        if (filtro === "pagos") return i.pago;
-        if (filtro === "pendentes") return i.pago === false;
+        if (filtro === "pagos") return i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia";
+        if (filtro === "pendentes") return !(i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia");
         return true;
       });
 
@@ -927,7 +926,7 @@ function ServicosPage() {
 
 
   const total = dados.reduce((s, i) => s + i.valor, 0);
-  const recebido = dados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const recebido = dados.filter((i) => i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia").reduce((s, i) => s + i.valor, 0);
   const pendente = total - recebido;
 
   // Cálculos para variações e sparklines
@@ -944,7 +943,7 @@ function ServicosPage() {
         const scanner = Number(l.valor_scanner ?? 0);
         return {
           valor: Number(l.valor) + scanner,
-          pago: l.pago,
+          situacao_pagamento: l.situacao_pagamento,
           date: parseDiaMes(`${d}/${m}`, Number(ano)),
         };
       })
@@ -952,7 +951,7 @@ function ServicosPage() {
   }, [lancamentos, range]);
 
   const totalPassado = dadosPassados.reduce((s, i) => s + i.valor, 0);
-  const recebidoPassado = dadosPassados.filter((i) => i.pago).reduce((s, i) => s + i.valor, 0);
+  const recebidoPassado = dadosPassados.filter((i) => i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia").reduce((s, i) => s + i.valor, 0);
   const pendentePassado = totalPassado - recebidoPassado;
   const servicosPassado = dadosPassados.length;
 
@@ -990,7 +989,7 @@ function ServicosPage() {
         .toLowerCase();
       const okBusca = !termo || alvo.includes(termo);
       const okFiltro =
-        filtro === "todos" || (filtro === "pagos" ? i.pago : !i.pago);
+        filtro === "todos" || (filtro === "pagos" ? (i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia") : !(i.situacao_pagamento === "pago" || i.situacao_pagamento === "cortesia" || i.situacao_pagamento === "garantia"));
       const okStatus =
         filtroStatus === "todos" ||
         (filtroStatus === "orcamento"
@@ -1708,6 +1707,7 @@ function ServicosPage() {
               </div>
               )}
 
+
               <div className="space-y-4 rounded-xl border border-border bg-muted/10 p-4 shadow-inner">
                 <div className="space-y-2">
                   <Label className="text-xs font-semibold text-muted-foreground">💳 Situação do pagamento</Label>
@@ -2028,7 +2028,7 @@ function ServicosPage() {
                   <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Scanner</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Valor Scanner</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Total</TableHead>
-                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Pago</TableHead>
+                  <TableHead className="text-center text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Situação</TableHead>
                   <TableHead className="text-right text-[10px] font-bold uppercase tracking-wider text-muted-foreground/80">Ações</TableHead>
                 </TableRow>
               </TableHeader>
@@ -2113,12 +2113,15 @@ function ServicosPage() {
                             <span
                               className={cn(
                                 "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-[10px] font-bold uppercase tracking-wider shadow-sm",
-                                item.pago
+                                item.situacao_pagamento === "pago" || item.situacao_pagamento === "cortesia" || item.situacao_pagamento === "garantia"
                                   ? "bg-success/15 text-success"
                                   : "bg-destructive/15 text-destructive",
                               )}
                             >
-                              {item.pago ? (item.situacao_pagamento === "pago_parcialmente" ? "Parcial" : "Pago") : "Pendente"}
+                              {item.situacao_pagamento === "pago" ? "Pago" : 
+                               item.situacao_pagamento === "pago_parcialmente" ? "Parcial" :
+                               item.situacao_pagamento === "cortesia" ? "Cortesia" :
+                               item.situacao_pagamento === "garantia" ? "Garantia" : "Pendente"}
                             </span>
                           </TableCell>
                           

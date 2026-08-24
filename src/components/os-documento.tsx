@@ -31,7 +31,7 @@ export type DadosDocumento = {
   scanner: number;
   desconto: number;
   total: number;
-  pago: boolean;
+  situacao_pagamento: string;
 };
 
 const TITULOS: Record<TipoDocumento, string> = {
@@ -157,9 +157,12 @@ export function OsDocumento({
               </p>
             )}
             {tipo !== "recibo" && (
-              <p className="pt-1 text-sm text-muted-foreground">
-                Pagamento: {dados.pago ? "quitado" : "em aberto"}
-              </p>
+                <p className="pt-1 text-sm text-muted-foreground">
+                  Situação: {dados.situacao_pagamento === "pago" ? "Quitado" : 
+                             dados.situacao_pagamento === "pago_parcialmente" ? "Parcial" :
+                             dados.situacao_pagamento === "cortesia" ? "Cortesia" :
+                             dados.situacao_pagamento === "garantia" ? "Garantia" : "Em aberto"}
+                </p>
             )}
           </div>
 
