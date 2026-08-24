@@ -92,9 +92,7 @@ export function dadosDoPagador(org: OrganizacaoCobranca, exigeEndereco = true) {
     postalCode: digitos(d.cep) || undefined,
     address: d.endereco.trim().slice(0, 120) || undefined,
     addressNumber: d.endereco_numero.trim().slice(0, 20) || undefined,
-    ...(d.endereco_complemento.trim()
-      ? { complement: d.endereco_complemento.trim().slice(0, 60) }
-      : {}),
+    complement: d.endereco_complemento.trim().slice(0, 60) || undefined,
     province: d.bairro.trim().slice(0, 60) || undefined,
     city: d.cidade.trim().slice(0, 60) || undefined,
     state: d.uf.trim().toUpperCase() || undefined,

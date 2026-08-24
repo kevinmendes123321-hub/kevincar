@@ -25,8 +25,11 @@ import {
   COBRANCA_VAZIA,
   cobrancaCompleta,
   digitos,
+  documentoValido,
+  emailValido,
   formatarCep,
   formatarDocumento,
+  nomeCompletoValido,
   validarCobranca,
   type DadosCobranca,
 } from "@/lib/cobranca";
@@ -38,9 +41,10 @@ import {
 
 type Props = {
   onStatus?: (completo: boolean) => void;
+  apenasBasico?: boolean;
 };
 
-export function DadosCobranca({ onStatus }: Props) {
+export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
   const carregar = useServerFn(obterDadosCobranca);
   const salvar = useServerFn(salvarDadosCobranca);
 
@@ -94,11 +98,27 @@ export function DadosCobranca({ onStatus }: Props) {
 
   async function enviar(e: React.FormEvent) {
     e.preventDefault();
-    const problemas = validarCobranca(form);
-    setErros(problemas);
-    if (Object.keys(problemas).length) {
-      toast.error("Revise os campos destacados.");
-      return;
+    
+    // Se for apenas básico, validamos apenas os campos essenciais manualmente antes de enviar
+    if (apenasBasico) {
+      const problemas: Partial<Record<keyof DadosCobranca, string>> = {};
+      if (!nomeCompletoValido(form.responsavel)) problemas.responsavel = "Informe seu nome completo.";
+      if (!documentoValido(form.documento)) problemas.documento = "Informe um documento válido.";
+      if (!emailValido(form.email)) problemas.email = "Informe um e-mail válido.";
+      if (digitos(form.telefone).length < 10) problemas.telefone = "Informe um telefone válido.";
+      
+      setErros(problemas);
+      if (Object.keys(problemas).length) {
+        toast.error("Preencha os dados básicos corretamente.");
+        return;
+      }
+    } else {
+      const problemas = validarCobranca(form);
+      setErros(problemas);
+      if (Object.keys(problemas).length) {
+        toast.error("Revise os campos destacados.");
+        return;
+      }
     }
     setSalvando(true);
     try {
@@ -237,77 +257,81 @@ export function DadosCobranca({ onStatus }: Props) {
             )}
 
             {/* Endereço - CEP e Número sempre. O resto só se faltar ou CEP falhar */}
-            <InputModern
-              id="cob-cep"
-              label="CEP"
-              icon={MapPin}
-              className="sm:col-span-3"
-              value={formatarCep(form.cep)}
-              onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
-              onBlur={(e: any) => void buscarCep(e.target.value)}
-              error={erros.cep}
-            />
-            
-            <InputModern
-              id="cob-numero"
-              label="Número"
-              icon={Hash}
-              className="sm:col-span-3"
-              value={form.endereco_numero}
-              onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
-              error={erros.endereco_numero}
-            />
-
-            {(exibirCamposFaltantes || !form.endereco) && (
-              <InputModern
-                id="cob-endereco"
-                label="Endereço"
-                icon={MapPin}
-                className="sm:col-span-6"
-                value={form.endereco}
-                onChange={(e: any) => setForm(f => ({ ...f, endereco: e.target.value }))}
-                error={erros.endereco}
-              />
-            )}
-
-            <InputModern
-              id="cob-complemento"
-              label="Complemento (opcional)"
-              icon={Square}
-              className="sm:col-span-6"
-              value={form.endereco_complemento}
-              onChange={(e: any) => setForm(f => ({ ...f, endereco_complemento: e.target.value }))}
-            />
-
-            {(exibirCamposFaltantes || !form.bairro || !form.cidade || !form.uf) && (
+            {!apenasBasico && (
               <>
                 <InputModern
-                  id="cob-bairro"
-                  label="Bairro"
-                  icon={Building2}
-                  className="sm:col-span-2"
-                  value={form.bairro}
-                  onChange={(e: any) => setForm(f => ({ ...f, bairro: e.target.value }))}
-                  error={erros.bairro}
-                />
-                <InputModern
-                  id="cob-cidade"
-                  label="Cidade"
+                  id="cob-cep"
+                  label="CEP"
                   icon={MapPin}
                   className="sm:col-span-3"
-                  value={form.cidade}
-                  onChange={(e: any) => setForm(f => ({ ...f, cidade: e.target.value }))}
-                  error={erros.cidade}
+                  value={formatarCep(form.cep)}
+                  onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
+                  onBlur={(e: any) => void buscarCep(e.target.value)}
+                  error={erros.cep}
                 />
+                
                 <InputModern
-                  id="cob-uf"
-                  label="UF"
-                  icon={Flag}
-                  className="sm:col-span-1"
-                  value={form.uf}
-                  onChange={(e: any) => setForm(f => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))}
-                  error={erros.uf}
+                  id="cob-numero"
+                  label="Número"
+                  icon={Hash}
+                  className="sm:col-span-3"
+                  value={form.endereco_numero}
+                  onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
+                  error={erros.endereco_numero}
                 />
+
+                {(exibirCamposFaltantes || !form.endereco) && (
+                  <InputModern
+                    id="cob-endereco"
+                    label="Endereço"
+                    icon={MapPin}
+                    className="sm:col-span-6"
+                    value={form.endereco}
+                    onChange={(e: any) => setForm(f => ({ ...f, endereco: e.target.value }))}
+                    error={erros.endereco}
+                  />
+                )}
+
+                <InputModern
+                  id="cob-complemento"
+                  label="Complemento (opcional)"
+                  icon={Square}
+                  className="sm:col-span-6"
+                  value={form.endereco_complemento}
+                  onChange={(e: any) => setForm(f => ({ ...f, endereco_complemento: e.target.value }))}
+                />
+
+                {(exibirCamposFaltantes || !form.bairro || !form.cidade || !form.uf) && (
+                  <>
+                    <InputModern
+                      id="cob-bairro"
+                      label="Bairro"
+                      icon={Building2}
+                      className="sm:col-span-2"
+                      value={form.bairro}
+                      onChange={(e: any) => setForm(f => ({ ...f, bairro: e.target.value }))}
+                      error={erros.bairro}
+                    />
+                    <InputModern
+                      id="cob-cidade"
+                      label="Cidade"
+                      icon={MapPin}
+                      className="sm:col-span-3"
+                      value={form.cidade}
+                      onChange={(e: any) => setForm(f => ({ ...f, cidade: e.target.value }))}
+                      error={erros.cidade}
+                    />
+                    <InputModern
+                      id="cob-uf"
+                      label="UF"
+                      icon={Flag}
+                      className="sm:col-span-1"
+                      value={form.uf}
+                      onChange={(e: any) => setForm(f => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))}
+                      error={erros.uf}
+                    />
+                  </>
+                )}
               </>
             )}
           </div>

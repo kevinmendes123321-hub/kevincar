@@ -104,10 +104,10 @@ function PlanoPage() {
         setEtapaCheckout("pix");
       } catch (err: any) {
         // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
-        // Redirecionamos para o formulário, mas o backend agora permite Pix sem endereço.
+        // Redirecionamos para o formulário simplificado
         if (err.message?.includes("Dados obrigatórios faltando")) {
           setEtapaCheckout("cartao"); // Reutiliza a UI de dados de cobrança
-          toast.info("Por favor, informe seu CPF/CNPJ e contato para gerar o Pix.");
+          toast.info("Por favor, informe seus dados básicos para gerar o Pix.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
@@ -508,7 +508,10 @@ function PlanoPage() {
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <div className="space-y-6 pt-2">
-                    <DadosCobranca onStatus={setCobrancaOk} />
+                    <DadosCobranca 
+                      onStatus={setCobrancaOk} 
+                      apenasBasico={etapaCheckout === "cartao" && !cartaoAprovado && pixData === null}
+                    />
                     
                     {cobrancaOk && (
                       <div className="space-y-6 animate-in fade-in duration-500">
