@@ -19,7 +19,6 @@ import { MensagensConfigCard } from "@/components/mensagens-config-card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
-import { supabase } from "@/integrations/supabase/client";
 import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -134,19 +133,7 @@ function MetaMensalCard() {
     }
   }, [location.hash]);
 
-  const { data: org } = useQuery({
-    queryKey: ["organizacao-atual"],
-    queryFn: async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) return null;
-      const { data } = await supabase
-        .from("organizacoes")
-        .select("*")
-        .eq("proprietario_id", user.id)
-        .single();
-      return data;
-    },
-  });
+  const { data: org, isLoading } = useOrganizacao();
 
   const [meta, setMeta] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -154,8 +141,8 @@ function MetaMensalCard() {
   const salvarMeta = useServerFn(salvarMetaFaturamento);
 
   useEffect(() => {
-    if (org?.meta_faturamento) {
-      setMeta(mascaraMoeda(String(org.meta_faturamento)));
+    if (org?.meta_faturamento_mensal) {
+      setMeta(mascaraMoeda(String(org.meta_faturamento_mensal)));
     }
   }, [org]);
 
@@ -171,6 +158,16 @@ function MetaMensalCard() {
     } finally {
       setSalvando(false);
     }
+  }
+
+  if (isLoading) {
+    return (
+      <Card className="border-border bg-card shadow-sm rounded-2xl overflow-hidden dark:border-emerald-900/20 dark:bg-card/50">
+        <CardContent className="p-8 flex justify-center">
+          <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
