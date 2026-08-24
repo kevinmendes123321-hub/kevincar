@@ -181,16 +181,36 @@ function RelatoriosPage() {
   const devedores: Devedor[] = useMemo(() => {
     const mapa = new Map(clientes.map((c) => [c.id, c]));
     return osPeriodo
-      .filter((l) => contaComoReceita(l.status) && !l.pago && valorOS(l) > 0)
+      .filter((l) => {
+        const valor = valorOS(l);
+        if (!contaComoReceita(l.status) || valor <= 0) return false;
+        
+        // Se for cortesia ou garantia, não tem valor pendente
+        if (l.situacao_pagamento === "cortesia" || l.situacao_pagamento === "garantia") return false;
+        
+        // Se for pago integralmente, não tem pendência
+        if (l.situacao_pagamento === "pago") return false;
+        
+        // Se for pago parcialmente, checa se ainda tem saldo
+        if (l.situacao_pagamento === "pago_parcialmente") {
+          return Number(l.valor_recebido ?? 0) < valor;
+        }
+        
+        // Se for pendente ou a prazo, ou legado não pago
+        return true;
+      })
       .map((l) => {
         const c = l.cliente_id ? mapa.get(l.cliente_id) : undefined;
+        const total = valorOS(l);
+        const jaRecebido = l.situacao_pagamento === "pago_parcialmente" ? Number(l.valor_recebido ?? 0) : 0;
+        
         return {
           id: l.id,
           numero: l.numero ?? null,
           cliente: c?.nome ?? l.descricao ?? "Cliente não informado",
           telefone: c?.telefone ?? null,
           data: l.data,
-          total: valorOS(l),
+          total: total - jaRecebido,
         };
       })
       .sort((a, b) => b.total - a.total);
