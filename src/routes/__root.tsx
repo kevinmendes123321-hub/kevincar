@@ -151,7 +151,6 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (r) => r.location.pathname });
   const publico =
-    pathname.startsWith("/emergencia") ||
     pathname.startsWith("/acompanhar") ||
     pathname.startsWith("/confirmar") ||
     pathname.startsWith("/inicio") ||
