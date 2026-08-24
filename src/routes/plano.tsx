@@ -127,7 +127,7 @@ function PlanoPage() {
         // Se faltar qualquer dado essencial (inclusive endereço)
         if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, complete os dados da oficina para gerar a assinatura.");
+          toast.info("Por favor, complete os dados da oficina antes de prosseguir com o pagamento.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
