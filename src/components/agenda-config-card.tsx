@@ -157,14 +157,16 @@ export function AgendaConfigCard() {
               />
             </div>
 
-            <Button 
-              onClick={salvar} 
-              disabled={salvando}
-              className="bg-primary hover:bg-primary-dark text-white font-bold"
-            >
-              {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
-              Salvar regras
-            </Button>
+            {podeEditar && (
+              <Button 
+                onClick={salvar} 
+                disabled={salvando}
+                className="bg-primary hover:bg-primary-dark text-white font-bold"
+              >
+                {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
+                Salvar regras
+              </Button>
+            )}
           </>
         )}
       </CardContent>

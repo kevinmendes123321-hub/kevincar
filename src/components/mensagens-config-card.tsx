@@ -28,6 +28,7 @@ const VARS = [
 
 export function MensagensConfigCard() {
   const qc = useQueryClient();
+  const { pode } = useAcesso();
   const fetchModelos = useServerFn(obterModelos);
   const saveModelo = useServerFn(salvarModelo);
   const resetModelo = useServerFn(restaurarModeloPadrao);
@@ -234,16 +235,18 @@ export function MensagensConfigCard() {
               </div>
             </div>
 
-            <div className="flex justify-end pt-4 border-t border-border dark:border-emerald-900/10">
-              <Button 
-                onClick={salvar} 
-                disabled={salvando || templateLocal === templateAtual}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-10 px-6 rounded-lg shadow-lg shadow-emerald-500/20"
-              >
-                {salvando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
-                Salvar Personalização
-              </Button>
-            </div>
+            {pode("configuracoes.editar") && (
+              <div className="flex justify-end pt-4 border-t border-border dark:border-emerald-900/10">
+                <Button 
+                  onClick={salvar} 
+                  disabled={salvando || templateLocal === templateAtual}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-10 px-6 rounded-lg shadow-lg shadow-emerald-500/20"
+                >
+                  {salvando ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Save className="mr-2 h-4 w-4" />}
+                  Salvar Personalização
+                </Button>
+              </div>
+            )}
           </div>
         </Tabs>
       </CardContent>
