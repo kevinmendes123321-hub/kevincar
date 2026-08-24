@@ -109,6 +109,13 @@ export const registrarOficina = createServerFn({ method: "POST" })
           documento_tipo: tipo,
           tipo_negocio: data.segmento,
           tipo_negocio_outro: data.segmento_outro ?? null,
+          cep: data.cep,
+          endereco: data.endereco,
+          endereco_numero: data.endereco_numero,
+          endereco_complemento: data.endereco_complemento ?? null,
+          bairro: data.bairro,
+          cidade: data.cidade,
+          uf: data.uf,
         })
         .select("id")
         .single();

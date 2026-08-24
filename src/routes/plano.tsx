@@ -99,8 +99,16 @@ function PlanoPage() {
     try {
       const r = await fetchObterDados({});
       setDadosCobrancaIniciais(r.dados);
-      const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+      
+      // Validação completa incluindo endereço
+      const erros = validarCobranca(r.dados);
+      const completo = Object.keys(erros).length === 0;
       setCobrancaOk(completo);
+      
+      // Se faltarem dados essenciais, força o preenchimento antes
+      if (!completo) {
+        setEtapaCheckout("dados-basicos");
+      }
     } catch (e) {
       console.error("Erro ao pré-carregar dados", e);
     }
@@ -116,11 +124,10 @@ function PlanoPage() {
         setPixData(res);
         setEtapaCheckout("pix");
       } catch (err: any) {
-        // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
-        // Redirecionamos para o formulário simplificado
-        if (err.message?.includes("Dados obrigatórios faltando")) {
+        // Se faltar qualquer dado essencial (inclusive endereço)
+        if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, informe seus dados básicos para gerar o Pix.");
+          toast.info("Por favor, complete os dados da oficina para gerar a assinatura.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
@@ -520,24 +527,28 @@ function PlanoPage() {
                     </div>
                     <div className="flex-1 pt-0.5">
                       <DialogTitle className="text-xl font-black text-foreground">
-                        Dados para cobrança
+                        Dados da oficina
                       </DialogTitle>
                       <p className="text-sm text-muted-foreground font-medium mt-1">
-                        Informe seus dados básicos para gerar o Pix com segurança.
+                        Complete os dados da sua oficina para gerar a assinatura com segurança.
                       </p>
                     </div>
                   </div>
                 </DialogHeader>
 
-                <div className="px-6 sm:px-8 pb-8">
+                <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
                   <DadosCobranca 
-                    key="checkout-basico"
+                    key="checkout-dados-completos"
                     onStatus={(ok) => {
                       if (ok && planoEmCheckout) {
-                        escolherMetodo("pix");
+                        setEtapaCheckout("metodo");
+                        fetchObterDados({}).then(r => {
+                          setDadosCobrancaIniciais(r.dados);
+                          const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+                          setCobrancaOk(completo);
+                        });
                       }
                     }} 
-                    apenasBasico={true}
                   />
                 </div>
               </div>
