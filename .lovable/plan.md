@@ -1,34 +1,45 @@
-# Plano de Otimização da Página de Configurações
+# Plano de Remoção do Módulo de Emergências
 
-Investigação e correção da lentidão na página de Configurações para usuários comuns (oficinas), garantindo carregamento rápido e experiência fluida.
+Remoção completa da interface e dos fluxos do módulo de Emergências, visando simplificar o sistema e melhorar a performance da página de Configurações.
 
-## Diagnóstico Identificado
+## Diagnóstico de Dependências
 
-A lentidão é causada por um carregamento sequencial e bloqueante de múltiplos dados:
-1.  **Bloqueio de Renderização:** O componente `ConfiguracoesPage` retorna um loader centralizado enquanto `getConfigAdmin` (emergência) não termina, impedindo a visualização da estrutura da página.
-2.  **Consultas Sequenciais no Servidor:** O `getContextoAcesso` executa verificações de SuperAdmin, sincronização de vencimento e busca de permissões que, para usuários comuns, podem ter latência acumulada no Supabase.
-3.  **Múltiplas Queries Independentes:** O frontend dispara `emergencia-config`, `contexto-acesso`, `organizacao-atual`, `expediente`, `agenda-config` e `whatsapp-templates` separadamente. Se uma for lenta, a página inteira parece "travada" ou carregando em partes desordenadas.
-4.  **Processamento Pesado em Loops:** O `listarChamados` (chamado indiretamente por outras rotas, mas que compartilha infra) possui um `Promise.all` com `signedUrl` dentro de um `map`, o que é um antipadrão de performance.
+O módulo de Emergências compartilha a infraestrutura de Storage (`emergencia` bucket) com o recurso de Anexos da OS. Portanto, a remoção será focada na interface e lógica de negócio, preservando a estrutura de dados compartilhada.
+
+### Estruturas que serão afetadas:
+- **Storage:** O bucket `emergencia` será mantido pois é usado por `src/lib/os-anexos.functions.ts`.
+- **Banco de Dados:** As tabelas `chamados_emergencia` e `emergencia_config` serão preservadas no banco (conforme instrução), mas ficarão órfãs na interface.
+- **Configurações:** A aba "Emergência" e suas consultas serão removidas, o que deve impactar positivamente a velocidade de carregamento da página de Configurações para contas comuns.
 
 ## Ações Propostas
 
-### 1. Eliminação de Bloqueio de UI (Frontend)
-- Remover o `if (isLoading || !form)` bloqueante no topo de `ConfiguracoesPage`.
-- Substituir o loader de página inteira por Skeletons específicos em cada Card (`ExpedienteCard`, `AgendaConfigCard`, etc.).
-- Permitir que a estrutura de Tabs e o Header apareçam instantaneamente.
+### 1. Remoção da Interface (Frontend)
+- **Menu Lateral:** Remover a rota `/emergencia` (se existisse) e qualquer item relacionado em `src/components/app-sidebar.tsx`.
+- **Botão de Chamados:** Remover o `EmergenciasButton` do cabeçalho em `src/routes/__root.tsx`.
+- **Página de Configurações:** 
+    - Remover a aba `emergencia` do componente `Tabs`.
+    - Remover a chamada ao `useQuery` com a chave `emergencia-config`.
+    - Remover a lógica de `salvarConfig` e `getConfigAdmin`.
+- **Dashboard:** Remover indicadores de emergência se presentes (verificado que não estão nos KPIs principais).
+- **Rotas Públicas:** Desativar o acesso às rotas `/emergencia/*` e `/emergencias` em `src/routes/__root.tsx`.
 
-### 2. Otimização de Funções de Servidor (Backend)
-- Refatorar `getContextoAcesso` em `src/lib/assinaturas.functions.ts` para paralelizar ainda mais as chamadas e remover a dependência sequencial de `sincronizar_vencimento_assinatura` quando não for estritamente necessário para a renderização inicial.
-- Otimizar `listarChamados` para evitar chamadas individuais de `createSignedUrl` em loop (usar cache ou URLs públicas quando possível, ou processamento em lote).
+### 2. Desativação de Fluxos e Funções
+- **Remover Arquivos:** Deletar `src/routes/emergencia.*.tsx`, `src/routes/emergencias.tsx`, `src/components/emergencias-button.tsx`, `src/lib/emergencia.functions.ts` e `src/lib/emergencia.server.ts`.
+- **Limpeza de Planos:** Remover referências a "emergência" em `src/lib/planos.ts` (não encontrado como recurso bloqueável, mas verificado).
 
-### 3. Melhoria na Estratégia de Cache (Frontend)
-- Ajustar `staleTime` e `gcTime` das consultas de configuração para evitar refetches agressivos ao navegar entre abas.
-- Unificar o estado inicial do formulário para evitar múltiplos re-renders durante o hydration.
-
-### 4. Paralelização de Consultas de Organização
-- Agrupar buscas de dados da organização em uma única query ou paralelizar explicitamente no loader da rota.
+### 3. Segurança e Performance
+- Revogar acesso de anon/authenticated aos server functions de emergência via remoção física dos arquivos.
+- Eliminar o carregamento bloqueante de `emergencia_config` na página de configurações.
 
 ## Detalhes Técnicos
-- **Arquivos afetados:** `src/routes/configuracoes.tsx`, `src/lib/assinaturas.functions.ts`, `src/lib/emergencia.functions.ts`.
-- **Segurança:** As políticas de RLS do Supabase e o `requireSupabaseAuth` nos server functions serão mantidos intactos.
-- **UX:** Implementação de Skeletons seguindo o padrão já adotado no Dashboard principal.
+- **Arquivos a serem excluídos:** 
+  - `src/routes/emergencias.tsx`
+  - `src/routes/emergencia.index.tsx`
+  - `src/routes/emergencia.$token.tsx`
+  - `src/components/emergencias-button.tsx`
+  - `src/lib/emergencia.functions.ts`
+  - `src/lib/emergencia.server.ts`
+- **Arquivos a serem editados:**
+  - `src/routes/__root.tsx`
+  - `src/routes/configuracoes.tsx`
+  - `src/components/app-sidebar.tsx`
