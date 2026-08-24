@@ -833,12 +833,21 @@ function Dashboard() {
                           {kpi.label}
                         </p>
                         <div className="mt-2 flex items-baseline gap-2">
-                          <p className={cn(
-                            "truncate font-black tracking-tighter text-slate-900 dark:text-white",
-                            isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
-                          )}>
-                            {kpi.valor}
-                          </p>
+                          {carregando ? (
+                            <Skeleton
+                              className={cn(
+                                "w-32",
+                                isLarge ? "h-9 sm:h-10" : "h-8 sm:h-9",
+                              )}
+                            />
+                          ) : (
+                            <p className={cn(
+                              "truncate font-black tracking-tighter text-slate-900 dark:text-white",
+                              isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
+                            )}>
+                              {kpi.valor}
+                            </p>
+                          )}
                         </div>
                       </div>
                       {!editando && (
