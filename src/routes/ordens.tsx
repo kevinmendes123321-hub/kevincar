@@ -58,6 +58,11 @@ import { useProdutos, qtdFmt } from "@/lib/estoque";
 import { reconciliarEstoqueOS } from "@/lib/estoque.functions";
 
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -285,6 +290,7 @@ function ServicosPage() {
   });
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
+  const [maisInfoAberto, setMaisInfoAberto] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
@@ -1132,19 +1138,19 @@ function ServicosPage() {
             />
 
           {etapa === 1 ? (
-            <div className="space-y-6 py-4">
+            <div className="space-y-5 py-4">
               {cfg.usaPlaca && (
                 <div className="space-y-2">
                   <Label htmlFor="placa" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                     <CreditCard className="h-3 w-3" /> Placa (opcional)
                   </Label>
-                  <div className="flex gap-3">
-                    <div className="relative flex-1 group">
+                  <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                    <div className="relative min-w-0 group">
                       <CreditCard className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
                       <Input
                         id="placa"
-                        placeholder="ABC1D23"
-                        className="safari-input-fix pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
+                        placeholder="Ex.: ABC1D23"
+                        className="safari-input-fix w-full pl-10 font-bold uppercase tracking-widest bg-muted/30 border-primary/10 rounded-xl focus:border-primary/50 transition-all text-base"
                         value={form.placa}
                         onChange={(e) => {
                           const placa = normalizarPlaca(e.target.value);
@@ -1159,11 +1165,10 @@ function ServicosPage() {
                         type="button"
                         disabled={lendoPlaca}
                         onClick={() => inputFoto.current?.click()}
-                        className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm"
+                        className="shrink-0 rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2 shadow-sm"
                       >
                         {lendoPlaca ? <Loader2 className="animate-spin h-4 w-4" /> : <Camera className="h-4 w-4" />}
-                        <span className="hidden sm:inline">Ler placa por foto</span>
-                        <span className="sm:hidden">Foto</span>
+                        <span>Foto</span>
                       </Button>
                     )}
                   </div>
@@ -1175,171 +1180,168 @@ function ServicosPage() {
                 </div>
               )}
 
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 px-1">
-                  <div className="h-px flex-1 bg-border/50" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Dados do {cfg.rotulo}</span>
-                  <div className="h-px flex-1 bg-border/50" />
+              <div className="space-y-2">
+                <Label htmlFor="veiculo" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{cfg.rotulo}</Label>
+                <div className="relative group">
+                  <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    id="veiculo"
+                    placeholder="Ex.: Onix, Strada, CG 160, Caloi Elite..."
+                    className="safari-input-fix w-full pl-10 bg-muted/20 border-border rounded-xl text-base"
+                    value={form.veiculo}
+                    onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
+                  />
                 </div>
-                
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="marca" className="text-xs font-semibold text-muted-foreground">Marca</Label>
-                    <div className="relative group">
-                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <Input
-                        id="marca"
-                        className="safari-input-fix pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
-                        value={form.marca}
-                        onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="modelo" className="text-xs font-semibold text-muted-foreground">Modelo</Label>
-                    <div className="relative group">
-                      <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <Input
-                        id="modelo"
-                        className="safari-input-fix pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
-                        value={form.modelo}
-                        onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-                </div>
+              </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div className="space-y-2">
-                    <Label htmlFor="ano" className="text-xs font-semibold text-muted-foreground">Ano</Label>
-                    <div className="relative group">
-                      <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <Input
-                        id="ano"
-                        className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
-                        value={form.ano}
-                        onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="cor" className="text-xs font-semibold text-muted-foreground">Cor</Label>
-                    <div className="relative group">
-                      <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                      <Input
-                        id="cor"
-                        className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
-                        value={form.cor}
-                        onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
-                      />
-                    </div>
-                  </div>
+              <div className="space-y-2">
+                <Label htmlFor="cor" className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Cor (opcional)</Label>
+                <div className="relative group">
+                  <Palette className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                  <Input
+                    id="cor"
+                    placeholder="Selecione a cor"
+                    className="safari-input-fix w-full pl-10 bg-muted/20 border-border rounded-xl text-base"
+                    value={form.cor}
+                    onChange={(e) => setForm((f) => ({ ...f, cor: e.target.value }))}
+                  />
                 </div>
+              </div>
 
-                {cfg.usaPlaca && (
-                  <div className="grid gap-4 grid-cols-3">
-                    {([
-                      { key: "combustivel" as const, label: "Combustível", icone: Fuel, opcoes: COMBUSTIVEIS },
-                      { key: "categoria" as const, label: "Tipo de veículo", icone: Tag, opcoes: TIPOS_VEICULO },
-                      { key: "uf" as const, label: "UF", icone: MapPin, opcoes: UFS },
-                    ]).map(({ key, label, icone: Icone, opcoes }) => (
-                      <div key={key} className="space-y-2 col-span-1">
-                        <Label htmlFor={key} className="text-xs font-semibold text-muted-foreground">{label}</Label>
+              <div className="space-y-2">
+                <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Cliente vinculado</Label>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3">
+                  <div className="relative min-w-0 group">
+                    <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
+                    <select
+                      id="cliente-os"
+                      className="safari-input-fix flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 pr-8 text-base ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
+                      value={clienteId ?? ""}
+                      onChange={(e) => {
+                        const id = e.target.value || null;
+                        setClienteId(id);
+                        const c = clientes.find((x) => x.id === id);
+                        setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
+                      }}
+                    >
+                      <option value="">Selecione um cliente</option>
+                      {clientes.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.nome} {c.telefone ? ` · ${c.telefone}` : ""}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
+                      <ChevronRight className="h-4 w-4 rotate-90" />
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setClienteDialogAberto(true)}
+                    className="shrink-0 rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-1"
+                  >
+                    <Plus className="h-4 w-4" />
+                    <span>Novo</span>
+                  </Button>
+                </div>
+              </div>
+
+              <Collapsible open={maisInfoAberto} onOpenChange={setMaisInfoAberto}>
+                <CollapsibleTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex w-full items-center justify-between rounded-xl border border-primary/10 bg-muted/30 px-4 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-primary/5"
+                  >
+                    <span>Mais informações do {cfg.rotulo.toLowerCase()}</span>
+                    <ChevronRight
+                      className={cn(
+                        "h-4 w-4 shrink-0 text-primary transition-transform duration-200",
+                        maisInfoAberto ? "-rotate-90" : "rotate-90",
+                      )}
+                    />
+                  </button>
+                </CollapsibleTrigger>
+                <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
+                  <div className="space-y-4 pt-4">
+                    <div className="grid gap-4 sm:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="marca" className="text-xs font-semibold text-muted-foreground">Marca</Label>
                         <div className="relative group">
-                          <Icone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10 pointer-events-none" />
-                          <Select
-                            value={form[key] || "__none__"}
-                            onValueChange={(v) =>
-                              setForm((f) => ({ ...f, [key]: v === "__none__" ? "" : v }))
-                            }
-                          >
-                            <SelectTrigger id={key} className="h-10 pl-10 bg-muted/20 border-border rounded-xl text-xs">
-                              <SelectValue placeholder="Não informado" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="__none__">Não informado</SelectItem>
-                              {opcoes.map((o) => (
-                                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                          <Input
+                            id="marca"
+                            className="safari-input-fix w-full pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
+                            value={form.marca}
+                            onChange={(e) => setForm((f) => ({ ...f, marca: e.target.value }))}
+                          />
                         </div>
                       </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 px-1">
-                  <div className="h-px flex-1 bg-border/50" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Cliente vinculado</span>
-                  <div className="h-px flex-1 bg-border/50" />
-                </div>
-                
-                <div className="space-y-2">
-                  <div className="flex gap-3">
-                    <div className="relative flex-1 group">
-                      <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10" />
-                      <select
-                        id="cliente-os"
-                        className="safari-input-fix flex h-10 w-full rounded-xl border border-border bg-muted/20 px-3 pl-10 text-base ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary/50 transition-all appearance-none"
-                        value={clienteId ?? ""}
-                        onChange={(e) => {
-                          const id = e.target.value || null;
-                          setClienteId(id);
-                          const c = clientes.find((x) => x.id === id);
-                          setForm((f) => ({ ...f, cliente: c?.nome ?? "" }));
-                        }}
-                      >
-                        <option value="">Sem cliente vinculado (opcional)</option>
-                        {clientes.map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.nome} {c.telefone ? ` · ${c.telefone}` : ""}
-                          </option>
-                        ))}
-                      </select>
-                      <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-muted-foreground">
-                        <ChevronRight className="h-4 w-4 rotate-90" />
+                      <div className="space-y-2">
+                        <Label htmlFor="modelo" className="text-xs font-semibold text-muted-foreground">Modelo</Label>
+                        <div className="relative group">
+                          <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                          <Input
+                            id="modelo"
+                            className="safari-input-fix w-full pl-10 bg-muted/30 border-primary/10 rounded-xl text-base"
+                            value={form.modelo}
+                            onChange={(e) => setForm((f) => ({ ...f, modelo: e.target.value }))}
+                          />
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="ano" className="text-xs font-semibold text-muted-foreground">Ano</Label>
+                        <div className="relative group">
+                          <CalendarIcon className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                          <Input
+                            id="ano"
+                            className="safari-input-fix w-full pl-10 bg-muted/20 border-border rounded-xl text-base"
+                            value={form.ano}
+                            onChange={(e) => setForm((f) => ({ ...f, ano: e.target.value }))}
+                          />
+                        </div>
                       </div>
                     </div>
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => setClienteDialogAberto(true)}
-                      className="rounded-xl border-primary/20 text-primary hover:bg-primary/5 bg-transparent border gap-2"
-                    >
-                      <Plus className="h-4 w-4" />
-                      <span className="hidden sm:inline">Novo cliente</span>
-                      <span className="sm:hidden">Novo</span>
-                    </Button>
-                  </div>
-                </div>
-              </div>
 
-              <div className="space-y-4">
-                <div className="flex items-center gap-2 px-1">
-                  <div className="h-px flex-1 bg-border/50" />
-                  <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60">Identificação do lançamento</span>
-                  <div className="h-px flex-1 bg-border/50" />
-                </div>
-                
-                <div className="space-y-2">
-                  <Label htmlFor="veiculo" className="text-xs font-semibold text-muted-foreground">Nome do {cfg.rotulo} no lançamento (opcional)</Label>
-                  <div className="relative group">
-                    <CarFront className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
-                    <Input
-                      id="veiculo"
-                      placeholder="Ex.: Onix, CG 160, Caloi Elite..."
-                      className="safari-input-fix pl-10 bg-muted/20 border-border rounded-xl text-base"
-                      value={form.veiculo}
-                      onChange={(e) => setForm({ ...form, veiculo: e.target.value })}
-                    />
+                    {cfg.usaPlaca && (
+                      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+                        {([
+                          { key: "combustivel" as const, label: "Combustível", icone: Fuel, opcoes: COMBUSTIVEIS },
+                          { key: "categoria" as const, label: "Tipo de veículo", icone: Tag, opcoes: TIPOS_VEICULO },
+                          { key: "uf" as const, label: "UF", icone: MapPin, opcoes: UFS },
+                        ]).map(({ key, label, icone: Icone, opcoes }) => (
+                          <div key={key} className="space-y-2">
+                            <Label htmlFor={key} className="text-xs font-semibold text-muted-foreground">{label}</Label>
+                            <div className="relative group">
+                              <Icone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-focus-within:text-primary transition-colors z-10 pointer-events-none" />
+                              <Select
+                                value={form[key] || "__none__"}
+                                onValueChange={(v) =>
+                                  setForm((f) => ({ ...f, [key]: v === "__none__" ? "" : v }))
+                                }
+                              >
+                                <SelectTrigger id={key} className="h-10 w-full pl-10 bg-muted/20 border-border rounded-xl text-xs">
+                                  <SelectValue placeholder="Não informado" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                  <SelectItem value="__none__">Não informado</SelectItem>
+                                  {opcoes.map((o) => (
+                                    <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
-                </div>
-              </div>
+                </CollapsibleContent>
+              </Collapsible>
             </div>
           ) : (
+
+
             <div className="space-y-4 py-4">
               <div className="rounded-xl bg-muted/20 border border-border p-4 shadow-inner">
                 <div className="flex items-center gap-3">
@@ -1800,7 +1802,7 @@ function ServicosPage() {
             </div>
           )}
         </div>
-          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t mt-auto flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
             {etapa === 1 ? (
               <>
                 <Button 
