@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Loader2, Save } from "lucide-react";
 import { toast } from "sonner";
+import { useAcesso } from "@/hooks/use-acesso";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -28,13 +29,19 @@ import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 
 export function AgendaConfigCard() {
   const queryClient = useQueryClient();
-  const { data, isLoading } = useAgendaConfig();
+  const { temRecurso, pode } = useAcesso();
+  const liberado = temRecurso("agenda");
+  const podeEditar = pode("configuracoes.editar");
+
+  const { data, isLoading } = useAgendaConfig(liberado);
   const [form, setForm] = useState<AgendaConfig>(AGENDA_CONFIG_PADRAO);
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
     if (data) setForm(data);
   }, [data]);
+
+  if (!liberado) return null;
 
   const salvar = async () => {
     setSalvando(true);
@@ -151,14 +158,16 @@ export function AgendaConfigCard() {
               />
             </div>
 
-            <Button 
-              onClick={salvar} 
-              disabled={salvando}
-              className="bg-primary hover:bg-primary-dark text-white font-bold"
-            >
-              {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
-              Salvar regras
-            </Button>
+            {podeEditar && (
+              <Button 
+                onClick={salvar} 
+                disabled={salvando}
+                className="bg-primary hover:bg-primary-dark text-white font-bold"
+              >
+                {salvando ? <Loader2 className="size-4 animate-spin mr-2" /> : <Save className="size-4 mr-2" />}
+                Salvar regras
+              </Button>
+            )}
           </>
         )}
       </CardContent>

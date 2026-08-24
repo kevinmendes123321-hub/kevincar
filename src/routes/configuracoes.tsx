@@ -39,20 +39,55 @@ export const Route = createFileRoute("/configuracoes")({
 });
 
 function ConfiguracoesPage() {
+  const { contexto, carregando: carregandoAcesso, falhou: falhouAcesso } = useAcesso();
+  const { data: org, isLoading: isLoadingOrg, error: errorOrg } = useOrganizacao();
+
+  if (carregandoAcesso || isLoadingOrg) {
+    return (
+      <div className="flex h-[50vh] items-center justify-center">
+        <div className="text-center space-y-4">
+          <Loader2 className="h-8 w-8 animate-spin text-emerald-600 mx-auto" />
+          <p className="text-sm text-muted-foreground animate-pulse">Carregando configurações...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (falhouAcesso || errorOrg || !contexto?.organization_id) {
+    return (
+      <Card className="border-destructive/20 bg-destructive/5 dark:bg-destructive/10">
+        <CardContent className="p-8 text-center space-y-4">
+          <div className="flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive mx-auto">
+            <Monitor className="h-6 w-6" />
+          </div>
+          <div className="space-y-2">
+            <h3 className="text-lg font-bold text-foreground">Não foi possível carregar as configurações</h3>
+            <p className="text-sm text-muted-foreground max-w-xs mx-auto">
+              Verifique se você possui um vínculo ativo com a sua oficina ou tente recarregar a página.
+            </p>
+          </div>
+          <Button onClick={() => window.location.reload()} variant="outline" className="gap-2">
+            Recarregar página
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-6 pb-10 animate-in fade-in duration-500">
       <div className="flex items-center gap-3">
         <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 dark:bg-emerald-950/30 dark:border-emerald-900/50 dark:text-emerald-500">
           <Settings className="h-6 w-6" />
         </div>
         <PageHeader
           title="Configurações"
-          subtitle="Gerencie as preferências e metas da sua oficina"
+          subtitle={`Gerencie as preferências e metas da oficina ${contexto.organizacao_nome || "Gestor Pro"}`}
         />
       </div>
 
       <Tabs defaultValue="geral" className="space-y-6">
-        <TabsList className="bg-slate-100 dark:bg-emerald-950/20 p-1 rounded-xl w-full sm:w-auto overflow-x-auto justify-start inline-flex whitespace-nowrap">
+        <TabsList className="bg-slate-100 dark:bg-emerald-950/20 p-1 rounded-xl w-full sm:w-auto overflow-x-auto justify-start inline-flex whitespace-nowrap border border-slate-200 dark:border-emerald-900/20">
           <TabsTrigger value="geral" className="rounded-lg px-6 py-2 data-[state=active]:bg-white dark:data-[state=active]:bg-emerald-900/40 font-bold text-xs uppercase tracking-wider transition-all">
             Geral
           </TabsTrigger>
@@ -134,6 +169,7 @@ function MetaMensalCard() {
   }, [location.hash]);
 
   const { data: org, isLoading } = useOrganizacao();
+  const { pode } = useAcesso();
 
   const [meta, setMeta] = useState("");
   const [salvando, setSalvando] = useState(false);
@@ -195,14 +231,16 @@ function MetaMensalCard() {
               className="border-slate-200 bg-white text-slate-900 focus-visible:ring-emerald-500 dark:border-emerald-900/30 dark:bg-emerald-950/10 dark:text-foreground dark:focus-visible:ring-emerald-500 transition-all"
             />
           </div>
-          <Button 
-            onClick={handleSalvar} 
-            disabled={salvando}
-            className="sm:self-end bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg px-8 shadow-lg shadow-primary/20 dark:shadow-emerald-900/20"
-          >
-            {salvando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
-            Salvar Meta
-          </Button>
+          {pode("configuracoes.editar") && (
+            <Button 
+              onClick={handleSalvar} 
+              disabled={salvando}
+              className="sm:self-end bg-primary hover:bg-primary-dark text-primary-foreground rounded-lg px-8 shadow-lg shadow-primary/20 dark:shadow-emerald-900/20"
+            >
+              {salvando ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : <Save className="h-4 w-4 mr-2" />}
+              Salvar Meta
+            </Button>
+          )}
         </div>
       </CardContent>
     </Card>
