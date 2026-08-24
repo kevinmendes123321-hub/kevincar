@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
 import { supabase } from "@/integrations/supabase/client";
+import { Turnstile } from "@/components/turnstile";
 
 export const Route = createFileRoute("/recuperar-senha")({
   head: () => ({
