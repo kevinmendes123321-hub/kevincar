@@ -7,7 +7,8 @@ export const obterModelos = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { data, error } = await (context.supabase as any)
       .from("message_templates")
-      .select("tipo, template");
+      .select("tipo, template")
+      .order("tipo");
     
     if (error) throw error;
     return data as { tipo: string; template: string }[];
@@ -26,7 +27,7 @@ export const salvarModelo = createServerFn({ method: "POST" })
       .select("organization_id")
       .eq("user_id", context.userId)
       .eq("ativo", true)
-      .single();
+      .maybeSingle();
 
     if (!membro?.organization_id) throw new Error("Usuário sem organização ativa");
 
