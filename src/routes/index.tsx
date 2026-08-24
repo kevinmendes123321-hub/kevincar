@@ -745,7 +745,19 @@ function Dashboard() {
               <motion.div
                 key={kpi.id}
                 layoutId={`kpi-${kpi.id}`}
-                className="group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl"
+                className={cn(
+                  "group relative overflow-hidden rounded-3xl border border-slate-200 bg-white p-[1px] shadow-sm transition-all duration-500 hover:border-primary/30 dark:border-white/5 dark:bg-[#06130D]/40 dark:shadow-2xl",
+                  !editando && "cursor-pointer"
+                )}
+                onClick={() => {
+                  if (editando) return;
+                  const searchParams = { 
+                    pago: kpi.id === "recebido" ? "sim" : "nao",
+                    inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
+                    fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
+                  };
+                  navigate({ to: "/ordens", search: searchParams });
+                }}
               >
                 <div className="relative h-full w-full rounded-[23px] bg-white transition-colors duration-500 group-hover:bg-slate-50 dark:bg-[#06130D]/60 dark:backdrop-blur-xl dark:group-hover:bg-[#0A1F15]/80">
                   <Card className="border-none bg-transparent shadow-none">
@@ -769,44 +781,6 @@ function Dashboard() {
                           {kpi.sub}
                         </p>
                       </div>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            className="relative z-50 h-8 w-8 text-muted-foreground/30 hover:text-primary"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              e.stopPropagation();
-                            }}
-                          >
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-56 rounded-xl">
-                          <DropdownMenuItem 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              const searchParams = { 
-                                pago: kpi.id === "recebido" ? "sim" : "nao",
-                                inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
-                                fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
-                              };
-                              navigate({ to: "/ordens", search: searchParams });
-                            }}
-                          >
-                            {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem 
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              abrirCalendario();
-                            }}
-                          >
-                            Filtrar por período
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
                     </CardContent>
                   </Card>
                 </div>
