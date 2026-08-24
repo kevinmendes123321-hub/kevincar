@@ -77,7 +77,7 @@ export async function chamarIA({ apiKey, messages, buscarNaWeb }: OpcoesIA) {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({
-      model: "google/gemini-3.7-flash",
+      model: "google/gemini-2.0-flash-exp",
       messages,
       ...(buscarNaWeb ? { tools: [{ googleSearch: {} }] } : {}),
     }),
