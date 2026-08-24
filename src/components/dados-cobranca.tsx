@@ -154,6 +154,9 @@ export function DadosCobranca({ onStatus }: Props) {
     </div>
   );
 
+  const exibirCamposFaltantes = !cobrancaCompleta(form) || buscandoCep;
+  const faltamDadosPessoais = !form.responsavel || !form.documento || !form.email || !form.telefone;
+
   return (
     <Card className="border-border/50 bg-card/50 shadow-xl shadow-black/20">
       <CardHeader className="pb-6 border-b border-border/10">
@@ -165,7 +168,7 @@ export function DadosCobranca({ onStatus }: Props) {
             <div>
               <CardTitle className="text-lg font-bold">Dados de cobrança</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5 max-w-md">
-                O Asaas exige o nome completo, o CPF/CNPJ e o endereço do responsável para emitir a cobrança.
+                Verifique suas informações para prosseguir com a assinatura segura.
               </p>
             </div>
           </div>
@@ -174,7 +177,7 @@ export function DadosCobranca({ onStatus }: Props) {
             <Lock className="h-3.5 w-3.5 text-success mt-0.5" />
             <div className="space-y-0.5">
               <p className="text-[10px] font-bold text-foreground leading-none">Seus dados estão seguros</p>
-              <p className="text-[9px] text-muted-foreground leading-none">Utilizamos criptografia ponta a ponta.</p>
+              <p className="text-[9px] text-muted-foreground leading-none">Ambiente criptografado.</p>
             </div>
           </div>
         </div>
@@ -183,122 +186,130 @@ export function DadosCobranca({ onStatus }: Props) {
       <CardContent className="pt-6">
         <form className="space-y-6" onSubmit={(e) => void enviar(e)}>
           <div className="grid gap-4 sm:grid-cols-6">
-            {/* Linha 1 */}
-            <InputModern
-              id="cob-responsavel"
-              label="Nome completo do responsável"
-              icon={User}
-              className="sm:col-span-4"
-              value={form.responsavel}
-              onChange={(e: any) => setForm(f => ({ ...f, responsavel: e.target.value }))}
-              error={erros.responsavel}
-              autoComplete="name"
-            />
-            <InputModern
-              id="cob-documento"
-              label="CPF ou CNPJ"
-              icon={FileText}
-              className="sm:col-span-2"
-              value={formatarDocumento(form.documento)}
-              onChange={(e: any) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
-              error={erros.documento}
-              inputMode="numeric"
-            />
+            {/* Dados Pessoais - Apenas se faltarem */}
+            {faltamDadosPessoais && (
+              <>
+                {!form.responsavel && (
+                  <InputModern
+                    id="cob-responsavel"
+                    label="Nome completo"
+                    icon={User}
+                    className="sm:col-span-3"
+                    value={form.responsavel}
+                    onChange={(e: any) => setForm(f => ({ ...f, responsavel: e.target.value }))}
+                    error={erros.responsavel}
+                  />
+                )}
+                {!form.documento && (
+                  <InputModern
+                    id="cob-documento"
+                    label="CPF ou CNPJ"
+                    icon={FileText}
+                    className="sm:col-span-3"
+                    value={formatarDocumento(form.documento)}
+                    onChange={(e: any) => setForm((f) => ({ ...f, documento: digitos(e.target.value) }))}
+                    error={erros.documento}
+                  />
+                )}
+                {!form.email && (
+                  <InputModern
+                    id="cob-email"
+                    label="E-mail"
+                    icon={Mail}
+                    className="sm:col-span-3"
+                    value={form.email}
+                    onChange={(e: any) => setForm(f => ({ ...f, email: e.target.value }))}
+                    error={erros.email}
+                  />
+                )}
+                {!form.telefone && (
+                  <InputModern
+                    id="cob-telefone"
+                    label="Telefone com DDD"
+                    icon={Phone}
+                    className="sm:col-span-3"
+                    value={mascararTelefone(form.telefone)}
+                    onChange={(e: any) => setForm(f => ({ ...f, telefone: normalizarTelefoneEntrada(e.target.value) }))}
+                    error={erros.telefone}
+                  />
+                )}
+              </>
+            )}
 
-            {/* Linha 2 */}
-            <InputModern
-              id="cob-email"
-              label="E-mail"
-              icon={Mail}
-              className="sm:col-span-4"
-              type="email"
-              value={form.email}
-              onChange={(e: any) => setForm(f => ({ ...f, email: e.target.value }))}
-              error={erros.email}
-              autoComplete="email"
-            />
-            <InputModern
-              id="cob-telefone"
-              label="Telefone com DDD"
-              icon={Phone}
-              className="sm:col-span-2"
-              value={mascararTelefone(form.telefone)}
-              inputMode="tel"
-              maxLength={16}
-              onChange={(e: any) =>
-                setForm(f => ({ ...f, telefone: normalizarTelefoneEntrada(e.target.value) }))
-              }
-              error={erros.telefone}
-            />
-
-            {/* Linha 3 */}
+            {/* Endereço - CEP e Número sempre. O resto só se faltar ou CEP falhar */}
             <InputModern
               id="cob-cep"
               label="CEP"
               icon={MapPin}
-              className="sm:col-span-2"
+              className="sm:col-span-3"
               value={formatarCep(form.cep)}
               onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
               onBlur={(e: any) => void buscarCep(e.target.value)}
               error={erros.cep}
-              inputMode="numeric"
             />
-            <InputModern
-              id="cob-endereco"
-              label="Endereço"
-              icon={MapPin}
-              className="sm:col-span-3"
-              value={form.endereco}
-              onChange={(e: any) => setForm(f => ({ ...f, endereco: e.target.value }))}
-              error={erros.endereco}
-            />
+            
             <InputModern
               id="cob-numero"
               label="Número"
               icon={Hash}
-              className="sm:col-span-1"
+              className="sm:col-span-3"
               value={form.endereco_numero}
               onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
               error={erros.endereco_numero}
             />
 
-            {/* Linha 4 */}
+            {(exibirCamposFaltantes || !form.endereco) && (
+              <InputModern
+                id="cob-endereco"
+                label="Endereço"
+                icon={MapPin}
+                className="sm:col-span-6"
+                value={form.endereco}
+                onChange={(e: any) => setForm(f => ({ ...f, endereco: e.target.value }))}
+                error={erros.endereco}
+              />
+            )}
+
             <InputModern
               id="cob-complemento"
               label="Complemento (opcional)"
               icon={Square}
-              className="sm:col-span-2"
+              className="sm:col-span-6"
               value={form.endereco_complemento}
               onChange={(e: any) => setForm(f => ({ ...f, endereco_complemento: e.target.value }))}
             />
-            <InputModern
-              id="cob-bairro"
-              label="Bairro"
-              icon={Building2}
-              className="sm:col-span-2"
-              value={form.bairro}
-              onChange={(e: any) => setForm(f => ({ ...f, bairro: e.target.value }))}
-              error={erros.bairro}
-            />
-            <InputModern
-              id="cob-cidade"
-              label="Cidade"
-              icon={MapPin}
-              className="sm:col-span-1"
-              value={form.cidade}
-              onChange={(e: any) => setForm(f => ({ ...f, cidade: e.target.value }))}
-              error={erros.cidade}
-            />
-            <InputModern
-              id="cob-uf"
-              label="UF"
-              icon={Flag}
-              className="sm:col-span-1"
-              maxLength={2}
-              value={form.uf}
-              onChange={(e: any) => setForm((f) => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))}
-              error={erros.uf}
-            />
+
+            {(exibirCamposFaltantes || !form.bairro || !form.cidade || !form.uf) && (
+              <>
+                <InputModern
+                  id="cob-bairro"
+                  label="Bairro"
+                  icon={Building2}
+                  className="sm:col-span-2"
+                  value={form.bairro}
+                  onChange={(e: any) => setForm(f => ({ ...f, bairro: e.target.value }))}
+                  error={erros.bairro}
+                />
+                <InputModern
+                  id="cob-cidade"
+                  label="Cidade"
+                  icon={MapPin}
+                  className="sm:col-span-3"
+                  value={form.cidade}
+                  onChange={(e: any) => setForm(f => ({ ...f, cidade: e.target.value }))}
+                  error={erros.cidade}
+                />
+                <InputModern
+                  id="cob-uf"
+                  label="UF"
+                  icon={Flag}
+                  className="sm:col-span-1"
+                  value={form.uf}
+                  onChange={(e: any) => setForm(f => ({ ...f, uf: e.target.value.toUpperCase().slice(0, 2) }))}
+                  error={erros.uf}
+                />
+              </>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 pt-4 border-t border-border/10">
@@ -312,16 +323,17 @@ export function DadosCobranca({ onStatus }: Props) {
               ) : (
                 <Save className="mr-2 h-4 w-4 group-hover:scale-110 transition-transform" />
               )}
-              Salvar dados de cobrança
+              {cobrancaCompleta(form) ? "Confirmar e Continuar" : "Salvar e Continuar"}
             </Button>
             
             <div className="flex items-center gap-2 text-muted-foreground ml-1">
               <Lock className="h-3.5 w-3.5" />
-              <span className="text-[11px] font-medium">Seus dados estão seguros e criptografados.</span>
+              <span className="text-[11px] font-medium">Dados processados em ambiente seguro.</span>
             </div>
           </div>
         </form>
       </CardContent>
     </Card>
   );
+}
 }
