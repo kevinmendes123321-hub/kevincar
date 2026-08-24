@@ -124,11 +124,10 @@ function PlanoPage() {
         setPixData(res);
         setEtapaCheckout("pix");
       } catch (err: any) {
-        // Se o erro for de falta de documentos básicos (CPF/CNPJ/Nome/Email/Tel)
-        // Redirecionamos para o formulário simplificado
-        if (err.message?.includes("Dados obrigatórios faltando")) {
+        // Se faltar qualquer dado essencial (inclusive endereço)
+        if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, informe seus dados básicos para gerar o Pix.");
+          toast.info("Por favor, complete os dados da oficina para gerar a assinatura.");
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
