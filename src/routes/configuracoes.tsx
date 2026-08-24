@@ -341,7 +341,6 @@ function MetaMensalCard() {
       inputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
       inputRef.current.focus();
       
-      // Highlight effect
       const input = inputRef.current;
       input.classList.add("ring-2", "ring-primary", "ring-offset-2");
       const timer = setTimeout(() => {
@@ -349,6 +348,7 @@ function MetaMensalCard() {
       }, 2000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [location.hash]);
 
   const qc = useQueryClient();
