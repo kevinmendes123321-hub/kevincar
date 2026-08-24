@@ -129,7 +129,9 @@ function MetaMensalCard() {
       const timer = setTimeout(() => {
         input.classList.remove("ring-2", "ring-primary", "ring-offset-2");
       }, 2000);
-      return () => clearTimeout(timer);
+      return () => {
+        clearTimeout(timer);
+      };
     }
   }, [location.hash]);
 
