@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, memo } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { 
   Loader2, 
@@ -44,7 +44,7 @@ type Props = {
   apenasBasico?: boolean;
 };
 
-export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
+export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) => {
   const carregar = useServerFn(obterDadosCobranca);
   const salvar = useServerFn(salvarDadosCobranca);
 
@@ -266,7 +266,10 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
                   className="sm:col-span-3"
                   value={formatarCep(form.cep)}
                   onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
-                  onBlur={(e: any) => void buscarCep(e.target.value)}
+                  onBlur={(e: any) => {
+                    const v = digitos(e.target.value);
+                    if (v.length === 8) void buscarCep(v);
+                  }}
                   error={erros.cep}
                 />
                 
@@ -359,4 +362,4 @@ export function DadosCobranca({ onStatus, apenasBasico = false }: Props) {
       </CardContent>
     </Card>
   );
-}
+});
