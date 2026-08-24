@@ -6,6 +6,7 @@ import { toast } from "sonner";
 
 import { ClienteDialog } from "@/components/cliente-dialog";
 import { Button } from "@/components/ui/button";
+import { useExpandScroll } from "@/hooks/use-expand-scroll";
 import {
   Collapsible,
   CollapsibleContent,
@@ -124,6 +125,7 @@ export function LeituraPlacaDialog({
   const [consultando, setConsultando] = useState(false);
   const [salvando, setSalvando] = useState(false);
   const [maisAberto, setMaisAberto] = useState(false);
+  const maisRef = useExpandScroll<HTMLDivElement>(maisAberto);
   const [novoCliente, setNovoCliente] = useState(false);
 
   const { data: clientes = [], refetch: recarregarClientes } = useQuery({
@@ -607,7 +609,7 @@ export function LeituraPlacaDialog({
                 </button>
               </CollapsibleTrigger>
               <CollapsibleContent className="overflow-hidden data-[state=closed]:animate-accordion-up data-[state=open]:animate-accordion-down">
-                <div className="space-y-4 pt-4">
+                <div ref={maisRef} className="space-y-4 pt-4">
                   <div className="grid gap-4 sm:grid-cols-2">
                     {camposExtras.map((c) => renderCampo(c))}
                   </div>
