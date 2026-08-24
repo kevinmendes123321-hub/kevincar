@@ -2,7 +2,7 @@ import { useMemo, useEffect, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon, TrendingUp } from "lucide-react";
+import { Loader2, MapPin, Save, Settings, Crown, ChevronRight, Monitor, Sun, Moon, Clock, Calendar as CalendarIcon, TrendingUp, MessageCircle } from "lucide-react";
 import { toast } from "sonner";
 
 import { salvarMetaFaturamento } from "@/lib/financeiro.functions";
@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { TemaSeletor } from "@/components/tema-toggle";
 import { ExpedienteCard } from "@/components/expediente-card";
 import { AgendaConfigCard } from "@/components/agenda-config-card";
+import { MensagensConfigCard } from "@/components/mensagens-config-card";
 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -22,6 +23,8 @@ import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { supabase } from "@/integrations/supabase/client";
 import { mascararTelefone, normalizarTelefoneEntrada } from "@/lib/telefone";
 import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 
 export const Route = createFileRoute("/configuracoes")({
   head: () => ({
