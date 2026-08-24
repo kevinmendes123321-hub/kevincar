@@ -21,6 +21,13 @@ import { Label } from "@/components/ui/label";
 import { useOrganizacao } from "@/lib/servicos-catalogo";
 import { mascaraMoeda, moedaParaCampo, parseMoeda } from "@/lib/utils";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { digitos, formatarCep, UFS, validarCobranca } from "@/lib/cobranca";
 import { obterDadosCobranca, salvarDadosCobranca } from "@/lib/assinatura-asaas.functions";
 
@@ -291,6 +298,8 @@ function EnderecoConfigCard() {
   const set = (campo: keyof typeof form, valor: string) =>
     setForm((f) => ({ ...f, [campo]: valor }));
 
+  const onUfChange = (v: string) => set("uf", v);
+
   async function buscarCep(cepValor: string) {
     const v = digitos(cepValor);
     if (v.length !== 8) return;
@@ -417,7 +426,7 @@ function EnderecoConfigCard() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold uppercase tracking-wider">UF</Label>
-            <Select value={form.uf} onValueChange={(v) => set("uf", v)}>
+            <Select value={form.uf} onValueChange={onUfChange}>
               <SelectTrigger>
                 <SelectValue placeholder="UF" />
               </SelectTrigger>
