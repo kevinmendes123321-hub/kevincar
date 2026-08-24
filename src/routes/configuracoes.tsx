@@ -327,8 +327,12 @@ function ConfiguracoesPage() {
           </div>
         </TabsContent>
       </Tabs>
+    </div>
+  );
+}
 
 function MetaMensalCard() {
+
   const qc = useQueryClient();
   const { temRecurso } = useAcesso();
   const { data: org } = useOrganizacao();
