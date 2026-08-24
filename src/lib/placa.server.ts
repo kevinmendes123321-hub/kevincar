@@ -86,8 +86,10 @@ export async function chamarIA({ apiKey, messages, buscarNaWeb }: OpcoesIA) {
   if (res.status === 429) return { erro: "Muitas consultas seguidas. Tente de novo em instantes." };
   if (res.status === 402) return { erro: "Créditos de IA esgotados. Adicione créditos para continuar." };
   if (!res.ok) {
-    console.error("Erro no gateway de IA:", res.status, await res.text());
-    return { erro: "Não foi possível consultar agora." };
+    const text = await res.text();
+    console.error("Erro no gateway de IA:", res.status, text);
+    if (res.status === 401 || res.status === 403) return { erro: "Chave da API ausente ou inválida" };
+    return { erro: "Serviço de consulta indisponível" };
   }
 
   const json = (await res.json()) as { choices?: { message?: { content?: string } }[] };
