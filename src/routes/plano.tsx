@@ -608,7 +608,6 @@ function PlanoPage() {
                     </div>
                   </div>
                 </div>
-                </div>
               </div>
             )}
           </div>
