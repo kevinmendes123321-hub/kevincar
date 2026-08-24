@@ -86,7 +86,9 @@ export const consultarPlaca = createServerFn({ method: "POST" })
     if (resposta.erro) return { ok: false, erro: resposta.erro };
 
     const parsed = extrairJson(resposta.conteudo ?? "");
-    if (!parsed) return { ok: false, erro: "Não foi possível consultar esta placa." };
+    if (!parsed || Object.values(parsed).every(v => !v)) {
+      return { ok: false, erro: "Veículo não encontrado na base consultada" };
+    }
 
     const dados: DadosPlaca = {
       placa: data.placa,
@@ -103,9 +105,9 @@ export const consultarPlaca = createServerFn({ method: "POST" })
     };
 
     const temAlgo = [dados.marca, dados.modelo, dados.ano, dados.cor, dados.combustivel, dados.categoria, dados.municipio, dados.uf].some(
-      (v) => v.length > 0,
+      (v) => v && v.length > 0,
     );
-    if (!temAlgo) return { ok: false, erro: "Não foi possível consultar esta placa." };
+    if (!temAlgo) return { ok: false, erro: "Veículo não encontrado na base consultada" };
 
     return { ok: true, dados };
   });
