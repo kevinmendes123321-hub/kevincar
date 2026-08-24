@@ -17,7 +17,7 @@ import { PixCheckout } from "@/components/pix-checkout";
 import { PLANOS_VENDA } from "@/lib/vendas";
 import { PLANO_LABEL, type Plano } from "@/lib/planos";
 import { brl, cn, moedaParaCampo } from "@/lib/utils";
-import { prepararPagamentoPix, confirmarPagamentoCartao } from "@/lib/assinatura-asaas.functions";
+import { prepararPagamentoPix, confirmarPagamentoCartao, criarCheckoutAssinatura } from "@/lib/assinatura-asaas.functions";
 import { useServerFn } from "@tanstack/react-start";
 
 export const Route = createFileRoute("/plano")({
@@ -72,6 +72,7 @@ function PlanoPage() {
 
   const fetchPix = useServerFn(prepararPagamentoPix);
   const fetchCartao = useServerFn(confirmarPagamentoCartao);
+  const fetchCheckout = useServerFn(criarCheckoutAssinatura);
 
   const assinatura = (contexto as any)?.assinatura ?? null;
   const status: string | null = assinatura?.status ?? null;
@@ -111,7 +112,11 @@ function PlanoPage() {
       setCarregando(planoEmCheckout);
       try {
         const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
-        const fetchCheckout = useServerFn(criarCheckoutAssinatura);
+        // FIX: createServerFn cannot be called inside a handler/effect/condition.
+        // It must be defined at the module level or used via useServerFn at the top of the component.
+        // Since it's already defined in the imported module, we should use a reference to it or useServerFn.
+        // However, we already have useServerFn for other functions. Let's add one for this too.
+        
         const res = await fetchCheckout({ 
           data: { plano: planoEmCheckout, forma: "cartao" } 
         });
