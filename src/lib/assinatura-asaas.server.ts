@@ -279,6 +279,13 @@ export async function processarPagamentoCartao(entrada: {
     expiryMonth: string;
     expiryYear: string;
     ccv: string;
+    cep?: string;
+    addressNumber?: string;
+    phone?: string;
+    endereco?: string;
+    bairro?: string;
+    cidade?: string;
+    uf?: string;
   };
   origem: string;
 }): Promise<{ assinaturaId: string; status: string }> {
@@ -305,10 +312,14 @@ export async function processarPagamentoCartao(entrada: {
       name: pagador.name,
       email: pagador.email,
       cpfCnpj: pagador.cpfCnpj,
-      postalCode: pagador.postalCode,
-      addressNumber: pagador.addressNumber,
+      postalCode: cartao.cep || pagador.postalCode,
+      addressNumber: cartao.addressNumber || pagador.addressNumber,
       addressComplement: (pagador as any).complement || null,
-      phone: pagador.mobilePhone,
+      address: cartao.endereco || pagador.address,
+      province: cartao.bairro || pagador.province,
+      city: cartao.cidade || pagador.city,
+      state: cartao.uf || pagador.state,
+      phone: cartao.phone || pagador.mobilePhone,
     },
   };
 
