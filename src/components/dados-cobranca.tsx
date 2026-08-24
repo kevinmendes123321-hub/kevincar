@@ -257,32 +257,36 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
               </>
             )}
 
-            {/* Endereço - CEP e Número sempre. O resto só se faltar ou CEP falhar */}
-            {!apenasBasico && (
+            {/* Endereço - CEP e Número sempre se faltarem. O resto só se faltar ou CEP falhar */}
+            {!apenasBasico && (faltamDadosEndereco || exibirCamposFaltantes) && (
               <>
-                <InputModern
-                  id="cob-cep"
-                  label="CEP"
-                  icon={MapPin}
-                  className="sm:col-span-3"
-                  value={formatarCep(form.cep)}
-                  onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
-                  onBlur={(e: any) => {
-                    const v = digitos(e.target.value);
-                    if (v.length === 8) void buscarCep(v);
-                  }}
-                  error={erros.cep}
-                />
+                {(!form.cep || exibirCamposFaltantes) && (
+                  <InputModern
+                    id="cob-cep"
+                    label="CEP"
+                    icon={MapPin}
+                    className="sm:col-span-3"
+                    value={formatarCep(form.cep)}
+                    onChange={(e: any) => setForm((f) => ({ ...f, cep: digitos(e.target.value) }))}
+                    onBlur={(e: any) => {
+                      const v = digitos(e.target.value);
+                      if (v.length === 8) void buscarCep(v);
+                    }}
+                    error={erros.cep}
+                  />
+                )}
                 
-                <InputModern
-                  id="cob-numero"
-                  label="Número"
-                  icon={Hash}
-                  className="sm:col-span-3"
-                  value={form.endereco_numero}
-                  onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
-                  error={erros.endereco_numero}
-                />
+                {(!form.endereco_numero || exibirCamposFaltantes) && (
+                  <InputModern
+                    id="cob-numero"
+                    label="Número"
+                    icon={Hash}
+                    className="sm:col-span-3"
+                    value={form.endereco_numero}
+                    onChange={(e: any) => setForm(f => ({ ...f, endereco_numero: e.target.value }))}
+                    error={erros.endereco_numero}
+                  />
+                )}
 
                 {(exibirCamposFaltantes || !form.endereco) && (
                   <InputModern
