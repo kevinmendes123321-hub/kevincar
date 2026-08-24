@@ -63,6 +63,7 @@ import {
 import { useAcesso } from "@/hooks/use-acesso";
 import { completarOS, origemOS } from "@/lib/os-consulta";
 import { Sparkline } from "@/components/dashboard/sparkline";
+import { Skeleton } from "@/components/ui/skeleton";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   AreaChart,
@@ -128,7 +129,7 @@ function Dashboard() {
   const { temRecurso, contexto, pode } = useAcesso();
   const podeFinanceiro = pode("financeiro.ver");
 
-  const { data: lancamentos = [] } = useQuery({
+  const { data: lancamentos = [], isLoading: carregandoLancamentos } = useQuery({
     queryKey: ["lancamentos", podeFinanceiro],
     queryFn: async () => {
       const { data, error } = await (supabase as any)
@@ -139,7 +140,7 @@ function Dashboard() {
     },
   });
 
-  const { data: itensFin = [] } = useQuery({
+  const { data: itensFin = [], isLoading: carregandoItens } = useQuery({
     enabled: podeFinanceiro,
     queryKey: ["lancamento-itens-todos"],
     queryFn: async () => {
@@ -154,7 +155,7 @@ function Dashboard() {
   const cfgItem = configSegmento((contexto as any)?.organizacao_segmento);
   const financeiroAvancado = temRecurso("financeiro_avancado");
 
-  const { data: despesasTodas = [] } = useQuery({
+  const { data: despesasTodas = [], isLoading: carregandoDespesas } = useQuery({
     enabled: financeiroAvancado && podeFinanceiro,
     queryKey: ["despesas"],
     queryFn: async () => {
@@ -164,7 +165,13 @@ function Dashboard() {
     },
   });
 
-  const { data: organizacao } = useOrganizacao();
+  const { data: organizacao, isLoading: carregandoOrganizacao } = useOrganizacao();
+
+  // Enquanto a primeira carga não termina, mostramos Skeleton no lugar de
+  // valores provisórios zerados. Refetch em segundo plano não ativa o skeleton.
+  const carregando =
+    carregandoLancamentos || carregandoItens || carregandoDespesas || carregandoOrganizacao;
+
 
   const [calendarOpen, setCalendarOpen] = useState(false);
   const [desktopCalendarOpen, setDesktopCalendarOpen] = useState(false);
@@ -826,12 +833,21 @@ function Dashboard() {
                           {kpi.label}
                         </p>
                         <div className="mt-2 flex items-baseline gap-2">
-                          <p className={cn(
-                            "truncate font-black tracking-tighter text-slate-900 dark:text-white",
-                            isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
-                          )}>
-                            {kpi.valor}
-                          </p>
+                          {carregando ? (
+                            <Skeleton
+                              className={cn(
+                                "w-32",
+                                isLarge ? "h-9 sm:h-10" : "h-8 sm:h-9",
+                              )}
+                            />
+                          ) : (
+                            <p className={cn(
+                              "truncate font-black tracking-tighter text-slate-900 dark:text-white",
+                              isLarge ? "text-3xl sm:text-4xl" : "text-2xl sm:text-3xl"
+                            )}>
+                              {kpi.valor}
+                            </p>
+                          )}
                         </div>
                       </div>
                       {!editando && (
@@ -851,17 +867,21 @@ function Dashboard() {
 
                     {hasSparkline && (
                       <div className="mt-1 h-12 w-full opacity-80 transition-opacity group-hover:opacity-100">
-                        <Sparkline
-                          data={(kpi as any).sparkline}
-                          color="#22C55E"
-                          height={56}
-                        />
+                        {carregando ? (
+                          <Skeleton className="h-12 w-full" />
+                        ) : (
+                          <Sparkline
+                            data={(kpi as any).sparkline}
+                            color="#22C55E"
+                            height={56}
+                          />
+                        )}
                       </div>
                     )}
 
                     <div className="flex items-center justify-between border-t border-primary/5 pt-3">
                       <div className="flex items-center gap-2">
-                        {kpi.id === "comparacao" && varFaturamento != null && (
+                        {!carregando && kpi.id === "comparacao" && varFaturamento != null && (
                           <span className={cn(
                             "flex items-center text-[10px] font-bold px-1.5 py-0.5 rounded-md",
                             varFaturamento >= 0 ? "bg-primary/10 text-primary" : "bg-destructive/10 text-destructive"
@@ -870,7 +890,11 @@ function Dashboard() {
                             {Math.abs(varFaturamento).toFixed(1)}%
                           </span>
                         )}
-                        <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
+                        {carregando ? (
+                          <Skeleton className="h-4 w-24" />
+                        ) : (
+                          <p className="truncate text-[11px] font-bold text-slate-400 dark:text-muted-foreground/50">{kpi.sub}</p>
+                        )}
                       </div>
                       {editando && (
                         <div className="flex gap-1">
@@ -941,8 +965,17 @@ function Dashboard() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-baseline gap-1.5">
-                          <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
-                          <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
+                          {carregando ? (
+                            <>
+                              <Skeleton className="h-5 w-10" />
+                              <Skeleton className="h-3 w-16" />
+                            </>
+                          ) : (
+                            <>
+                              <span className="text-sm font-black text-slate-900 dark:text-white">{kpi.valor}</span>
+                              <span className="truncate text-[10px] font-bold text-slate-400 dark:text-muted-foreground/40">{kpi.sub}</span>
+                            </>
+                          )}
                         </div>
                         {"variacao" in kpi && (
                           <span className="flex items-center text-[9px] font-bold text-primary">
@@ -972,6 +1005,9 @@ function Dashboard() {
 
           <CardContent>
             <div className="h-[300px] w-full">
+              {carregando ? (
+                <Skeleton className="h-full w-full rounded-2xl" />
+              ) : (
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={faturamentoMensal} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
@@ -1023,6 +1059,7 @@ function Dashboard() {
                   />
                 </AreaChart>
               </ResponsiveContainer>
+              )}
             </div>
           </CardContent>
         </Card>
@@ -1035,10 +1072,14 @@ function Dashboard() {
             <CardDescription className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/40">Atividades recentes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {ultimos.length === 0 && (
+            {carregando &&
+              [0, 1, 2].map((i) => (
+                <Skeleton key={`sk-ultimo-${i}`} className="h-[104px] w-full rounded-2xl" />
+              ))}
+            {!carregando && ultimos.length === 0 && (
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
-            {ultimos.map((s) => (
+            {!carregando && ultimos.map((s) => (
               <motion.div 
                 key={s.id} 
                 whileHover={{ x: 4 }}
@@ -1084,7 +1125,13 @@ function Dashboard() {
           <CardTitle className="text-lg font-black tracking-tight text-slate-900 dark:text-white">{cfgItem.rotuloPlural} em atendimento</CardTitle>
           <CardDescription className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/40">Status operacional em tempo real</CardDescription>
         </CardHeader>
-        {emAndamento.length === 0 ? (
+        {carregando ? (
+          <CardContent className="space-y-3">
+            {[0, 1, 2].map((i) => (
+              <Skeleton key={`sk-atend-${i}`} className="h-[74px] w-full rounded-2xl" />
+            ))}
+          </CardContent>
+        ) : emAndamento.length === 0 ? (
           <CardContent className="flex min-h-[160px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-border/60 bg-muted/10 py-10 text-center dark:bg-background/30">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-muted/50">
               <Car className="h-6 w-6 text-muted-foreground/40" />
