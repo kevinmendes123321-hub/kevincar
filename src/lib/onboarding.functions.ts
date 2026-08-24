@@ -18,7 +18,7 @@ export const verificarDocumento = createServerFn({ method: "POST" })
 
 
     const digitos = somenteDigitos(data.valor);
-    if (data.campo === "cnpj" && digitos.length !== 14) return { disponivel: true as const };
+    if (data.campo === "cnpj" && !cnpjValido(digitos)) return { disponivel: true as const };
     if (data.campo === "cpf" && !cpfValido(digitos)) return { disponivel: true as const };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
