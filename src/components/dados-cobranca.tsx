@@ -184,12 +184,12 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-success/10">
-              <CreditCard className="h-5 w-5 text-success" />
+              <Building2 className="h-5 w-5 text-success" />
             </div>
             <div>
-              <CardTitle className="text-lg font-bold">Dados de cobrança</CardTitle>
+              <CardTitle className="text-lg font-bold">Dados da Oficina</CardTitle>
               <p className="text-xs text-muted-foreground mt-0.5 max-w-md">
-                Verifique suas informações para prosseguir com a assinatura segura.
+                Verifique e complete suas informações para prosseguir com a assinatura.
               </p>
             </div>
           </div>
@@ -197,7 +197,7 @@ export const DadosCobranca = memo(({ onStatus, apenasBasico = false }: Props) =>
           <div className="hidden sm:flex items-start gap-2 rounded-xl bg-background/30 p-2.5 border border-border/20">
             <Lock className="h-3.5 w-3.5 text-success mt-0.5" />
             <div className="space-y-0.5">
-              <p className="text-[10px] font-bold text-foreground leading-none">Seus dados estão seguros</p>
+              <p className="text-[10px] font-bold text-foreground leading-none">Checkout Seguro</p>
               <p className="text-[9px] text-muted-foreground leading-none">Ambiente criptografado.</p>
             </div>
           </div>

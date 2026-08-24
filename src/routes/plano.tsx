@@ -124,10 +124,10 @@ function PlanoPage() {
         setPixData(res);
         setEtapaCheckout("pix");
       } catch (err: any) {
-        // Se faltar qualquer dado essencial (inclusive endereço)
         if (err.message?.includes("Dados obrigatórios faltando") || err.message?.includes("Dados de cobrança incompletos")) {
           setEtapaCheckout("dados-basicos");
-          toast.info("Por favor, complete os dados da oficina antes de prosseguir com o pagamento.");
+          const camposFaltantes = err.message.split(":")[1] || "";
+          toast.info(`Complete os dados da oficina antes de prosseguir: ${camposFaltantes}`);
         } else {
           toast.error(err.message || "Erro ao gerar PIX");
         }
@@ -135,13 +135,38 @@ function PlanoPage() {
         setCarregando(null);
       }
     } else {
-      // Simplificação: se já tem dados de cobrança, vai direto pro cartão
-      if (cobrancaOk) {
-        setEtapaCheckout("cartao");
-      } else {
-        // Se faltar algum dado da oficina, força o preenchimento primeiro
+      // Cartão: valida se os dados da organização estão completos ANTES de abrir o formulário
+      try {
+        // Buscamos dados atualizados do servidor para garantir validação real
+        const r = await fetchObterDados({});
+        const erros = validarCobranca(r.dados);
+        const completo = Object.keys(erros).length === 0;
+        
+        if (completo) {
+          setEtapaCheckout("cartao");
+        } else {
+          setEtapaCheckout("dados-basicos");
+          const labels = {
+            responsavel: "Nome completo",
+            documento: "CPF ou CNPJ",
+            email: "E-mail",
+            telefone: "Telefone",
+            cep: "CEP",
+            endereco: "Endereço",
+            endereco_numero: "Número",
+            bairro: "Bairro",
+            cidade: "Cidade",
+            uf: "UF"
+          };
+          const faltantes = Object.keys(erros)
+            .map(k => labels[k as keyof typeof labels] || k)
+            .join(", ");
+          
+          toast.info(`Complete seu cadastro antes de assinar. Faltando: ${faltantes}`);
+        }
+      } catch (err) {
+        console.error("Erro ao validar dados", err);
         setEtapaCheckout("dados-basicos");
-        toast.info("Por favor, complete os dados da oficina antes de prosseguir com o cartão.");
       }
     }
   }
@@ -539,19 +564,30 @@ function PlanoPage() {
                 </DialogHeader>
 
                 <div className="max-h-[70vh] overflow-y-auto custom-scrollbar px-6 sm:px-8 pb-8">
-                  <DadosCobranca 
-                    key="checkout-dados-completos"
-                    onStatus={(ok) => {
-                      if (ok && planoEmCheckout) {
-                        setEtapaCheckout("metodo");
-                        fetchObterDados({}).then(r => {
-                          setDadosCobrancaIniciais(r.dados);
-                          const completo = Object.keys(validarCobranca(r.dados)).length === 0;
-                          setCobrancaOk(completo);
-                        });
-                      }
-                    }} 
-                  />
+                  <div className="space-y-6">
+                    <DadosCobranca 
+                      key="checkout-dados-completos"
+                      onStatus={(ok) => {
+                        if (ok && planoEmCheckout) {
+                          setEtapaCheckout("metodo");
+                          fetchObterDados({}).then(r => {
+                            setDadosCobrancaIniciais(r.dados);
+                            const completo = Object.keys(validarCobranca(r.dados)).length === 0;
+                            setCobrancaOk(completo);
+                          });
+                          toast.success("Dados atualizados! Agora você pode escolher a forma de pagamento.");
+                        }
+                      }} 
+                    />
+                    
+                    <Button
+                      variant="ghost"
+                      className="w-full text-xs text-muted-foreground"
+                      onClick={() => setEtapaCheckout("metodo")}
+                    >
+                      Voltar aos métodos
+                    </Button>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -588,23 +624,40 @@ function PlanoPage() {
                         <Button
                           onClick={() => cartaoFormRef.current?.submit()}
                           disabled={processandoPagamento}
-                          className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-primary/20 bg-primary text-white hover:bg-primary-dark transition-all"
+                          className="w-full h-12 font-bold text-base rounded-xl shadow-lg shadow-success/20 bg-success text-white hover:bg-success/90 transition-all hover:scale-[1.02] active:scale-[0.98]"
                         >
                           {processandoPagamento ? (
                             <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                           ) : (
-                            <Lock className="mr-2 h-5 w-5" />
+                            <Lock className="mr-2 h-4 w-4" />
                           )}
-                          Confirmar Assinatura
+                          Confirmar assinatura
                         </Button>
                         
-                        <div className="flex items-start gap-2 justify-center opacity-60">
+                        <p className="mt-1 text-center text-[10px] text-muted-foreground">
+                          Ao confirmar, você autoriza a cobrança recorrente mensal de{" "}
+                          <span className="font-bold text-foreground">
+                            {moedaParaCampo(PLANOS_VENDA.find((p) => p.id === planoEmCheckout)?.preco || 0)}
+                          </span>{" "}
+                          no seu cartão.
+                        </p>
+
+                        <div className="flex items-start gap-2 justify-center opacity-60 mt-2">
                           <ShieldCheck className="h-3 w-3 mt-0.5 text-success" />
                           <p className="text-[10px] text-center text-muted-foreground leading-tight">
                             Pagamento processado em ambiente seguro.<br/>
-                            Os dados do cartão são criptografados e não são armazenados em nosso servidor.
+                            Os dados do cartão são criptografados e não são armazenados.
                           </p>
                         </div>
+
+                        <Button
+                          variant="ghost"
+                          className="w-full text-xs text-muted-foreground mt-2"
+                          onClick={() => setEtapaCheckout("metodo")}
+                          disabled={processandoPagamento}
+                        >
+                          Voltar aos métodos
+                        </Button>
                       </div>
                     </div>
                   </div>
