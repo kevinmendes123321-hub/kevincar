@@ -32,6 +32,7 @@ import {
   verificarEmailNoAvanco,
 } from "@/lib/onboarding.functions";
 import { DIAS_TESTE, SEGMENTOS } from "@/lib/onboarding.server";
+import { Turnstile } from "@/components/turnstile";
 
 export const Route = createFileRoute("/criar-conta")({
   head: () => ({
