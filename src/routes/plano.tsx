@@ -111,9 +111,8 @@ function PlanoPage() {
       setCarregando(planoEmCheckout);
       try {
         const { criarCheckoutAssinatura } = await import("@/lib/assinatura-asaas.functions");
-        // Nota: O handler de criarCheckoutAssinatura no servidor (confirmado em auditoria anterior) 
-        // já busca a organização e garante o cliente Asaas.
-        const res = await (useServerFn(criarCheckoutAssinatura) as any)({ 
+        // We need to use the server function directly without useServerFn since we're inside a component function
+        const res = await (criarCheckoutAssinatura as any)({ 
           data: { plano: planoEmCheckout, forma: "cartao" } 
         });
         
