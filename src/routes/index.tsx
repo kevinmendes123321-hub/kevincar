@@ -770,8 +770,8 @@ function Dashboard() {
                         </p>
                       </div>
                       <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary">
+                        <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground/30 hover:text-primary relative z-50">
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
@@ -781,8 +781,8 @@ function Dashboard() {
                               to="/ordens" 
                               search={{ 
                                 pago: kpi.id === "recebido" ? "sim" : "nao",
-                                inicio: range ? format(range.start, "yyyy-MM-dd") : undefined,
-                                fim: range ? format(range.end, "yyyy-MM-dd") : undefined
+                                inicio: range?.start ? format(range.start, "yyyy-MM-dd") : undefined,
+                                fim: range?.end ? format(range.end, "yyyy-MM-dd") : undefined
                               }}
                             >
                               {kpi.id === "recebido" ? "Ver lançamentos recebidos" : "Ver pagamentos pendentes"}
