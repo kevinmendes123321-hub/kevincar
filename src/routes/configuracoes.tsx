@@ -333,6 +333,23 @@ function ConfiguracoesPage() {
 }
 
 function MetaMensalCard() {
+  const location = useLocation();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (location.hash === "meta-mensal" && inputRef.current) {
+      inputRef.current.scrollIntoView({ behavior: "smooth", block: "center" });
+      inputRef.current.focus();
+      
+      // Highlight effect
+      const input = inputRef.current;
+      input.classList.add("ring-2", "ring-primary", "ring-offset-2");
+      const timer = setTimeout(() => {
+        input.classList.remove("ring-2", "ring-primary", "ring-offset-2");
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [location.hash]);
 
   const qc = useQueryClient();
   const { temRecurso } = useAcesso();
