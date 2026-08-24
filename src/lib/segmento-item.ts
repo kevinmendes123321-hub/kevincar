@@ -1,10 +1,36 @@
-export type TipoItem = "carro" | "moto" | "bicicleta" | "outro";
+export type TipoItem =
+  | "carro"
+  | "moto"
+  | "bicicleta"
+  | "caminhao"
+  | "van"
+  | "onibus"
+  | "trator"
+  | "maquina_agricola"
+  | "quadriciclo"
+  | "barco"
+  | "jet_ski"
+  | "gerador"
+  | "empilhadeira"
+  | "equipamento"
+  | "outro";
 
 export const TIPOS_ITEM: { value: TipoItem; label: string }[] = [
   { value: "carro", label: "Carro" },
   { value: "moto", label: "Moto" },
   { value: "bicicleta", label: "Bicicleta" },
-  { value: "outro", label: "Item / Equipamento" },
+  { value: "caminhao", label: "Caminhão" },
+  { value: "van", label: "Van" },
+  { value: "onibus", label: "Ônibus" },
+  { value: "trator", label: "Trator" },
+  { value: "maquina_agricola", label: "Máquina agrícola" },
+  { value: "quadriciclo", label: "Quadriciclo" },
+  { value: "barco", label: "Barco" },
+  { value: "jet_ski", label: "Jet ski" },
+  { value: "gerador", label: "Gerador" },
+  { value: "empilhadeira", label: "Empilhadeira" },
+  { value: "equipamento", label: "Item / Equipamento" },
+  { value: "outro", label: "Outro" },
 ];
 
 export type OpcaoCampo = { value: string; label: string };
