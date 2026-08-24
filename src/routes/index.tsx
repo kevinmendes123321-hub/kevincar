@@ -1072,10 +1072,14 @@ function Dashboard() {
             <CardDescription className="text-[10px] font-black uppercase tracking-wider text-slate-400 dark:text-muted-foreground/40">Atividades recentes</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {ultimos.length === 0 && (
+            {carregando &&
+              [0, 1, 2].map((i) => (
+                <Skeleton key={`sk-ultimo-${i}`} className="h-[104px] w-full rounded-2xl" />
+              ))}
+            {!carregando && ultimos.length === 0 && (
               <p className="text-sm text-muted-foreground">Nenhum serviço no período selecionado.</p>
             )}
-            {ultimos.map((s) => (
+            {!carregando && ultimos.map((s) => (
               <motion.div 
                 key={s.id} 
                 whileHover={{ x: 4 }}
