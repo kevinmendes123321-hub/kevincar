@@ -58,6 +58,11 @@ import { useProdutos, qtdFmt } from "@/lib/estoque";
 import { reconciliarEstoqueOS } from "@/lib/estoque.functions";
 
 import { Button } from "@/components/ui/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@/components/ui/collapsible";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -285,6 +290,7 @@ function ServicosPage() {
   });
   const [aberto, setAberto] = useState(false);
   const [etapa, setEtapa] = useState<1 | 2>(1);
+  const [maisInfoAberto, setMaisInfoAberto] = useState(false);
   const [editandoId, setEditandoId] = useState<string | null>(null);
   const [buscandoPlaca, setBuscandoPlaca] = useState(false);
   const [lendoPlaca, setLendoPlaca] = useState(false);
@@ -1796,7 +1802,7 @@ function ServicosPage() {
             </div>
           )}
         </div>
-          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-2 border-t mt-auto flex items-center justify-between gap-3 sm:justify-end">
+          <DialogFooter className="sticky bottom-0 bg-card p-6 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] border-t mt-auto flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end [&>button]:w-full sm:[&>button]:w-auto">
             {etapa === 1 ? (
               <>
                 <Button 
