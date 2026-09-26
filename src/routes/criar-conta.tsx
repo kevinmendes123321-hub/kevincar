@@ -41,12 +41,12 @@ export const Route = createFileRoute("/criar-conta")({
       { title: "Criar conta | Gestor Pro" },
       {
         name: "description",
-        content: `Crie a conta da sua oficina e teste o sistema Gestor Pro grátis por ${DIAS_TESTE} dias.`,
+        content: `Crie a conta do seu negócio e teste o sistema Gestor Pro grátis por ${DIAS_TESTE} dias.`,
       },
       { property: "og:title", content: "Criar conta | Gestor Pro" },
       {
         property: "og:description",
-        content: "Cadastre sua oficina e comece o teste grátis do sistema Gestor Pro.",
+        content: "Cadastre seu negócio e comece o teste grátis do sistema Gestor Pro.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -336,7 +336,7 @@ function CriarConta() {
               <ArrowLeft className="h-5 w-5" />
             </button>
             <h1 className="flex-1 text-center text-lg font-bold text-foreground">
-              {etapa === 1 ? "Criar conta" : etapa === 2 ? "Empresa e Endereço" : "Segmento"}
+              {etapa === 1 ? "Criar conta" : etapa === 2 ? "Negócio e Endereço" : "Segmento"}
             </h1>
             <Logo variante="simbolo" className="h-8 w-auto brightness-110 contrast-125" />
           </div>
@@ -545,7 +545,7 @@ function CriarConta() {
                 <div className="pt-4 border-t border-border/50">
                   <h3 className="text-xs font-bold uppercase tracking-widest text-primary mb-4 flex items-center gap-2">
                     <MapPin className="h-3.5 w-3.5" />
-                    Endereço da Oficina
+                    Endereço do Negócio
                   </h3>
                   
                   <div className="grid grid-cols-2 gap-4">
