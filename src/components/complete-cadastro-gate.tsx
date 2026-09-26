@@ -139,7 +139,7 @@ export function CompleteCadastroGate({ children }: { children: React.ReactNode }
                     <div className="flex items-start gap-3">
                       <Building2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
                       <div>
-                        <p className="text-sm font-bold text-foreground">Dados da Oficina</p>
+                        <p className="text-sm font-bold text-foreground">Dados do Negócio</p>
                         <p className="text-xs text-muted-foreground mt-0.5">
                           Detectamos que seu endereço ou documentos não estão completos. Por favor, atualize-os nas configurações do sistema ou no checkout do plano.
                         </p>
