@@ -166,12 +166,15 @@ export const PASSOS: Passo[] = [
 ];
 
 export const SEGMENTOS_VITRINE = [
-  { nome: "Mecânica", icone: "Wrench" },
-  { nome: "Autoelétrica", icone: "Zap" },
-  { nome: "Motos", icone: "Bike" },
-  { nome: "Bicicletas", icone: "Bike" },
-  { nome: "Assistência e técnicos", icone: "Cpu" },
-  { nome: "Outros serviços", icone: "Briefcase" },
+  { nome: "Oficinas mecânicas e autoelétricas", icone: "Wrench" },
+  { nome: "Motos e bicicletas", icone: "Bike" },
+  { nome: "Assistência de celular e informática", icone: "Cpu" },
+  { nome: "Refrigeração e ar-condicionado", icone: "Zap" },
+  { nome: "Eletricistas e encanadores", icone: "Briefcase" },
+  { nome: "Manutenção e reparos", icone: "Wrench" },
+  { nome: "Marcenaria, pintura e reformas", icone: "Briefcase" },
+  { nome: "Limpeza e conservação", icone: "Sparkles" },
+  { nome: "Outros prestadores de serviços", icone: "Users" },
 ];
 
 export type PlanoVenda = {
