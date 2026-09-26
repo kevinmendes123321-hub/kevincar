@@ -13,7 +13,16 @@ export const SEGMENTOS = [
   { value: "funilaria", label: "Funilaria e pintura" },
   { value: "centro", label: "Centro automotivo" },
   { value: "ar", label: "Ar-condicionado automotivo" },
-  { value: "outro", label: "Outro" },
+  { value: "assistencia_celular", label: "Assistência de celular" },
+  { value: "assistencia_informatica", label: "Assistência de informática" },
+  { value: "refrigeracao", label: "Refrigeração / Ar-condicionado" },
+  { value: "eletricista", label: "Eletricista" },
+  { value: "encanador", label: "Encanador / Hidráulica" },
+  { value: "manutencao", label: "Manutenção e reparos" },
+  { value: "marcenaria", label: "Marcenaria / Móveis" },
+  { value: "pintura", label: "Pintura / Reformas" },
+  { value: "limpeza", label: "Limpeza e conservação" },
+  { value: "outro", label: "Outro prestador de serviços" },
 ] as const;
 
 export const DIAS_TESTE = 3;
